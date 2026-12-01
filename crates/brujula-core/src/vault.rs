@@ -258,7 +258,8 @@ impl Vault {
     pub fn seal(&self) -> Result<String, VaultError> {
         let cipher = XChaCha20Poly1305::new((&*self.key).into());
         let nonce = chacha20poly1305::XNonce::try_generate().map_err(|_| VaultError::Random)?;
-        let plain = Zeroizing::new(serde_json::to_vec(&self.contents).map_err(|_| VaultError::Format)?);
+        let plain =
+            Zeroizing::new(serde_json::to_vec(&self.contents).map_err(|_| VaultError::Format)?);
         let data = cipher
             .encrypt(&nonce, plain.as_ref())
             .map_err(|_| VaultError::Format)?;
