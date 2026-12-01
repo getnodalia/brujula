@@ -12,8 +12,8 @@
 //!   address), never for a sibling subdomain or another scheme.
 
 use argon2::{Algorithm, Argon2, Params, Version};
-use chacha20poly1305::aead::{Aead, KeyInit, OsRng};
-use chacha20poly1305::{AeadCore, XChaCha20Poly1305, XNonce};
+use chacha20poly1305::aead::{Aead, Generate, KeyInit};
+use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use serde::{Deserialize, Serialize};
 use url::Url;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
@@ -42,6 +42,8 @@ pub enum VaultError {
     Format,
     /// The master password is too short.
     Weak,
+    /// The system could not provide random bytes.
+    Random,
 }
 
 impl std::fmt::Display for VaultError {
@@ -50,6 +52,7 @@ impl std::fmt::Display for VaultError {
             Self::Unlock => "contraseña maestra incorrecta",
             Self::Format => "el archivo de contraseñas no es válido",
             Self::Weak => "la contraseña maestra debe tener al menos 8 caracteres",
+            Self::Random => "el sistema no pudo generar datos aleatorios",
         })
     }
 }
@@ -74,7 +77,7 @@ pub struct Login {
 }
 
 /// What is sealed in the file.
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 struct Contents {
     logins: Vec<Login>,
@@ -164,8 +167,7 @@ impl Vault {
         if master.chars().count() < MIN_MASTER {
             return Err(VaultError::Weak);
         }
-        let mut salt = [0u8; 16];
-        chacha20poly1305::aead::rand_core::RngCore::fill_bytes(&mut OsRng, &mut salt);
+        let salt = <[u8; 16]>::try_generate().map_err(|_| VaultError::Random)?;
         let key = derive(master, &salt, memory, passes, lanes)?;
         Ok(Self {
             contents: Contents::default(),
@@ -230,9 +232,10 @@ impl Vault {
 
     fn unseal(file: Parsed, key: Zeroizing<[u8; 32]>) -> Result<Self, VaultError> {
         let cipher = XChaCha20Poly1305::new((&*key).into());
+        let nonce = XNonce::try_from(file.nonce.as_slice()).map_err(|_| VaultError::Format)?;
         let plain = Zeroizing::new(
             cipher
-                .decrypt(XNonce::from_slice(&file.nonce), file.data.as_ref())
+                .decrypt(&nonce, file.data.as_ref())
                 .map_err(|_| VaultError::Unlock)?,
         );
         let mut contents: Contents =
@@ -252,11 +255,14 @@ impl Vault {
     }
 
     /// The text to write to the file: the vault sealed under a fresh nonce.
-    pub fn seal(&self) -> String {
+    pub fn seal(&self) -> Result<String, VaultError> {
         let cipher = XChaCha20Poly1305::new((&*self.key).into());
-        let nonce = XChaCha20Poly1305::generate_nonce(&mut OsRng);
-        let plain = Zeroizing::new(serde_json::to_vec(&self.contents).unwrap_or_default());
-        let data = cipher.encrypt(&nonce, plain.as_ref()).unwrap_or_default();
+        let nonce = chacha20poly1305::XNonce::try_generate().map_err(|_| VaultError::Random)?;
+        let plain =
+            Zeroizing::new(serde_json::to_vec(&self.contents).map_err(|_| VaultError::Format)?);
+        let data = cipher
+            .encrypt(&nonce, plain.as_ref())
+            .map_err(|_| VaultError::Format)?;
         serde_json::to_string(&File {
             v: FORMAT,
             memory: self.memory,
@@ -266,7 +272,7 @@ impl Vault {
             nonce: B64.encode(nonce),
             data: B64.encode(data),
         })
-        .unwrap_or_default()
+        .map_err(|_| VaultError::Format)
     }
 
     /// Changes the master password: a new salt and key, the same logins.
@@ -274,11 +280,24 @@ impl Vault {
         if master.chars().count() < MIN_MASTER {
             return Err(VaultError::Weak);
         }
-        let mut salt = [0u8; 16];
-        chacha20poly1305::aead::rand_core::RngCore::fill_bytes(&mut OsRng, &mut salt);
+        let salt = <[u8; 16]>::try_generate().map_err(|_| VaultError::Random)?;
         self.key = derive(master, &salt, self.memory, self.passes, self.lanes)?;
         self.salt = salt;
         Ok(())
+    }
+
+    /// Prepares a new master password while keeping the current vault usable until it is saved.
+    pub fn with_new_master(&self, master: &str) -> Result<Self, VaultError> {
+        let mut updated = Self {
+            contents: self.contents.clone(),
+            key: self.key.clone(),
+            memory: self.memory,
+            passes: self.passes,
+            lanes: self.lanes,
+            salt: self.salt,
+        };
+        updated.change_master(master)?;
+        Ok(updated)
     }
 
     /// Checks `master` against this vault without touching it.
@@ -432,7 +451,7 @@ mod tests {
     fn a_vault_opens_only_with_its_master_password() {
         let mut v = vault();
         v.put("https://example.com/login", "anita.lopez", "s3cret", 1);
-        let text = v.seal();
+        let text = v.seal().unwrap();
         // Needles long enough that base64 of random bytes cannot contain them by chance.
         assert!(
             !text.contains("example.com")
@@ -453,7 +472,7 @@ mod tests {
         let mut v = vault();
         v.put("https://example.com/", "ana", &some_password(1), 1);
         let key = v.export_key();
-        let text = v.seal();
+        let text = v.seal().unwrap();
         let again = Vault::open_with_key(&text, &key).unwrap();
         assert_eq!(again.logins().len(), 1);
         // Garbage, a short key or another vault's key do not open it.
@@ -482,7 +501,7 @@ mod tests {
         v.put("https://a.example/", "ana", &some_password(2), 1);
         let old = v.export_key();
         v.change_master("another long one").unwrap();
-        let text = v.seal();
+        let text = v.seal().unwrap();
         assert_eq!(
             Vault::open_with_key(&text, &old).err(),
             Some(VaultError::Unlock)
@@ -508,7 +527,7 @@ mod tests {
         assert!(!v.set_totp(id + 1, Some("GEZDGNBVGY3TQOJQ"), 2));
         assert!(v.find(id).unwrap().totp.is_empty());
         assert!(v.set_totp(id, Some("  GEZDGNBVGY3TQOJQ \n"), 3));
-        let text = v.seal();
+        let text = v.seal().unwrap();
         assert!(!text.contains("GEZDGNBV"));
         let again = Vault::open(&text, "correct horse").unwrap();
         assert_eq!(again.find(id).unwrap().totp, "GEZDGNBVGY3TQOJQ");
@@ -534,7 +553,7 @@ mod tests {
     fn a_changed_file_does_not_open() {
         let mut v = vault();
         v.put("https://example.com/", "ana", "pw", 1);
-        let text = v.seal();
+        let text = v.seal().unwrap();
         let mut file: File = serde_json::from_str(&text).unwrap();
         let mut data = B64.decode(&file.data).unwrap();
         data[3] ^= 1;
@@ -555,8 +574,8 @@ mod tests {
     fn every_seal_uses_a_new_nonce() {
         let v = vault();
         let (a, b): (File, File) = (
-            serde_json::from_str(&v.seal()).unwrap(),
-            serde_json::from_str(&v.seal()).unwrap(),
+            serde_json::from_str(&v.seal().unwrap()).unwrap(),
+            serde_json::from_str(&v.seal().unwrap()).unwrap(),
         );
         assert_ne!(a.nonce, b.nonce);
         assert_ne!(a.data, b.data);
@@ -565,7 +584,7 @@ mod tests {
     #[test]
     fn a_crafted_cost_is_refused_before_any_work() {
         let v = vault();
-        let mut file: File = serde_json::from_str(&v.seal()).unwrap();
+        let mut file: File = serde_json::from_str(&v.seal().unwrap()).unwrap();
         file.memory = u32::MAX;
         let text = serde_json::to_string(&file).unwrap();
         assert_eq!(
@@ -589,7 +608,7 @@ mod tests {
         let mut v = vault();
         v.put("https://a.example/", "ana", "pw", 1);
         v.change_master("another long one").unwrap();
-        let text = v.seal();
+        let text = v.seal().unwrap();
         assert!(Vault::open(&text, "correct horse").is_err());
         assert_eq!(
             Vault::open(&text, "another long one")

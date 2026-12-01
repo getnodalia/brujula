@@ -482,7 +482,9 @@ impl Browser {
     }
 
     fn write_vault(&self, vault: &Vault) -> bool {
-        paths::write_private(&paths::vault_file(), &vault.seal()).is_ok()
+        vault
+            .seal()
+            .is_ok_and(|text| paths::write_private(&paths::vault_file(), &text).is_ok())
     }
 
     fn save_vault(&self) {
@@ -553,14 +555,15 @@ impl Browser {
             "Reemplaza a la actual. Mínimo 8 caracteres.",
             true,
             Box::new(|b, master| {
-                let text = {
-                    let mut g = b.pw.vault.borrow_mut();
-                    let v = g.as_mut().ok_or("Las contraseñas están bloqueadas.")?;
-                    v.change_master(master).map_err(|e| e.to_string())?;
-                    v.seal()
-                };
-                paths::write_private(&paths::vault_file(), &text)
-                    .map_err(|_| "No se pudo guardar el archivo.".to_owned())?;
+                {
+                    let mut vault = b.pw.vault.borrow_mut();
+                    let current = vault.as_ref().ok_or("Las contraseñas están bloqueadas.")?;
+                    let updated = current.with_new_master(master).map_err(|e| e.to_string())?;
+                    let text = updated.seal().map_err(|e| e.to_string())?;
+                    paths::write_private(&paths::vault_file(), &text)
+                        .map_err(|_| "No se pudo guardar el archivo.".to_owned())?;
+                    *vault = Some(updated);
+                }
                 // The key changed with the password: the keyring gets the new one.
                 b.pw_remember_key();
                 Ok(())
