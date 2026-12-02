@@ -1,7 +1,7 @@
 # Brújula en Rust (reescritura)
 
 Brújula pasa de ser un fork de GNOME Web (Epiphany, C + libadwaita) a una app propia en Rust con
-[NDL](https://github.com/danielmigueltejedor/nodalia-design) (`nodalia-gtk`, GTK 4 sin libadwaita)
+[NDL](https://github.com/getnodalia/nodalia-design) (`nodalia-gtk`, GTK 4 sin libadwaita)
 y WebKitGTK 6.0. El código de Epiphany sigue en el repositorio, sin tocar, hasta que se decida
 retirarlo.
 
