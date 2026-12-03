@@ -14,7 +14,7 @@ path = "src/main.rs"
 brujula-core = { path = "../brujula-core" }
 brujula-passkeys = { path = "../brujula-passkeys" }
 nodalia-gtk = { git = "https://github.com/getnodalia/nodalia-design", rev = "78106607616f7db3eeaad90c8e0f1efac6f84684" }
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "114848a2ff1a7c29c9a5432fb12e955fbe0aeef2" }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00" }
 webkit6 = "0.6"
 soup3 = "0.9"
 serde = { version = "1", features = ["derive"] }
