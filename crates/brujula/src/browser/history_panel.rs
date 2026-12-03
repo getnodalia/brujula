@@ -107,6 +107,7 @@ impl HistoryUi {
             .label("Biblioteca")
             .xalign(0.0)
             .hexpand(true)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
             .css_classes(["title-4"])
             .build();
         let head = gtk::Box::new(gtk::Orientation::Horizontal, 4);
@@ -123,8 +124,13 @@ impl HistoryUi {
         chooser_row.set_margin_bottom(6);
         let mut choosers: Vec<(Section, gtk::ToggleButton)> = Vec::new();
         for (section, label) in SECTIONS {
+            // The label gives way: four of them at their full width would make the sidebar as
+            // wide as this page asks for, whatever width the user set for it.
+            let name = gtk::Label::new(Some(label));
+            name.set_ellipsize(gtk::pango::EllipsizeMode::End);
             let button = gtk::ToggleButton::builder()
-                .label(label)
+                .child(&name)
+                .tooltip_text(label)
                 .hexpand(true)
                 .active(section == Section::History)
                 .css_classes(["flat", "brujula-library-tab"])
