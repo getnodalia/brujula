@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "brujula"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "base64 0.23.1",
  "brujula-core",
@@ -370,7 +370,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-core"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "adblock",
  "aes 0.9.4",
@@ -392,7 +392,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-passkeys"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "futures-channel",
  "futures-util",
@@ -2228,7 +2228,7 @@ dependencies = [
 [[package]]
 name = "nodalia-update"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=114848a2ff1a7c29c9a5432fb12e955fbe0aeef2#114848a2ff1a7c29c9a5432fb12e955fbe0aeef2"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00#ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00"
 dependencies = [
  "serde_json",
  "sha2 0.10.9",
