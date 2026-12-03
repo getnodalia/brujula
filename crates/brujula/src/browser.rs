@@ -21,7 +21,7 @@ use brujula_core::search;
 use brujula_core::session::Session;
 use brujula_core::settings::{
     text_on, Layout, Settings, TabPosition, Theme, ACCENT_DEFAULT, SIDEBAR_WIDTH_DEFAULT,
-    SIDEBAR_WIDTH_MIN,
+    SIDEBAR_WIDTH_MAX, SIDEBAR_WIDTH_MIN,
 };
 use brujula_core::spaces::Spaces;
 use brujula_core::suggest::{self, Action, Kind};
@@ -330,6 +330,9 @@ fn build_chrome() -> Chrome {
     }
 }
 
+/// Width of the strip along the sidebar's edge that is dragged to resize it.
+const SIDEBAR_GRIP: i32 = 8;
+
 const URL_PLACEHOLDER: &str = "Buscar o escribir una dirección";
 
 pub struct Browser {
@@ -341,6 +344,8 @@ pub struct Browser {
     /// Wakes the sidebar when it is not pinned.
     left_hot: gtk::Box,
     side: gtk::Box,
+    /// The strip along the sidebar's right edge that is dragged to change its width.
+    side_grip: gtk::Box,
     /// Tab bar and navigation row of the horizontal layout.
     topbar: gtk::Box,
     strip: gtk::Box,
@@ -775,7 +780,18 @@ impl Browser {
         let split = ndl::OverlaySplitView::new();
         split.set_min_sidebar_width(f64::from(SIDEBAR_WIDTH_MIN));
         split.set_max_sidebar_width(f64::from(SIDEBAR_WIDTH_DEFAULT));
-        split.set_sidebar(Some(&side));
+        // The strip along the right edge that is dragged to resize the sidebar. It sits over the
+        // island's edge, so it grows and shrinks with the sidebar.
+        let side_grip = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        side_grip.set_size_request(SIDEBAR_GRIP, -1);
+        side_grip.set_halign(gtk::Align::End);
+        side_grip.set_valign(gtk::Align::Fill);
+        side_grip.set_cursor_from_name(Some("col-resize"));
+        side_grip.set_tooltip_text(Some("Arrastra para cambiar el ancho de la barra lateral"));
+        let side_frame = gtk::Overlay::new();
+        side_frame.set_child(Some(&side));
+        side_frame.add_overlay(&side_grip);
+        split.set_sidebar(Some(&side_frame));
         split.set_content(Some(&toolbar));
         // Pinned: the sidebar sits beside the page. Not pinned: it floats over the page and only
         // shows while the pointer is at the left edge.
@@ -824,6 +840,7 @@ impl Browser {
             top_hot,
             left_hot,
             side,
+            side_grip,
             topbar,
             strip,
             space_bar,
@@ -937,6 +954,7 @@ impl Browser {
         this.apply_appearance();
         this.watch_system_theme();
         this.apply_layout();
+        this.wire_sidebar_grip();
         this.wire();
         this.wire_downloads();
         this.wire_history_panel();
@@ -2744,15 +2762,79 @@ impl Browser {
         }
     }
 
+    /// Gives the sidebar `width` pixels. Setting it in Preferences and dragging the edge both come
+    /// through here, so the two always agree.
+    fn set_sidebar_width(&self, width: i32) {
+        self.side.set_size_request(width, -1);
+        self.split.set_min_sidebar_width(f64::from(width));
+        self.split.set_max_sidebar_width(f64::from(width));
+        self.content.set_size_request(width + 80, -1);
+    }
+
+    /// Dragging the sidebar's edge changes its width between the bounds Preferences has too; the
+    /// width is remembered when the drag ends.
+    fn wire_sidebar_grip(self: &Rc<Self>) {
+        let drag = gtk::GestureDrag::new();
+        drag.set_button(gtk::gdk::BUTTON_PRIMARY);
+        // (width, pointer x in window coordinates) where the drag began. The edge moves under the
+        // pointer, so offsets from the gesture alone would drift; the window's coordinates do not.
+        let start: Rc<Cell<Option<(u32, f64)>>> = Rc::new(Cell::new(None));
+        let pointer_x = |grip: &gtk::Box, window: &ndl::ApplicationWindow, x: f64, y: f64| {
+            grip.compute_point(window, &gtk::graphene::Point::new(x as f32, y as f32))
+                .map(|p| f64::from(p.x()))
+        };
+        let this = Rc::downgrade(self);
+        let begin = start.clone();
+        drag.connect_drag_begin(move |g, x, y| {
+            let Some(b) = this.upgrade() else { return };
+            if let Some(px) = pointer_x(&b.side_grip, &b.window, x, y) {
+                begin.set(Some((b.settings.borrow().appearance.sidebar_width, px)));
+            }
+            g.set_state(gtk::EventSequenceState::Claimed);
+        });
+        let this = Rc::downgrade(self);
+        let moving = start.clone();
+        drag.connect_drag_update(move |g, dx, dy| {
+            let Some(b) = this.upgrade() else { return };
+            let Some((from, px)) = moving.get() else {
+                return;
+            };
+            let Some((sx, sy)) = g.start_point() else {
+                return;
+            };
+            let Some(now) = pointer_x(&b.side_grip, &b.window, sx + dx, sy + dy) else {
+                return;
+            };
+            let wanted = f64::from(from) + (now - px);
+            let width = wanted
+                .round()
+                .clamp(f64::from(SIDEBAR_WIDTH_MIN), f64::from(SIDEBAR_WIDTH_MAX))
+                as u32;
+            if b.settings.borrow().appearance.sidebar_width != width {
+                b.settings.borrow_mut().appearance.sidebar_width = width;
+                b.set_sidebar_width(i32::try_from(width).unwrap_or(200));
+            }
+        });
+        let this = Rc::downgrade(self);
+        drag.connect_drag_end(move |_, _, _| {
+            let Some(b) = this.upgrade() else { return };
+            if start.take().is_none() {
+                return;
+            }
+            b.save_settings();
+            // An open Preferences page shows the new width on its slider.
+            b.redraw_settings();
+        });
+        self.side_grip.add_controller(drag);
+    }
+
     /// Sidebar width, pinned or floating, and whether the edge wakes it.
     fn apply_layout(&self) {
         let s = self.settings.borrow();
         let width = i32::try_from(s.appearance.sidebar_width).unwrap_or(200);
-        self.side.set_size_request(width, -1);
-        self.split.set_min_sidebar_width(f64::from(width));
-        self.split.set_max_sidebar_width(f64::from(width));
+        self.set_sidebar_width(width);
         let horizontal = s.appearance.tabs == TabPosition::Horizontal;
-        self.content.set_size_request(width + 80, -1);
+        self.side_grip.set_visible(!horizontal);
         // With the tabs on top there is no sidebar at all: the page fills the rest.
         let pinned = s.sidebar_visible && !horizontal;
         self.split.set_collapsed(!pinned);
