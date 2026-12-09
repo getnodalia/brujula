@@ -303,6 +303,9 @@ pub struct Settings {
     /// A link sent from another application opens in a card over the page (Peek) instead of a
     /// new tab, with a button to keep it as a tab.
     pub quick_links: bool,
+    /// A link opened in a new tab from the context menu, with the middle button or with Ctrl,
+    /// opens behind the current page instead of taking the person there.
+    pub new_tabs_in_background: bool,
     /// Say so when a page needs DRM (Widevine), which the engine cannot play, and offer another
     /// browser that can.
     pub drm_notice: bool,
@@ -369,6 +372,7 @@ impl Default for Settings {
             passwords_keyring: true,
             passkeys_enabled: true,
             quick_links: true,
+            new_tabs_in_background: true,
             drm_notice: true,
             drm_browser: String::new(),
             drm_sites: Vec::new(),

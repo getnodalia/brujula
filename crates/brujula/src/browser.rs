@@ -1889,10 +1889,25 @@ impl Browser {
                     return None;
                 }
             }
-            let (id, changes) = b.model.borrow_mut().open("", opener, true);
+            // A click with the wheel or with Ctrl asks for the page behind this one, as in any
+            // browser; target=_blank and window.open ask for a page to be shown, so they are.
+            let behind = b.settings.borrow().new_tabs_in_background
+                && action.clone().navigation_type() == NavigationType::LinkClicked
+                && (action.clone().mouse_button() == 2
+                    || action.clone().modifiers() & gdk::ModifierType::CONTROL_MASK.bits() != 0);
+            let (id, changes) = b.model.borrow_mut().open("", opener, !behind);
             let nv = b.create_view(id, "", Some(v));
             b.apply(changes);
             Some(nv.upcast())
+        });
+        // «Open link in new tab» of the context menu goes through `open_link_tab`, so it can
+        // follow the preference. The page that is shown is not touched either way.
+        let this = Rc::downgrade(self);
+        view.connect_context_menu(move |v, menu, hit| {
+            if let Some(b) = this.upgrade() {
+                b.link_menu(v, menu, hit);
+            }
+            false
         });
         // brujula:// addresses are the new-tab page talking to the browser. They never load.
         let this = Rc::downgrade(self);
@@ -1913,6 +1928,20 @@ impl Browser {
             if let Some(action) = nav.navigation_action() {
                 let shift = action.modifiers() & gdk::ModifierType::SHIFT_MASK.bits() != 0;
                 let web = uri.starts_with("https://") || uri.starts_with("http://");
+                // A click with the wheel or with Ctrl on a link: a tab of its own, behind this one
+                // unless the preference says otherwise. The page shown is left alone.
+                let ctrl = action.modifiers() & gdk::ModifierType::CONTROL_MASK.bits() != 0;
+                if web
+                    && action.navigation_type() == NavigationType::LinkClicked
+                    && (action.mouse_button() == 2 || ctrl)
+                {
+                    if let Some(b) = this.upgrade() {
+                        decision.ignore();
+                        let behind = b.settings.borrow().new_tabs_in_background;
+                        b.open_tab(&uri, b.id_of(v), !behind);
+                        return true;
+                    }
+                }
                 // From an essential's page, a link to another site is shown the same way
                 // without Shift: the essential stays on its own site.
                 let away = this
@@ -2030,6 +2059,48 @@ impl Browser {
             view.load_uri(url);
         }
         view
+    }
+
+    /// Swaps the engine's «open link in a new window» entry of a context menu for one that opens
+    /// a tab, behind the current page unless the preference says otherwise.
+    fn link_menu(
+        self: &Rc<Self>,
+        view: &WebView,
+        menu: &webkit6::ContextMenu,
+        hit: &webkit6::HitTestResult,
+    ) {
+        let Some(uri) = hit.link_uri().map(|u| u.to_string()) else {
+            return;
+        };
+        if !(uri.starts_with("https://") || uri.starts_with("http://")) {
+            return;
+        }
+        let Some(entry) = menu
+            .items()
+            .into_iter()
+            .position(|i| i.stock_action() == webkit6::ContextMenuAction::OpenLinkInNewWindow)
+        else {
+            return;
+        };
+        let opener = self.id_of(view);
+        let action = gio::SimpleAction::new("open-link-in-tab", Some(glib::VariantTy::STRING));
+        let this = Rc::downgrade(self);
+        action.connect_activate(move |_, target| {
+            let (Some(b), Some(uri)) = (this.upgrade(), target.and_then(|t| t.str())) else {
+                return;
+            };
+            let behind = b.settings.borrow().new_tabs_in_background;
+            b.open_tab(uri, opener, !behind);
+        });
+        let item = webkit6::ContextMenuItem::from_gaction(
+            &action,
+            "Abrir enlace en una pestaña nueva",
+            Some(&uri.to_variant()),
+        );
+        if let Some(old) = menu.item_at_position(entry as u32) {
+            menu.remove(&old);
+        }
+        menu.insert(&item, entry as i32);
     }
 
     fn id_of(&self, view: &WebView) -> Option<TabId> {

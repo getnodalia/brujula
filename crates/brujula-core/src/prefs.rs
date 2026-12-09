@@ -242,6 +242,9 @@ impl Settings {
             "quick_links" => {
                 self.quick_links = flag(value)?;
             }
+            "new_tabs_in_background" => {
+                self.new_tabs_in_background = flag(value)?;
+            }
             "drm_notice" => {
                 self.drm_notice = flag(value)?;
             }
@@ -1458,6 +1461,11 @@ fn archive_section(s: &Settings, view: &Extras) -> String {
                 "Enlaces de otras aplicaciones",
                 "Un enlace que abres desde otra aplicación se ve primero sin cargar todo el navegador: en una ventana pequeña con solo la página si Brújula está cerrado (como Little Arc), o en una tarjeta sobre la página (como Peek) si ya está abierto. Un botón lo deja en una pestaña.",
                 &switch("quick_links", s.quick_links),
+            ),
+            row(
+                "Abrir las pestañas nuevas en segundo plano",
+                "«Abrir enlace en una pestaña nueva» del menú del clic derecho, el clic con la rueda y Ctrl+clic abren la página detrás, sin moverte de la que estás viendo ni recargarla. Un enlace que pide su propia pestaña (target=_blank) sigue abriéndola delante.",
+                &switch("new_tabs_in_background", s.new_tabs_in_background),
             ),
             row(
                 "Dormir las pestañas sin usar",
@@ -2790,6 +2798,25 @@ mod tests {
         // Settings saved before the keyring existed get it on.
         let old: Settings = serde_json::from_str("{}").unwrap();
         assert!(old.passwords_keyring);
+    }
+
+    #[test]
+    fn new_tabs_open_in_the_background_unless_switched_off() {
+        let mut s = Settings::default();
+        assert!(s.new_tabs_in_background);
+        s.apply("new_tabs_in_background", "0").unwrap();
+        assert!(!s.new_tabs_in_background);
+        assert!(s.apply("new_tabs_in_background", "x").is_err());
+        let page = render(
+            &s,
+            &Bookmarks::default(),
+            &Spaces::default(),
+            &Extras::default(),
+        );
+        assert!(page.contains(r#"data-k="new_tabs_in_background""#));
+        // Settings saved before it existed get it on.
+        assert!(Settings::from_json("{}").new_tabs_in_background);
+        assert!(!Settings::from_json(r#"{"new_tabs_in_background":false}"#).new_tabs_in_background);
     }
 
     #[test]
