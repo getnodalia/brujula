@@ -43,7 +43,14 @@ impl Browser {
             // The tab in front is in use right now, however long ago it was selected.
             self.model.borrow_mut().touch(sel, now);
         }
-        let stale = archive::stale(&self.model.borrow(), &self.folders.borrow(), now, after);
+        // A site that may notify is a chat or a mailbox: closing it would silence it.
+        let stale = archive::stale(
+            &self.model.borrow(),
+            &self.folders.borrow(),
+            now,
+            after,
+            |t| self.notifier.allows(&t.url),
+        );
         if stale.is_empty() {
             return;
         }

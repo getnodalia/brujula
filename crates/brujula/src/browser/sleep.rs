@@ -32,7 +32,10 @@ impl Browser {
             // The tab in front is in use right now, however long ago it was selected.
             self.model.borrow_mut().touch(sel, now);
         }
-        let drowsy = sleep::drowsy(&self.model.borrow(), now, after);
+        // A site that may notify stays awake: a sleeping page cannot tell anyone a message came.
+        let drowsy = sleep::drowsy(&self.model.borrow(), now, after, |t| {
+            self.notifier.allows(&t.url)
+        });
         for id in drowsy {
             self.sleep_tab(id);
         }
