@@ -1882,7 +1882,11 @@ impl Browser {
                     .and_then(|r| r.uri())
                     .map(|u| u.to_string()),
             ) {
+                // A click with the wheel or Ctrl is a request for a tab, not for a card.
+                let modified = action.clone().mouse_button() == 2
+                    || action.clone().modifiers() & gdk::ModifierType::CONTROL_MASK.bits() != 0;
                 if action.clone().navigation_type() == NavigationType::LinkClicked
+                    && !modified
                     && b.leaves_essential(id, &uri)
                 {
                     b.peek(&uri);
@@ -1937,8 +1941,7 @@ impl Browser {
                 {
                     if let Some(b) = this.upgrade() {
                         decision.ignore();
-                        let behind = b.settings.borrow().new_tabs_in_background;
-                        b.open_tab(&uri, b.id_of(v), !behind);
+                        b.open_link_tab(&uri, v);
                         return true;
                     }
                 }
@@ -2082,15 +2085,16 @@ impl Browser {
         else {
             return;
         };
-        let opener = self.id_of(view);
+        let source = view.downgrade();
         let action = gio::SimpleAction::new("open-link-in-tab", Some(glib::VariantTy::STRING));
         let this = Rc::downgrade(self);
         action.connect_activate(move |_, target| {
             let (Some(b), Some(uri)) = (this.upgrade(), target.and_then(|t| t.str())) else {
                 return;
             };
-            let behind = b.settings.borrow().new_tabs_in_background;
-            b.open_tab(uri, opener, !behind);
+            if let Some(source) = source.upgrade() {
+                b.open_link_tab(uri, &source);
+            }
         });
         let item = webkit6::ContextMenuItem::from_gaction(
             &action,
@@ -2101,6 +2105,24 @@ impl Browser {
             menu.remove(&old);
         }
         menu.insert(&item, entry as i32);
+    }
+
+    /// Opens the link `uri` of the page in `from` in a tab next to it, behind it unless the
+    /// preference says otherwise. The page asks for it with the referrer a browser would send, so
+    /// a site that wants to know where its visitors come from sees the same as with a plain click.
+    fn open_link_tab(self: &Rc<Self>, uri: &str, from: &WebView) {
+        let behind = self.settings.borrow().new_tabs_in_background;
+        let (id, changes) = self.model.borrow_mut().open(uri, self.id_of(from), !behind);
+        let view = self.create_view(id, "", None);
+        self.apply(changes);
+        let request = webkit6::URIRequest::new(uri);
+        let referrer = from
+            .uri()
+            .and_then(|page| https::referrer(page.as_str(), uri));
+        if let (Some(referrer), Some(headers)) = (referrer, request.http_headers()) {
+            headers.append("Referer", &referrer);
+        }
+        view.load_request(&request);
     }
 
     fn id_of(&self, view: &WebView) -> Option<TabId> {

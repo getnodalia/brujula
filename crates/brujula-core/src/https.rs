@@ -32,6 +32,33 @@ pub fn host_of(url: &str) -> Option<String> {
         .map(|h| h.trim_end_matches('.').to_ascii_lowercase())
 }
 
+/// What a page sends as the referrer to a link it opens in another tab, by the browsers' default
+/// policy (strict-origin-when-cross-origin): the whole address to the same site, only the site to
+/// another one, nothing when going from HTTPS down to HTTP. The fragment and any login in the
+/// address are never sent.
+pub fn referrer(from: &str, to: &str) -> Option<String> {
+    let from = Url::parse(from).ok()?;
+    let to = Url::parse(to).ok()?;
+    let web = |u: &Url| matches!(u.scheme(), "http" | "https") && u.host_str().is_some();
+    if !web(&from) || !web(&to) || (from.scheme() == "https" && to.scheme() == "http") {
+        return None;
+    }
+    if from.origin() == to.origin() {
+        let mut full = from;
+        full.set_fragment(None);
+        full.set_username("").ok()?;
+        full.set_password(None).ok()?;
+        return Some(full.to_string());
+    }
+    let mut site = from;
+    site.set_fragment(None);
+    site.set_query(None);
+    site.set_path("/");
+    site.set_username("").ok()?;
+    site.set_password(None).ok()?;
+    Some(site.to_string())
+}
+
 fn is_private_name(host: &str) -> bool {
     const PRIVATE: &[&str] = &[
         "local",
@@ -54,6 +81,24 @@ fn is_private_name(host: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_referrer_follows_the_default_policy() {
+        // Same site: the whole address, without fragment or login.
+        assert_eq!(
+            referrer("https://u:p@a.com/x?q=1#f", "https://a.com/y").as_deref(),
+            Some("https://a.com/x?q=1")
+        );
+        // Another site: only the site.
+        assert_eq!(
+            referrer("https://a.com/x?q=1#f", "https://b.com/y").as_deref(),
+            Some("https://a.com/")
+        );
+        // Down to plain HTTP, or from a page that is not the web: nothing.
+        assert_eq!(referrer("https://a.com/x", "http://b.com/"), None);
+        assert_eq!(referrer("brujula://newtab", "https://b.com/"), None);
+        assert_eq!(referrer("https://a.com/", "file:///etc/passwd"), None);
+    }
 
     #[test]
     fn public_http_addresses_are_upgraded_with_path_and_query_kept() {
