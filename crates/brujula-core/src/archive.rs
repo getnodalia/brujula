@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::folders::Folders;
-use crate::tabs::{TabId, TabModel};
+use crate::tabs::{Tab, TabId, TabModel};
 
 const MAX_ENTRIES: usize = 200;
 const HOUR_MS: u64 = 3_600_000;
@@ -75,8 +75,15 @@ impl Archive {
     }
 }
 
-/// The tabs to archive at `now` when the limit is `after_hours` (0: none).
-pub fn stale(model: &TabModel, folders: &Folders, now: u64, after_hours: u32) -> Vec<TabId> {
+/// The tabs to archive at `now` when the limit is `after_hours` (0: none). The tabs that
+/// `keep_open` names (the sites that may notify) are never archived.
+pub fn stale(
+    model: &TabModel,
+    folders: &Folders,
+    now: u64,
+    after_hours: u32,
+    keep_open: impl Fn(&Tab) -> bool,
+) -> Vec<TabId> {
     if after_hours == 0 {
         return Vec::new();
     }
@@ -91,6 +98,7 @@ pub fn stale(model: &TabModel, folders: &Folders, now: u64, after_hours: u32) ->
                 && !t.audible
                 && !t.loading
                 && is_web(&t.url)
+                && !keep_open(t)
                 && t.active > 0
                 && now.saturating_sub(t.active) >= limit
                 && folders
@@ -133,10 +141,13 @@ mod tests {
     fn only_tabs_older_than_the_limit_are_archived() {
         let (m, ids) = model(&[1, 30, 50]);
         // The first tab is selected (first tab opened); it is also the fresh one.
-        let s = stale(&m, &Folders::default(), NOW, 24);
+        let s = stale(&m, &Folders::default(), NOW, 24, |_| false);
         assert_eq!(s, vec![ids[1], ids[2]]);
-        assert!(stale(&m, &Folders::default(), NOW, 0).is_empty());
-        assert_eq!(stale(&m, &Folders::default(), NOW, 40), vec![ids[2]]);
+        assert!(stale(&m, &Folders::default(), NOW, 0, |_| false).is_empty());
+        assert_eq!(
+            stale(&m, &Folders::default(), NOW, 40, |_| false),
+            vec![ids[2]]
+        );
     }
 
     #[test]
@@ -149,7 +160,20 @@ mod tests {
         let (unknown, _) = m.open("https://unknown.example/", None, false);
         assert_eq!(unknown.0, ids[4].0 + 1);
         // 0 is "never in front that we know of": not archived on a guess.
-        assert_eq!(stale(&m, &Folders::default(), NOW, 24), vec![ids[0]]);
+        assert_eq!(
+            stale(&m, &Folders::default(), NOW, 24, |_| false),
+            vec![ids[0]]
+        );
+    }
+
+    #[test]
+    fn a_tab_that_may_notify_is_never_archived() {
+        let (m, ids) = model(&[50, 50, 50]);
+        let chat = m.get(ids[1]).map(|t| t.url.clone()).unwrap_or_default();
+        assert_eq!(
+            stale(&m, &Folders::default(), NOW, 24, |t| t.url == chat),
+            vec![ids[2]]
+        );
     }
 
     #[test]
@@ -161,7 +185,7 @@ mod tests {
         folders
             .add(FIRST_SPACE, "t1", Rule::Site("t1.example".into()))
             .unwrap();
-        assert!(stale(&m, &folders, NOW, 24).is_empty());
+        assert!(stale(&m, &folders, NOW, 24, |_| false).is_empty());
         let _ = ids;
     }
 

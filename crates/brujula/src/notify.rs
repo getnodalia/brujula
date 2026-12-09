@@ -157,6 +157,12 @@ impl Notifier {
         });
     }
 
+    /// Whether the site of `url` was allowed to notify. Its tab has to be kept alive, or the
+    /// page is not there to send anything.
+    pub fn allows(&self, url: &str) -> bool {
+        self.file.is_some() && self.decision_for(url) == Some(Decision::Allow)
+    }
+
     fn decision_for(&self, url: &str) -> Option<Decision> {
         self.store.borrow().notifications_for(url)
     }

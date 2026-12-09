@@ -1564,6 +1564,11 @@ impl Browser {
                 .update(id, |tab| tab.title = t.title.clone());
             if t.url == newtab::NEWTAB_URI || t.url.is_empty() {
                 self.create_view(id, &t.url, None);
+            } else if self.notifier.allows(&t.url) {
+                // A site that may notify loads at once, in the background: it can only tell
+                // that something came while its page is there.
+                let view = self.create_view(id, "", None);
+                view.load_uri(&t.url);
             } else {
                 self.create_view(id, "", None);
                 self.lazy.borrow_mut().insert(id, t.url.clone());
