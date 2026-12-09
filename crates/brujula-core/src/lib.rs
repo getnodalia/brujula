@@ -16,6 +16,7 @@ pub mod commands;
 pub mod csp;
 pub mod downloads;
 pub mod drm;
+pub mod drm_player;
 pub mod edge;
 pub mod essentials;
 pub mod ext;
