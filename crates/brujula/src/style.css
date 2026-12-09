@@ -80,8 +80,8 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 
 /* The navigation row is as narrow as the sidebar can get: compact buttons (min-width counts
    the content only, so 16px of icon plus the padding and the border is 26px). */
-.brujula-side .brujula-nav button, .brujula-side .brujula-nav menubutton > button { min-width: 16px; min-height: 20px; padding: 4px; }
-.brujula-side headerbar button, .brujula-side headerbar menubutton > button { min-width: 16px; min-height: 20px; padding: 4px; }
+.brujula-side .brujula-nav button, .brujula-side .brujula-nav menubutton > button { min-width: 16px; min-height: 20px; padding: 3px; }
+.brujula-side headerbar button, .brujula-side headerbar menubutton > button { min-width: 16px; min-height: 20px; padding: 3px; }
 
 /* The icon grid of the space editor */
 .brujula-icon-choice { min-width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }

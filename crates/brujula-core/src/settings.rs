@@ -79,7 +79,9 @@ pub const TEXTURE_AMOUNT_DEFAULT: u32 = 40;
 
 pub const ACCENT_DEFAULT: &str = "#0c9a58";
 pub const SIDEBAR_WIDTH_DEFAULT: u32 = 200;
-pub const SIDEBAR_WIDTH_MIN: u32 = 160;
+/// The narrowest sidebar that still shows the whole row of navigation buttons with an extension
+/// installed and a page action showing.
+pub const SIDEBAR_WIDTH_MIN: u32 = 176;
 pub const SIDEBAR_WIDTH_MAX: u32 = 420;
 /// The defaults of earlier versions, which were too wide. A file still holding one of them gets
 /// the new default instead.
@@ -516,8 +518,8 @@ mod tests {
             assert_eq!(s.appearance.sidebar_width, SIDEBAR_WIDTH_DEFAULT);
         }
         // Anything else the person chose stays, down to the narrowest.
-        let s = Settings::from_json(r#"{"appearance": {"sidebar_width": 165}}"#);
-        assert_eq!(s.appearance.sidebar_width, 165);
+        let s = Settings::from_json(r#"{"appearance": {"sidebar_width": 190}}"#);
+        assert_eq!(s.appearance.sidebar_width, 190);
         assert_eq!(SIDEBAR_WIDTH_DEFAULT, 200);
         let s = Settings::from_json(r#"{"appearance": {"sidebar_width": 300}}"#);
         assert_eq!(s.appearance.sidebar_width, 300);
