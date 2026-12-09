@@ -20,8 +20,8 @@ use brujula_core::prefs;
 use brujula_core::search;
 use brujula_core::session::Session;
 use brujula_core::settings::{
-    text_on, Layout, Settings, TabPosition, Theme, ACCENT_DEFAULT, SIDEBAR_WIDTH_DEFAULT,
-    SIDEBAR_WIDTH_MAX, SIDEBAR_WIDTH_MIN,
+    text_on, Layout, Settings, TabPosition, Theme, ACCENT_DEFAULT, SIDEBAR_WIDTH_MAX,
+    SIDEBAR_WIDTH_MIN,
 };
 use brujula_core::spaces::Spaces;
 use brujula_core::suggest::{self, Action, Kind};
@@ -330,8 +330,15 @@ fn build_chrome() -> Chrome {
     }
 }
 
-/// Width of the strip along the sidebar's edge that is dragged to resize it.
-const SIDEBAR_GRIP: i32 = 8;
+/// Width of the strip along the sidebar's edge that is dragged to resize it. It straddles the
+/// island's edge: `SIDEBAR_GRIP_INSIDE` px over the island and the rest over the gap beside it, so
+/// aiming at the visible edge, or just past it, both grab it.
+const SIDEBAR_GRIP: i32 = 16;
+const SIDEBAR_GRIP_INSIDE: i32 = 6;
+/// The gap NDL leaves around an island (`--ndl-component-window-gap`), on each side of the
+/// sidebar's pane. The pane's margins come out of the width the split view gives it, so both are
+/// added to the width asked for to leave the island itself that wide.
+const SIDEBAR_PANE_GAP: i32 = 16;
 
 const URL_PLACEHOLDER: &str = "Buscar o escribir una dirección";
 
@@ -616,7 +623,6 @@ impl Browser {
         let side = gtk::Box::new(gtk::Orientation::Vertical, 0);
         side.add_css_class("ndl-island");
         side.add_css_class("brujula-side");
-        side.set_size_request(i32::try_from(SIDEBAR_WIDTH_MIN).unwrap_or(180), -1);
         side.append(&side_header);
         side.append(&nav);
         side.append(&side_chrome.url_button);
@@ -778,19 +784,28 @@ impl Browser {
         toolbar.set_size_request(i32::try_from(SIDEBAR_WIDTH_MIN).unwrap_or(180) + 80, -1);
 
         let split = ndl::OverlaySplitView::new();
-        split.set_min_sidebar_width(f64::from(SIDEBAR_WIDTH_MIN));
-        split.set_max_sidebar_width(f64::from(SIDEBAR_WIDTH_DEFAULT));
+        let first =
+            i32::try_from(settings.appearance.sidebar_width).unwrap_or(200) + SIDEBAR_PANE_GAP;
+        split.set_min_sidebar_width(f64::from(first));
+        split.set_max_sidebar_width(f64::from(first));
         // The strip along the right edge that is dragged to resize the sidebar. It sits over the
         // island's edge, so it grows and shrinks with the sidebar.
         let side_grip = gtk::Box::new(gtk::Orientation::Vertical, 0);
         side_grip.set_size_request(SIDEBAR_GRIP, -1);
-        side_grip.set_halign(gtk::Align::End);
+        side_grip.set_halign(gtk::Align::Start);
         side_grip.set_valign(gtk::Align::Fill);
         side_grip.set_cursor_from_name(Some("col-resize"));
         side_grip.set_tooltip_text(Some("Arrastra para cambiar el ancho de la barra lateral"));
-        let side_frame = gtk::Overlay::new();
-        side_frame.set_child(Some(&side));
-        side_frame.add_overlay(&side_grip);
+        // What the sidebar holds (a row of buttons that grows with an extension, a long title)
+        // must never widen it: the width is the one chosen, set in Preferences or by dragging the
+        // edge. A scroller that does not scroll reports no minimum width of its own, so the split
+        // view lays the sidebar out at exactly that width and clips what does not fit.
+        let side_frame = gtk::ScrolledWindow::builder()
+            .child(&side)
+            .hscrollbar_policy(gtk::PolicyType::External)
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_width(false)
+            .build();
         split.set_sidebar(Some(&side_frame));
         split.set_content(Some(&toolbar));
         // Pinned: the sidebar sits beside the page. Not pinned: it floats over the page and only
@@ -830,7 +845,31 @@ impl Browser {
         overlay.add_overlay(&top_hot);
         overlay.add_overlay(&left_hot);
         overlay.add_overlay(&bar_revealer);
+        overlay.add_overlay(&side_grip);
         overlay.add_overlay(&spotlight.root);
+        {
+            // The grip follows the sidebar's right edge wherever the split view puts it.
+            let side = side.clone();
+            let grip = side_grip.clone();
+            overlay.connect_get_child_position(move |overlay, child| {
+                if child != grip.upcast_ref::<gtk::Widget>() {
+                    return None;
+                }
+                let away = gtk::gdk::Rectangle::new(-SIDEBAR_GRIP, 0, SIDEBAR_GRIP, 1);
+                if !side.is_mapped() {
+                    return Some(away);
+                }
+                let Some(b) = side.compute_bounds(overlay) else {
+                    return Some(away);
+                };
+                Some(gtk::gdk::Rectangle::new(
+                    (b.x() + b.width()) as i32 - SIDEBAR_GRIP_INSIDE,
+                    b.y() as i32,
+                    SIDEBAR_GRIP,
+                    b.height() as i32,
+                ))
+            });
+        }
         window.set_content(Some(&overlay));
 
         let this = Rc::new(Self {
@@ -2863,9 +2902,10 @@ impl Browser {
     /// Gives the sidebar `width` pixels. Setting it in Preferences and dragging the edge both come
     /// through here, so the two always agree.
     fn set_sidebar_width(&self, width: i32) {
-        self.side.set_size_request(width, -1);
-        self.split.set_min_sidebar_width(f64::from(width));
-        self.split.set_max_sidebar_width(f64::from(width));
+        self.split
+            .set_min_sidebar_width(f64::from(width + SIDEBAR_PANE_GAP));
+        self.split
+            .set_max_sidebar_width(f64::from(width + SIDEBAR_PANE_GAP));
         self.content.set_size_request(width + 80, -1);
     }
 
