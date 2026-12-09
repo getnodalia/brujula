@@ -24,11 +24,11 @@ fn download_player(root: &std::path::Path) -> Result<(), String> {
         // Seconds without any traffic before giving up, not the length of the whole download.
         session.set_timeout(60);
         let message = soup::Message::new("GET", drm_player::ZIP_URL).map_err(|e| e.to_string())?;
-        let mut stream = session
+        let stream = session
             .send(&message, gio::Cancellable::NONE)
             .map_err(|e| e.message().to_owned())?;
         if message.status() != soup::Status::Ok {
-            return Err(format!("el servidor respondió {}", u32::from(message.status())));
+            return Err(format!("el servidor respondió {:?}", message.status()));
         }
         let mut file = std::fs::File::create(&part).map_err(|e| e.to_string())?;
         let mut buf = vec![0u8; 256 * 1024];
@@ -260,7 +260,9 @@ impl Browser {
                 Ok(())
             }
             drm::Route::Browser(_) => self.drm_launch(url, &found).map(|_| ()),
-            drm::Route::Nowhere => Err("No hay ningún navegador con Widevine instalado.".to_owned()),
+            drm::Route::Nowhere => {
+                Err("No hay ningún navegador con Widevine instalado.".to_owned())
+            }
         };
         match result {
             Ok(()) => true,
