@@ -1,6 +1,9 @@
 # DRM dentro de Brújula con CEF (diseño y plan)
 
-Estado: **diseño, sin código ni prueba**. Daniel eligió esta vía el 2026-11-14 tras ver que
+Estado: **descartado el 2026-12-09 a favor del Electron de castLabs** (ver el final de
+[drm.md](drm.md)): la fase 0 mostró que CEF carga Widevine pero sin H.264/AAC. Texto original:
+
+**Diseño, sin código ni prueba**. Daniel eligió esta vía el 2026-11-14 tras ver que
 WebKitGTK no puede (ver [drm.md](drm.md)). Lo escrito aquí viene de documentación y de leer el
 código de CEF; nada se ha ejecutado, porque la nube donde se escribió no alcanza las descargas de
 CEF ni de Chrome.

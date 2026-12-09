@@ -1,5 +1,9 @@
 # Vídeo y música con DRM (Netflix, Disney+, Prime Video, Spotify…)
 
+> **Desde 0.11.0 hay un Reproductor de Brújula** (ver [«Reproductor de Brújula»](#reproductor-de-brújula-0110)
+> al final): una ventana aparte con Widevine. El resto de esta página explica por qué las
+> pestañas no pueden y qué hace el aviso.
+
 **Resumen:** el motor de Brújula, WebKitGTK, no puede reproducir contenido con DRM. Brújula
 lo dice en cuanto abres un sitio así y te ofrece abrir esa página en un navegador de tu
 equipo que sí lo reproduce (Chrome, Edge, Firefox, Vivaldi, Brave u Opera).
@@ -87,3 +91,31 @@ Ninguna es barata. Lo comprobado hasta ahora:
 | **WebKitGTK propio de Nodalix** (`ENABLE_ENCRYPTED_MEDIA` + `ENABLE_THUNDER`, Thunder/OpenCDM y un plugin Widevine) | Compilar WebKit entero (horas, mucha RAM). El plugin de Widevine que usa Thunder en RDK/WPE (`widevine-rdk`) carga la biblioteca de **Widevine CE** (`widevine_ce_cdm_shared`), que Google entrega **con contrato** y con identidad de dispositivo (keybox, aprovisionamiento). No es el `libwidevinecdm.so` de Chrome. ([Documentación de RDK](https://developer.rdkcentral.com/documentation/documentation/rdk_video_documentation/components/widevine-rdk/)) | **Bloqueada sin un acuerdo con Google**: sin esa biblioteca no hay qué cargar, por mucho WebKit propio que se compile. Sin verificar contra Netflix o Disney+ |
 | **Motor Chromium (CEF) solo para pestañas con DRM** | Integrar CEF en la app GTK (ventana aparte o incrustada), unos 300 MB más. CEF no trae Widevine: se usa el `libwidevinecdm.so` del Chrome o Firefox del usuario (`--widevine-cdm-path`), como hacen Electron y otros | Técnicamente posible; hay que revisar los términos de Widevine de uso con un CDM copiado |
 | **El camino actual** (abrir en otro navegador) | Nada | Funciona hoy |
+
+## Reproductor de Brújula (0.11.0)
+
+Una ventana de [Electron de castLabs](https://github.com/castlabs/electron-releases) (la
+versión con Widevine) que Brújula descarga la primera vez, desde la página de publicaciones de
+castLabs, comprueba con una huella SHA-256 escrita en el código (`brujula-core/src/drm_player.rs`)
+y guarda en `~/.local/share/brujula/drm-player/`. La ventana es `drm_player/main.js`: solo
+abre direcciones `http(s)`, sin menús ni barra, con la partición persistente `persist:drm` y solo
+concede los permisos de pantalla completa, de clave de contenido y de copiar al portapapeles.
+Widevine lo baja y actualiza el propio reproductor (`components.whenReady()` de castLabs).
+
+Comprobado el 2026-12-09 en un PC real con una página de sondeo EME
+(`requestMediaKeySystemAccess('com.widevine.alpha')`): H.264, AAC, VP9, AV1, Opus, Vorbis y FLAC
+**aceptados**; E-AC3, H.265 y MP3 **no**. Spotify web suena. Netflix, Disney+ y el resto
+**sin comprobar** (hace falta una cuenta).
+
+Por qué esta vía y no otras:
+
+| Vía | Resultado |
+| --- | --- |
+| CEF con el módulo de Chrome o Zen | Widevine **carga**, pero la CEF pública no trae H.264 ni AAC (Netflix, Disney+ y Spotify los usan). Compilarla con códecs es compilar Chromium entero |
+| Electron oficial | Tiene los códecs pero **no** el cargador de Widevine (`widevine-cdm-path` no existe) |
+| Electron de castLabs | Widevine + códecs. Es la que se usa |
+
+Límites: nivel L3, sin 4K ni HDR; solo Linux x86-64; el sandbox de Chromium necesita
+*user namespaces* sin privilegios (lo normal en las distribuciones actuales). La licencia de
+Widevine la acepta quien lo descarga; Brújula no incluye ni redistribuye ningún módulo ni el
+Electron. Ver [widevine-licencia.md](widevine-licencia.md).

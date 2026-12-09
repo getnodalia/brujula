@@ -398,6 +398,8 @@ pub struct Browser {
     zooms: RefCell<brujula_core::zoom::Zooms>,
     /// The protected sites already told about in this session.
     drm_told: RefCell<std::collections::HashSet<String>>,
+    /// The DRM player is being downloaded.
+    drm_installing: Cell<bool>,
     /// The card that shows a link in a preview, and the page in it.
     peek: peek::PeekCard,
     peek_view: RefCell<Option<WebView>>,
@@ -915,6 +917,7 @@ impl Browser {
                     .unwrap_or_default(),
             ),
             drm_told: RefCell::new(std::collections::HashSet::new()),
+            drm_installing: Cell::new(false),
             peek,
             peek_view: RefCell::new(None),
             mini: RefCell::new(None),

@@ -131,6 +131,13 @@ pub const CANDIDATES: &[Candidate] = &[
         widevine: Widevine::OnFirstUse,
     },
     Candidate {
+        id: "zen",
+        name: "Zen",
+        programs: &["zen-browser", "zen", "app.zen_browser.zen"],
+        family: Family::Firefox,
+        widevine: Widevine::OnFirstUse,
+    },
+    Candidate {
         id: "vivaldi",
         name: "Vivaldi",
         programs: &["vivaldi-stable", "vivaldi", "com.vivaldi.Vivaldi"],
@@ -199,9 +206,70 @@ pub fn choose<'a>(found: &'a [Found], preferred: &str) -> Option<&'a Found> {
         .or_else(|| found.first())
 }
 
-/// Whether `id` names a browser in the table (what `drm_browser` may hold).
+/// The id `drm_browser` holds when the person picked Brújula's own player.
+pub const PLAYER_ID: &str = "brujula";
+pub const PLAYER_NAME: &str = "Reproductor de Brújula";
+
+/// Whether the player (see [`crate::drm_player`]) exists for this computer: the build that
+/// carries Widevine is only made for Linux on x86-64.
+pub fn player_supported() -> bool {
+    cfg!(all(target_os = "linux", target_arch = "x86_64"))
+}
+
+/// Whether `id` names a browser in the table, or the player (what `drm_browser` may hold).
 pub fn known_browser(id: &str) -> bool {
-    CANDIDATES.iter().any(|c| c.id == id)
+    id == PLAYER_ID || CANDIDATES.iter().any(|c| c.id == id)
+}
+
+/// Where a protected page goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Route<'a> {
+    /// Brújula's own player; it is downloaded first if it is not there yet.
+    Player,
+    /// Another browser on this computer.
+    Browser(&'a Found),
+    /// Nothing can play it.
+    Nowhere,
+}
+
+/// The person's pick when it can be used, else the player where there is one (it keeps the film
+/// inside Brújula's own windows and needs nothing installed), else the best browser found.
+pub fn route<'a>(found: &'a [Found], preferred: &str, player_supported: bool) -> Route<'a> {
+    if preferred == PLAYER_ID && player_supported {
+        return Route::Player;
+    }
+    if let Some(f) = found
+        .iter()
+        .find(|f| !preferred.is_empty() && f.id == preferred)
+    {
+        return Route::Browser(f);
+    }
+    if player_supported {
+        return Route::Player;
+    }
+    choose(found, preferred).map_or(Route::Nowhere, Route::Browser)
+}
+
+/// The sentence of the notice when the player takes the page.
+pub fn player_notice(host: &str, ready: bool) -> String {
+    if ready {
+        format!(
+            "{host} usa contenido con protección (DRM). Brújula lo reproduce en su reproductor, en una ventana aparte."
+        )
+    } else {
+        format!(
+            "{host} usa contenido con protección (DRM). Brújula lo reproduce en su reproductor, en una ventana aparte; se descarga una vez (unos 125 MB)."
+        )
+    }
+}
+
+/// A note for the preferences page when the player is what will be used.
+pub fn player_summary(ready: bool) -> String {
+    if ready {
+        "Se abriría en el Reproductor de Brújula, que ya está instalado.".to_owned()
+    } else {
+        "Se abriría en el Reproductor de Brújula; se descarga la primera vez (unos 125 MB) y Widevine lo baja él mismo.".to_owned()
+    }
 }
 
 /// What to run to open `url` in `found`: the program and its arguments, never a shell line.
@@ -348,6 +416,14 @@ mod tests {
     }
 
     #[test]
+    fn zen_is_offered_and_opens_like_firefox() {
+        let found = installed(here(&["zen-browser"]));
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].id, found[0].family), ("zen", Family::Firefox));
+        assert!(known_browser("zen"));
+    }
+
+    #[test]
     fn flatpak_launchers_are_found_too() {
         let found = installed(here(&["org.mozilla.firefox"]));
         assert_eq!(found.len(), 1);
@@ -420,5 +496,29 @@ mod tests {
         assert_eq!(list.len(), MAX_EXTRA_SITES);
         assert!(!remember(&mut list, "mas.example"));
         assert!(known_browser("firefox") && !known_browser("netscape"));
+        assert!(known_browser(PLAYER_ID));
+    }
+
+    #[test]
+    fn the_route_prefers_the_pick_then_the_player_then_a_browser() {
+        let found = installed(here(&["firefox", "google-chrome"]));
+        assert_eq!(route(&found, "", true), Route::Player);
+        assert_eq!(route(&found, PLAYER_ID, true), Route::Player);
+        assert!(matches!(route(&found, "firefox", true), Route::Browser(f) if f.id == "firefox"));
+        // Not installed any more: back to the default.
+        assert_eq!(route(&found, "vivaldi", true), Route::Player);
+        // Where the player does not exist, the browsers do the work.
+        assert!(matches!(route(&found, PLAYER_ID, false), Route::Browser(f) if f.id == "chrome"));
+        assert!(matches!(route(&found, "", false), Route::Browser(f) if f.id == "chrome"));
+        assert_eq!(route(&[], "", false), Route::Nowhere);
+        assert_eq!(route(&[], "", true), Route::Player);
+    }
+
+    #[test]
+    fn the_player_notice_says_when_it_has_to_be_downloaded() {
+        assert!(player_notice("netflix.com", false).contains("125 MB"));
+        assert!(!player_notice("netflix.com", true).contains("125 MB"));
+        assert!(player_summary(false).contains("125 MB"));
+        assert!(player_summary(true).contains("instalado"));
     }
 }
