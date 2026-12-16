@@ -557,41 +557,31 @@ impl Browser {
         side_header.set_show_end_title_buttons(false);
         side_header.set_show_start_title_buttons(false);
         side_header.pack_end(&side_chrome.toggle);
-        side_header.pack_end(&side_chrome.page_action);
         let notes_button = gtk::Button::builder()
             .icon_name("ndl-file-text-symbolic")
             .css_classes(["flat", "brujula-newfolder"])
             .tooltip_text("Notas de este espacio")
             .build();
-        // The menu is the first button of the top row and the notes sit next to it, which leaves
-        // the row under it for the buttons of the page.
+        // The top row is the browser's own: the menu and moving through pages. What the page in
+        // front allows (bookmark, blocker, extensions, install) sits under the address, and what
+        // belongs to the window (notes, library, assistant) at the bottom.
         side_header.pack_start(&side_chrome.menu);
-        side_header.pack_start(&notes_button);
-        if private {
-            let badge = gtk::Label::new(Some("Privado"));
-            badge.add_css_class("brujula-privatebadge");
-            badge.set_tooltip_text(Some(
-                "Ventana privada: no guarda historial, cookies ni pestañas",
-            ));
-            side_header.pack_start(&badge);
-        }
+        side_header.pack_start(&side_chrome.back);
+        side_header.pack_start(&side_chrome.forward);
+        side_header.pack_start(&side_chrome.reload);
         // The window's title says nothing the tab does not, and takes room the sidebar needs.
         side_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
 
+        // The tools of the page in front, under its address.
         let nav = gtk::Box::new(gtk::Orientation::Horizontal, 2);
         nav.add_css_class("brujula-nav");
         nav.set_margin_start(8);
         nav.set_margin_end(8);
         nav.set_margin_bottom(6);
-        nav.append(&side_chrome.back);
-        nav.append(&side_chrome.forward);
-        nav.append(&side_chrome.reload);
-        let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        spacer.set_hexpand(true);
-        nav.append(&spacer);
         nav.append(&side_chrome.star);
-        nav.append(&side_chrome.ext);
         nav.append(&side_chrome.shield);
+        nav.append(&side_chrome.ext);
+        nav.append(&side_chrome.page_action);
 
         side_chrome.url_button.set_margin_start(8);
         side_chrome.url_button.set_margin_end(8);
@@ -627,17 +617,14 @@ impl Browser {
         side.add_css_class("ndl-island");
         side.add_css_class("brujula-side");
         side.append(&side_header);
-        side.append(&nav);
         side.append(&side_chrome.url_button);
+        side.append(&nav);
         let ess = essentials::EssentialsUi::new();
         side.append(&ess.grid);
         let new_tab_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         side.append(&new_tab_row);
         let hist = history_panel::HistoryUi::new(&scroller);
         side.append(&hist.stack);
-        // Next to the notes, in the top row.
-        side_header.pack_start(&hist.side_button);
-        side_header.pack_start(&ai.ui.side_button);
         let folder_button = gtk::Button::builder()
             .icon_name("ndl-folder-plus-symbolic")
             .css_classes(["flat", "brujula-newfolder"])
@@ -651,17 +638,34 @@ impl Browser {
         new_tab_row.append(&new_tab);
         new_tab_row.append(&folder_button);
         // The downloads button stays at the bottom, on its own.
-        let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        // The bottom row: the spaces, and the downloads at its end. One row, not two.
+        let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        bottom.add_css_class("brujula-bottom");
         bottom.set_margin_start(8);
-        bottom.append(&dl.slot_side);
         bottom.set_margin_end(8);
-        side.append(&bottom);
         let space_bar = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         space_bar.add_css_class("brujula-spaces");
-        space_bar.set_halign(gtk::Align::Center);
-        space_bar.set_margin_top(4);
-        space_bar.set_margin_bottom(2);
-        side.append(&space_bar);
+        space_bar.set_halign(gtk::Align::Start);
+        let space_scroll = gtk::ScrolledWindow::builder()
+            .child(&space_bar)
+            .hexpand(true)
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .hscrollbar_policy(gtk::PolicyType::External)
+            .build();
+        if private {
+            let badge = gtk::Label::new(Some("Privado"));
+            badge.add_css_class("brujula-privatebadge");
+            badge.set_tooltip_text(Some(
+                "Ventana privada: no guarda historial, cookies ni pestañas",
+            ));
+            bottom.append(&badge);
+        }
+        bottom.append(&space_scroll);
+        bottom.append(&notes_button);
+        bottom.append(&hist.side_button);
+        bottom.append(&ai.ui.side_button);
+        bottom.append(&dl.slot_side);
+        side.append(&bottom);
 
         // Window controls live in a bar that slides down from the top edge of the page when
         // the pointer gets there, top right like on every desktop. Nothing else sits over the

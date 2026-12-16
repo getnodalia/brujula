@@ -39,7 +39,7 @@
 .brujula-splitview > separator { min-width: 2px; background: rgba(127, 127, 127, 0.3); }
 .brujula-peek { background: rgba(0, 0, 0, 0.4); }
 .brujula-peek-card { background: var(--ndl-color-surface-panel); border-radius: 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); }
-.brujula-library-tab { font-size: var(--ndl-font-size-small); padding: 2px 6px; min-width: 16px; }
+.brujula-library-tab { padding: 6px; min-width: 16px; min-height: 24px; }
 .brujula-library-thumb { border-radius: 6px; }
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
 .brujula-newtab { min-height: 36px; margin: 0 var(--ndl-space-xs); }
@@ -362,3 +362,12 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-swatch-d4a017 { background: #d4a017; }
 .brujula-swatch-12a5a5 { background: #12a5a5; }
 .brujula-swatch-current { box-shadow: 0 0 0 2px var(--ndl-color-surface-panel), 0 0 0 4px var(--ndl-color-accent-default); }
+
+/* The tab that is shown: a tint of the accent, with its name in a heavier weight, instead of a
+   solid block that outweighs the page. */
+.brujula-tabs row.brujula-row:selected, .brujula-tabs row.brujula-row:selected:hover {
+  background: var(--ndl-color-accent-subtle);
+  color: var(--ndl-color-text-primary);
+}
+.brujula-tabs row.brujula-row:selected .brujula-tab-title { font-weight: 600; }
+.brujula-bottom { padding-top: var(--ndl-space-xs); border-top: 1px solid alpha(currentColor, 0.1); margin-top: var(--ndl-space-xs); }
