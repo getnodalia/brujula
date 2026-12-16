@@ -64,13 +64,15 @@ impl Browser {
                 let now = now_ms();
                 let mut h = self.history.borrow_mut();
                 match value {
-                    "hour" => h.clear_since(now.saturating_sub(3_600_000)),
-                    "day" => h.clear_since(now.saturating_sub(86_400_000)),
-                    "all" => h.clear(),
+                    // What is forgotten is remembered for a while, so the other devices
+                    // forget it too when the history is synchronised.
+                    "hour" => h.forget_since(now.saturating_sub(3_600_000), now),
+                    "day" => h.forget_since(now.saturating_sub(86_400_000), now),
+                    "all" => h.forget_all(now),
                     _ => return,
                 }
             }
-            "remove" => self.history.borrow_mut().remove(value),
+            "remove" => self.history.borrow_mut().forget(value, now_ms()),
             _ => return,
         }
         self.history_changed();

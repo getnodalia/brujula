@@ -217,7 +217,9 @@ impl Appearance {
     }
 }
 
-/// Synchronisation through one of the cloud accounts of the desktop (see `cloud`).
+/// Synchronisation through one of the cloud accounts of the desktop (see `cloud`), or a folder.
+/// What goes to the cloud is sealed under the user's sync phrase (see `synckey`); the key is in
+/// the system keyring, never here.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Sync {
@@ -230,9 +232,14 @@ pub struct Sync {
     pub bookmarks: bool,
     pub spaces: bool,
     pub tabs: bool,
-    /// Names this device's file in the cloud. Made on first use and never shown.
+    /// The pages visited in the last ninety days, and what was forgotten.
+    pub history: bool,
+    /// Names this device's files in the cloud. Made on first use and never shown.
     pub device_id: String,
     pub device_name: String,
+    /// Whether the plain files of the versions before sealing were already read one last time.
+    /// From then on they are deleted unread.
+    pub plain_done: bool,
 }
 
 impl Default for Sync {
@@ -244,8 +251,10 @@ impl Default for Sync {
             bookmarks: true,
             spaces: true,
             tabs: true,
+            history: true,
             device_id: String::new(),
             device_name: String::new(),
+            plain_done: false,
         }
     }
 }
@@ -256,6 +265,7 @@ impl Sync {
             bookmarks: self.bookmarks,
             spaces: self.spaces,
             tabs: self.tabs,
+            history: self.history,
         }
     }
 
@@ -264,7 +274,7 @@ impl Sync {
         self.enabled
             && !(self.account.is_empty() && self.folder.is_empty())
             && crate::sync::valid_device_id(&self.device_id)
-            && (self.bookmarks || self.spaces || self.tabs)
+            && (self.bookmarks || self.spaces || self.tabs || self.history)
     }
 }
 
@@ -588,6 +598,8 @@ mod tests {
         s.sync.bookmarks = false;
         s.sync.spaces = false;
         s.sync.tabs = false;
+        assert!(s.sync.active(), "the history is still shared");
+        s.sync.history = false;
         assert!(!s.sync.active(), "nothing to share");
     }
 

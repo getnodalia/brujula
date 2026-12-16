@@ -304,6 +304,10 @@ impl Settings {
                 self.sync.tabs = flag(value)?;
                 effect.sync = true;
             }
+            "sync_history" => {
+                self.sync.history = flag(value)?;
+                effect.sync = true;
+            }
             "sync_now" => {
                 effect.sync_now = true;
             }
@@ -544,6 +548,8 @@ pub struct Extras {
     pub folders: Vec<String>,
     /// How the last round went, in words.
     pub status: String,
+    /// This window holds the key that seals the cloud files.
+    pub sync_key: bool,
     /// Archived tabs: address and title.
     pub archived: Vec<(String, String)>,
     /// Link rules: site and the id of the space where its links open.
@@ -642,7 +648,7 @@ boosts|Boosts|Boosts|Cambia el aspecto de un sitio: modo oscuro y tu propio CSS.
 ai|IA|Inteligencia artificial|Un asistente opcional que responde y puede ayudarte con tus pestañas, con tu propia clave. Está apagado hasta que lo actives.|sparkle
 extensions|Extensiones|Extensiones|Extensiones de Chromium: instálalas desde una carpeta, un archivo .crx o la Chrome Web Store. Funcionan con scripts de página, ventanas emergentes, segundo plano y reglas de bloqueo; no todas funcionarán.|blocks
 archive|Archivo|Archivo|Las pestañas que llevan tiempo sin usarse se cierran solas y quedan guardadas aquí.|clock
-sync|Sincronización|Sincronización|Lleva marcadores, espacios y pestañas a tus otros dispositivos con tu nube.|cloud
+sync|Sincronización|Sincronización|Lleva marcadores, historial, espacios y pestañas a tus otros dispositivos con tu nube, cifrados.|cloud
 privacy|Privacidad|Privacidad|Bloqueador de anuncios y rastreadores.|shield-check
 sites|Sitios|Sitios sin bloqueador|Páginas donde el bloqueador está apagado.|globe
 security|Seguridad|Seguridad|Lo que Brújula hace por ti sin preguntar.|lock
@@ -1545,12 +1551,26 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
         format!(r#"<div class="engines" role="group">{buttons}</div>"#)
     };
     let folders = folder_picker(c, view);
+    let phrase = if view.sync_key {
+        row(
+            "Frase de sincronización",
+            "Este equipo la tiene en el llavero del sistema: lo que sube a tu nube va cifrado. «Olvidar» la quita de aquí, no de la nube.",
+            r#"<button type="button" class="seg plain" data-k="sync.change" data-v="1">Cambiar…</button><button type="button" class="seg plain" data-k="sync.forget" data-v="1" data-redraw="1">Olvidar en este equipo</button><button type="button" class="seg plain danger" data-k="sync.rotate" data-v="1">Empezar de nuevo…</button>"#,
+        )
+    } else {
+        row(
+            "Frase de sincronización",
+            "Sin ella no se sube ni se lee nada. Cifra todo con una clave que solo tus dispositivos tienen: la nube no puede leerlo. Créala aquí o escribe la que ya hiciste en otro equipo.",
+            r#"<button type="button" class="seg plain" data-k="sync.phrase" data-v="1">Crear o escribir…</button>"#,
+        )
+    };
     let body = [
         row(
             "Sincronizar",
-            "Cada dispositivo guarda su estado en un archivo de tu nube y lee el de los demás. No hay servidor de Brújula.",
+            "Cada dispositivo guarda su estado, cifrado, en tu nube y lee el de los demás. No hay servidor de Brújula.",
             &switch("sync", c.enabled),
         ),
+        phrase,
         stacked(
             "Cuenta",
             "Las cuentas son las de Nodalix: Brújula no pide contraseñas ni inicia sesión en ningún servicio.",
@@ -1577,6 +1597,11 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
             &switch("sync_tabs", c.tabs),
         ),
         row(
+            "Historial",
+            "Los últimos 90 días. Lo que borras aquí se borra en los demás dispositivos; en la nube solo queda una huella de cada página borrada, nunca su dirección.",
+            &switch("sync_history", c.history),
+        ),
+        row(
             "Estado",
             "",
             &format!(
@@ -1584,7 +1609,7 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
                 escape(&view.status)
             ),
         ),
-        r#"<p class="note">Los datos van a tu nube sin cifrar, en la carpeta Brújula: quien tenga acceso a tu cuenta podrá leerlos. Solo se guardan direcciones web http y https, nunca contraseñas ni cookies.</p>"#
+        r#"<p class="note">Todo va cifrado de extremo a extremo con tu frase: la nube solo ve nombres de archivo, tamaños y fechas. Si la olvidas en todos tus dispositivos no se puede recuperar. Las contraseñas no se sincronizan, ni las cookies.</p>"#
             .to_owned(),
     ]
     .concat();
@@ -1980,7 +2005,7 @@ Boosts|boost estilo css modo oscuro sitio aspecto personalizar zap ocultar eleme
 Inteligencia artificial|ia ai inteligencia artificial asistente chatgpt openai claude anthropic gemini ollama gpt llm modelo clave api chat|ai
 Extensiones|extensiones chrome chromium complementos plugins addons instalar crx|extensions
 Archivo de pestañas|archivar archivo pestañas antiguas cerradas recuperar|archive
-Sincronización|sincronizar nube icloud onedrive google drive dropbox dispositivos|sync
+Sincronización|sincronizar nube icloud onedrive google drive dropbox dispositivos cifrado frase historial|sync
 Bloqueador de anuncios|adblock anuncios rastreadores listas|privacy
 Sitios sin bloqueador|excepciones permitidos|sites
 Seguridad|descargas permisos certificados|security

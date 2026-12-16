@@ -44,6 +44,7 @@ pub mod sleep;
 pub mod spaces;
 pub mod suggest;
 pub mod sync;
+pub mod synckey;
 pub mod tabs;
 pub mod totp;
 pub mod useragent;
