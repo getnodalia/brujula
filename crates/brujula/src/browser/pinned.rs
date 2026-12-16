@@ -30,6 +30,7 @@ impl Browser {
         };
         let view = self.views.borrow().get(&id).cloned();
         if let Some(view) = view {
+            crate::browser::say_who_to(&view, &home, true);
             view.load_uri(&home);
         }
     }

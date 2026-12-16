@@ -23,6 +23,7 @@ use brujula_core::settings::{
     text_on, Layout, Settings, TabPosition, Theme, ACCENT_DEFAULT, SIDEBAR_WIDTH_MAX,
     SIDEBAR_WIDTH_MIN,
 };
+use brujula_core::sitepermissions;
 use brujula_core::spaces::Spaces;
 use brujula_core::suggest::{self, Action, Kind};
 use brujula_core::tabs::{Change, TabId, TabModel};
@@ -35,7 +36,7 @@ use nodalia_gtk as ndl;
 use webkit6::prelude::*;
 use webkit6::{
     LoadEvent, NavigationPolicyDecision, NavigationType, NetworkSession, PolicyDecisionType,
-    UserContentManager, WebView,
+    UserContentManager, UserMediaPermissionRequest, WebView,
 };
 
 use crate::dialogs;
@@ -1610,6 +1611,7 @@ impl Browser {
                 // A site that may notify loads at once, in the background: it can only tell
                 // that something came while its page is there.
                 let view = self.create_view(id, "", None);
+                say_who_to(&view, &t.url, true);
                 view.load_uri(&t.url);
             } else {
                 self.create_view(id, "", None);
@@ -1668,6 +1670,7 @@ impl Browser {
         };
         let url = self.lazy.borrow_mut().remove(&id);
         if let (Some(url), Some(v)) = (url, self.views.borrow().get(&id)) {
+            say_who_to(v, &url, true);
             v.load_uri(&url);
         }
     }
@@ -1772,6 +1775,14 @@ impl Browser {
                 b.window.present();
             }),
         );
+        // The page that is shown decides the user agent of the tab.
+        view.connect_load_changed(|v, _| {
+            if let Some(uri) = v.uri() {
+                say_who_to(v, &uri, true);
+            }
+        });
+        // The microphone and the camera are asked about each time; `harden` refuses the rest.
+        ask_about_media(&view, &self.window);
         harden(&view);
 
         let this = Rc::downgrade(self);
@@ -1975,6 +1986,16 @@ impl Browser {
                 .and_then(|r| r.uri())
                 .map(|u| u.to_string())
                 .unwrap_or_default();
+            // The few sites that refuse a WebKit on Linux hear the user agent they accept.
+            // A frame's navigation comes through here too and cannot be told apart from the
+            // page's: a click, a form, Back or a redirect is taken for the page leaving, and
+            // anything else only ever switches to one of those sites, never back.
+            let leaving = nav.navigation_action().is_some_and(|a| {
+                a.is_user_gesture()
+                    || a.is_redirect()
+                    || a.navigation_type() != NavigationType::Other
+            });
+            say_who_to(v, &uri, leaving);
             // Shift+click on a link: have a look at it in a card over this page.
             if let Some(action) = nav.navigation_action() {
                 let shift = action.modifiers() & gdk::ModifierType::SHIFT_MASK.bits() != 0;
@@ -2106,6 +2127,7 @@ impl Browser {
         } else if url == NEWS_URI {
             self.render_news(&view);
         } else if !url.is_empty() && url != "about:blank" {
+            say_who_to(&view, url, true);
             view.load_uri(url);
         }
         view
@@ -3263,7 +3285,10 @@ impl Browser {
 
     fn navigate(self: &Rc<Self>, url: &str) {
         match self.current_view() {
-            Some(v) => v.load_uri(url),
+            Some(v) => {
+                say_who_to(&v, url, true);
+                v.load_uri(url)
+            }
             None => {
                 self.open_tab(url, None, true);
             }
@@ -3485,6 +3510,70 @@ fn harden(view: &WebView) {
     });
 }
 
+/// Sets the user agent `url` is to be loaded with, when it is not the one the view has. With
+/// `back` unset, a site that wants the usual one leaves the view as it is. Only pages of the web
+/// count: an internal page or a frame's `about:blank` changes nothing.
+pub(crate) fn say_who_to(view: &WebView, url: &str, back: bool) {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return;
+    }
+    let wanted = brujula_core::useragent::for_url(url);
+    if !back && wanted == brujula_core::useragent::USER_AGENT {
+        return;
+    }
+    let Some(s) = WebViewExt::settings(view) else {
+        return;
+    };
+    if s.user_agent().as_deref() != Some(wanted) {
+        s.set_user_agent(Some(wanted));
+    }
+}
+
+/// A page that asks for the microphone or the camera (a voice note, a call) gets what the person
+/// answers, this once: nothing is remembered, so the next time it asks again. Connect it before
+/// `harden`; every other permission is left to the handlers that follow.
+pub(crate) fn ask_about_media(view: &WebView, parent: &impl IsA<gtk::Widget>) {
+    let parent = parent.upcast_ref::<gtk::Widget>().downgrade();
+    view.connect_permission_request(move |v, request| {
+        let Some(media) = request.downcast_ref::<UserMediaPermissionRequest>() else {
+            return false;
+        };
+        let url = v.uri().map(|u| u.to_string()).unwrap_or_default();
+        // Only a secure site may ask, and only while its window is there to show the question.
+        let (Some(origin), Some(parent)) = (sitepermissions::origin_of(&url), parent.upgrade())
+        else {
+            request.deny();
+            return true;
+        };
+        let site = sitepermissions::label_of(&origin);
+        let what = match (media.is_for_audio_device(), media.is_for_video_device()) {
+            (true, true) => "la cámara y el micrófono",
+            (false, true) => "la cámara",
+            _ => "el micrófono",
+        };
+        let request = request.clone();
+        dialogs::ask(
+            &parent,
+            &format!("¿Permitir a {site} usar {what}?"),
+            "Solo esta vez: Brújula volverá a preguntar cuando el sitio lo pida de nuevo.",
+            &[
+                dialogs::Choice::plain("deny", "No permitir"),
+                dialogs::Choice::suggested("allow", "Permitir"),
+            ],
+            "deny",
+            "deny",
+            move |choice| {
+                if choice == "allow" {
+                    request.allow();
+                } else {
+                    request.deny();
+                }
+            },
+        );
+        true
+    });
+}
+
 /// The settings every view gets; a view that asks the user about permissions (a web app) adds
 /// its own handler instead of the one that refuses all.
 pub(crate) fn harden_settings(view: &WebView) {
@@ -3502,6 +3591,8 @@ pub(crate) fn harden_settings(view: &WebView) {
         // Smooth wheel and touchpad scrolling, and pages kept for Back and Forward.
         s.set_enable_smooth_scrolling(true);
         s.set_enable_page_cache(true);
+        // Voice notes and calls: the page may ask, and the person answers (`ask_about_media`).
+        s.set_enable_media_stream(true);
         // Linux, always: WebKitGTK would say Macintosh to some sites.
         s.set_user_agent(Some(brujula_core::useragent::USER_AGENT));
     }

@@ -159,6 +159,13 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
         .vexpand(true)
         .build();
     crate::browser::harden_settings(&view);
+    // WhatsApp, Outlook and a few more refuse a WebKit on Linux: they hear what they accept.
+    crate::browser::say_who_to(&view, &app.url, true);
+    view.connect_load_changed(|v, _| {
+        if let Some(uri) = v.uri() {
+            crate::browser::say_who_to(v, &uri, true);
+        }
+    });
 
     // The look the user chose for the browser: theme and accent.
     apply_look(&settings);
@@ -270,6 +277,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
                 .and_then(|r| r.uri())
                 .map(|u| u.to_string())
                 .unwrap_or_default();
+            crate::browser::say_who_to(v, &uri, action.is_user_gesture() || action.is_redirect());
             let web = uri.starts_with("https://") || uri.starts_with("http://");
             let mail = uri.starts_with("mailto:") || uri.starts_with("tel:");
             let new_window = kind == PolicyDecisionType::NewWindowAction;
