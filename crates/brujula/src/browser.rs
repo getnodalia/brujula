@@ -651,17 +651,23 @@ impl Browser {
         new_tab_row.append(&new_tab);
         new_tab_row.append(&folder_button);
         // The downloads button stays at the bottom, on its own.
-        let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        // The bottom row: the spaces, and the downloads at its end. One row, not two.
+        let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        bottom.add_css_class("brujula-bottom");
         bottom.set_margin_start(8);
-        bottom.append(&dl.slot_side);
         bottom.set_margin_end(8);
-        side.append(&bottom);
         let space_bar = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         space_bar.add_css_class("brujula-spaces");
-        space_bar.set_halign(gtk::Align::Center);
-        space_bar.set_margin_top(4);
-        space_bar.set_margin_bottom(2);
-        side.append(&space_bar);
+        space_bar.set_halign(gtk::Align::Start);
+        let space_scroll = gtk::ScrolledWindow::builder()
+            .child(&space_bar)
+            .hexpand(true)
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .hscrollbar_policy(gtk::PolicyType::External)
+            .build();
+        bottom.append(&space_scroll);
+        bottom.append(&dl.slot_side);
+        side.append(&bottom);
 
         // Window controls live in a bar that slides down from the top edge of the page when
         // the pointer gets there, top right like on every desktop. Nothing else sits over the

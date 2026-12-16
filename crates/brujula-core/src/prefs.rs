@@ -648,6 +648,62 @@ sites|Sitios|Sitios sin bloqueador|Páginas donde el bloqueador está apagado.|g
 security|Seguridad|Seguridad|Lo que Brújula hace por ti sin preguntar.|lock
 about|Acerca de|Acerca de||info"#;
 
+/// The list of sections, in the groups it is shown in: `(heading, section ids)`. Every section
+/// of `PAGES_TABLE` is in exactly one group.
+const NAV_GROUPS: &[(&str, &[&str])] = &[
+    ("General", &["general", "appearance", "layout"]),
+    (
+        "Pestañas y espacios",
+        &[
+            "spaces",
+            "profiles",
+            "essentials",
+            "bookmarks",
+            "history",
+            "archive",
+            "routes",
+        ],
+    ),
+    (
+        "Privacidad y seguridad",
+        &["privacy", "sites", "security", "passwords"],
+    ),
+    ("Funciones", &["ai", "extensions", "boosts", "webapps"]),
+    ("Brújula", &["import", "sync", "about"]),
+];
+
+/// The list of sections: a heading per group and a link per section. Each link carries the
+/// words its section is found by (`data-keys`), for the search box above the list.
+fn nav_html() -> String {
+    let mut out = String::new();
+    for (heading, ids) in NAV_GROUPS {
+        out.push_str(&format!(
+            r#"<div class="grp" role="group" aria-label="{0}"><h2>{0}</h2>"#,
+            escape(heading)
+        ));
+        for id in *ids {
+            let Some((_, label, title, _, icon)) = PAGES.iter().find(|p| p.0 == *id) else {
+                continue;
+            };
+            let mut keys = format!("{label} {title}");
+            for (name, words, _) in SECTIONS.iter().filter(|s| s.2 == *id) {
+                keys.push(' ');
+                keys.push_str(name);
+                keys.push(' ');
+                keys.push_str(words);
+            }
+            out.push_str(&format!(
+                r##"<a href="#{id}" data-nav="{id}" data-keys="{}">{}<span>{}</span></a>"##,
+                escape(&keys.to_lowercase()),
+                icons::web_svg(icon, 18),
+                escape(label)
+            ));
+        }
+        out.push_str("</div>");
+    }
+    out
+}
+
 /// A section of the page: id, name in the list, title, hint and icon.
 type Page = (
     &'static str,
@@ -1883,7 +1939,7 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
 <li>Cada descarga se guarda con un nombre oculto, se analiza al llegar (sin frenar la descarga) y solo entonces recibe su nombre. Si dice ser un documento, una imagen o un vídeo y por dentro es un programa, o si ClamAV está instalado y la reconoce como malware, te pregunta si la borras.</li>
 <li><code>javascript:</code>, <code>data:</code> y <code>blob:</code> no se abren desde la barra de direcciones.</li>
 <li>Los errores de certificado nunca se saltan.</li>
-<li>Cámara, micrófono y ubicación se deniegan. Las notificaciones solo se muestran si las permites, sitio por sitio.</li>
+<li>El micrófono y la cámara se preguntan cada vez que un sitio los pide, y no se recuerda la respuesta. La ubicación se deniega. Las notificaciones solo se muestran si las permites, sitio por sitio.</li>
 <li>Sin ventanas emergentes automáticas; una web no puede abrir archivos locales.</li>
 <li>Prevención de rastreo inteligente (ITP) y aislamiento por procesos de WebKit.</li>
 </ul>"#
@@ -1923,16 +1979,7 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
         .concat(),
     );
 
-    let nav: String = PAGES
-        .iter()
-        .map(|(id, label, _, _, icon)| {
-            format!(
-                r##"<a href="#{id}" data-nav="{id}">{}<span>{}</span></a>"##,
-                icons::web_svg(icon, 18),
-                escape(label)
-            )
-        })
-        .collect();
+    let nav = nav_html();
 
     format!(
         r##"<!doctype html>
@@ -1942,7 +1989,7 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
 <style>{faces}{css}</style></head>
 <body style="--accent:{accent};--on-accent:{on_accent}">
 <div class="shell">
-<nav class="nav" aria-label="Secciones"><h1>Preferencias</h1>{nav}</nav>
+<nav class="nav" aria-label="Secciones"><h1>Preferencias</h1><input id="navq" class="navq" type="search" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste" autocomplete="off">{nav}<p class="navnone" hidden>Ningún ajuste se llama así.</p></nav>
 <main>{general}{appearance}{layout_section}{spaces_section}{profiles_section}{essentials_section}{bookmarks_section}{history_section}{passwords_section}{import_section}{webapps_section}{routes_section}{boosts_section}{ai_section}{extensions_section}{archive_section}{sync_section}{privacy}{sites}{security}{about}</main>
 </div>
 <script>{js}</script>
@@ -1983,7 +2030,7 @@ Archivo de pestañas|archivar archivo pestañas antiguas cerradas recuperar|arch
 Sincronización|sincronizar nube icloud onedrive google drive dropbox dispositivos|sync
 Bloqueador de anuncios|adblock anuncios rastreadores listas|privacy
 Sitios sin bloqueador|excepciones permitidos|sites
-Seguridad|descargas permisos certificados|security
+Seguridad|descargas permisos certificados micrófono cámara ubicación notificaciones avisos|security
 Actualizaciones|actualizar actualización versión nueva novedades update|about"#;
 
 /// Page used by the Spotlight to offer settings: `(title, keywords, section id)`.
@@ -2015,8 +2062,15 @@ const CSS: &str = r#"
 body{margin:0;font-family:Inter,"Adwaita Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.45;-webkit-font-smoothing:antialiased}
 .shell{display:grid;grid-template-columns:14.5rem minmax(0,44rem);justify-content:center;gap:3.5rem;padding:3.25rem 2rem 8rem}
 .nav{position:sticky;top:3rem;align-self:start;display:flex;flex-direction:column;gap:.15rem}
-.nav h1{font-size:1.65rem;font-weight:700;letter-spacing:-.03em;margin:0 0 1.1rem .8rem}
-.nav a{display:flex;align-items:center;gap:.75rem;color:var(--muted);text-decoration:none;padding:.55rem .8rem;border-radius:.75rem;font-size:.95rem;transition:background .15s,color .15s}
+.nav h1{font-size:1.65rem;font-weight:700;letter-spacing:-.03em;margin:0 0 .8rem .8rem}
+.nav{max-height:calc(100vh - 4.5rem);overflow-y:auto;scrollbar-width:thin;padding:0 .35rem .5rem 0}
+.navq{font:inherit;color:var(--fg);background:var(--chip);border:1px solid transparent;border-radius:.75rem;padding:.6rem .8rem;margin:0 0 .4rem;width:100%;outline:none}
+.navq:focus{border-color:var(--accent);background:var(--card)}
+.grp{display:flex;flex-direction:column;gap:.1rem}
+.grp[hidden],.nav a[hidden]{display:none}
+.grp h2{font-size:.75rem;font-weight:650;color:var(--muted);margin:.85rem 0 .3rem .8rem}
+.navnone{color:var(--muted);font-size:.9rem;margin:.6rem .8rem}
+.nav a{display:flex;align-items:center;gap:.75rem;color:var(--muted);text-decoration:none;padding:.45rem .8rem;border-radius:.75rem;font-size:.95rem;transition:background .15s,color .15s}
 .nav a:hover{background:var(--chip);color:var(--fg)}
 .nav a.on{background:var(--card);color:var(--fg);box-shadow:var(--shadow);font-weight:560}
 .nav a.on .ico{color:var(--accent)}
@@ -2116,7 +2170,7 @@ input.field:focus{border-color:var(--accent);outline:none}
 code{background:var(--chip);padding:.05rem .35rem;border-radius:.3rem;font-size:.85em}
 .empty{margin:0;padding:1.1rem 1.25rem;color:var(--muted)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:820px){.shell{grid-template-columns:1fr;gap:1.5rem}.nav{position:static;flex-direction:row;flex-wrap:wrap}.nav h1{width:100%}.nav a span{display:none}}
+@media (max-width:820px){.shell{grid-template-columns:1fr;gap:1.5rem}.nav{position:static;max-height:none}.grp{flex-direction:row;flex-wrap:wrap}.grp h2{width:100%}.nav a span{display:none}}
 "#;
 
 const JS: &str = r##"
@@ -2175,6 +2229,20 @@ const show=(id)=>{
 };
 window.showSection=show;
 show('general');
+const navq=document.getElementById('navq'),grps=[...document.querySelectorAll('.grp')],none=document.querySelector('.navnone');
+const plain=(t)=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+if(navq){
+  navq.addEventListener('input',()=>{
+    const words=plain(navq.value).split(/\s+/).filter(Boolean);let any=false;
+    links.forEach(a=>{const k=plain(a.dataset.keys||'');a.hidden=!words.every(w=>k.includes(w));any=any||!a.hidden});
+    grps.forEach(g=>{g.hidden=!g.querySelector('a:not([hidden])')});
+    if(none)none.hidden=any;
+  });
+  navq.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;
+    const first=links.find(a=>!a.hidden);if(first)show(first.dataset.nav);
+  });
+}
 "##;
 
 #[cfg(test)]
@@ -2599,6 +2667,24 @@ mod tests {
         assert!(html.contains(r#"class="ibtn on" data-k="space.icon."#));
         assert!(html.contains(r#"data-v="user""#));
         assert!(!html.contains("<img"));
+    }
+
+    #[test]
+    fn every_section_is_in_one_group_of_the_list() {
+        let grouped: Vec<&str> = NAV_GROUPS
+            .iter()
+            .flat_map(|g| g.1.iter().copied())
+            .collect();
+        for (id, ..) in PAGES.iter() {
+            assert_eq!(grouped.iter().filter(|g| *g == id).count(), 1, "{id}");
+        }
+        assert_eq!(grouped.len(), PAGES.len());
+        let nav = nav_html();
+        assert_eq!(nav.matches("data-nav=").count(), PAGES.len());
+        assert!(
+            nav.contains("duckduckgo"),
+            "a section is found by its keywords"
+        );
     }
 
     #[test]

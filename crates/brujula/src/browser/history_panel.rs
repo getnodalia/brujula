@@ -30,11 +30,13 @@ enum Section {
     Archive,
 }
 
-const SECTIONS: [(Section, &str); 4] = [
-    (Section::History, "Historial"),
-    (Section::Downloads, "Descargas"),
-    (Section::Captures, "Capturas"),
-    (Section::Archive, "Archivo"),
+/// The sections, each with its name and the icon that stands for it in the chooser: four names
+/// side by side never fit the sidebar, and were cut to three letters.
+const SECTIONS: [(Section, &str, &str); 4] = [
+    (Section::History, "Historial", "ndl-history-symbolic"),
+    (Section::Downloads, "Descargas", "ndl-import-symbolic"),
+    (Section::Captures, "Capturas", "ndl-camera-symbolic"),
+    (Section::Archive, "Archivo", "ndl-archive-symbolic"),
 ];
 
 /// The widgets of the history list.
@@ -123,18 +125,15 @@ impl HistoryUi {
         chooser_row.set_margin_end(8);
         chooser_row.set_margin_bottom(6);
         let mut choosers: Vec<(Section, gtk::ToggleButton)> = Vec::new();
-        for (section, label) in SECTIONS {
-            // The label gives way: four of them at their full width would make the sidebar as
-            // wide as this page asks for, whatever width the user set for it.
-            let name = gtk::Label::new(Some(label));
-            name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        for (section, label, icon) in SECTIONS {
             let button = gtk::ToggleButton::builder()
-                .child(&name)
+                .icon_name(icon)
                 .tooltip_text(label)
                 .hexpand(true)
                 .active(section == Section::History)
                 .css_classes(["flat", "brujula-library-tab"])
                 .build();
+            button.update_property(&[gtk::accessible::Property::Label(label)]);
             if let Some((_, first)) = choosers.first() {
                 button.set_group(Some(first));
             }
