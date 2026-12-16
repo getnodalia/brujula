@@ -415,8 +415,8 @@ pub struct Browser {
     sync_status: RefCell<String>,
     /// True while a round is reading and writing the cloud folder.
     sync_busy: Cell<bool>,
-    /// What this device last wrote to the cloud, so an unchanged state is not uploaded again.
-    sync_sent: RefCell<String>,
+    /// The key that seals the cloud files, and what was read and written with it.
+    sync_keys: cloudsync::SyncKeys,
     /// The other devices' files as of the last round.
     sync_others: RefCell<Vec<brujula_core::sync::Snapshot>>,
     /// The tab each space had in front when it was left.
@@ -931,7 +931,7 @@ impl Browser {
             ),
             sync_status: RefCell::new(String::new()),
             sync_busy: Cell::new(false),
-            sync_sent: RefCell::new(String::new()),
+            sync_keys: cloudsync::SyncKeys::default(),
             sync_others: RefCell::new(Vec::new()),
             last_in_space: RefCell::new(HashMap::new()),
             content: toolbar,
@@ -2845,6 +2845,10 @@ impl Browser {
         }
         if let Some(what) = key.strip_prefix("pw.") {
             self.change_passwords(what, value);
+            return;
+        }
+        if let Some(what) = key.strip_prefix("sync.") {
+            self.change_sync(what);
             return;
         }
         let result = self.settings.borrow_mut().apply(key, value);

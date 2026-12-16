@@ -35,6 +35,18 @@ fn vault_attributes() -> Vec<String> {
     ]
 }
 
+/// What the key that seals the cloud files is filed under: this profile's.
+fn sync_attributes() -> Vec<String> {
+    vec![
+        "service".to_owned(),
+        "brujula".to_owned(),
+        "kind".to_owned(),
+        "sync-key".to_owned(),
+        "profile".to_owned(),
+        crate::paths::profile().to_owned(),
+    ]
+}
+
 /// A key as the user pasted it: one word, printable.
 pub fn clean_key(text: &str) -> Option<Zeroizing<String>> {
     let key = text.trim();
@@ -127,6 +139,26 @@ pub async fn clear_vault_key() -> Result<(), String> {
     clear_with(vault_attributes()).await
 }
 
+/// Keeps the key that seals the cloud files of this profile, replacing the one there was.
+pub async fn store_sync_key(key: &str) -> Result<(), String> {
+    store_with(
+        sync_attributes(),
+        "Brújula: clave de la sincronización",
+        key,
+    )
+    .await
+}
+
+/// The key that seals the cloud files of this profile, if the keyring has one.
+pub async fn lookup_sync_key() -> Option<Zeroizing<String>> {
+    lookup_with(sync_attributes()).await
+}
+
+/// Forgets the key that seals the cloud files of this profile.
+pub async fn clear_sync_key() -> Result<(), String> {
+    clear_with(sync_attributes()).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -151,6 +183,16 @@ mod tests {
         // What the vault gives as its key is one printable word, as the keyring needs.
         let k = brujula_core::vault::Vault::create("correct horse").unwrap();
         assert!(clean_key(&k.export_key()).is_some());
+    }
+
+    #[test]
+    fn the_sync_key_is_filed_apart_from_the_vault_key() {
+        let a = sync_attributes();
+        assert_eq!(a.len() % 2, 0);
+        assert!(a.contains(&"sync-key".to_owned()) && a.contains(&"profile".to_owned()));
+        assert!(!a.contains(&"vault-key".to_owned()) && !a.contains(&"ai-key".to_owned()));
+        let k = brujula_core::synckey::DataKey::generate().unwrap();
+        assert!(clean_key(&k.export()).is_some());
     }
 
     #[test]

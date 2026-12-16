@@ -1,12 +1,26 @@
-//! History: the web pages visited, newest first, kept on this computer only. Only web addresses
-//! are kept, so a saved file cannot make the browser open anything else, and a page seen in a
+//! History: the web pages visited, newest first. It stays on this computer unless the user
+//! turns on its synchronisation, which sends it sealed (see `sync`). Only web addresses are
+//! kept, so a saved file cannot make the browser open anything else, and a page seen in a
 //! private window never gets here.
+//!
+//! When the history is synchronised, what the user forgets is remembered for a while, so that
+//! it is forgotten on the other devices too and a device that still lists it does not bring it
+//! back. A forgotten page is kept as a hash of its address, never the address itself; a cleared
+//! stretch of time is just its two ends.
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
-const MAX_ENTRIES: usize = 5000;
+pub const MAX_ENTRIES: usize = 5000;
 const MAX_TITLE: usize = 200;
 const MAX_URL: usize = 2048;
+const MAX_FORGOTTEN: usize = 2000;
+const MAX_CLEARED: usize = 100;
+/// How long what was forgotten is remembered: a device that stays off longer than this may
+/// bring a page back.
+const FORGET_LIFETIME_MS: u64 = 90 * 24 * 3600 * 1000;
+/// Length of [`Forgotten::page`]: half a SHA-256, in hexadecimal.
+const PAGE_HASH_LEN: usize = 32;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Visit {
@@ -20,10 +34,47 @@ pub struct Visit {
     pub last: u64,
 }
 
+/// A page the user took out of the history.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Forgotten {
+    /// Hash of the address ([`page_hash`]), so the list of what was forgotten cannot be read.
+    pub page: String,
+    /// When it was forgotten: a visit after this is a new one and stays.
+    pub at: u64,
+}
+
+/// A stretch of time the user cleared: every visit in it is gone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cleared {
+    pub from: u64,
+    pub until: u64,
+}
+
+/// What [`History::merge_synced`] did.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Merged {
+    /// Pages that were not here.
+    pub added: usize,
+    /// Pages that were here and got a later visit or a title.
+    pub updated: usize,
+    /// Pages forgotten on another device.
+    pub removed: usize,
+}
+
+impl Merged {
+    pub fn changed(&self) -> bool {
+        *self != Self::default()
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct History {
     items: Vec<Visit>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    forgotten: Vec<Forgotten>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    cleared: Vec<Cleared>,
 }
 
 fn is_web(url: &str) -> bool {
@@ -33,6 +84,25 @@ fn is_web(url: &str) -> bool {
 /// The same page spelled two ways (a trailing slash, an anchor) is one entry.
 fn key(url: &str) -> &str {
     url.split('#').next().unwrap_or(url).trim_end_matches('/')
+}
+
+/// What a forgotten page is remembered as: the same for the same page on every device, and
+/// not the address.
+pub fn page_hash(url: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"brujula-history\0");
+    hasher.update(key(url).as_bytes());
+    hasher.finalize()[..PAGE_HASH_LEN / 2]
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn is_page_hash(text: &str) -> bool {
+    text.len() == PAGE_HASH_LEN
+        && text
+            .chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
 }
 
 fn clean_title(title: &str) -> String {
@@ -58,6 +128,10 @@ impl History {
         }
         h.items.sort_by_key(|i| std::cmp::Reverse(i.last));
         h.items.truncate(MAX_ENTRIES);
+        h.forgotten.retain(|f| is_page_hash(&f.page));
+        h.forgotten.truncate(MAX_FORGOTTEN);
+        h.cleared.retain(|c| c.from <= c.until);
+        h.cleared.truncate(MAX_CLEARED);
         Some(h)
     }
 
@@ -172,6 +246,187 @@ impl History {
     /// Forgets what was visited at or after `since`.
     pub fn clear_since(&mut self, since: u64) {
         self.items.retain(|i| i.last < since);
+    }
+
+    /// Whether a visit to `url` at `last` is one the user forgot.
+    fn is_forgotten(&self, url: &str, last: u64) -> bool {
+        if self
+            .cleared
+            .iter()
+            .any(|c| c.from <= last && last <= c.until)
+        {
+            return true;
+        }
+        if self.forgotten.is_empty() {
+            return false;
+        }
+        let page = page_hash(url);
+        self.forgotten
+            .iter()
+            .any(|f| f.at >= last && f.page == page)
+    }
+
+    /// Drops what was forgotten too long ago to matter (or too much of it).
+    fn prune_forgotten(&mut self, now: u64) {
+        self.forgotten
+            .retain(|f| now.saturating_sub(f.at) < FORGET_LIFETIME_MS);
+        self.forgotten.sort_by_key(|f| std::cmp::Reverse(f.at));
+        self.forgotten.truncate(MAX_FORGOTTEN);
+        self.cleared
+            .retain(|c| now.saturating_sub(c.until) < FORGET_LIFETIME_MS);
+        self.cleared.sort_by_key(|c| std::cmp::Reverse(c.until));
+        self.cleared.truncate(MAX_CLEARED);
+    }
+
+    fn note_forgotten(&mut self, page: String, at: u64) -> bool {
+        match self.forgotten.iter_mut().find(|f| f.page == page) {
+            Some(f) if f.at >= at => false,
+            Some(f) => {
+                f.at = at;
+                true
+            }
+            None => {
+                self.forgotten.push(Forgotten { page, at });
+                true
+            }
+        }
+    }
+
+    fn note_cleared(&mut self, new: Cleared) -> bool {
+        if new.from > new.until
+            || self
+                .cleared
+                .iter()
+                .any(|c| c.from <= new.from && new.until <= c.until)
+        {
+            return false;
+        }
+        // The stretches the new one covers say nothing more.
+        self.cleared
+            .retain(|c| !(new.from <= c.from && c.until <= new.until));
+        self.cleared.push(new);
+        true
+    }
+
+    /// [`History::remove`], remembered so the other devices forget the page too.
+    pub fn forget(&mut self, url: &str, now: u64) {
+        self.remove(url);
+        if is_web(url) {
+            self.note_forgotten(page_hash(url), now);
+            self.prune_forgotten(now);
+        }
+    }
+
+    /// [`History::clear_since`], remembered so the other devices clear that stretch too.
+    pub fn forget_since(&mut self, since: u64, now: u64) {
+        self.clear_since(since);
+        self.note_cleared(Cleared {
+            from: since,
+            until: now,
+        });
+        self.prune_forgotten(now);
+    }
+
+    /// [`History::clear`], remembered so the other devices clear theirs too.
+    pub fn forget_all(&mut self, now: u64) {
+        self.clear();
+        // Everything up to now is gone, which covers whatever was forgotten before.
+        self.forgotten.clear();
+        self.cleared = vec![Cleared {
+            from: 0,
+            until: now,
+        }];
+    }
+
+    /// The pages forgotten that are still remembered.
+    pub fn forgotten(&self) -> &[Forgotten] {
+        &self.forgotten
+    }
+
+    /// The stretches cleared that are still remembered.
+    pub fn cleared(&self) -> &[Cleared] {
+        &self.cleared
+    }
+
+    /// Brings in what another device says: what it forgot is forgotten here, and the pages it
+    /// visited are added unless they were forgotten (here or there) after that visit. A page
+    /// that is on both keeps the later visit and the higher count, so merging the same thing
+    /// twice changes nothing. Times from the future are brought back to `now`: a device with a
+    /// wrong clock cannot make a page unforgettable.
+    pub fn merge_synced(
+        &mut self,
+        visits: &[Visit],
+        forgotten: &[Forgotten],
+        cleared: &[Cleared],
+        now: u64,
+    ) -> Merged {
+        let mut merged = Merged::default();
+        for f in forgotten.iter().take(MAX_FORGOTTEN) {
+            if is_page_hash(&f.page) && now.saturating_sub(f.at) < FORGET_LIFETIME_MS {
+                self.note_forgotten(f.page.clone(), f.at.min(now));
+            }
+        }
+        for c in cleared.iter().take(MAX_CLEARED) {
+            let until = c.until.min(now);
+            if now.saturating_sub(until) < FORGET_LIFETIME_MS {
+                self.note_cleared(Cleared {
+                    from: c.from,
+                    until,
+                });
+            }
+        }
+        let before = self.items.len();
+        let items = std::mem::take(&mut self.items);
+        self.items = items
+            .into_iter()
+            .filter(|v| !self.is_forgotten(&v.url, v.last))
+            .collect();
+        merged.removed = before - self.items.len();
+
+        let mut at: std::collections::HashMap<String, usize> = self
+            .items
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (key(&v.url).to_owned(), i))
+            .collect();
+        for v in visits.iter().take(MAX_ENTRIES) {
+            let last = v.last.min(now);
+            if !is_web(&v.url) || v.url.len() > MAX_URL || self.is_forgotten(&v.url, last) {
+                continue;
+            }
+            let title = clean_title(&v.title);
+            match at.get(key(&v.url)) {
+                Some(&i) => {
+                    let mine = &mut self.items[i];
+                    let newer = last > mine.last;
+                    let better_title = !title.is_empty()
+                        && title != mine.title
+                        && (newer || mine.title.is_empty());
+                    if newer || better_title || v.visits > mine.visits {
+                        merged.updated += 1;
+                    }
+                    if better_title {
+                        mine.title = title;
+                    }
+                    mine.last = mine.last.max(last);
+                    mine.visits = mine.visits.max(v.visits);
+                }
+                None => {
+                    at.insert(key(&v.url).to_owned(), self.items.len());
+                    self.items.push(Visit {
+                        url: v.url.clone(),
+                        title,
+                        visits: v.visits.max(1),
+                        last,
+                    });
+                    merged.added += 1;
+                }
+            }
+        }
+        self.items.sort_by_key(|i| std::cmp::Reverse(i.last));
+        self.items.truncate(MAX_ENTRIES);
+        self.prune_forgotten(now);
+        merged
     }
 
     /// Entries whose title or address contains every word of `query`, the most visited and
@@ -332,6 +587,219 @@ mod tests {
         assert_eq!(h.len(), MAX_ENTRIES);
         // The newest are the ones kept.
         assert_eq!(h.items()[0].last, MAX_ENTRIES as u64 + 99);
+    }
+
+    const DAY: u64 = 24 * 3600 * 1000;
+    const NOW: u64 = 400 * DAY;
+
+    fn visit(url: &str, title: &str, visits: u32, last: u64) -> Visit {
+        Visit {
+            url: url.into(),
+            title: title.into(),
+            visits,
+            last,
+        }
+    }
+
+    #[test]
+    fn a_forgotten_page_is_remembered_without_its_address() {
+        let mut h = History::default();
+        h.record("https://secreto.example/pagina", "Secreto", NOW - DAY);
+        h.record("https://otra.example/", "Otra", NOW - DAY);
+        h.forget("https://secreto.example/pagina/#arriba", NOW);
+        assert_eq!(h.len(), 1);
+        assert_eq!(h.forgotten().len(), 1);
+        assert_eq!(h.forgotten()[0].at, NOW);
+        let saved = h.to_json();
+        assert!(!saved.contains("secreto"), "{saved}");
+        assert_eq!(History::parse(&saved), Some(h.clone()));
+        // The same page spelled another way is the same hash; another page is another.
+        assert_eq!(
+            page_hash("https://secreto.example/pagina"),
+            page_hash("https://secreto.example/pagina/#x")
+        );
+        assert_ne!(
+            page_hash("https://secreto.example/pagina"),
+            page_hash("https://secreto.example/")
+        );
+        assert!(is_page_hash(&page_hash("https://a.example/")));
+        // Forgetting it again later only moves the time.
+        h.forget("https://secreto.example/pagina", NOW + 5);
+        assert_eq!(h.forgotten().len(), 1);
+        assert_eq!(h.forgotten()[0].at, NOW + 5);
+        // What is not a web page leaves no trace.
+        h.forget("javascript:alert(1)", NOW);
+        assert_eq!(h.forgotten().len(), 1);
+    }
+
+    #[test]
+    fn a_history_that_never_forgot_is_saved_as_before() {
+        let mut h = History::default();
+        h.record("https://a.example/", "A", 1);
+        h.remove("https://a.example/");
+        h.clear_since(0);
+        h.clear();
+        assert_eq!(h.to_json(), r#"{"items":[]}"#);
+    }
+
+    #[test]
+    fn clearing_a_stretch_or_everything_is_remembered_as_its_two_ends() {
+        let mut h = History::default();
+        h.record("https://a.example/", "A", NOW - 3 * DAY);
+        h.record("https://b.example/", "B", NOW - DAY / 2);
+        h.forget_since(NOW - DAY, NOW);
+        assert_eq!(h.len(), 1);
+        assert_eq!(
+            h.cleared(),
+            [Cleared {
+                from: NOW - DAY,
+                until: NOW
+            }]
+        );
+        // A shorter stretch inside it says nothing new; a longer one takes its place.
+        h.forget_since(NOW - DAY / 2, NOW);
+        assert_eq!(h.cleared().len(), 1);
+        h.forget_since(NOW - 2 * DAY, NOW + 1);
+        assert_eq!(h.cleared().len(), 1);
+        assert_eq!(h.cleared()[0].from, NOW - 2 * DAY);
+        h.forget("https://a.example/", NOW);
+        h.forget_all(NOW + 2);
+        assert!(h.is_empty() && h.forgotten().is_empty());
+        assert_eq!(
+            h.cleared(),
+            [Cleared {
+                from: 0,
+                until: NOW + 2
+            }]
+        );
+    }
+
+    #[test]
+    fn merging_what_another_device_visited_and_forgot() {
+        let mut h = History::default();
+        h.record("https://mine.example/", "Mine", NOW - 5 * DAY);
+        h.record("https://both.example/", "", NOW - 5 * DAY);
+        h.record("https://gone.example/", "Gone", NOW - 5 * DAY);
+        h.record("https://again.example/", "Again", NOW - DAY);
+        let forgotten = [
+            Forgotten {
+                page: page_hash("https://gone.example"),
+                at: NOW - 4 * DAY,
+            },
+            // Forgotten there before it was visited again here: it stays.
+            Forgotten {
+                page: page_hash("https://again.example/"),
+                at: NOW - 2 * DAY,
+            },
+        ];
+        let visits = [
+            visit("https://theirs.example/", "Theirs\u{7}", 0, NOW - 2 * DAY),
+            visit("https://both.example", "Both", 7, NOW - 6 * DAY),
+            visit("https://gone.example/", "Gone", 1, NOW - 5 * DAY),
+            visit("javascript:alert(1)", "x", 1, NOW),
+        ];
+        let merged = h.merge_synced(&visits, &forgotten, &[], NOW);
+        assert_eq!(
+            merged,
+            Merged {
+                added: 1,
+                updated: 1,
+                removed: 1
+            }
+        );
+        let urls: Vec<&str> = h.items().iter().map(|v| v.url.as_str()).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://again.example/",
+                "https://theirs.example/",
+                "https://both.example/",
+                "https://mine.example/"
+            ]
+        );
+        let both = h.items().iter().find(|v| v.url.contains("both")).unwrap();
+        // It got the title it lacked and the higher count, and kept its later visit.
+        assert_eq!((both.title.as_str(), both.visits), ("Both", 7));
+        assert_eq!(both.last, NOW - 5 * DAY);
+        let theirs = h.items().iter().find(|v| v.url.contains("theirs")).unwrap();
+        assert_eq!((theirs.title.as_str(), theirs.visits), ("Theirs", 1));
+        // What they forgot is now remembered here too, so a third device cannot bring it back.
+        assert_eq!(h.forgotten().len(), 2);
+        assert!(!h.merge_synced(&visits, &forgotten, &[], NOW).changed());
+    }
+
+    #[test]
+    fn a_stretch_cleared_on_another_device_is_cleared_here() {
+        let mut h = History::default();
+        h.record("https://before.example/", "", NOW - 10 * DAY);
+        h.record("https://inside.example/", "", NOW - 5 * DAY);
+        h.record("https://after.example/", "", NOW - DAY);
+        let cleared = [Cleared {
+            from: NOW - 6 * DAY,
+            until: NOW - 4 * DAY,
+        }];
+        let visits = [visit("https://also-inside.example/", "", 1, NOW - 5 * DAY)];
+        let merged = h.merge_synced(&visits, &[], &cleared, NOW);
+        assert_eq!((merged.added, merged.removed), (0, 1));
+        assert_eq!(h.len(), 2);
+        assert_eq!(h.cleared(), cleared);
+    }
+
+    #[test]
+    fn a_device_with_a_wrong_clock_cannot_plant_the_future() {
+        let mut h = History::default();
+        let far = NOW + 1000 * DAY;
+        let visits = [visit("https://a.example/", "A", 1, far)];
+        let forgotten = [Forgotten {
+            page: page_hash("https://b.example/"),
+            at: far,
+        }];
+        let cleared = [Cleared {
+            from: 0,
+            until: far,
+        }];
+        // The stretch it cleared "until the year after next" ends now, and so does its visit:
+        // the visit falls inside and is not taken.
+        assert!(!h.merge_synced(&visits, &forgotten, &cleared, NOW).changed());
+        assert_eq!(h.cleared()[0].until, NOW);
+        assert_eq!(h.forgotten()[0].at, NOW);
+        // A page seen after that is kept, and can be forgotten.
+        h.record("https://b.example/", "B", NOW + 1);
+        assert_eq!(h.len(), 1);
+        h.forget("https://b.example/", NOW + 2);
+        assert!(h.is_empty());
+    }
+
+    #[test]
+    fn what_was_forgotten_long_ago_is_dropped_and_a_bad_list_is_cleaned() {
+        let mut h = History::default();
+        h.forget("https://a.example/", NOW - FORGET_LIFETIME_MS - 1);
+        h.forget_since(0, NOW - FORGET_LIFETIME_MS - 1);
+        h.forget("https://b.example/", NOW);
+        assert_eq!((h.forgotten().len(), h.cleared().len()), (1, 0));
+        // Old ones from another device are not taken either.
+        let old = [Forgotten {
+            page: page_hash("https://c.example/"),
+            at: NOW - FORGET_LIFETIME_MS,
+        }];
+        let bad = [
+            Forgotten {
+                page: "https://plain.example/".into(),
+                at: NOW,
+            },
+            Forgotten {
+                page: "XYZ".repeat(11),
+                at: NOW,
+            },
+        ];
+        h.merge_synced(&[], &old, &[], NOW);
+        h.merge_synced(&[], &bad, &[Cleared { from: 9, until: 3 }], NOW);
+        assert_eq!((h.forgotten().len(), h.cleared().len()), (1, 0));
+        let loaded = History::parse(
+            r#"{"items":[],"forgotten":[{"page":"../../etc","at":1},{"page":"00112233445566778899aabbccddeeff","at":2}],"cleared":[{"from":5,"until":1},{"from":1,"until":5}]}"#,
+        )
+        .unwrap();
+        assert_eq!((loaded.forgotten().len(), loaded.cleared().len()), (1, 1));
     }
 
     #[test]

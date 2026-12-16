@@ -1,12 +1,33 @@
-//! Synchronisation through the cloud accounts of the desktop: which account, when to run, and
-//! putting what other devices say into the window. The files and the merge are in
-//! `brujula_core::sync`; nothing here talks to a cloud service, it only reads and writes a folder
-//! the system has mounted.
+//! Synchronisation through the cloud accounts of the desktop: which account, when to run, the
+//! phrase that seals everything, and putting what other devices say into the window. The files,
+//! the key and the merge are in `brujula_core::sync` and `brujula_core::synckey`; nothing here
+//! talks to a cloud service, it only reads and writes a folder the system has mounted.
+//!
+//! The key that seals the files lives in the system keyring (the phrase is typed once per
+//! device and never stored). Until a device has it, nothing is uploaded or read.
 
 use super::*;
 
 use brujula_core::cloud::{self, Account};
-use brujula_core::sync::{self, Snapshot};
+use brujula_core::sync::{
+    self, Category, ExchangeError, Local, Own, Peers, Plain, Snapshot, Stores, Write,
+};
+use brujula_core::synckey::{DataKey, KeyFile, MIN_PHRASE};
+
+/// What the sync of this window knows about its key.
+#[derive(Default)]
+pub(super) struct SyncKeys {
+    /// The key that seals the files, once this device has it.
+    key: RefCell<Option<DataKey>>,
+    /// The key file as the cloud folder holds it (empty until this device has seen it).
+    text: RefCell<String>,
+    /// The keyring was asked already: its answer does not change by asking again.
+    keyring_asked: Cell<bool>,
+    /// The other devices' files as of the last round.
+    peers: RefCell<Peers>,
+    /// What this device last wrote of each category, so an unchanged state is not uploaded again.
+    sent: RefCell<HashMap<Category, [u8; 32]>>,
+}
 
 /// How often a round runs on its own.
 const ROUND_SECONDS: u32 = 45;
@@ -144,6 +165,7 @@ impl Browser {
                 .map(|a| (a.id.clone(), a.label(), mounted(&a.mount_dir(&home))))
                 .collect(),
             status: self.sync_status.borrow().clone(),
+            sync_key: self.sync_keys.key.borrow().is_some(),
             extensions: self.ext_view_list(),
             routes: self.route_rules(),
             boosts: self
@@ -243,7 +265,34 @@ impl Browser {
         }
     }
 
-    /// One round: write this device's file if it changed, read the others and merge them.
+    /// The folder the data is exchanged in, or what to tell the user when there is none.
+    fn sync_dir(&self, cfg: &brujula_core::settings::Sync) -> Result<std::path::PathBuf, String> {
+        if cfg.account.is_empty() && cfg.folder.is_empty() {
+            return Err("Elige una cuenta de la nube o una carpeta.".to_owned());
+        }
+        if cfg.folder.is_empty() {
+            let Some(account) = accounts().into_iter().find(|a| a.id == cfg.account) else {
+                return Err("Esa cuenta ya no está en Ajustes.".to_owned());
+            };
+            let dir = account.mount_dir(&home());
+            if !mounted(&dir) {
+                return Err(format!(
+                    "«{}» no está conectada. Conéctala en Ajustes.",
+                    account.label()
+                ));
+            }
+            return Ok(dir);
+        }
+        // A folder the user picked: the client that keeps it in sync is theirs, so there is no
+        // mount to check, only that the folder is still there.
+        let dir = std::path::PathBuf::from(&cfg.folder);
+        if !cloud::valid_folder(&cfg.folder) || !dir.is_dir() {
+            return Err("La carpeta elegida ya no existe.".to_owned());
+        }
+        Ok(dir)
+    }
+
+    /// One round: write this device's files that changed, read the others and merge them.
     pub(super) fn sync_round(self: &Rc<Self>) {
         if self.sync_busy.get() || self.restoring.get() {
             return;
@@ -260,89 +309,191 @@ impl Browser {
             self.save_settings();
         }
         let cfg = self.settings.borrow().sync.clone();
-        if cfg.account.is_empty() && cfg.folder.is_empty() {
-            self.set_sync_status("Elige una cuenta de la nube o una carpeta.");
-            return;
-        }
-        if !(cfg.bookmarks || cfg.spaces || cfg.tabs) {
+        if !(cfg.bookmarks || cfg.spaces || cfg.tabs || cfg.history) {
             self.set_sync_status("Elige qué sincronizar.");
             return;
         }
-        let dir = if cfg.folder.is_empty() {
-            let Some(account) = accounts().into_iter().find(|a| a.id == cfg.account) else {
-                self.set_sync_status("Esa cuenta ya no está en Ajustes.");
-                return;
-            };
-            let dir = account.mount_dir(&home());
-            if !mounted(&dir) {
-                self.set_sync_status(&format!(
-                    "«{}» no está conectada. Conéctala en Ajustes.",
-                    account.label()
-                ));
+        let dir = match self.sync_dir(&cfg) {
+            Ok(dir) => dir,
+            Err(why) => {
+                self.set_sync_status(&why);
                 return;
             }
-            dir
-        } else {
-            // A folder the user picked: the client that keeps it in sync is theirs, so there is
-            // no mount to check, only that the folder is still there.
-            let dir = std::path::PathBuf::from(&cfg.folder);
-            if !cloud::valid_folder(&cfg.folder) || !dir.is_dir() {
-                self.set_sync_status("La carpeta elegida ya no existe.");
-                return;
-            }
-            dir
         };
+        let Some(key) = self.sync_keys.key.borrow().clone() else {
+            self.sync_without_key();
+            return;
+        };
+        let share = cfg.share();
         let snap = Snapshot::capture(
             &cfg.device_id,
             &cfg.device_name,
             brujula_core::bookmarks::now_ms(),
-            cfg.share(),
-            &self.bookmarks.borrow(),
-            &self.spaces.borrow(),
-            &self.folders.borrow(),
-            &self.model.borrow(),
+            share,
+            Local {
+                bookmarks: &self.bookmarks.borrow(),
+                spaces: &self.spaces.borrow(),
+                folders: &self.folders.borrow(),
+                model: &self.model.borrow(),
+                history: &self.history.borrow(),
+            },
         );
-        // The time it was written does not count: nothing is uploaded when nothing changed.
-        let key = Snapshot {
-            updated: 0,
-            ..snap.clone()
+        // What changed since it was last written; nothing is uploaded when nothing did.
+        let mut writes: Vec<(Category, Write)> = Vec::new();
+        let mut sent: Vec<(Category, Option<[u8; 32]>)> = Vec::new();
+        for category in Category::ALL {
+            if share.writes(category) {
+                let part = snap.part(category);
+                let fingerprint = part.fingerprint();
+                if self.sync_keys.sent.borrow().get(&category) != Some(&fingerprint) {
+                    writes.push((category, Write::Put(part.to_json())));
+                    sent.push((category, Some(fingerprint)));
+                }
+            } else {
+                writes.push((category, Write::Remove));
+                sent.push((category, None));
+            }
         }
-        .to_json();
-        let own = (*self.sync_sent.borrow() != key).then_some(snap);
-        let written = own.is_some().then_some(key);
+        let text = self.sync_keys.text.borrow().clone();
+        let plain = if cfg.plain_done {
+            Plain::Delete
+        } else {
+            Plain::ReadAndDelete
+        };
+        let mut peers = std::mem::take(&mut *self.sync_keys.peers.borrow_mut());
         self.sync_busy.set(true);
         self.set_sync_status("Sincronizando…");
         let this = self.clone();
         glib::spawn_future_local(async move {
             let id = cfg.device_id.clone();
-            let result = gio::spawn_blocking(move || sync::exchange(&dir, &id, own.as_ref())).await;
+            let result = gio::spawn_blocking(move || {
+                let outcome = run_round(&dir, &id, &key, text, &writes, plain, &mut peers);
+                (peers, outcome)
+            })
+            .await;
             this.sync_busy.set(false);
             match result {
-                Ok(Ok(others)) => this.sync_arrived(others, written),
-                Ok(Err(why)) => this.set_sync_status(&format!("No se pudo sincronizar: {why}")),
+                Ok((peers, Ok((round, text)))) => {
+                    *this.sync_keys.peers.borrow_mut() = peers;
+                    *this.sync_keys.text.borrow_mut() = text;
+                    for (category, fingerprint) in sent {
+                        match fingerprint {
+                            Some(f) => this.sync_keys.sent.borrow_mut().insert(category, f),
+                            None => this.sync_keys.sent.borrow_mut().remove(&category),
+                        };
+                    }
+                    this.sync_arrived(round);
+                }
+                Ok((peers, Err(ExchangeError::KeyReplaced))) => {
+                    *this.sync_keys.peers.borrow_mut() = peers;
+                    this.sync_drop_key();
+                    this.set_sync_status(
+                        "La frase cambió en otro dispositivo. Escribe la nueva para seguir.",
+                    );
+                    this.refresh_settings_pages();
+                }
+                Ok((peers, Err(why))) => {
+                    *this.sync_keys.peers.borrow_mut() = peers;
+                    this.set_sync_status(&format!("No se pudo sincronizar: {why}"));
+                }
                 Err(_) => this.set_sync_status("La sincronización falló."),
             }
         });
     }
 
-    /// Puts what the other devices wrote into the window.
-    fn sync_arrived(self: &Rc<Self>, others: Vec<Snapshot>, written: Option<String>) {
-        if let Some(key) = written {
-            *self.sync_sent.borrow_mut() = key;
+    /// No key in this window yet: the keyring may have it, otherwise the user types the phrase.
+    fn sync_without_key(self: &Rc<Self>) {
+        if self.sync_keys.keyring_asked.replace(true) {
+            self.set_sync_status("Escribe la frase de sincronización para empezar.");
+            return;
         }
+        self.sync_busy.set(true);
+        self.set_sync_status("Buscando la clave en el llavero…");
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let key = crate::keyring::lookup_sync_key()
+                .await
+                .and_then(|text| DataKey::import(&text));
+            this.sync_busy.set(false);
+            if key.is_some() {
+                *this.sync_keys.key.borrow_mut() = key;
+                this.sync_round();
+            } else {
+                this.set_sync_status("Escribe la frase de sincronización para empezar.");
+            }
+            this.refresh_settings_pages();
+        });
+    }
+
+    /// Forgets the key in this window, and what was read or written with it.
+    fn sync_drop_key(&self) {
+        *self.sync_keys.key.borrow_mut() = None;
+        self.sync_keys.text.borrow_mut().clear();
+        self.sync_keys.sent.borrow_mut().clear();
+        *self.sync_keys.peers.borrow_mut() = Peers::default();
+        self.sync_keys.keyring_asked.set(true);
+        glib::spawn_future_local(async {
+            let _ = crate::keyring::clear_sync_key().await;
+        });
+        if !self.sync_others.borrow().is_empty() {
+            self.sync_others.borrow_mut().clear();
+            self.refresh_newtabs();
+        }
+    }
+
+    /// Puts a key in this window and in the keyring, and starts syncing with it.
+    fn sync_set_key(self: &Rc<Self>, key: DataKey, text: String) {
+        let word = key.export();
+        *self.sync_keys.key.borrow_mut() = Some(key);
+        *self.sync_keys.text.borrow_mut() = text;
+        self.sync_keys.sent.borrow_mut().clear();
+        *self.sync_keys.peers.borrow_mut() = Peers::default();
+        self.sync_keys.keyring_asked.set(true);
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            if crate::keyring::store_sync_key(&word).await.is_err() {
+                dialogs::notice(
+                    &this.window,
+                    "La clave no se guardó en el llavero",
+                    "Brújula sincroniza mientras esté abierta, pero tendrás que escribir la frase otra vez al abrirla.",
+                );
+            }
+        });
+        self.sync_busy.set(false);
+        self.sync_round();
+        self.refresh_settings_pages();
+    }
+
+    /// Puts what the other devices wrote into the window.
+    fn sync_arrived(self: &Rc<Self>, round: sync::Round) {
         let cfg = self.settings.borrow().sync.clone();
         if !cfg.active() {
             // Switched off while the round ran.
             return;
         }
-        let report = sync::merge(
-            &others,
-            &cfg.device_id,
-            cfg.share(),
-            &mut self.bookmarks.borrow_mut(),
-            &mut self.spaces.borrow_mut(),
-            &mut self.folders.borrow_mut(),
-        );
+        let others = self.sync_keys.peers.borrow().snapshots();
+        let now = brujula_core::bookmarks::now_ms();
+        let mut report = sync::Report::default();
+        if !cfg.plain_done {
+            // The plain files of the versions before sealing were read this once and are gone.
+            let share = sync::Share {
+                bookmarks: cfg.bookmarks,
+                spaces: cfg.spaces,
+                tabs: false,
+                history: false,
+            };
+            report = self.sync_merge(&round.plain, share, now);
+            self.settings.borrow_mut().sync.plain_done = true;
+            self.save_settings();
+        }
+        let more = self.sync_merge(&others, cfg.share(), now);
+        report.bookmarks_added += more.bookmarks_added;
+        report.bookmarks_removed += more.bookmarks_removed;
+        report.spaces_added += more.spaces_added;
+        report.folders_added += more.folders_added;
+        report.history.added += more.history.added;
+        report.history.updated += more.history.updated;
+        report.history.removed += more.history.removed;
         let marks_changed = report.bookmarks_added + report.bookmarks_removed > 0;
         if marks_changed {
             self.save_bookmarks();
@@ -352,6 +503,10 @@ impl Browser {
             self.rebuild_spaces();
             self.rebuild_folder_rows();
             self.list.invalidate_filter();
+        }
+        if report.history.changed() {
+            self.save_history();
+            self.history_changed();
         }
         let tabs_changed = cfg.tabs
             && self
@@ -374,6 +529,228 @@ impl Browser {
             1 => "con 1 dispositivo más".to_owned(),
             n => format!("con {n} dispositivos más"),
         };
-        self.set_sync_status(&format!("Sincronizado a las {time}, {devices}."));
+        let mut status = format!("Sincronizado a las {time}, {devices}.");
+        let (other_key, damaged) = {
+            let peers = self.sync_keys.peers.borrow();
+            (peers.other_key(), peers.damaged())
+        };
+        if other_key > 0 {
+            status.push_str(
+                " Otro dispositivo usa una clave distinta: escribe en él la frase de este.",
+            );
+        }
+        if damaged > 0 {
+            status.push_str(&format!(
+                " {damaged} archivo(s) de la nube no se pudieron abrir."
+            ));
+        }
+        self.set_sync_status(&status);
     }
+
+    fn sync_merge(&self, snapshots: &[Snapshot], share: sync::Share, now: u64) -> sync::Report {
+        sync::merge(
+            snapshots,
+            &self.settings.borrow().sync.device_id,
+            share,
+            Stores {
+                bookmarks: &mut self.bookmarks.borrow_mut(),
+                spaces: &mut self.spaces.borrow_mut(),
+                folders: &mut self.folders.borrow_mut(),
+                history: &mut self.history.borrow_mut(),
+            },
+            now,
+        )
+    }
+
+    /// One of the `sync.*` changes of the preferences page: the phrase that seals the files.
+    pub(super) fn change_sync(self: &Rc<Self>, what: &str) {
+        if self.private {
+            return;
+        }
+        match what {
+            "phrase" => self.sync_phrase(),
+            "change" => self.sync_change_phrase(),
+            "rotate" => self.sync_rotate_key(),
+            "forget" => {
+                self.sync_drop_key();
+                self.set_sync_status("Escribe la frase de sincronización para empezar.");
+                self.refresh_settings_pages();
+            }
+            _ => {}
+        }
+    }
+
+    /// The phrase of this device: it joins the key the cloud folder has, or makes one.
+    fn sync_phrase(self: &Rc<Self>) {
+        let cfg = self.settings.borrow().sync.clone();
+        let dir = match self.sync_dir(&cfg) {
+            Ok(dir) => dir,
+            Err(why) => {
+                dialogs::notice(&self.window, "Elige primero dónde sincronizar", &why);
+                return;
+            }
+        };
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let there = dir.clone();
+            match gio::spawn_blocking(move || sync::read_key_file(&there)).await {
+                Ok(Ok(Some(text))) => this.sync_join(&text),
+                Ok(Ok(None)) => this.sync_create(dir, false),
+                Ok(Err(why)) => dialogs::notice(&this.window, "No se pudo leer la nube", &why),
+                Err(_) => dialogs::notice(&this.window, "No se pudo leer la nube", ""),
+            }
+        });
+    }
+
+    /// Asks for the phrase of the key file the folder has.
+    fn sync_join(self: &Rc<Self>, text: &str) {
+        let file = match KeyFile::parse(text) {
+            Ok(file) => file,
+            Err(e) => {
+                dialogs::notice(
+                    &self.window,
+                    "La nube tiene un archivo de claves raro",
+                    &e.to_string(),
+                );
+                return;
+            }
+        };
+        let text = text.to_owned();
+        self.ask_master(
+            "Frase de sincronización",
+            "Escribe la frase que elegiste en tu primer dispositivo. Se pide una vez en cada equipo.",
+            "Frase de sincronización",
+            false,
+            Box::new(move |b, phrase| {
+                let key = file.unlock(phrase).map_err(|e| e.to_string())?;
+                b.sync_set_key(key, text.clone());
+                Ok(())
+            }),
+            Box::new(|_| {}),
+        );
+    }
+
+    /// Asks for a new phrase and makes a new key under it. `replace` is for starting again: the
+    /// key that was there, and the files sealed with it, go.
+    fn sync_create(self: &Rc<Self>, dir: std::path::PathBuf, replace: bool) {
+        self.ask_master(
+            "Crea la frase de sincronización",
+            &format!(
+                "Cifra todo lo que Brújula sube a tu nube: la nube no puede leerlo. Se pide una vez en cada dispositivo y no se guarda en ningún archivo. Si la olvidas en todos, no se puede recuperar. Mínimo {MIN_PHRASE} caracteres."
+            ),
+            "Frase de sincronización",
+            true,
+            Box::new(move |b, phrase| {
+                let key = DataKey::generate().map_err(|e| e.to_string())?;
+                let text = KeyFile::wrap(&key, phrase).map_err(|e| e.to_string())?;
+                sync::write_key_file(&dir, &text, replace)?;
+                b.sync_set_key(key, text);
+                Ok(())
+            }),
+            Box::new(|_| {}),
+        );
+    }
+
+    /// Another phrase for the same key: nothing in the cloud is sealed again.
+    fn sync_change_phrase(self: &Rc<Self>) {
+        let Some(key) = self.sync_keys.key.borrow().clone() else {
+            return;
+        };
+        let cfg = self.settings.borrow().sync.clone();
+        let dir = match self.sync_dir(&cfg) {
+            Ok(dir) => dir,
+            Err(why) => {
+                dialogs::notice(&self.window, "No se pudo cambiar la frase", &why);
+                return;
+            }
+        };
+        self.ask_master(
+            "Nueva frase de sincronización",
+            &format!(
+                "Reemplaza a la actual. Los dispositivos que ya la tienen siguen funcionando; los nuevos escribirán esta. Mínimo {MIN_PHRASE} caracteres."
+            ),
+            "Frase de sincronización",
+            true,
+            Box::new(move |b, phrase| {
+                let text = KeyFile::wrap(&key, phrase).map_err(|e| e.to_string())?;
+                sync::rewrite_key_file(&dir, &text)?;
+                *b.sync_keys.text.borrow_mut() = text;
+                Ok(())
+            }),
+            Box::new(|_| {}),
+        );
+    }
+
+    /// A new key and phrase: the way to put a lost or sold device out, since the old key no
+    /// longer opens anything that is written from now on.
+    fn sync_rotate_key(self: &Rc<Self>) {
+        let cfg = self.settings.borrow().sync.clone();
+        let dir = match self.sync_dir(&cfg) {
+            Ok(dir) => dir,
+            Err(why) => {
+                dialogs::notice(&self.window, "No se puede empezar de nuevo", &why);
+                return;
+            }
+        };
+        let this = self.clone();
+        dialogs::ask(
+            &self.window,
+            "¿Empezar de nuevo con una frase nueva?",
+            "Se borran de la nube los archivos cifrados de todos tus dispositivos y cada uno tendrá que escribir la frase nueva. Úsalo si perdiste un dispositivo. Lo que hay en cada equipo no se toca.",
+            &[
+                dialogs::Choice::plain("cancel", "Cancelar"),
+                dialogs::Choice::destructive("again", "Empezar de nuevo"),
+            ],
+            "cancel",
+            "cancel",
+            move |choice| {
+                if choice == "again" {
+                    this.sync_create(dir.clone(), true);
+                }
+            },
+        );
+    }
+}
+
+/// One round in a thread of its own: the key file is checked, this device's files are written
+/// and the other devices' read. Gives back the key file as the folder holds it now.
+fn run_round(
+    dir: &std::path::Path,
+    id: &str,
+    key: &DataKey,
+    mut text: String,
+    writes: &[(Category, Write)],
+    plain: Plain,
+    peers: &mut Peers,
+) -> Result<(sync::Round, String), ExchangeError> {
+    if text.is_empty() {
+        // The key came from the keyring: the folder has to have the key file for the other
+        // devices to join, and has to be about this key.
+        match sync::read_key_file(dir).map_err(ExchangeError::Failed)? {
+            Some(there) => {
+                let same = KeyFile::parse(&there).is_ok_and(|file| file.id() == key.id());
+                if !same {
+                    return Err(ExchangeError::KeyReplaced);
+                }
+                text = there;
+            }
+            None => {
+                return Err(ExchangeError::Failed(
+                    "falta el archivo de claves en la nube: crea la frase otra vez".to_owned(),
+                ))
+            }
+        }
+    }
+    let own = Own {
+        id,
+        key,
+        key_file: &text,
+        writes,
+        plain,
+    };
+    let round = sync::exchange(dir, &own, peers)?;
+    if let Some(new) = &round.key_file {
+        text.clone_from(new);
+    }
+    Ok((round, text))
 }

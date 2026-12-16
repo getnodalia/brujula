@@ -44,9 +44,9 @@ pub struct PwState {
     hold: Cell<bool>,
 }
 
-type Done = Box<dyn FnOnce(bool)>;
+pub(super) type Done = Box<dyn FnOnce(bool)>;
 /// Runs with what was typed in the master password window; the text says why it was refused.
-type Check = Box<dyn Fn(&Rc<Browser>, &str) -> Result<(), String>>;
+pub(super) type Check = Box<dyn Fn(&Rc<Browser>, &str) -> Result<(), String>>;
 
 impl Browser {
     pub(super) fn start_passwords(self: &Rc<Self>) {
@@ -503,6 +503,7 @@ impl Browser {
             } else {
                 "Protege todas tus contraseñas guardadas. Si la olvidas no se puede recuperar. Mínimo 8 caracteres."
             },
+            "Contraseña maestra",
             true,
             Box::new(|b, master| {
                 let vault = Vault::create(master).map_err(|e| e.to_string())?;
@@ -524,6 +525,7 @@ impl Browser {
         self.ask_master(
             "Desbloquear las contraseñas",
             "Escribe tu contraseña maestra.",
+            "Contraseña maestra",
             false,
             Box::new(|b, master| {
                 let text = std::fs::read_to_string(paths::vault_file())
@@ -553,6 +555,7 @@ impl Browser {
         self.ask_master(
             "Nueva contraseña maestra",
             "Reemplaza a la actual. Mínimo 8 caracteres.",
+            "Contraseña maestra",
             true,
             Box::new(|b, master| {
                 {
@@ -600,10 +603,11 @@ impl Browser {
 
     /// A window that asks for the master password. `check` runs with what was typed and says
     /// why not when it fails, so the window stays for another try; `done` hears how it ended.
-    fn ask_master(
+    pub(super) fn ask_master(
         self: &Rc<Self>,
         title: &str,
         detail: &str,
+        label: &str,
         confirm: bool,
         check: Check,
         done: Done,
@@ -633,7 +637,7 @@ impl Browser {
         );
         let first = gtk::PasswordEntry::builder()
             .show_peek_icon(true)
-            .placeholder_text("Contraseña maestra")
+            .placeholder_text(label)
             .activates_default(false)
             .build();
         col.append(&first);
