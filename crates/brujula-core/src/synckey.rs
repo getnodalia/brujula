@@ -58,7 +58,9 @@ const ID_LEN: usize = 8;
 const NONCE_LEN: usize = 24;
 const TAG_LEN: usize = 16;
 const HEADER_LEN: usize = MAGIC.len() + ID_LEN + NONCE_LEN;
-const HKDF_SALT: &[u8] = b"brujula-sync-v1";
+/// The data key is already a uniformly random 256-bit key, so HKDF needs no salt (RFC 5869,
+/// 3.1); what keeps the subkeys apart is the text each is made for.
+const KDF_CONTEXT: &str = "brujula-sync-v1";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyError {
@@ -166,7 +168,12 @@ impl std::fmt::Debug for DataKey {
 impl DataKey {
     fn from_bytes(key: Zeroizing<[u8; 32]>) -> Result<Self, KeyError> {
         let mut id = [0u8; ID_LEN];
-        hkdf(&*key, HKDF_SALT, b"key-id", &mut id)?;
+        hkdf(
+            &*key,
+            &[],
+            format!("{KDF_CONTEXT}/key-id").as_bytes(),
+            &mut id,
+        )?;
         Ok(Self { key, id })
     }
 
@@ -196,8 +203,8 @@ impl DataKey {
 
     fn cipher(&self, category: &str) -> Result<XChaCha20Poly1305, KeyError> {
         let mut sub = Zeroizing::new([0u8; 32]);
-        let info = [b"file/".as_slice(), category.as_bytes()].concat();
-        hkdf(&*self.key, HKDF_SALT, &info, &mut *sub)?;
+        let info = format!("{KDF_CONTEXT}/file/{category}");
+        hkdf(&*self.key, &[], info.as_bytes(), &mut *sub)?;
         Ok(XChaCha20Poly1305::new((&*sub).into()))
     }
 
@@ -475,6 +482,26 @@ mod tests {
         assert_eq!(key.open(DEVICE, "history", &file), Err(OpenError::Damaged));
         let other = DataKey::generate().unwrap();
         assert_eq!(other.open(DEVICE, "tabs", &file), Err(OpenError::OtherKey));
+    }
+
+    #[test]
+    fn every_category_has_a_key_of_its_own() {
+        let key = DataKey::generate().unwrap();
+        let file = key.seal(DEVICE, "tabs", b"hola").unwrap();
+        // The same bytes, claimed for another category with the right bound data, still fail:
+        // the subkeys differ, not only the authenticated text.
+        let mut sub = [[0u8; 32]; 2];
+        for (out, category) in sub.iter_mut().zip(["tabs", "history"]) {
+            let info = format!("{KDF_CONTEXT}/file/{category}");
+            hkdf(&*key.key, &[], info.as_bytes(), out).unwrap();
+        }
+        assert_ne!(sub[0], sub[1]);
+        assert_ne!(
+            &sub[0][..ID_LEN],
+            &key.id[..],
+            "the id is not a piece of a file key"
+        );
+        assert!(key.open(DEVICE, "tabs", &file).is_ok());
     }
 
     #[test]
