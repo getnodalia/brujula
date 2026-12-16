@@ -155,6 +155,7 @@ impl Browser {
                 *self.pw.vault.borrow_mut() = Some(v);
                 self.pw.asked.borrow_mut().clear();
                 self.pw_touch();
+                self.pw_opened();
                 true
             }
             Err(VaultError::Unlock) => {
@@ -487,7 +488,20 @@ impl Browser {
             .is_ok_and(|text| paths::write_private(&paths::vault_file(), &text).is_ok())
     }
 
-    fn save_vault(&self) {
+    /// The vault of this window, `None` while it is locked. The sync reads it, and merges the
+    /// logins of other devices into it, only when it is open.
+    pub(super) fn vault_cell(&self) -> &RefCell<Option<Vault>> {
+        &self.pw.vault
+    }
+
+    /// The vault just opened: with passwords in the sync, a round brings them without waiting.
+    fn pw_opened(self: &Rc<Self>) {
+        if !self.private && self.settings.borrow().sync.passwords {
+            self.sync_round();
+        }
+    }
+
+    pub(super) fn save_vault(&self) {
         if let Some(v) = self.pw.vault.borrow().as_ref() {
             if !self.write_vault(v) {
                 eprintln!("brujula: the password file could not be written");
@@ -515,6 +529,7 @@ impl Browser {
                 b.pw.hold.set(false);
                 b.pw_touch();
                 b.pw_remember_key();
+                b.pw_opened();
                 Ok(())
             }),
             done,
@@ -537,6 +552,7 @@ impl Browser {
                         b.pw.hold.set(false);
                         b.pw_touch();
                         b.pw_remember_key();
+                        b.pw_opened();
                         Ok(())
                     }
                     Err(VaultError::Unlock) => Err("Contraseña incorrecta.".to_owned()),
@@ -770,7 +786,7 @@ impl Browser {
                 if let (Ok(id), Some(v)) =
                     (value.parse::<u64>(), self.pw.vault.borrow_mut().as_mut())
                 {
-                    v.remove(id);
+                    v.remove(id, now_ms());
                 }
                 self.pw_touch();
                 self.save_vault();
@@ -805,7 +821,11 @@ impl Browser {
         dialogs::ask(
             &self.window,
             "¿Borrar todas las contraseñas guardadas?",
-            "No se pueden recuperar.",
+            if self.settings.borrow().sync.passwords {
+                "No se pueden recuperar de aquí. Como sincronizas las contraseñas, los demás dispositivos las conservan, y si sigues sincronizando pueden devolverlas a este al crear otra bóveda."
+            } else {
+                "No se pueden recuperar."
+            },
             &[
                 dialogs::Choice::plain("cancel", "Cancelar"),
                 dialogs::Choice::destructive("wipe", "Borrar todas"),

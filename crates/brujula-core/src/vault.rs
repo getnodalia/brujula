@@ -31,6 +31,10 @@ const LANES: u32 = 1;
 const MAX_MEMORY_KIB: u32 = 1024 * 1024;
 const MAX_PASSES: u32 = 10;
 const MAX_LOGINS: usize = 10_000;
+/// How long a removed login is remembered, so the devices that sync it remove it too. A device
+/// that stays off longer than this brings the login back.
+const REMOVAL_LIFETIME_MS: u64 = 90 * 24 * 3600 * 1000;
+const MAX_REMOVALS: usize = 2000;
 const MAX_FIELD: usize = 1024;
 pub const MIN_MASTER: usize = 8;
 
@@ -76,11 +80,62 @@ pub struct Login {
     pub modified: u64,
 }
 
+/// A login as it travels between the devices of one user (see `sync`): what identifies it is the
+/// origin and the user name, not the id, which means nothing on another device.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
+pub struct SyncLogin {
+    #[zeroize(skip)]
+    pub origin: String,
+    pub username: String,
+    pub password: String,
+    #[serde(default)]
+    pub totp: String,
+    #[zeroize(skip)]
+    pub created: u64,
+    #[zeroize(skip)]
+    pub modified: u64,
+}
+
+impl std::fmt::Debug for SyncLogin {
+    /// Never the password.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SyncLogin")
+            .field("origin", &self.origin)
+            .field("modified", &self.modified)
+            .finish_non_exhaustive()
+    }
+}
+
+/// A login that was removed, remembered for a while so that removing it on one device removes it
+/// on the others.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LoginRemoval {
+    pub origin: String,
+    pub username: String,
+    pub at: u64,
+}
+
+/// What [`Vault::merge_synced`] did.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct LoginMerge {
+    pub added: usize,
+    pub updated: usize,
+    pub removed: usize,
+}
+
+impl LoginMerge {
+    pub fn changed(&self) -> bool {
+        *self != Self::default()
+    }
+}
+
 /// What is sealed in the file.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 struct Contents {
     logins: Vec<Login>,
+    /// Logins removed lately, for the devices that sync them.
+    removed: Vec<LoginRemoval>,
     /// Sites the user asked never to be offered a save for.
     never: Vec<String>,
     next_id: u64,
@@ -163,7 +218,12 @@ impl Vault {
         Self::create_with(master, MEMORY_KIB, PASSES, LANES)
     }
 
-    fn create_with(master: &str, memory: u32, passes: u32, lanes: u32) -> Result<Self, VaultError> {
+    pub(crate) fn create_with(
+        master: &str,
+        memory: u32,
+        passes: u32,
+        lanes: u32,
+    ) -> Result<Self, VaultError> {
         if master.chars().count() < MIN_MASTER {
             return Err(VaultError::Weak);
         }
@@ -357,6 +417,9 @@ impl Vault {
             return None;
         }
         let username = clean(username);
+        self.contents
+            .removed
+            .retain(|r| !(r.origin == origin && r.username == username));
         if let Some(l) = self
             .contents
             .logins
@@ -387,8 +450,161 @@ impl Vault {
         Some(id)
     }
 
-    pub fn remove(&mut self, id: u64) {
-        self.contents.logins.retain(|l| l.id != id);
+    /// Removes login `id` and remembers it (see [`LoginRemoval`]).
+    pub fn remove(&mut self, id: u64, now: u64) {
+        let Some(at) = self.contents.logins.iter().position(|l| l.id == id) else {
+            return;
+        };
+        let gone = self.contents.logins.remove(at);
+        self.note_removal(&gone.origin, &gone.username, now);
+    }
+
+    fn note_removal(&mut self, origin: &str, username: &str, at: u64) {
+        match self
+            .contents
+            .removed
+            .iter_mut()
+            .find(|r| r.origin == origin && r.username == username)
+        {
+            Some(r) => r.at = r.at.max(at),
+            None => self.contents.removed.push(LoginRemoval {
+                origin: origin.to_owned(),
+                username: username.to_owned(),
+                at,
+            }),
+        }
+        self.prune_removals(at);
+    }
+
+    fn prune_removals(&mut self, now: u64) {
+        self.contents
+            .removed
+            .retain(|r| now.saturating_sub(r.at) < REMOVAL_LIFETIME_MS);
+        self.contents
+            .removed
+            .sort_by_key(|r| std::cmp::Reverse(r.at));
+        self.contents.removed.truncate(MAX_REMOVALS);
+    }
+
+    /// The logins as they are shared with the other devices of the user.
+    pub fn sync_logins(&self) -> Vec<SyncLogin> {
+        self.contents
+            .logins
+            .iter()
+            .map(|l| SyncLogin {
+                origin: l.origin.clone(),
+                username: l.username.clone(),
+                password: l.password.clone(),
+                totp: l.totp.clone(),
+                created: l.created,
+                modified: l.modified,
+            })
+            .collect()
+    }
+
+    /// The removals still remembered.
+    pub fn sync_removals(&self) -> &[LoginRemoval] {
+        &self.contents.removed
+    }
+
+    /// Brings in what another device says. A login is the same one when origin and user name are:
+    /// the one changed last wins (on a tie the greater password, so every device ends with the
+    /// same), and a removal wins over what was last changed before it. Times from the future are
+    /// brought back to `now`, so a wrong clock cannot make a login unchangeable. What is not a
+    /// valid login here (another scheme than https, an empty password, a bad 2FA secret) is not
+    /// taken, as if it had been typed.
+    pub fn merge_synced(
+        &mut self,
+        logins: &[SyncLogin],
+        removals: &[LoginRemoval],
+        now: u64,
+    ) -> LoginMerge {
+        let mut merged = LoginMerge::default();
+        for r in removals.iter().take(MAX_LOGINS) {
+            let at = r.at.min(now);
+            let username = clean(&r.username);
+            if origin_of(&r.origin).as_deref() != Some(r.origin.as_str())
+                || now.saturating_sub(at) >= REMOVAL_LIFETIME_MS
+            {
+                continue;
+            }
+            let found = self
+                .contents
+                .logins
+                .iter()
+                .position(|l| l.origin == r.origin && l.username == username);
+            match found {
+                // Changed here after it was removed there: it stays.
+                Some(i) if self.contents.logins[i].modified > at => {}
+                Some(i) => {
+                    self.contents.logins.remove(i);
+                    merged.removed += 1;
+                    self.note_removal(&r.origin, &username, at);
+                }
+                None => self.note_removal(&r.origin, &username, at),
+            }
+        }
+        for l in logins.iter().take(MAX_LOGINS) {
+            let username = clean(&l.username);
+            let valid = origin_of(&l.origin).as_deref() == Some(l.origin.as_str())
+                && !l.password.is_empty()
+                && l.password.len() <= MAX_FIELD
+                && (l.totp.is_empty()
+                    || (l.totp.len() <= MAX_FIELD && crate::totp::Totp::parse(&l.totp).is_some()));
+            if !valid {
+                continue;
+            }
+            let modified = l.modified.min(now);
+            // Removed here after it was changed there: it stays removed.
+            if self
+                .contents
+                .removed
+                .iter()
+                .any(|r| r.origin == l.origin && r.username == username && r.at >= modified)
+            {
+                continue;
+            }
+            let found = self
+                .contents
+                .logins
+                .iter()
+                .position(|m| m.origin == l.origin && m.username == username);
+            match found {
+                Some(i) => {
+                    let mine = &mut self.contents.logins[i];
+                    if (modified, &l.password, &l.totp)
+                        > (mine.modified, &mine.password, &mine.totp)
+                    {
+                        mine.password.clone_from(&l.password);
+                        mine.totp.clone_from(&l.totp);
+                        mine.modified = modified;
+                        merged.updated += 1;
+                    }
+                }
+                None if self.contents.logins.len() < MAX_LOGINS => {
+                    self.contents.next_id += 1;
+                    let id = self.contents.next_id;
+                    self.contents.logins.insert(
+                        0,
+                        Login {
+                            id,
+                            origin: l.origin.clone(),
+                            username,
+                            password: l.password.clone(),
+                            totp: l.totp.clone(),
+                            created: l.created.min(modified),
+                            modified,
+                        },
+                    );
+                    merged.added += 1;
+                }
+                None => {}
+            }
+        }
+        if merged.changed() {
+            self.prune_removals(now);
+        }
+        merged
     }
 
     /// Keeps the secret of the one-time codes of login `id` (what a site showed next to its QR
@@ -680,7 +896,7 @@ mod tests {
         let a = v.put("https://e.example/", "ana", "1", 1).unwrap();
         let b = v.put("https://e.example/", "ben", "2", 5).unwrap();
         assert_eq!(v.for_page("https://e.example/")[0].id, b);
-        v.remove(b);
+        v.remove(b, 9);
         assert_eq!(v.for_page("https://e.example/")[0].id, a);
         assert!(v.find(b).is_none());
     }
@@ -690,5 +906,228 @@ mod tests {
         let mut v = vault();
         let id = v.put("https://e.example/", "an\na\u{0}", "pw", 1).unwrap();
         assert_eq!(v.find(id).unwrap().username, "ana");
+    }
+
+    const DAY: u64 = 24 * 3600 * 1000;
+    const NOW: u64 = 400 * DAY;
+
+    fn login(origin: &str, user: &str, pw: &str, modified: u64) -> SyncLogin {
+        SyncLogin {
+            origin: origin.into(),
+            username: user.into(),
+            password: pw.into(),
+            totp: String::new(),
+            created: modified,
+            modified,
+        }
+    }
+
+    #[test]
+    fn a_removed_login_is_remembered_until_it_is_saved_again() {
+        let mut v = vault();
+        let id = v.put("https://e.example/", "ana", "1", 1).unwrap();
+        v.remove(id, 50);
+        assert_eq!(v.sync_removals().len(), 1);
+        assert_eq!(
+            (
+                v.sync_removals()[0].origin.as_str(),
+                v.sync_removals()[0].at
+            ),
+            ("https://e.example", 50)
+        );
+        v.remove(id, 60);
+        assert_eq!(
+            v.sync_removals()[0].at,
+            50,
+            "nothing to remove the second time"
+        );
+        v.put("https://e.example/", "ana", "2", 70).unwrap();
+        assert!(v.sync_removals().is_empty());
+        // The removals are sealed with the logins and come back with them; an older file has none.
+        let id = v.find(v.logins()[0].id).unwrap().id;
+        v.remove(id, NOW);
+        let again = Vault::open(&v.seal().unwrap(), "correct horse").unwrap();
+        assert_eq!(again.sync_removals().len(), 1);
+        let old = r#"{"logins":[],"never":[],"next_id":0}"#;
+        assert!(serde_json::from_str::<Contents>(old)
+            .unwrap()
+            .removed
+            .is_empty());
+    }
+
+    #[test]
+    fn removals_are_forgotten_after_ninety_days() {
+        let mut v = vault();
+        let a = v.put("https://a.example/", "ana", "1", 1).unwrap();
+        let b = v.put("https://b.example/", "ben", "1", 1).unwrap();
+        v.remove(a, NOW - REMOVAL_LIFETIME_MS - 1);
+        v.remove(b, NOW);
+        assert_eq!(v.sync_removals().len(), 1);
+        assert_eq!(v.sync_removals()[0].origin, "https://b.example");
+    }
+
+    #[test]
+    fn a_login_from_another_device_arrives_once() {
+        let mut v = vault();
+        let mine = v
+            .put("https://e.example/", "ana", "mia", NOW - 5 * DAY)
+            .unwrap();
+        let theirs = [
+            login("https://e.example", "ana", "nueva", NOW - DAY),
+            login("https://f.example", "ben", "pw", NOW - 2 * DAY),
+            login("https://g.example", "eva", "vieja", NOW - 9 * DAY),
+        ];
+        let merged = v.merge_synced(&theirs, &[], NOW);
+        assert_eq!(
+            merged,
+            LoginMerge {
+                added: 2,
+                updated: 1,
+                removed: 0
+            }
+        );
+        assert_eq!(v.logins().len(), 3);
+        let ana = v.find(mine).unwrap();
+        assert_eq!((ana.password.as_str(), ana.modified), ("nueva", NOW - DAY));
+        // What is new gets an id of its own here.
+        let ids: std::collections::HashSet<u64> = v.logins().iter().map(|l| l.id).collect();
+        assert_eq!(ids.len(), 3);
+        assert!(
+            !v.merge_synced(&theirs, &[], NOW).changed(),
+            "the same again changes nothing"
+        );
+        // An older copy does not take the place of a newer one.
+        let stale = [login("https://e.example", "ana", "antigua", NOW - 3 * DAY)];
+        assert!(!v.merge_synced(&stale, &[], NOW).changed());
+        assert_eq!(v.find(mine).unwrap().password, "nueva");
+    }
+
+    #[test]
+    fn two_devices_that_changed_at_once_end_with_the_same_password() {
+        let (mut a, mut b) = (vault(), vault());
+        a.put("https://e.example/", "ana", "aaa", NOW - DAY)
+            .unwrap();
+        b.put("https://e.example/", "ana", "bbb", NOW - DAY)
+            .unwrap();
+        let from_a = a.sync_logins();
+        let from_b = b.sync_logins();
+        a.merge_synced(&from_b, &[], NOW);
+        b.merge_synced(&from_a, &[], NOW);
+        assert_eq!(a.logins()[0].password, b.logins()[0].password);
+    }
+
+    #[test]
+    fn a_removal_removes_what_was_not_changed_after_it() {
+        let mut v = vault();
+        v.put("https://a.example/", "ana", "1", NOW - 5 * DAY)
+            .unwrap();
+        v.put("https://b.example/", "ben", "1", NOW - DAY).unwrap();
+        let removals = [
+            LoginRemoval {
+                origin: "https://a.example".into(),
+                username: "ana".into(),
+                at: NOW - 2 * DAY,
+            },
+            LoginRemoval {
+                origin: "https://b.example".into(),
+                username: "ben".into(),
+                at: NOW - 2 * DAY,
+            },
+            LoginRemoval {
+                origin: "https://nada.example".into(),
+                username: "eva".into(),
+                at: NOW - 2 * DAY,
+            },
+        ];
+        let merged = v.merge_synced(&[], &removals, NOW);
+        assert_eq!(merged.removed, 1);
+        assert_eq!(v.logins().len(), 1);
+        assert_eq!(v.logins()[0].origin, "https://b.example");
+        // A device that still has the removed login does not bring it back; one that changed
+        // it after the removal does.
+        assert!(v
+            .sync_removals()
+            .iter()
+            .any(|r| r.origin == "https://a.example"));
+        let old = [login("https://a.example", "ana", "1", NOW - 5 * DAY)];
+        assert!(!v.merge_synced(&old, &[], NOW).changed());
+        let later = [login("https://a.example", "ana", "2", NOW - DAY)];
+        assert_eq!(v.merge_synced(&later, &[], NOW).added, 1);
+    }
+
+    #[test]
+    fn what_a_device_sends_is_checked_as_if_typed() {
+        let mut v = vault();
+        let mut bad_totp = login("https://totp.example", "ana", "pw", 5);
+        bad_totp.totp = "not base32 at all!".into();
+        let mut good_totp = login("https://good.example", "ana", "pw", 5);
+        good_totp.totp = "JBSWY3DPEHPK3PXP".into();
+        let sent = [
+            login("http://plain.example", "ana", "pw", 5),
+            login("javascript:alert(1)", "ana", "pw", 5),
+            login("https://empty.example", "ana", "", 5),
+            login("https://long.example", "ana", &"x".repeat(MAX_FIELD + 1), 5),
+            login("https://path.example/login", "ana", "pw", 5),
+            login("http://localhost:8080", "ana", "pw", 5),
+            bad_totp,
+            good_totp,
+            login("https://clean.example", "a\nna\u{0}", "pw", 5),
+        ];
+        let merged = v.merge_synced(&sent, &[], NOW);
+        assert_eq!(merged.added, 3);
+        let origins: Vec<&str> = v.logins().iter().map(|l| l.origin.as_str()).collect();
+        assert!(origins.contains(&"http://localhost:8080"));
+        assert!(origins.contains(&"https://good.example"));
+        let clean = v
+            .logins()
+            .iter()
+            .find(|l| l.origin == "https://clean.example");
+        assert_eq!(clean.map(|l| l.username.as_str()), Some("ana"));
+    }
+
+    #[test]
+    fn a_device_with_a_wrong_clock_cannot_make_a_login_unchangeable() {
+        let mut v = vault();
+        let far = NOW + 1000 * DAY;
+        v.merge_synced(
+            &[login("https://e.example", "ana", "futuro", far)],
+            &[],
+            NOW,
+        );
+        assert_eq!(v.logins()[0].modified, NOW);
+        // A change made soon after still wins.
+        let id = v.logins()[0].id;
+        v.put("https://e.example/", "ana", "ahora", NOW + 5)
+            .unwrap();
+        assert_eq!(v.find(id).unwrap().password, "ahora");
+        // And a removal from the future counts as now.
+        let removal = [LoginRemoval {
+            origin: "https://e.example".into(),
+            username: "ana".into(),
+            at: far,
+        }];
+        assert_eq!(v.merge_synced(&[], &removal, NOW + 10).removed, 1);
+        assert_eq!(v.sync_removals()[0].at, NOW + 10);
+    }
+
+    #[test]
+    fn the_vault_never_holds_more_logins_than_its_limit_from_a_device() {
+        let mut v = vault();
+        let many: Vec<SyncLogin> = (0..MAX_LOGINS + 50)
+            .map(|n| login(&format!("https://s{n}.example"), "u", "p", 5))
+            .collect();
+        let merged = v.merge_synced(&many, &[], NOW);
+        assert_eq!(merged.added, MAX_LOGINS);
+        assert_eq!(v.logins().len(), MAX_LOGINS);
+    }
+
+    #[test]
+    fn a_login_for_sync_never_shows_its_password_when_printed() {
+        let l = login("https://e.example", "ana", "muy-secreta", 5);
+        let shown = format!("{l:?}");
+        assert!(
+            !shown.contains("muy-secreta") && !shown.contains("ana"),
+            "{shown}"
+        );
     }
 }

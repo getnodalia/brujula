@@ -234,6 +234,9 @@ pub struct Sync {
     pub tabs: bool,
     /// The pages visited in the last ninety days, and what was forgotten.
     pub history: bool,
+    /// The saved logins of the vault. Off until the user turns it on; only moves while the vault
+    /// is open.
+    pub passwords: bool,
     /// Names this device's files in the cloud. Made on first use and never shown.
     pub device_id: String,
     pub device_name: String,
@@ -252,6 +255,7 @@ impl Default for Sync {
             spaces: true,
             tabs: true,
             history: true,
+            passwords: false,
             device_id: String::new(),
             device_name: String::new(),
             plain_done: false,
@@ -266,6 +270,7 @@ impl Sync {
             spaces: self.spaces,
             tabs: self.tabs,
             history: self.history,
+            passwords: self.passwords,
         }
     }
 
@@ -274,7 +279,7 @@ impl Sync {
         self.enabled
             && !(self.account.is_empty() && self.folder.is_empty())
             && crate::sync::valid_device_id(&self.device_id)
-            && (self.bookmarks || self.spaces || self.tabs || self.history)
+            && (self.bookmarks || self.spaces || self.tabs || self.history || self.passwords)
     }
 }
 
