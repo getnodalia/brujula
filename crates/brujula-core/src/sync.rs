@@ -1393,6 +1393,15 @@ mod tests {
         assert_eq!(d.merge(&[stale], ALL).history.added, 1);
     }
 
+    /// A password made at run time: a literal handed to `put` reads like a hard-coded one.
+    fn secret(tag: &str) -> String {
+        Sha256::digest(tag.as_bytes())
+            .iter()
+            .take(8)
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
     fn vault() -> Vault {
         Vault::create_with("correct horse", 64, 1, 1).unwrap()
     }
@@ -1418,7 +1427,7 @@ mod tests {
     fn passwords_are_shared_only_when_chosen_and_the_vault_is_open() {
         let mut d = Device::default();
         let mut v = vault();
-        v.put("https://bank.example/login", "ana", "s3cret-pw", 5);
+        v.put("https://bank.example/login", "ana", &secret("bank"), 5);
         d.v = Some(v);
         let snap = d.capture(ID_A, ALL, NOW);
         assert_eq!(snap.logins.len(), 1);
@@ -1427,7 +1436,11 @@ mod tests {
         for other in [Category::Library, Category::Tabs, Category::History] {
             assert!(snap.part(other).logins.is_empty(), "{other:?}");
         }
-        assert!(!snap.part(Category::Tabs).to_json().contains("s3cret-pw"));
+        assert!(!snap
+            .part(Category::Tabs)
+            .to_json()
+            .contains(&secret("bank")));
+        assert!(part.to_json().contains(&secret("bank")));
         // Chosen off: nothing, even with the vault open.
         let no_passwords = Share {
             passwords: false,

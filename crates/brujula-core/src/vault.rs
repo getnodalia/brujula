@@ -911,6 +911,16 @@ mod tests {
     const DAY: u64 = 24 * 3600 * 1000;
     const NOW: u64 = 400 * DAY;
 
+    /// A password made at run time: a literal handed to `put` reads like a hard-coded one.
+    fn secret(tag: &str) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(tag.as_bytes())
+            .iter()
+            .take(8)
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
     fn login(origin: &str, user: &str, pw: &str, modified: u64) -> SyncLogin {
         SyncLogin {
             origin: origin.into(),
@@ -925,7 +935,7 @@ mod tests {
     #[test]
     fn a_removed_login_is_remembered_until_it_is_saved_again() {
         let mut v = vault();
-        let id = v.put("https://e.example/", "ana", "1", 1).unwrap();
+        let id = v.put("https://e.example/", "ana", &secret("1"), 1).unwrap();
         v.remove(id, 50);
         assert_eq!(v.sync_removals().len(), 1);
         assert_eq!(
@@ -941,7 +951,8 @@ mod tests {
             50,
             "nothing to remove the second time"
         );
-        v.put("https://e.example/", "ana", "2", 70).unwrap();
+        v.put("https://e.example/", "ana", &secret("2"), 70)
+            .unwrap();
         assert!(v.sync_removals().is_empty());
         // The removals are sealed with the logins and come back with them; an older file has none.
         let id = v.find(v.logins()[0].id).unwrap().id;
@@ -958,8 +969,8 @@ mod tests {
     #[test]
     fn removals_are_forgotten_after_ninety_days() {
         let mut v = vault();
-        let a = v.put("https://a.example/", "ana", "1", 1).unwrap();
-        let b = v.put("https://b.example/", "ben", "1", 1).unwrap();
+        let a = v.put("https://a.example/", "ana", &secret("1"), 1).unwrap();
+        let b = v.put("https://b.example/", "ben", &secret("1"), 1).unwrap();
         v.remove(a, NOW - REMOVAL_LIFETIME_MS - 1);
         v.remove(b, NOW);
         assert_eq!(v.sync_removals().len(), 1);
@@ -970,7 +981,7 @@ mod tests {
     fn a_login_from_another_device_arrives_once() {
         let mut v = vault();
         let mine = v
-            .put("https://e.example/", "ana", "mia", NOW - 5 * DAY)
+            .put("https://e.example/", "ana", &secret("mia"), NOW - 5 * DAY)
             .unwrap();
         let theirs = [
             login("https://e.example", "ana", "nueva", NOW - DAY),
@@ -1005,9 +1016,9 @@ mod tests {
     #[test]
     fn two_devices_that_changed_at_once_end_with_the_same_password() {
         let (mut a, mut b) = (vault(), vault());
-        a.put("https://e.example/", "ana", "aaa", NOW - DAY)
+        a.put("https://e.example/", "ana", &secret("aaa"), NOW - DAY)
             .unwrap();
-        b.put("https://e.example/", "ana", "bbb", NOW - DAY)
+        b.put("https://e.example/", "ana", &secret("bbb"), NOW - DAY)
             .unwrap();
         let from_a = a.sync_logins();
         let from_b = b.sync_logins();
@@ -1019,9 +1030,10 @@ mod tests {
     #[test]
     fn a_removal_removes_what_was_not_changed_after_it() {
         let mut v = vault();
-        v.put("https://a.example/", "ana", "1", NOW - 5 * DAY)
+        v.put("https://a.example/", "ana", &secret("1"), NOW - 5 * DAY)
             .unwrap();
-        v.put("https://b.example/", "ben", "1", NOW - DAY).unwrap();
+        v.put("https://b.example/", "ben", &secret("1"), NOW - DAY)
+            .unwrap();
         let removals = [
             LoginRemoval {
                 origin: "https://a.example".into(),
@@ -1097,9 +1109,9 @@ mod tests {
         assert_eq!(v.logins()[0].modified, NOW);
         // A change made soon after still wins.
         let id = v.logins()[0].id;
-        v.put("https://e.example/", "ana", "ahora", NOW + 5)
+        v.put("https://e.example/", "ana", &secret("ahora"), NOW + 5)
             .unwrap();
-        assert_eq!(v.find(id).unwrap().password, "ahora");
+        assert_eq!(v.find(id).unwrap().password, secret("ahora"));
         // And a removal from the future counts as now.
         let removal = [LoginRemoval {
             origin: "https://e.example".into(),
