@@ -136,6 +136,7 @@ impl Browser {
         self.peek.title.set_text(uri);
         self.peek.card.append(&view);
         self.peek.layer.set_visible(true);
+        crate::browser::say_who_to(&view, uri, true);
         view.load_uri(uri);
         view.grab_focus();
         *self.peek_view.borrow_mut() = Some(view);

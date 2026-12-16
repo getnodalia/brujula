@@ -141,6 +141,7 @@ impl Browser {
                 glib::Propagation::Proceed
             }
         });
+        crate::browser::say_who_to(&view, uri, true);
         view.load_uri(uri);
         window.present();
         view.grab_focus();
