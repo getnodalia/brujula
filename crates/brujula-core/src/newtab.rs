@@ -152,7 +152,7 @@ main{width:min(40rem,calc(100% - 3rem));margin:0 auto;padding:15vh 0 4rem}
 header{text-align:center;margin-bottom:2rem}
 header h1{margin-top:.4rem}
 .mascot{width:8.6rem;height:8.6rem;overflow:visible}
-.mascot .bob{animation:bob 5s ease-in-out infinite;transform-origin:60px 120px}
+.mascot .bob{animation:bob 5s ease-in-out 3;transform-origin:60px 120px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.mascot .bob{animation:none}}
 h1{font-size:1.9rem;font-weight:500;letter-spacing:-.03em;margin:.6rem 0 0;color:var(--fg)}

@@ -305,10 +305,9 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
                 request.deny();
                 return true;
             };
-            let what = match (media.is_for_audio_device(), media.is_for_video_device()) {
-                (true, true) => "la cámara y el micrófono",
-                (false, true) => "la cámara",
-                _ => "el micrófono",
+            let Some(what) = crate::browser::media_wording(media) else {
+                request.deny();
+                return true;
             };
             let request = request.clone();
             dialogs::ask(

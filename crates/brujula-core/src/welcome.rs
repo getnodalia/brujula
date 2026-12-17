@@ -594,10 +594,10 @@ main{height:100%;width:min(38rem,calc(100% - 3rem));margin:0 auto;display:flex;f
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .intro{text-align:center}
 .mascot{width:10rem;height:10rem;overflow:visible}
-.mascot .bob{animation:bob 5s ease-in-out infinite;transform-origin:60px 120px}
+.mascot .bob{animation:bob 5s ease-in-out 3;transform-origin:60px 120px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 h1{font-size:2.3rem;font-weight:500;letter-spacing:-.035em;margin:.8rem 0 .4rem;min-height:2.9rem}
-h1.typing::after{content:"";display:inline-block;width:.12em;height:1em;margin-left:.08em;vertical-align:-.12em;background:var(--accent);animation:caret .9s steps(1) infinite}
+h1.typing::after{content:"";display:inline-block;width:.12em;height:1em;margin-left:.08em;vertical-align:-.12em;background:var(--accent);animation:caret .9s steps(1) 8}
 @keyframes caret{50%{opacity:0}}
 .tagline{color:var(--muted);font-size:1.05rem;line-height:1.5;margin:0 auto;max-width:28rem;opacity:0;transition:opacity .6s}
 .tagline.on{opacity:1}
