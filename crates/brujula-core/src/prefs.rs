@@ -308,6 +308,10 @@ impl Settings {
                 self.sync.history = flag(value)?;
                 effect.sync = true;
             }
+            "sync_passwords" => {
+                self.sync.passwords = flag(value)?;
+                effect.sync = true;
+            }
             "sync_now" => {
                 effect.sync_now = true;
             }
@@ -1658,6 +1662,11 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
             &switch("sync_history", c.history),
         ),
         row(
+            "Contraseñas",
+            "Los inicios de sesión de la bóveda. Van cifrados dos veces: con la clave de tu bóveda y con la de la sincronización. Solo se suben y se reciben con la bóveda desbloqueada. Quien tenga tu frase de sincronización y acceso a tu carpeta de la nube podría leerlas sin tu contraseña maestra: usa una frase larga y propia. Las llaves de acceso (passkeys) nunca salen del equipo.",
+            &switch("sync_passwords", c.passwords),
+        ),
+        row(
             "Estado",
             "",
             &format!(
@@ -1665,7 +1674,7 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
                 escape(&view.status)
             ),
         ),
-        r#"<p class="note">Todo va cifrado de extremo a extremo con tu frase: la nube solo ve nombres de archivo, tamaños y fechas. Si la olvidas en todos tus dispositivos no se puede recuperar. Las contraseñas no se sincronizan, ni las cookies.</p>"#
+        r#"<p class="note">Todo va cifrado de extremo a extremo con tu frase: la nube solo ve nombres de archivo, tamaños y fechas. Si la olvidas en todos tus dispositivos no se puede recuperar. Las cookies no se sincronizan.</p>"#
             .to_owned(),
     ]
     .concat();

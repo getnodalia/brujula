@@ -13,6 +13,7 @@ use brujula_core::sync::{
     self, Category, ExchangeError, Local, Own, Peers, Plain, Snapshot, Stores, Write,
 };
 use brujula_core::synckey::{DataKey, KeyFile, MIN_PHRASE};
+use zeroize::Zeroizing;
 
 /// What the sync of this window knows about its key.
 #[derive(Default)]
@@ -309,7 +310,7 @@ impl Browser {
             self.save_settings();
         }
         let cfg = self.settings.borrow().sync.clone();
-        if !(cfg.bookmarks || cfg.spaces || cfg.tabs || cfg.history) {
+        if !(cfg.bookmarks || cfg.spaces || cfg.tabs || cfg.history || cfg.passwords) {
             self.set_sync_status("Elige qué sincronizar.");
             return;
         }
@@ -325,6 +326,10 @@ impl Browser {
             return;
         };
         let share = cfg.share();
+        // Passwords move only while the vault is open: a round never asks for the master
+        // password, and a locked vault neither sends nor takes anything.
+        let vault_open = self.vault_cell().borrow().is_some();
+        let vault = self.vault_cell().borrow();
         let snap = Snapshot::capture(
             &cfg.device_id,
             &cfg.device_name,
@@ -336,17 +341,23 @@ impl Browser {
                 folders: &self.folders.borrow(),
                 model: &self.model.borrow(),
                 history: &self.history.borrow(),
+                vault: vault.as_ref(),
             },
         );
+        drop(vault);
         // What changed since it was last written; nothing is uploaded when nothing did.
         let mut writes: Vec<(Category, Write)> = Vec::new();
         let mut sent: Vec<(Category, Option<[u8; 32]>)> = Vec::new();
         for category in Category::ALL {
+            if category == Category::Passwords && share.passwords && !vault_open {
+                // Locked: what is in the cloud stays, and nothing empty is written over it.
+                continue;
+            }
             if share.writes(category) {
                 let part = snap.part(category);
                 let fingerprint = part.fingerprint();
                 if self.sync_keys.sent.borrow().get(&category) != Some(&fingerprint) {
-                    writes.push((category, Write::Put(part.to_json())));
+                    writes.push((category, Write::Put(Zeroizing::new(part.to_json()))));
                     sent.push((category, Some(fingerprint)));
                 }
             } else {
@@ -360,6 +371,11 @@ impl Browser {
         } else {
             Plain::ReadAndDelete
         };
+        let options = RoundOptions {
+            plain,
+            read_passwords: share.passwords && vault_open,
+        };
+        drop(snap);
         let mut peers = std::mem::take(&mut *self.sync_keys.peers.borrow_mut());
         self.sync_busy.set(true);
         self.set_sync_status("Sincronizando…");
@@ -367,7 +383,7 @@ impl Browser {
         glib::spawn_future_local(async move {
             let id = cfg.device_id.clone();
             let result = gio::spawn_blocking(move || {
-                let outcome = run_round(&dir, &id, &key, text, &writes, plain, &mut peers);
+                let outcome = run_round(&dir, &id, &key, text, &writes, options, &mut peers);
                 (peers, outcome)
             })
             .await;
@@ -471,7 +487,7 @@ impl Browser {
             // Switched off while the round ran.
             return;
         }
-        let others = self.sync_keys.peers.borrow().snapshots();
+        let mut others = self.sync_keys.peers.borrow().snapshots();
         let now = brujula_core::bookmarks::now_ms();
         let mut report = sync::Report::default();
         if !cfg.plain_done {
@@ -481,6 +497,7 @@ impl Browser {
                 spaces: cfg.spaces,
                 tabs: false,
                 history: false,
+                passwords: false,
             };
             report = self.sync_merge(&round.plain, share, now);
             self.settings.borrow_mut().sync.plain_done = true;
@@ -494,6 +511,21 @@ impl Browser {
         report.history.added += more.history.added;
         report.history.updated += more.history.updated;
         report.history.removed += more.history.removed;
+        report.logins = more.logins;
+        let vault_open = self.vault_cell().borrow().is_some();
+        if cfg.passwords && vault_open {
+            // The vault took them in: they do not stay in memory.
+            self.sync_keys.peers.borrow_mut().forget_logins();
+            if report.logins.changed() {
+                self.save_vault();
+                self.redraw_settings();
+            }
+        }
+        // Nobody else needs the passwords of the other devices: wiped as the copies drop.
+        for other in &mut others {
+            other.logins.clear();
+            other.login_removals.clear();
+        }
         let marks_changed = report.bookmarks_added + report.bookmarks_removed > 0;
         if marks_changed {
             self.save_bookmarks();
@@ -530,6 +562,9 @@ impl Browser {
             n => format!("con {n} dispositivos más"),
         };
         let mut status = format!("Sincronizado a las {time}, {devices}.");
+        if cfg.passwords && !vault_open {
+            status.push_str(" Las contraseñas se sincronizan cuando desbloquees la bóveda.");
+        }
         let (other_key, damaged) = {
             let peers = self.sync_keys.peers.borrow();
             (peers.other_key(), peers.damaged())
@@ -548,6 +583,7 @@ impl Browser {
     }
 
     fn sync_merge(&self, snapshots: &[Snapshot], share: sync::Share, now: u64) -> sync::Report {
+        let mut vault = self.vault_cell().borrow_mut();
         sync::merge(
             snapshots,
             &self.settings.borrow().sync.device_id,
@@ -557,6 +593,7 @@ impl Browser {
                 spaces: &mut self.spaces.borrow_mut(),
                 folders: &mut self.folders.borrow_mut(),
                 history: &mut self.history.borrow_mut(),
+                vault: vault.as_mut(),
             },
             now,
         )
@@ -712,6 +749,13 @@ impl Browser {
     }
 }
 
+/// What a round does besides writing this device's files.
+struct RoundOptions {
+    plain: Plain,
+    /// Whether the files of the other devices' passwords are read: only with the vault open.
+    read_passwords: bool,
+}
+
 /// One round in a thread of its own: the key file is checked, this device's files are written
 /// and the other devices' read. Gives back the key file as the folder holds it now.
 fn run_round(
@@ -720,7 +764,7 @@ fn run_round(
     key: &DataKey,
     mut text: String,
     writes: &[(Category, Write)],
-    plain: Plain,
+    options: RoundOptions,
     peers: &mut Peers,
 ) -> Result<(sync::Round, String), ExchangeError> {
     if text.is_empty() {
@@ -746,7 +790,8 @@ fn run_round(
         key,
         key_file: &text,
         writes,
-        plain,
+        plain: options.plain,
+        read_passwords: options.read_passwords,
     };
     let round = sync::exchange(dir, &own, peers)?;
     if let Some(new) = &round.key_file {

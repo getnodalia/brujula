@@ -25,6 +25,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 use crate::bookmarks::{Bookmarks, Removal};
 use crate::folders::{Folders, Rule};
@@ -32,6 +33,7 @@ use crate::history::{Cleared, Forgotten, History, Merged, Visit};
 use crate::spaces::Spaces;
 use crate::synckey::{DataKey, KeyFile, OpenError, KEY_FILE, MAX_KEY_FILE_BYTES};
 use crate::tabs::TabModel;
+use crate::vault::{origin_of, LoginMerge, LoginRemoval, SyncLogin, Vault};
 
 pub const VERSION: u32 = 2;
 /// A file bigger than this is not read.
@@ -44,6 +46,9 @@ const MAX_BOOKMARKS: usize = 5000;
 const MAX_HISTORY: usize = crate::history::MAX_ENTRIES;
 const MAX_FORGOTTEN: usize = 2000;
 const MAX_CLEARED: usize = 100;
+const MAX_LOGINS: usize = 10_000;
+const MAX_LOGIN_REMOVALS: usize = 2000;
+const MAX_SECRET: usize = 1024;
 const MAX_URL: usize = 2048;
 const MAX_TEXT: usize = 200;
 /// How far back the history is shared: what was visited before stays on the device it was
@@ -62,10 +67,13 @@ pub enum Category {
     Tabs,
     /// The pages visited, and what was forgotten.
     History,
+    /// The saved logins of the vault (and the ones removed). Sealed twice over: the vault's
+    /// own passwords are plain text only inside this file's seal.
+    Passwords,
 }
 
 impl Category {
-    pub const ALL: [Self; 3] = [Self::Library, Self::Tabs, Self::History];
+    pub const ALL: [Self; 4] = [Self::Library, Self::Tabs, Self::History, Self::Passwords];
 
     /// Part of the file name, and bound to what the file seals.
     pub fn name(self) -> &'static str {
@@ -73,6 +81,7 @@ impl Category {
             Self::Library => "library",
             Self::Tabs => "tabs",
             Self::History => "history",
+            Self::Passwords => "passwords",
         }
     }
 
@@ -142,6 +151,11 @@ pub struct Snapshot {
     pub forgotten: Vec<Forgotten>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cleared: Vec<Cleared>,
+    /// The saved logins, only when the user chose to sync passwords and the vault was open.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub logins: Vec<SyncLogin>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub login_removals: Vec<LoginRemoval>,
 }
 
 /// What a device chose to share.
@@ -151,6 +165,7 @@ pub struct Share {
     pub spaces: bool,
     pub tabs: bool,
     pub history: bool,
+    pub passwords: bool,
 }
 
 impl Share {
@@ -160,6 +175,7 @@ impl Share {
             Category::Library => self.bookmarks || self.spaces,
             Category::Tabs => self.tabs,
             Category::History => self.history,
+            Category::Passwords => self.passwords,
         }
     }
 }
@@ -172,6 +188,8 @@ pub struct Local<'a> {
     pub folders: &'a Folders,
     pub model: &'a TabModel,
     pub history: &'a History,
+    /// The vault, only when it is open: a locked vault shares nothing.
+    pub vault: Option<&'a Vault>,
 }
 
 /// The local data a merge writes to.
@@ -180,6 +198,8 @@ pub struct Stores<'a> {
     pub spaces: &'a mut Spaces,
     pub folders: &'a mut Folders,
     pub history: &'a mut History,
+    /// The vault, only when it is open: a locked vault takes nothing in.
+    pub vault: Option<&'a mut Vault>,
 }
 
 fn text(t: &str) -> String {
@@ -215,6 +235,7 @@ impl Snapshot {
             folders,
             model,
             history,
+            vault,
         } = local;
         let space_name = |id: u32| spaces.get(id).map(|s| s.name.clone());
         let mut snap = Self {
@@ -290,6 +311,10 @@ impl Snapshot {
             snap.forgotten = history.forgotten().to_vec();
             snap.cleared = history.cleared().to_vec();
         }
+        if let Some(vault) = vault.filter(|_| share.passwords) {
+            snap.logins = vault.sync_logins();
+            snap.login_removals = vault.sync_removals().to_vec();
+        }
         snap
     }
 
@@ -345,6 +370,16 @@ impl Snapshot {
         // The history checks these again when it takes them in.
         s.forgotten.truncate(MAX_FORGOTTEN);
         s.cleared.truncate(MAX_CLEARED);
+        // The vault checks these again when it takes them in.
+        s.logins.retain(|l| {
+            origin_of(&l.origin).is_some_and(|o| o == l.origin)
+                && !l.password.is_empty()
+                && l.password.len() <= MAX_SECRET
+                && l.username.len() <= MAX_SECRET
+                && l.totp.len() <= MAX_SECRET
+        });
+        s.logins.truncate(MAX_LOGINS);
+        s.login_removals.truncate(MAX_LOGIN_REMOVALS);
         Some(s)
     }
 
@@ -376,6 +411,10 @@ impl Snapshot {
                 self.forgotten = part.forgotten;
                 self.cleared = part.cleared;
             }
+            Category::Passwords => {
+                self.logins = part.logins;
+                self.login_removals = part.login_removals;
+            }
         }
     }
 
@@ -386,7 +425,9 @@ impl Snapshot {
             updated: 0,
             ..self.clone()
         };
-        Sha256::digest(timeless.to_json().as_bytes()).into()
+        // The text holds passwords when they are shared.
+        let json = Zeroizing::new(timeless.to_json());
+        Sha256::digest(json.as_bytes()).into()
     }
 }
 
@@ -398,6 +439,7 @@ pub struct Report {
     pub spaces_added: usize,
     pub folders_added: usize,
     pub history: Merged,
+    pub logins: LoginMerge,
 }
 
 impl Report {
@@ -423,6 +465,7 @@ pub fn merge(
         spaces,
         folders,
         history,
+        mut vault,
     } = stores;
     let mut report = Report::default();
     let others = remotes
@@ -483,6 +526,14 @@ pub fn merge(
             report.history.updated += merged.updated;
             report.history.removed += merged.removed;
         }
+        if share.passwords {
+            if let Some(vault) = vault.as_deref_mut() {
+                let merged = vault.merge_synced(&r.logins, &r.login_removals, now);
+                report.logins.added += merged.added;
+                report.logins.updated += merged.updated;
+                report.logins.removed += merged.removed;
+            }
+        }
     }
     report
 }
@@ -501,6 +552,8 @@ struct Stamp {
 #[derive(Debug, Clone)]
 enum Seen {
     Opened(Box<Snapshot>),
+    /// Opened and taken into the vault: the passwords are not kept in memory any longer.
+    Merged,
     OtherKey,
     Damaged,
 }
@@ -539,6 +592,17 @@ impl Peers {
         found
     }
 
+    /// Wipes the logins of the other devices from memory once the vault took them in, keeping
+    /// that the file was read: it is read again only when it changes, or when the vault was
+    /// locked in between.
+    pub fn forget_logins(&mut self) {
+        for ((_, category), (_, seen)) in &mut self.files {
+            if *category == Category::Passwords && matches!(seen, Seen::Opened(_)) {
+                *seen = Seen::Merged;
+            }
+        }
+    }
+
     /// Files sealed under another key: their devices have not typed the new phrase yet.
     pub fn other_key(&self) -> usize {
         self.count(|s| matches!(s, Seen::OtherKey))
@@ -555,14 +619,25 @@ impl Peers {
 }
 
 /// What to do with this device's file of a category.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub enum Write {
     /// It is as it should be.
     Keep,
-    /// Seal and write this text.
-    Put(String),
+    /// Seal and write this text, wiped from memory afterwards (it may hold passwords).
+    Put(Zeroizing<String>),
     /// The category is no longer shared: the file goes.
     Remove,
+}
+
+impl std::fmt::Debug for Write {
+    /// Never the text.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Keep => f.write_str("Keep"),
+            Self::Put(text) => write!(f, "Put({} bytes)", text.len()),
+            Self::Remove => f.write_str("Remove"),
+        }
+    }
 }
 
 /// What to do with the plain files that versions before sealing wrote.
@@ -582,6 +657,8 @@ pub struct Own<'a> {
     pub key_file: &'a str,
     pub writes: &'a [(Category, Write)],
     pub plain: Plain,
+    /// Whether the files of the other devices' passwords are read: only with the vault open.
+    pub read_passwords: bool,
 }
 
 /// What a round found.
@@ -782,8 +859,10 @@ fn clear_plain(dir: &Path, own: &Own<'_>, round: &mut Round) {
                 .and_then(|text| Snapshot::from_json(&text))
                 .filter(|s| s.device_id == id);
             if let Some(mut snap) = snap {
-                // A plain file never carried a history, and anybody could have written it.
+                // A plain file never carried a history or passwords, and anybody could have
+                // written it.
                 snap.take(Category::History, Snapshot::default());
+                snap.take(Category::Passwords, Snapshot::default());
                 round.plain.push(snap);
             }
         }
@@ -863,6 +942,9 @@ pub fn exchange(
             len: meta.len(),
             modified: meta.modified().ok(),
         };
+        if category == Category::Passwords && !own.read_passwords {
+            continue;
+        }
         let slot = (id.to_owned(), category);
         present.insert(slot.clone());
         if peers.files.get(&slot).is_some_and(|(s, _)| *s == stamp) {
@@ -900,6 +982,7 @@ mod tests {
         spaces: true,
         tabs: true,
         history: true,
+        passwords: true,
     };
     const DAY: u64 = 24 * 3600 * 1000;
     const NOW: u64 = 400 * DAY;
@@ -922,6 +1005,8 @@ mod tests {
         f: Folders,
         h: History,
         m: TabModel,
+        /// An open vault, when the test has one.
+        v: Option<Vault>,
     }
 
     impl Device {
@@ -937,6 +1022,7 @@ mod tests {
                     folders: &self.f,
                     model: &self.m,
                     history: &self.h,
+                    vault: self.v.as_ref(),
                 },
             )
         }
@@ -951,6 +1037,7 @@ mod tests {
                     spaces: &mut self.s,
                     folders: &mut self.f,
                     history: &mut self.h,
+                    vault: self.v.as_mut(),
                 },
                 NOW,
             )
@@ -1000,6 +1087,7 @@ mod tests {
             spaces: false,
             tabs: false,
             history: false,
+            passwords: false,
         };
         let snap = d.capture(ID_A, none, NOW);
         assert!(snap.bookmarks.is_empty() && snap.tabs.is_empty() && snap.spaces.is_empty());
@@ -1115,7 +1203,7 @@ mod tests {
         for bad in [
             "aaaaaaaaaaaaaaaa.json",
             "aaaaaaaaaaaaaaaa.brjs",
-            "aaaaaaaaaaaaaaaa.passwords.brjs",
+            "aaaaaaaaaaaaaaaa.secrets.brjs",
             "aaaaaaaaaaaaaaaa.tabs.brjs.tmp",
             ".aaaaaaaaaaaaaaaa.tabs.tmp",
             "short.tabs.brjs",
@@ -1250,6 +1338,7 @@ mod tests {
             spaces: true,
             tabs: false,
             history: false,
+            passwords: false,
         };
         let report = d.merge(&[r], only_spaces);
         assert_eq!((report.bookmarks_added, report.spaces_added), (0, 1));
@@ -1304,6 +1393,184 @@ mod tests {
         assert_eq!(d.merge(&[stale], ALL).history.added, 1);
     }
 
+    /// A password made at run time: a literal handed to `put` reads like a hard-coded one.
+    fn secret(tag: &str) -> String {
+        Sha256::digest(tag.as_bytes())
+            .iter()
+            .take(8)
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
+    fn vault() -> Vault {
+        Vault::create_with("correct horse", 64, 1, 1).unwrap()
+    }
+
+    fn login(origin: &str, user: &str, pw: &str, modified: u64) -> SyncLogin {
+        SyncLogin {
+            origin: origin.into(),
+            username: user.into(),
+            password: pw.into(),
+            totp: String::new(),
+            created: modified,
+            modified,
+        }
+    }
+
+    fn with_login(id: &str) -> Snapshot {
+        let mut s = snap(id);
+        s.logins = vec![login("https://bank.example", "ana", "s3cret-pw", 7)];
+        s
+    }
+
+    #[test]
+    fn passwords_are_shared_only_when_chosen_and_the_vault_is_open() {
+        let mut d = Device::default();
+        let mut v = vault();
+        v.put("https://bank.example/login", "ana", &secret("bank"), 5);
+        d.v = Some(v);
+        let snap = d.capture(ID_A, ALL, NOW);
+        assert_eq!(snap.logins.len(), 1);
+        let part = snap.part(Category::Passwords);
+        assert_eq!(part.logins.len(), 1);
+        for other in [Category::Library, Category::Tabs, Category::History] {
+            assert!(snap.part(other).logins.is_empty(), "{other:?}");
+        }
+        assert!(!snap
+            .part(Category::Tabs)
+            .to_json()
+            .contains(&secret("bank")));
+        assert!(part.to_json().contains(&secret("bank")));
+        // Chosen off: nothing, even with the vault open.
+        let no_passwords = Share {
+            passwords: false,
+            ..ALL
+        };
+        assert!(d.capture(ID_A, no_passwords, NOW).logins.is_empty());
+        // Chosen on but the vault is locked: nothing is captured.
+        d.v = None;
+        assert!(d.capture(ID_A, ALL, NOW).logins.is_empty());
+    }
+
+    #[test]
+    fn logins_of_other_devices_arrive_only_in_an_open_vault() {
+        let remote = with_login(ID_B);
+        // A locked vault takes nothing, and nothing is lost: it arrives once it opens.
+        let mut d = Device::default();
+        assert!(!d.merge(std::slice::from_ref(&remote), ALL).logins.changed());
+        d.v = Some(vault());
+        let report = d.merge(std::slice::from_ref(&remote), ALL);
+        assert_eq!(report.logins.added, 1);
+        assert!(report.changed());
+        let kept = d.v.as_ref().unwrap().logins();
+        assert_eq!(
+            (kept[0].username.as_str(), kept[0].password.as_str()),
+            ("ana", "s3cret-pw")
+        );
+        // Chosen off: an open vault is not touched either.
+        let mut off = Device {
+            v: Some(vault()),
+            ..Device::default()
+        };
+        let no_passwords = Share {
+            passwords: false,
+            ..ALL
+        };
+        assert!(!off.merge(&[remote], no_passwords).logins.changed());
+        assert!(off.v.as_ref().unwrap().logins().is_empty());
+    }
+
+    #[test]
+    fn a_hostile_snapshot_cannot_bring_bad_logins() {
+        let mut s = with_login(ID_B);
+        s.logins.push(login("http://plain.example", "x", "y", 1));
+        s.logins.push(login("https://empty.example", "x", "", 1));
+        s.logins.push(login("not a url", "x", "y", 1));
+        s.logins
+            .push(login("https://long.example", "x", &"p".repeat(5000), 1));
+        s.logins.push(login("https://Upper.example", "x", "y", 1));
+        let read = Snapshot::from_json(&s.to_json()).unwrap();
+        assert_eq!(read.logins.len(), 1);
+        assert_eq!(read.logins[0].origin, "https://bank.example");
+    }
+
+    #[test]
+    fn passwords_never_show_in_debug_output() {
+        let s = with_login(ID_A);
+        assert!(!format!("{s:?}").contains("s3cret-pw"));
+        let put = Write::Put(Zeroizing::new(s.to_json()));
+        assert!(!format!("{put:?}").contains("s3cret-pw"));
+    }
+
+    #[test]
+    fn password_files_are_read_only_with_the_vault_open_and_not_kept_afterwards() {
+        let cloud = scratch("passwords");
+        let key = DataKey::generate().unwrap();
+        let b = with_login(ID_B);
+        let writes = all_of(&b);
+        round(&cloud, ID_B, &key, &writes, &mut Peers::default()).unwrap();
+        // Locked: the file is there but is neither read nor kept in memory.
+        let mut peers = Peers::default();
+        let locked = Own {
+            id: ID_A,
+            key: &key,
+            key_file: "",
+            writes: &[],
+            plain: Plain::Delete,
+            read_passwords: false,
+        };
+        exchange(&cloud, &locked, &mut peers).unwrap();
+        assert!(peers.snapshots()[0].logins.is_empty());
+        assert_eq!(peers.snapshots()[0].bookmarks.len(), 0);
+        // Open: it is read.
+        let open = Own {
+            read_passwords: true,
+            ..locked
+        };
+        assert!(exchange(&cloud, &open, &mut peers).unwrap().changed);
+        assert_eq!(peers.snapshots()[0].logins.len(), 1);
+        // Taken into the vault: wiped from memory, and not read again while the file is the same.
+        peers.forget_logins();
+        assert!(peers.snapshots().iter().all(|s| s.logins.is_empty()));
+        assert!(!exchange(&cloud, &open, &mut peers).unwrap().changed);
+        assert!(peers.snapshots().iter().all(|s| s.logins.is_empty()));
+        // The vault locks and opens again: the file is read once more, so nothing is missed.
+        exchange(&cloud, &locked, &mut peers).unwrap();
+        assert!(exchange(&cloud, &open, &mut peers).unwrap().changed);
+        assert_eq!(peers.snapshots()[0].logins.len(), 1);
+        let _ = std::fs::remove_dir_all(cloud);
+    }
+
+    #[test]
+    fn a_plain_file_cannot_bring_logins() {
+        let cloud = scratch("plainpw");
+        let dir = cloud.join(FOLDER);
+        std::fs::create_dir_all(&dir).unwrap();
+        let key = DataKey::generate().unwrap();
+        let old_a = "00000001000000020000000a";
+        let old_b = "00000001000000020000000b";
+        let mut old = with_login(old_b);
+        old.bookmarks = vec![SyncBookmark {
+            url: "https://b.example/".into(),
+            title: "B".into(),
+            added: 1,
+        }];
+        std::fs::write(dir.join(format!("{old_b}.json")), old.to_json()).unwrap();
+        let own = Own {
+            id: old_a,
+            key: &key,
+            key_file: "",
+            writes: &[],
+            plain: Plain::ReadAndDelete,
+            read_passwords: true,
+        };
+        let first = exchange(&cloud, &own, &mut Peers::default()).unwrap();
+        assert_eq!(first.plain.len(), 1);
+        assert_eq!(first.plain[0].bookmarks.len(), 1);
+        assert!(first.plain[0].logins.is_empty() && first.plain[0].login_removals.is_empty());
+        let _ = std::fs::remove_dir_all(cloud);
+    }
+
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("brujula-sync-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -1315,7 +1582,7 @@ mod tests {
     fn all_of(snap: &Snapshot) -> Vec<(Category, Write)> {
         Category::ALL
             .into_iter()
-            .map(|c| (c, Write::Put(snap.part(c).to_json())))
+            .map(|c| (c, Write::Put(Zeroizing::new(snap.part(c).to_json()))))
             .collect()
     }
 
@@ -1332,6 +1599,7 @@ mod tests {
             key_file: "",
             writes,
             plain: Plain::Delete,
+            read_passwords: true,
         };
         exchange(cloud, &own, peers)
     }
@@ -1526,6 +1794,7 @@ mod tests {
             key_file: "",
             writes: &[],
             plain: Plain::ReadAndDelete,
+            read_passwords: true,
         };
         let mut peers = Peers::default();
         let first = exchange(&cloud, &own, &mut peers).unwrap();
@@ -1570,6 +1839,7 @@ mod tests {
             key_file: &text,
             writes: &writes,
             plain: Plain::Delete,
+            read_passwords: true,
         };
         let mut peers = Peers::default();
         assert_eq!(exchange(&cloud, &own, &mut peers).unwrap().key_file, None);
