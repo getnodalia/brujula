@@ -741,6 +741,7 @@ impl Browser {
         top_nav.append(&top_chrome.back);
         top_nav.append(&top_chrome.forward);
         top_nav.append(&top_chrome.reload);
+        top_chrome.url_button.set_hexpand(true);
         top_chrome.url_button.set_margin_start(8);
         top_chrome.url_button.set_margin_end(8);
         top_nav.append(&top_chrome.url_button);
@@ -755,7 +756,10 @@ impl Browser {
         let top_header = ndl::HeaderBar::new();
         top_header.set_show_start_title_buttons(false);
         top_header.set_show_end_title_buttons(true);
-        top_header.set_title_widget(Some(&top_nav));
+        // Packed at the start (not as the title) so it fills the row instead of being centred
+        // between two mirrored gaps.
+        top_header.pack_start(&top_nav);
+        top_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
         let tabs_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         tabs_row.set_margin_start(8);
         tabs_row.set_margin_end(8);
@@ -3554,10 +3558,9 @@ pub(crate) fn ask_about_media(view: &WebView, parent: &impl IsA<gtk::Widget>) {
             return true;
         };
         let site = sitepermissions::label_of(&origin);
-        let what = match (media.is_for_audio_device(), media.is_for_video_device()) {
-            (true, true) => "la cámara y el micrófono",
-            (false, true) => "la cámara",
-            _ => "el micrófono",
+        let Some(what) = media_wording(media) else {
+            request.deny();
+            return true;
         };
         let request = request.clone();
         dialogs::ask(
@@ -3580,6 +3583,21 @@ pub(crate) fn ask_about_media(view: &WebView, parent: &impl IsA<gtk::Widget>) {
         );
         true
     });
+}
+
+/// What a request for a device is for, as a person is asked about it; `None` for the ones that are
+/// refused: sharing the screen (the question would call it a microphone) and a request that
+/// names no device at all.
+pub(crate) fn media_wording(media: &UserMediaPermissionRequest) -> Option<&'static str> {
+    if webkit6::functions::user_media_permission_is_for_display_device(media) {
+        return None;
+    }
+    match (media.is_for_audio_device(), media.is_for_video_device()) {
+        (true, true) => Some("la cámara y el micrófono"),
+        (false, true) => Some("la cámara"),
+        (true, false) => Some("el micrófono"),
+        (false, false) => None,
+    }
 }
 
 /// The settings every view gets; a view that asks the user about permissions (a web app) adds
