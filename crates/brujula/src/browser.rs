@@ -2897,12 +2897,24 @@ impl Browser {
         let a = self.settings.borrow().appearance.clone();
         self.appearance_css.load_from_string(&appearance::css(&a));
         let style = ndl::StyleManager::default();
-        style.set_color_scheme(match a.theme {
-            Theme::System if self.system_dark.get() => ndl::ColorScheme::ForceDark,
-            Theme::System => ndl::ColorScheme::ForceLight,
-            Theme::Light => ndl::ColorScheme::ForceLight,
-            Theme::Dark => ndl::ColorScheme::ForceDark,
+        let dark = match a.theme {
+            Theme::System => self.system_dark.get(),
+            Theme::Light => false,
+            Theme::Dark => true,
+        };
+        style.set_color_scheme(if dark {
+            ndl::ColorScheme::ForceDark
+        } else {
+            ndl::ColorScheme::ForceLight
         });
+        // WebKit answers `prefers-color-scheme` from GTK's own setting, which NDL leaves alone,
+        // so the pages would keep the desktop's (or the default light) look whatever Brújula
+        // shows. Tell GTK what Brújula shows so the sites follow it. Only the old setting reaches WebKit (the
+        // new `gtk-interface-color-scheme` is ignored by it).
+        if let Some(settings) = gtk::Settings::default() {
+            #[allow(deprecated)]
+            settings.set_gtk_application_prefer_dark_theme(dark);
+        }
         if a.accent == ACCENT_DEFAULT {
             style.set_accent(None);
         } else {

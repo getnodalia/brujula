@@ -361,10 +361,22 @@ fn apply_look(settings: &Settings) {
     use brujula_core::settings::{text_on, Theme, ACCENT_DEFAULT};
     let a = &settings.appearance;
     let style = ndl::StyleManager::default();
+    let desktop_dark = gtk::Settings::default()
+        .is_some_and(|s| s.gtk_interface_color_scheme() == gtk::InterfaceColorScheme::Dark);
+    let dark = match a.theme {
+        Theme::Light => false,
+        Theme::Dark => true,
+        Theme::System => desktop_dark,
+    };
     match a.theme {
         Theme::Light => style.set_color_scheme(ndl::ColorScheme::ForceLight),
         Theme::Dark => style.set_color_scheme(ndl::ColorScheme::ForceDark),
         Theme::System => {}
+    }
+    // WebKit answers `prefers-color-scheme` from this GTK setting, so the sites follow it.
+    if let Some(settings) = gtk::Settings::default() {
+        #[allow(deprecated)]
+        settings.set_gtk_application_prefer_dark_theme(dark);
     }
     if a.accent != ACCENT_DEFAULT {
         style.set_accent(Some((&a.accent, text_on(&a.accent))));

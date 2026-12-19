@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "brujula"
-version = "0.12.0"
+version = "0.12.1"
 dependencies = [
  "base64 0.23.1",
  "brujula-core",
@@ -370,7 +370,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-core"
-version = "0.12.0"
+version = "0.12.1"
 dependencies = [
  "adblock",
  "aes 0.9.4",
@@ -393,7 +393,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-passkeys"
-version = "0.12.0"
+version = "0.12.1"
 dependencies = [
  "futures-channel",
  "futures-util",
