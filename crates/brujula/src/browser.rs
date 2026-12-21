@@ -1792,6 +1792,7 @@ impl Browser {
         // The microphone and the camera are asked about each time; `harden` refuses the rest.
         ask_about_media(&view, &self.window);
         harden(&view);
+        crate::files::connect(&view);
 
         let this = Rc::downgrade(self);
         view.connect_title_notify(move |v| {

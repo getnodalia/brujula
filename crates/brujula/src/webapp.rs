@@ -159,6 +159,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
         .vexpand(true)
         .build();
     crate::browser::harden_settings(&view);
+    crate::files::connect(&view);
     // WhatsApp, Outlook and a few more refuse a WebKit on Linux: they hear what they accept.
     crate::browser::say_who_to(&view, &app.url, true);
     view.connect_load_changed(|v, _| {

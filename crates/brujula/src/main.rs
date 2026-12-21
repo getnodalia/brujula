@@ -1,6 +1,7 @@
 mod browser;
 mod dialogs;
 mod favicons;
+mod files;
 mod filters;
 mod fonts;
 mod icons;
