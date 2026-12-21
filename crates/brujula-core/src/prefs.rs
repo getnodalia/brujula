@@ -275,6 +275,7 @@ impl Settings {
                 self.sync.account = value.to_owned();
                 if !value.is_empty() {
                     self.sync.folder.clear();
+                    self.sync.webdav.clear();
                 }
                 effect.sync = true;
             }
@@ -1588,6 +1589,19 @@ fn folder_picker(c: &crate::settings::Sync, view: &Extras) -> String {
     )
 }
 
+/// The WebDAV server in use, and the buttons that set it up or leave it.
+fn webdav_picker(c: &crate::settings::Sync) -> String {
+    let setup = r#"<button type="button" class="seg plain" data-k="sync.webdav" data-v="1">Configurar servidor…</button>"#;
+    if c.webdav.is_empty() {
+        return format!(r#"<div class="actions">{setup}</div>"#);
+    }
+    format!(
+        r#"<div class="actions">{setup}<button type="button" class="seg plain" data-k="sync.webdav_forget" data-v="1" data-redraw="1">Dejar de usarlo</button><span class="status">En uso: <b>{}</b> como <b>{}</b></span></div>"#,
+        escape(&c.webdav),
+        escape(&c.webdav_user)
+    )
+}
+
 /// The synchronisation section.
 fn sync_section(s: &Settings, view: &Extras) -> String {
     let c = &s.sync;
@@ -1611,6 +1625,7 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
         format!(r#"<div class="engines" role="group">{buttons}</div>"#)
     };
     let folders = folder_picker(c, view);
+    let server = webdav_picker(c);
     let phrase = if view.sync_key {
         row(
             "Frase de sincronización",
@@ -1640,6 +1655,11 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
             "Carpeta",
             "Sin cuentas de Nodalix, usa una carpeta que ya sincronice tu nube: Dropbox, Nextcloud, iCloud Drive, Syncthing o una unidad de red.",
             &folders,
+        ),
+        stacked(
+            "Servidor WebDAV",
+            "Nextcloud, ownCloud, un NAS u otro servidor WebDAV, sin montar nada. Usa una contraseña de aplicación (no la de tu cuenta): se guarda en el llavero del sistema.",
+            &server,
         ),
         row(
             "Marcadores",

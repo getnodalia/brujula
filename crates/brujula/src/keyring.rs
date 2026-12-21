@@ -47,6 +47,18 @@ fn sync_attributes() -> Vec<String> {
     ]
 }
 
+/// What the app password of the sync server is filed under: this profile's.
+fn webdav_attributes() -> Vec<String> {
+    vec![
+        "service".to_owned(),
+        "brujula".to_owned(),
+        "kind".to_owned(),
+        "webdav-pass".to_owned(),
+        "profile".to_owned(),
+        crate::paths::profile().to_owned(),
+    ]
+}
+
 /// A key as the user pasted it: one word, printable.
 pub fn clean_key(text: &str) -> Option<Zeroizing<String>> {
     let key = text.trim();
@@ -81,6 +93,7 @@ async fn run(args: Vec<String>, input: Option<&str>) -> Result<(bool, Zeroizing<
     ))
 }
 
+/// `label` must be ASCII: without a UTF-8 locale `secret-tool` refuses anything else.
 async fn store_with(attrs: Vec<String>, label: &str, key: &str) -> Result<(), String> {
     let mut args = vec!["store".to_owned(), format!("--label={label}")];
     args.extend(attrs);
@@ -126,7 +139,7 @@ pub async fn clear(provider: &str) -> Result<(), String> {
 
 /// Keeps the key of the password vault of this profile, replacing the one there was.
 pub async fn store_vault_key(key: &str) -> Result<(), String> {
-    store_with(vault_attributes(), "Brújula: clave de las contraseñas", key).await
+    store_with(vault_attributes(), "Brujula: clave de las contrasenas", key).await
 }
 
 /// The key of the password vault of this profile, if the keyring has one.
@@ -143,7 +156,7 @@ pub async fn clear_vault_key() -> Result<(), String> {
 pub async fn store_sync_key(key: &str) -> Result<(), String> {
     store_with(
         sync_attributes(),
-        "Brújula: clave de la sincronización",
+        "Brujula: clave de la sincronizacion",
         key,
     )
     .await
@@ -157,6 +170,26 @@ pub async fn lookup_sync_key() -> Option<Zeroizing<String>> {
 /// Forgets the key that seals the cloud files of this profile.
 pub async fn clear_sync_key() -> Result<(), String> {
     clear_with(sync_attributes()).await
+}
+
+/// Keeps the app password of this profile's sync server, replacing the one there was.
+pub async fn store_webdav_password(password: &str) -> Result<(), String> {
+    store_with(
+        webdav_attributes(),
+        "Brujula: servidor de sincronizacion",
+        password,
+    )
+    .await
+}
+
+/// The app password of the sync server, if the keyring has one.
+pub async fn lookup_webdav_password() -> Option<Zeroizing<String>> {
+    lookup_with(webdav_attributes()).await
+}
+
+/// Forgets the app password of the sync server.
+pub async fn clear_webdav_password() -> Result<(), String> {
+    clear_with(webdav_attributes()).await
 }
 
 #[cfg(test)]

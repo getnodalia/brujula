@@ -229,6 +229,10 @@ pub struct Sync {
     /// A folder the user chose instead of an account: one that Dropbox, Nextcloud, iCloud Drive,
     /// Syncthing or the like already keeps in sync. Empty when an account is used.
     pub folder: String,
+    /// The address of a WebDAV folder (Nextcloud…), used in place of an account or a folder.
+    /// The app password is in the system keyring, never here.
+    pub webdav: String,
+    pub webdav_user: String,
     pub bookmarks: bool,
     pub spaces: bool,
     pub tabs: bool,
@@ -251,6 +255,8 @@ impl Default for Sync {
             enabled: false,
             account: String::new(),
             folder: String::new(),
+            webdav: String::new(),
+            webdav_user: String::new(),
             bookmarks: true,
             spaces: true,
             tabs: true,
@@ -277,7 +283,7 @@ impl Sync {
     /// On, with an account or a folder, and with something to share.
     pub fn active(&self) -> bool {
         self.enabled
-            && !(self.account.is_empty() && self.folder.is_empty())
+            && !(self.account.is_empty() && self.folder.is_empty() && self.webdav.is_empty())
             && crate::sync::valid_device_id(&self.device_id)
             && (self.bookmarks || self.spaces || self.tabs || self.history || self.passwords)
     }

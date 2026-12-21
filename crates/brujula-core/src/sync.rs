@@ -21,7 +21,7 @@
 //! most once, when sealing starts, and deleted: nothing of the user stays readable in the cloud.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -32,6 +32,7 @@ use crate::folders::{Folders, Rule};
 use crate::history::{Cleared, Forgotten, History, Merged, Visit};
 use crate::spaces::Spaces;
 use crate::synckey::{DataKey, KeyFile, OpenError, KEY_FILE, MAX_KEY_FILE_BYTES};
+use crate::syncstore::{DirStore, Entry, Store};
 use crate::tabs::TabModel;
 use crate::vault::{origin_of, LoginMerge, LoginRemoval, SyncLogin, Vault};
 
@@ -538,15 +539,14 @@ pub fn merge(
     report
 }
 
-/// Name of the folder inside the cloud account.
-pub const FOLDER: &str = "Brujula";
+pub use crate::syncstore::FOLDER;
 
-/// What the size and the date of a file were when it was read: a file that still has both is
-/// not read again.
+/// What the size and the version (date or server tag) of a file were when it was read: a file
+/// that still has both is not read again.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Stamp {
     len: u64,
-    modified: Option<std::time::SystemTime>,
+    version: String,
 }
 
 #[derive(Debug, Clone)]
@@ -694,96 +694,68 @@ impl std::fmt::Display for ExchangeError {
     }
 }
 
-fn failed(what: &str, e: &std::io::Error) -> ExchangeError {
-    ExchangeError::Failed(format!("{what}: {e}"))
-}
-
-/// `<account folder>/Brujula`, which must be a real folder. The account folder must already
-/// exist (it is the mount), and is never created here.
-fn shared_dir(account_dir: &Path, create: bool) -> Result<Option<PathBuf>, String> {
-    if !std::fs::metadata(account_dir).is_ok_and(|m| m.is_dir()) {
-        return Err("la carpeta de la nube no existe".to_owned());
-    }
-    let dir = account_dir.join(FOLDER);
-    match std::fs::symlink_metadata(&dir) {
-        Ok(m) if m.is_dir() => Ok(Some(dir)),
-        Ok(_) => Err(format!("«{FOLDER}» no es una carpeta")),
-        Err(_) if create => std::fs::create_dir(&dir)
-            .map(|()| Some(dir))
-            .map_err(|e| format!("no se pudo crear «{FOLDER}»: {e}")),
-        Err(_) => Ok(None),
-    }
-}
-
-/// A small regular file as text; `None` when it is not there. Never a link, never a big one.
-fn read_small(path: &Path, max: u64) -> Result<Option<String>, String> {
-    match std::fs::symlink_metadata(path) {
-        Err(_) => Ok(None),
-        Ok(m) if !m.is_file() || m.len() > max => {
-            Err("el archivo de claves de la nube no es válido".to_owned())
-        }
-        Ok(_) => std::fs::read_to_string(path)
-            .map(Some)
-            .map_err(|e| format!("no se pudo leer: {e}")),
-    }
-}
-
 /// The key file of the cloud folder, if there is one: a device that finds one joins with the
 /// phrase, one that finds none makes the key.
-pub fn read_key_file(account_dir: &Path) -> Result<Option<String>, String> {
-    match shared_dir(account_dir, false)? {
-        Some(dir) => read_small(&dir.join(KEY_FILE), MAX_KEY_FILE_BYTES),
-        None => Ok(None),
+pub fn read_key_file_in(store: &dyn Store) -> Result<Option<String>, String> {
+    if !store.exists()? {
+        return Ok(None);
     }
+    key_file_text(store)
+}
+
+/// The key file of a folder that is known to be there.
+fn key_file_text(store: &dyn Store) -> Result<Option<String>, String> {
+    store
+        .read(KEY_FILE, MAX_KEY_FILE_BYTES)
+        .map_err(|_| "el archivo de claves de la nube no es válido".to_owned())?
+        .map(|bytes| {
+            String::from_utf8(bytes)
+                .map_err(|_| "el archivo de claves de la nube no es válido".to_owned())
+        })
+        .transpose()
+}
+
+/// [`read_key_file_in`] for a folder of the system.
+pub fn read_key_file(account_dir: &Path) -> Result<Option<String>, String> {
+    read_key_file_in(&DirStore::new(account_dir))
 }
 
 /// Puts a key file in the cloud folder. Without `replace` it is the first one, and one that is
 /// already there stays (another device was faster: join it). With `replace` it takes the place
 /// of the one there, and the sealed files of every device go, own ones included: they are under
 /// the key that was replaced, and each device writes its own again under the new one.
-pub fn write_key_file(account_dir: &Path, text: &str, replace: bool) -> Result<(), String> {
-    use std::io::Write as _;
-    let dir =
-        shared_dir(account_dir, true)?.ok_or_else(|| format!("no se pudo crear «{FOLDER}»"))?;
-    let path = dir.join(KEY_FILE);
-    let wrote = |e: std::io::Error| format!("no se pudo escribir: {e}");
-    if replace {
-        let tmp = dir.join(".keys.tmp");
-        std::fs::write(&tmp, text).map_err(wrote)?;
-        std::fs::rename(&tmp, &path).map_err(wrote)?;
-        for entry in std::fs::read_dir(&dir).map_err(wrote)?.flatten() {
-            let sealed = entry
-                .file_name()
-                .to_str()
-                .is_some_and(|name| parse_name(name).is_some());
-            if sealed && std::fs::symlink_metadata(entry.path()).is_ok_and(|m| m.is_file()) {
-                let _ = std::fs::remove_file(entry.path());
-            }
-        }
-        return Ok(());
+pub fn write_key_file_in(store: &dyn Store, text: &str, replace: bool) -> Result<(), String> {
+    store.ensure()?;
+    if !replace {
+        return match store.put_new(KEY_FILE, text.as_bytes())? {
+            true => Ok(()),
+            false => Err("otro dispositivo acaba de crear la frase: escríbela aquí".to_owned()),
+        };
     }
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&path)
-        .map_err(|e| match e.kind() {
-            std::io::ErrorKind::AlreadyExists => {
-                "otro dispositivo acaba de crear la frase: escríbela aquí".to_owned()
-            }
-            _ => wrote(e),
-        })?;
-    file.write_all(text.as_bytes()).map_err(wrote)
+    store.put(KEY_FILE, text.as_bytes())?;
+    for entry in store.list()? {
+        if parse_name(&entry.name).is_some() {
+            store.delete(&entry.name)?;
+        }
+    }
+    Ok(())
+}
+
+/// [`write_key_file_in`] for a folder of the system.
+pub fn write_key_file(account_dir: &Path, text: &str, replace: bool) -> Result<(), String> {
+    write_key_file_in(&DirStore::new(account_dir), text, replace)
 }
 
 /// Puts a new text in the place of the key file when it holds the same key (the phrase was
 /// changed): nothing else in the folder changes.
+pub fn rewrite_key_file_in(store: &dyn Store, text: &str) -> Result<(), String> {
+    store.ensure()?;
+    store.put(KEY_FILE, text.as_bytes())
+}
+
+/// [`rewrite_key_file_in`] for a folder of the system.
 pub fn rewrite_key_file(account_dir: &Path, text: &str) -> Result<(), String> {
-    let dir =
-        shared_dir(account_dir, true)?.ok_or_else(|| format!("no se pudo crear «{FOLDER}»"))?;
-    let wrote = |e: std::io::Error| format!("no se pudo escribir: {e}");
-    let tmp = dir.join(".keys.tmp");
-    std::fs::write(&tmp, text).map_err(wrote)?;
-    std::fs::rename(&tmp, dir.join(KEY_FILE)).map_err(wrote)
+    rewrite_key_file_in(&DirStore::new(account_dir), text)
 }
 
 /// `(device id, category)` of a sealed file's name.
@@ -802,12 +774,13 @@ fn file_name(id: &str, category: Category) -> String {
 
 /// Checks that the folder still holds the key this device has, puts the key file back if the
 /// folder lost it, and says so when it is the same key under a new text.
-fn check_key_file(dir: &Path, own: &Own<'_>) -> Result<Option<String>, ExchangeError> {
-    let path = dir.join(KEY_FILE);
-    let Some(there) = read_small(&path, MAX_KEY_FILE_BYTES).map_err(ExchangeError::Failed)? else {
+fn check_key_file(store: &dyn Store, own: &Own<'_>) -> Result<Option<String>, ExchangeError> {
+    let there = key_file_text(store).map_err(ExchangeError::Failed)?;
+    let Some(there) = there else {
         if !own.key_file.is_empty() {
-            std::fs::write(&path, own.key_file)
-                .map_err(|e| failed("no se pudo escribir el archivo de claves", &e))?;
+            store.put(KEY_FILE, own.key_file.as_bytes()).map_err(|e| {
+                ExchangeError::Failed(format!("no se pudo escribir el archivo de claves: {e}"))
+            })?;
         }
         return Ok(None);
     };
@@ -831,31 +804,21 @@ fn is_legacy_id(id: &str) -> bool {
 
 /// Deletes the plain files of the versions before sealing, reading first the ones of the other
 /// devices when `own.plain` asks.
-fn clear_plain(dir: &Path, own: &Own<'_>, round: &mut Round) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let Ok(name) = entry.file_name().into_string() else {
-            continue;
-        };
-        let Some(id) = name.strip_suffix(".json") else {
+fn clear_plain(store: &dyn Store, own: &Own<'_>, entries: &[Entry], round: &mut Round) {
+    for entry in entries {
+        let Some(id) = entry.name.strip_suffix(".json") else {
             continue;
         };
         // Only what the versions before sealing wrote: 24 hexadecimal digits.
-        if !is_legacy_id(id) {
+        if !is_legacy_id(id) || !valid_device_id(id) {
             continue;
         }
-        let path = entry.path();
-        let Ok(meta) = std::fs::symlink_metadata(&path) else {
-            continue;
-        };
-        if !valid_device_id(id) || !meta.is_file() {
-            continue;
-        }
-        if own.plain == Plain::ReadAndDelete && id != own.id && meta.len() <= MAX_PLAIN_BYTES {
-            let snap = std::fs::read_to_string(&path)
+        if own.plain == Plain::ReadAndDelete && id != own.id && entry.len <= MAX_PLAIN_BYTES {
+            let snap = store
+                .read(&entry.name, MAX_PLAIN_BYTES)
                 .ok()
+                .flatten()
+                .and_then(|bytes| String::from_utf8(bytes).ok())
                 .and_then(|text| Snapshot::from_json(&text))
                 .filter(|s| s.device_id == id);
             if let Some(mut snap) = snap {
@@ -866,91 +829,85 @@ fn clear_plain(dir: &Path, own: &Own<'_>, round: &mut Round) {
                 round.plain.push(snap);
             }
         }
-        if std::fs::remove_file(&path).is_ok() {
+        if store.delete(&entry.name).is_ok() {
             round.plain_deleted += 1;
         }
     }
     round.plain.truncate(MAX_DEVICES);
 }
 
-/// One round in `<account folder>/Brujula`: writes this device's files that changed, and reads
-/// the files of the other devices that changed since `peers` last saw them.
+/// [`exchange_in`] for a folder of the system.
+pub fn exchange(
+    account_dir: &Path,
+    own: &Own<'_>,
+    peers: &mut Peers,
+) -> Result<Round, ExchangeError> {
+    exchange_in(&DirStore::new(account_dir), own, peers)
+}
+
+/// One round in the sync folder: writes this device's files that changed, and reads the files of
+/// the other devices that changed since `peers` last saw them.
 ///
 /// Only regular files named `<device id>.<category>.brjs` are read, never links, never big
 /// ones, and a file must open under the user's key as that device's file of that category:
 /// what is in a cloud folder is not trusted.
-pub fn exchange(
-    account_dir: &Path,
+pub fn exchange_in(
+    store: &dyn Store,
     own: &Own<'_>,
     peers: &mut Peers,
 ) -> Result<Round, ExchangeError> {
     if !valid_device_id(own.id) {
         return Err(ExchangeError::Failed("device id".to_owned()));
     }
-    let dir = shared_dir(account_dir, true)
-        .map_err(ExchangeError::Failed)?
-        .ok_or_else(|| ExchangeError::Failed(format!("no se pudo crear «{FOLDER}»")))?;
+    store.ensure().map_err(ExchangeError::Failed)?;
     let mut round = Round {
-        key_file: check_key_file(&dir, own)?,
+        key_file: check_key_file(store, own)?,
         ..Round::default()
     };
     for (category, write) in own.writes {
-        let path = dir.join(file_name(own.id, *category));
+        let name = file_name(own.id, *category);
         match write {
             Write::Keep => {}
-            Write::Remove => {
-                if std::fs::symlink_metadata(&path).is_ok() {
-                    std::fs::remove_file(&path).map_err(|e| failed("no se pudo borrar", &e))?;
-                }
-            }
+            Write::Remove => store
+                .delete(&name)
+                .map_err(|e| ExchangeError::Failed(format!("no se pudo borrar: {e}")))?,
             Write::Put(text) => {
                 let sealed = own
                     .key
                     .seal(own.id, category.name(), text.as_bytes())
                     .map_err(|e| ExchangeError::Failed(e.to_string()))?;
-                let tmp = dir.join(format!(".{}.{}.tmp", own.id, category.name()));
-                std::fs::write(&tmp, sealed).map_err(|e| failed("no se pudo escribir", &e))?;
-                std::fs::rename(&tmp, &path).map_err(|e| failed("no se pudo escribir", &e))?;
+                store.put(&name, &sealed).map_err(ExchangeError::Failed)?;
             }
         }
     }
-    clear_plain(&dir, own, &mut round);
-
-    let entries = std::fs::read_dir(&dir).map_err(|e| failed("no se pudo leer", &e))?;
+    // One listing for both passes: over a network each one costs a request.
+    let entries = store.list().map_err(ExchangeError::Failed)?;
+    clear_plain(store, own, &entries, &mut round);
     let mut present: std::collections::HashSet<(String, Category)> =
         std::collections::HashSet::new();
-    for entry in entries.flatten() {
+    for entry in entries {
         if present.len() >= MAX_DEVICES * Category::ALL.len() {
             break;
         }
-        let Ok(name) = entry.file_name().into_string() else {
+        let Some((id, category)) = parse_name(&entry.name) else {
             continue;
         };
-        let Some((id, category)) = parse_name(&name) else {
-            continue;
-        };
-        if id == own.id {
+        if id == own.id || entry.len > MAX_FILE_BYTES {
             continue;
         }
-        let Ok(meta) = std::fs::symlink_metadata(entry.path()) else {
-            continue;
-        };
-        if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
-            continue;
-        }
-        let stamp = Stamp {
-            len: meta.len(),
-            modified: meta.modified().ok(),
-        };
         if category == Category::Passwords && !own.read_passwords {
             continue;
         }
+        let stamp = Stamp {
+            len: entry.len,
+            version: entry.version.clone(),
+        };
         let slot = (id.to_owned(), category);
         present.insert(slot.clone());
         if peers.files.get(&slot).is_some_and(|(s, _)| *s == stamp) {
             continue;
         }
-        let Ok(bytes) = std::fs::read(entry.path()) else {
+        let Ok(Some(bytes)) = store.read(&entry.name, MAX_FILE_BYTES) else {
             continue;
         };
         let seen = match own.key.open(id, category.name(), &bytes) {
@@ -974,6 +931,7 @@ pub fn exchange(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     const ID_A: &str = "aaaaaaaaaaaaaaaa";
     const ID_B: &str = "bbbbbbbbbbbbbbbb";

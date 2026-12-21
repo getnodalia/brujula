@@ -45,11 +45,13 @@ pub mod spaces;
 pub mod suggest;
 pub mod sync;
 pub mod synckey;
+pub mod syncstore;
 pub mod tabs;
 pub mod totp;
 pub mod useragent;
 pub mod vault;
 pub mod webapps;
+pub mod webdav;
 pub mod welcome;
 pub mod zoom;
 

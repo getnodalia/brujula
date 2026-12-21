@@ -51,6 +51,7 @@ mod ai_panel;
 mod archive;
 mod boosts;
 mod cloudsync;
+mod davtransport;
 mod downloads_panel;
 mod drm;
 mod essentials;
