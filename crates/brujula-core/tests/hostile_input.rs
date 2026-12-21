@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Hostile input: every parser that reads something a web page, an imported file, a model or
 //! an extension wrote is fed random text with multi-byte characters, truncated markup and
 //! bytes that are not UTF-8. None of them may panic; an error is the right answer.

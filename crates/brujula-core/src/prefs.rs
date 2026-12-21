@@ -242,6 +242,9 @@ impl Settings {
             "quick_links" => {
                 self.quick_links = flag(value)?;
             }
+            "newtab_sites" => {
+                self.newtab_sites = flag(value)?;
+            }
             "new_tabs_in_background" => {
                 self.new_tabs_in_background = flag(value)?;
             }
@@ -892,6 +895,11 @@ fn history_section(s: &Settings, view: &Extras) -> String {
             "Guardar el historial",
             "Si lo apagas, las páginas nuevas no se guardan. Las que ya hay siguen hasta que las borres.",
             &switch("history_enabled", s.history_enabled),
+        ),
+        row(
+            "Sitios más visitados en la página de inicio",
+            "La página de nueva pestaña enseña los seis sitios que más abres, sacados de este historial.",
+            &switch("newtab_sites", s.newtab_sites),
         ),
         row(
             "Borrar",
@@ -2020,7 +2028,7 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
 <html lang="es" data-theme="{theme}"><head><meta charset="utf-8">{csp}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preferencias</title>
-<style>{faces}{css}</style></head>
+<style>{faces}{palette}{css}</style></head>
 <body style="--accent:{accent};--on-accent:{on_accent}">
 <div class="shell">
 <nav class="nav" aria-label="Secciones"><h1>Preferencias</h1><input id="navq" class="navq" type="search" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste" autocomplete="off">{nav}<p class="navnone" hidden>Ningún ajuste se llama así.</p></nav>
@@ -2031,6 +2039,7 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
 "##,
         csp = crate::csp::meta(Some(JS)),
         faces = crate::fonts::FACES,
+        palette = crate::palette::page_css(),
         css = CSS,
         js = JS,
         accent = escape(&a.accent),
@@ -2088,16 +2097,13 @@ pub fn section_title(id: &str) -> &'static str {
 }
 
 const CSS: &str = r#"
-:root{color-scheme:light dark;--bg:#f3f4f6;--fg:#12161a;--muted:#5d6872;--card:#fff;--line:#e4e7ec;--chip:#eef0f4;--mf:#dfe3e8;--sb:#f9fafb;--pg:#fff;--line2:#d3d8de;--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--mf:#1a1f23;--sb:#252b30;--pg:#2f363c;--line2:#454d54;--shadow:0 1px 2px rgba(0,0,0,.3)}}
-:root[data-theme=light]{color-scheme:light;--bg:#f3f4f6;--fg:#12161a;--muted:#5d6872;--card:#fff;--line:#e4e7ec;--chip:#eef0f4;--mf:#dfe3e8;--sb:#f9fafb;--pg:#fff;--line2:#d3d8de;--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.08)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--mf:#1a1f23;--sb:#252b30;--pg:#2f363c;--line2:#454d54;--shadow:0 1px 2px rgba(0,0,0,.3)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,"Adwaita Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.45;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;-webkit-font-smoothing:antialiased}
 .shell{display:grid;grid-template-columns:14.5rem minmax(0,44rem);justify-content:center;gap:3.5rem;padding:3.25rem 2rem 8rem}
 .nav{position:sticky;top:3rem;align-self:start;display:flex;flex-direction:column;gap:.15rem}
 .nav h1{font-size:1.65rem;font-weight:700;letter-spacing:-.03em;margin:0 0 .8rem .8rem}
-.nav{max-height:calc(100vh - 4.5rem);overflow-y:auto;scrollbar-width:thin;padding:0 .35rem .5rem 0}
+.nav{max-height:calc(100vh - 4.5rem);overflow-y:auto;scrollbar-width:thin;scrollbar-color:transparent transparent;padding:0 .35rem .5rem 0}
+.nav:hover,.nav:focus-within{scrollbar-color:var(--line) transparent}
 .navq{font:inherit;color:var(--fg);background:var(--chip);border:1px solid transparent;border-radius:.75rem;padding:.6rem .8rem;margin:0 0 .4rem;width:100%;outline:none}
 .navq:focus{border-color:var(--accent);background:var(--card)}
 .grp{display:flex;flex-direction:column;gap:.1rem}
@@ -2943,6 +2949,9 @@ mod tests {
     fn links_from_other_apps_open_in_a_card_unless_switched_off() {
         let mut s = Settings::default();
         assert!(s.quick_links);
+        assert!(s.newtab_sites);
+        s.apply("newtab_sites", "0").unwrap();
+        assert!(!s.newtab_sites);
         s.apply("quick_links", "0").unwrap();
         assert!(!s.quick_links);
         assert!(s.apply("quick_links", "x").is_err());

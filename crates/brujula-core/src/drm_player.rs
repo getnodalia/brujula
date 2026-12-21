@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The DRM player: an Electron build with Widevine (castLabs' "ECS" releases) that Brújula
 //! downloads the first time a protected site is opened, and starts as a window of its own.
 //!

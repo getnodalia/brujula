@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Giving files to a page: the file picker, and files dropped or pasted from another app.
 //!
 //! WebKitGTK shows pages an empty list when files are dropped or pasted on them (its port turns file access

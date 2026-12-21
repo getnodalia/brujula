@@ -39,6 +39,10 @@ impl Browser {
         action("copy-link", Box::new(|b| b.copy_link()));
         action("screenshot", Box::new(|b| b.capture_page()));
         action("print", Box::new(|b| b.print_page()));
+        action("reader", Box::new(|b| b.toggle_reader()));
+        action("page-qr", Box::new(|b| b.show_page_qr()));
+        action("save-page", Box::new(|b| b.save_page()));
+        action("shortcuts", Box::new(|b| b.show_shortcuts()));
         action("toggle-mute", Box::new(|b| b.toggle_mute_current()));
         action(
             "inspector",
@@ -135,7 +139,10 @@ impl Browser {
         if !(url.starts_with("http://") || url.starts_with("https://")) {
             return;
         }
-        self.window.clipboard().set_text(&url);
+        // Without what follows whoever opens it: sharing a page says nothing of who sent it.
+        self.window
+            .clipboard()
+            .set_text(&brujula_core::cleanurl::clean(&url));
         self.toast.flash("ndl-link-symbolic", "Enlace copiado");
     }
 

@@ -11,6 +11,7 @@ pub mod bookmark_import;
 pub mod bookmarks;
 pub mod boosts;
 pub mod browser_data;
+pub mod cleanurl;
 pub mod cloud;
 pub mod commands;
 pub mod csp;
@@ -30,9 +31,11 @@ pub mod news;
 pub mod newtab;
 pub mod notes;
 pub mod omnibox;
+pub mod palette;
 pub mod prefs;
 pub mod profiles;
 pub mod quick;
+pub mod reader;
 pub mod routes;
 pub mod scan;
 pub mod scriptlets;
@@ -121,7 +124,7 @@ mod tests {
         for other in [
             "https://brujula.example/",
             "brujula-ext://abc/page.html",
-            "brujula-font://inter",
+            "brujula-font://figtree",
             "brujula",
             "ñandú://x",
             "",

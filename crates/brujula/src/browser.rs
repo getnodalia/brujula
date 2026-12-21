@@ -20,8 +20,7 @@ use brujula_core::prefs;
 use brujula_core::search;
 use brujula_core::session::Session;
 use brujula_core::settings::{
-    text_on, Layout, Settings, TabPosition, Theme, ACCENT_DEFAULT, SIDEBAR_WIDTH_MAX,
-    SIDEBAR_WIDTH_MIN,
+    text_on, Layout, Settings, TabPosition, Theme, SIDEBAR_WIDTH_MAX, SIDEBAR_WIDTH_MIN,
 };
 use brujula_core::sitepermissions;
 use brujula_core::spaces::Spaces;
@@ -73,6 +72,7 @@ mod passwords;
 mod peek;
 mod pinned;
 mod profiles_ui;
+mod reading;
 mod routes;
 mod sleep;
 mod split;
@@ -156,6 +156,9 @@ pub fn install_app_actions(app: &gtk::Application) {
     app.set_accels_for_action("win.zoom-out", &["<Ctrl>minus", "<Ctrl>KP_Subtract"]);
     app.set_accels_for_action("win.zoom-reset", &["<Ctrl>0", "<Ctrl>KP_0"]);
     app.set_accels_for_action("win.print", &["<Ctrl>p"]);
+    app.set_accels_for_action("win.reader", &["F9", "<Ctrl><Alt>r"]);
+    app.set_accels_for_action("win.save-page", &["<Ctrl>s"]);
+    app.set_accels_for_action("win.shortcuts", &["F1", "<Ctrl>question"]);
     app.set_accels_for_action("win.fullscreen", &["F11"]);
     app.set_accels_for_action("win.inspector", &["F12", "<Ctrl><Shift>i"]);
     for n in 1..=9 {
@@ -653,7 +656,8 @@ impl Browser {
             .hscrollbar_policy(gtk::PolicyType::External)
             .build();
         if private {
-            let badge = gtk::Label::new(Some("Privado"));
+            // An icon: the word made the bar wider than the narrowest sidebar.
+            let badge = gtk::Image::from_icon_name("ndl-eye-off-symbolic");
             badge.add_css_class("brujula-privatebadge");
             badge.set_tooltip_text(Some(
                 "Ventana privada: no guarda historial, cookies ni pestañas",
@@ -2111,7 +2115,10 @@ impl Browser {
             if page != newtab::NEWTAB_URI {
                 return true;
             }
-            if uri == newtab::CHOOSE_ENGINE_URI {
+            if uri == newtab::SEARCH_URI {
+                let _ =
+                    gtk::prelude::WidgetExt::activate_action(&b.window, "win.open-spotlight", None);
+            } else if uri == newtab::CHOOSE_ENGINE_URI {
                 b.render_newtab(v, true);
             } else if let Some(engine) = newtab::parse_set_engine(&uri) {
                 {
@@ -2732,6 +2739,8 @@ impl Browser {
         if self.private {
             return;
         }
+        // A Spotlight left open would cover them.
+        self.spotlight.close();
         let existing = self
             .model
             .borrow()
@@ -2896,13 +2905,17 @@ impl Browser {
     /// Theme, accent and the rest of the look the user chose.
     fn apply_appearance(&self) {
         let a = self.settings.borrow().appearance.clone();
-        self.appearance_css.load_from_string(&appearance::css(&a));
-        let style = ndl::StyleManager::default();
         let dark = match a.theme {
             Theme::System => self.system_dark.get(),
             Theme::Light => false,
             Theme::Dark => true,
         };
+        self.appearance_css.load_from_string(&format!(
+            "{}{}",
+            brujula_core::palette::window_css(dark),
+            appearance::css(&a)
+        ));
+        let style = ndl::StyleManager::default();
         style.set_color_scheme(if dark {
             ndl::ColorScheme::ForceDark
         } else {
@@ -2916,11 +2929,8 @@ impl Browser {
             #[allow(deprecated)]
             settings.set_gtk_application_prefer_dark_theme(dark);
         }
-        if a.accent == ACCENT_DEFAULT {
-            style.set_accent(None);
-        } else {
-            style.set_accent(Some((&a.accent, text_on(&a.accent))));
-        }
+        // The default too: it is Brújula's green, not the blue of Nodalia Design.
+        style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
         if a.layout == Layout::Frame {
             self.window.add_css_class("brujula-frame");
@@ -3090,12 +3100,28 @@ impl Browser {
             Theme::Light => "light",
             Theme::Dark => "dark",
         };
+        // The sites opened most, unless the person turned the quick access off.
+        let sites = if settings.newtab_sites && !self.private {
+            self.history.borrow().favourites(6)
+        } else {
+            Vec::new()
+        };
+        let sites: Vec<newtab::Site> = sites
+            .into_iter()
+            .map(|(url, name)| newtab::Site {
+                icon: favicons::lookup(&url).map(|t| t.save_to_png_bytes().to_vec()),
+                url,
+                name,
+            })
+            .collect();
         newtab::render(&newtab::Page {
             choosing,
             lang: &lang,
             theme,
             accent: &settings.appearance.accent,
             hour,
+            private: self.private,
+            sites: &sites,
         })
     }
 
@@ -3674,6 +3700,9 @@ fn main_menu() -> gio::Menu {
     page.append(Some("Capturar la página"), Some("win.screenshot"));
     page.append(Some("Ocultar un elemento de la página"), Some("win.zap"));
     page.append(Some("Silenciar o dar sonido"), Some("win.toggle-mute"));
+    page.append(Some("Modo lectura"), Some("win.reader"));
+    page.append(Some("Código QR de la página"), Some("win.page-qr"));
+    page.append(Some("Guardar la página…"), Some("win.save-page"));
     page.append(Some("Imprimir…"), Some("win.print"));
     page.append(Some("Acercar"), Some("win.zoom-in"));
     page.append(Some("Alejar"), Some("win.zoom-out"));
@@ -3699,6 +3728,7 @@ fn main_menu() -> gio::Menu {
     opts.append(Some("Preferencias"), Some("win.open-settings"));
     m.append_section(None, &opts);
     let about = gio::Menu::new();
+    about.append(Some("Atajos de teclado"), Some("win.shortcuts"));
     about.append(Some("Acerca de Brújula"), Some("win.about"));
     m.append_section(None, &about);
     m

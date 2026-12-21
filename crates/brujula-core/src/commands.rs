@@ -24,6 +24,10 @@ win.toggle-mute|Silenciar o dar sonido a la pestaña|mute audio volumen sonido|C
 win.zoom-in|Acercar la página|zoom aumentar mas grande|Ctrl++|ndl-plus-symbolic\n\
 win.zoom-out|Alejar la página|zoom reducir mas pequeña|Ctrl+-|ndl-minus-symbolic\n\
 win.zoom-reset|Zoom normal|restablecer 100 tamaño|Ctrl+0|ndl-fit-symbolic\n\
+win.reader|Modo lectura|leer articulo texto limpio reader|F9|ndl-book-symbolic\n\
+win.page-qr|Mostrar el código QR de la página|qr movil telefono compartir||ndl-link-symbolic\n\
+win.save-page|Guardar la página|descargar archivo mhtml sin conexion|Ctrl+S|ndl-drive-symbolic\n\
+win.shortcuts|Atajos de teclado|teclas ayuda shortcuts|F1|ndl-action-symbolic\n\
 win.print|Imprimir la página|pdf papel impresora|Ctrl+P|ndl-print-symbolic\n\
 win.fullscreen|Pantalla completa|ventana maximizar|F11|ndl-fullscreen-symbolic\n\
 win.inspector|Inspeccionar la página|desarrollador consola codigo devtools|F12|ndl-code-symbolic\n\

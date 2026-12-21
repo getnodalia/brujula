@@ -27,7 +27,7 @@ const PAGE_SCRIPT: &str = include_str!("passkeys_main.js");
 /// What talks to the browser.
 const WORLD_SCRIPT: &str = include_str!("passkeys.js");
 /// The QR code, in pixels a side, before the quiet zone.
-const QR_PX: i32 = 216;
+pub(super) const QR_PX: i32 = 216;
 /// Light squares around the code, as the QR standard asks.
 const QUIET: usize = 2;
 
@@ -371,7 +371,7 @@ impl QrDialog {
 }
 
 /// The code on a white card, whatever the theme: a phone reads dark squares on light.
-fn paint(matrix: &QrMatrix, cr: &gtk::cairo::Context, width: i32, height: i32) {
+pub(super) fn paint(matrix: &QrMatrix, cr: &gtk::cairo::Context, width: i32, height: i32) {
     let side = width.min(height) as f64;
     let (x0, y0) = ((width as f64 - side) / 2.0, (height as f64 - side) / 2.0);
     let radius = 12.0;

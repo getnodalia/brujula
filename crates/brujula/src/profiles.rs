@@ -81,6 +81,7 @@ pub fn choose(profiles: Profiles) -> Option<String> {
         .build();
     app.connect_startup(|_| {
         ndl::init();
+        crate::fonts::install();
         crate::icons::install();
         crate::browser::install_css();
     });
