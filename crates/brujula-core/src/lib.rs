@@ -33,6 +33,7 @@ pub mod omnibox;
 pub mod prefs;
 pub mod profiles;
 pub mod quick;
+pub mod rclone;
 pub mod routes;
 pub mod scan;
 pub mod scriptlets;

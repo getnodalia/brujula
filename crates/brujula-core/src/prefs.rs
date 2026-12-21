@@ -272,10 +272,11 @@ impl Settings {
                 if !value.is_empty() && !crate::cloud::valid_id(value) {
                     return Err("not an account".to_owned());
                 }
-                self.sync.account = value.to_owned();
-                if !value.is_empty() {
-                    self.sync.folder.clear();
-                    self.sync.webdav.clear();
+                if value.is_empty() {
+                    self.sync.account.clear();
+                } else {
+                    self.sync.forget_places();
+                    self.sync.account = value.to_owned();
                 }
                 effect.sync = true;
             }
@@ -1602,6 +1603,17 @@ fn webdav_picker(c: &crate::settings::Sync) -> String {
     )
 }
 
+fn rclone_picker(c: &crate::settings::Sync) -> String {
+    let setup = r#"<button type="button" class="seg plain" data-k="sync.rclone" data-v="1">Elegir remoto…</button>"#;
+    if c.rclone.is_empty() {
+        return format!(r#"<div class="actions">{setup}</div>"#);
+    }
+    format!(
+        r#"<div class="actions">{setup}<button type="button" class="seg plain" data-k="sync.rclone_forget" data-v="1" data-redraw="1">Dejar de usarlo</button><span class="status">En uso: <b>{}</b></span></div>"#,
+        escape(&c.rclone)
+    )
+}
+
 /// The synchronisation section.
 fn sync_section(s: &Settings, view: &Extras) -> String {
     let c = &s.sync;
@@ -1626,6 +1638,7 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
     };
     let folders = folder_picker(c, view);
     let server = webdav_picker(c);
+    let remote = rclone_picker(c);
     let phrase = if view.sync_key {
         row(
             "Frase de sincronización",
@@ -1660,6 +1673,11 @@ fn sync_section(s: &Settings, view: &Extras) -> String {
             "Servidor WebDAV",
             "Nextcloud, ownCloud, un NAS u otro servidor WebDAV, sin montar nada. Usa una contraseña de aplicación (no la de tu cuenta): se guarda en el llavero del sistema.",
             &server,
+        ),
+        stacked(
+            "Remoto de rclone",
+            "Google Drive, OneDrive, S3, SFTP o cualquier otro que rclone conozca, sin montarlo. Crea antes el remoto con «rclone config»: sus claves se quedan en rclone y Brújula no las guarda.",
+            &remote,
         ),
         row(
             "Marcadores",
