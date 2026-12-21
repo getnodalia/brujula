@@ -229,6 +229,13 @@ pub struct Sync {
     /// A folder the user chose instead of an account: one that Dropbox, Nextcloud, iCloud Drive,
     /// Syncthing or the like already keeps in sync. Empty when an account is used.
     pub folder: String,
+    /// The address of a WebDAV folder (Nextcloud…), used in place of an account or a folder.
+    /// The app password is in the system keyring, never here.
+    pub webdav: String,
+    pub webdav_user: String,
+    /// An rclone remote and folder (`name:folder`), used in place of the above. The accounts and
+    /// their tokens stay in rclone's own configuration.
+    pub rclone: String,
     pub bookmarks: bool,
     pub spaces: bool,
     pub tabs: bool,
@@ -251,6 +258,9 @@ impl Default for Sync {
             enabled: false,
             account: String::new(),
             folder: String::new(),
+            webdav: String::new(),
+            webdav_user: String::new(),
+            rclone: String::new(),
             bookmarks: true,
             spaces: true,
             tabs: true,
@@ -275,9 +285,25 @@ impl Sync {
     }
 
     /// On, with an account or a folder, and with something to share.
+    pub fn has_place(&self) -> bool {
+        [&self.account, &self.folder, &self.webdav, &self.rclone]
+            .iter()
+            .any(|place| !place.is_empty())
+    }
+
+    /// Stops using any account, folder, server or remote: only one is used at a time, so this
+    /// runs before the new one is written.
+    pub fn forget_places(&mut self) {
+        self.account.clear();
+        self.folder.clear();
+        self.webdav.clear();
+        self.webdav_user.clear();
+        self.rclone.clear();
+    }
+
     pub fn active(&self) -> bool {
         self.enabled
-            && !(self.account.is_empty() && self.folder.is_empty())
+            && self.has_place()
             && crate::sync::valid_device_id(&self.device_id)
             && (self.bookmarks || self.spaces || self.tabs || self.history || self.passwords)
     }
