@@ -1,7 +1,8 @@
-//! Synchronisation through the cloud accounts of the desktop: which account, when to run, the
-//! phrase that seals everything, and putting what other devices say into the window. The files,
-//! the key and the merge are in `brujula_core::sync` and `brujula_core::synckey`; nothing here
-//! talks to a cloud service, it only reads and writes a folder the system has mounted.
+//! Synchronisation through the cloud accounts of the desktop, a folder, a WebDAV server or an
+//! rclone remote: which one, when to run, the phrase that seals everything, and putting what other devices say into the
+//! window. The files, the key and the merge are in `brujula_core::sync` and
+//! `brujula_core::synckey`; the storage is a folder the system has mounted (`syncstore`), a
+//! WebDAV server (`webdav`, sent with libsoup by `davtransport`) or rclone (`rclone`).
 //!
 //! The key that seals the files lives in the system keyring (the phrase is typed once per
 //! device and never stored). Until a device has it, nothing is uploaded or read.
@@ -9,10 +10,15 @@
 use super::*;
 
 use brujula_core::cloud::{self, Account};
+use brujula_core::rclone::{self, Rclone};
 use brujula_core::sync::{
     self, Category, ExchangeError, Local, Own, Peers, Plain, Snapshot, Stores, Write,
 };
 use brujula_core::synckey::{DataKey, KeyFile, MIN_PHRASE};
+use brujula_core::syncstore::{DirStore, Store};
+use brujula_core::webdav::{self, WebDav};
+
+use super::davtransport::SoupTransport;
 use zeroize::Zeroizing;
 
 /// What the sync of this window knows about its key.
@@ -28,6 +34,52 @@ pub(super) struct SyncKeys {
     peers: RefCell<Peers>,
     /// What this device last wrote of each category, so an unchanged state is not uploaded again.
     sent: RefCell<HashMap<Category, [u8; 32]>>,
+    /// The app password of the WebDAV server, once this window has it.
+    dav_password: RefCell<Option<Zeroizing<String>>>,
+    /// The keyring was asked for it already.
+    dav_asked: Cell<bool>,
+    /// The place the last round used (account, folder, server or remote).
+    place: RefCell<String>,
+}
+
+/// Where the files of a round are: it can be sent to a worker thread, where the store is made.
+#[derive(Clone)]
+enum Target {
+    Folder(std::path::PathBuf),
+    Dav {
+        url: String,
+        user: String,
+        password: Zeroizing<String>,
+    },
+    Rclone(String),
+}
+
+impl Target {
+    fn store(&self) -> Result<Box<dyn Store>, String> {
+        Ok(match self {
+            Self::Folder(dir) => Box::new(DirStore::new(dir)),
+            Self::Dav {
+                url,
+                user,
+                password,
+            } => Box::new(WebDav::new(url, user, password, SoupTransport)?),
+            Self::Rclone(remote) => Box::new(Rclone::new(RCLONE, remote)?),
+        })
+    }
+}
+
+/// The user's rclone, from `PATH`.
+const RCLONE: &str = "rclone";
+
+/// Makes the folder and lists it, in a thread of its own: whether a new place can be used.
+async fn try_target(target: Target) -> Result<(), String> {
+    gio::spawn_blocking(move || {
+        let store = target.store()?;
+        store.ensure()?;
+        store.list().map(|_| ())
+    })
+    .await
+    .unwrap_or_else(|_| Err(String::new()))
 }
 
 /// How often a round runs on its own.
@@ -100,21 +152,213 @@ impl Browser {
         }
     }
 
-    /// Syncs through `path` from now on, in place of any account.
-    fn use_sync_folder(self: &Rc<Self>, path: &str) {
-        if !cloud::valid_folder(path) || !std::path::Path::new(path).is_dir() {
-            return;
-        }
+    /// Asks for the address, the user and the app password of a WebDAV folder, tries them, and
+    /// syncs there from now on.
+    fn sync_dav_setup(self: &Rc<Self>) {
+        let current = self.settings.borrow().sync.webdav.clone();
+        let this = self.clone();
+        dialogs::ask_text(
+            &self.window,
+            "Servidor WebDAV",
+            "La dirección de una carpeta WebDAV. En Nextcloud es https://tu-nube/remote.php/dav/files/TU-USUARIO/ . Brújula crea dentro una carpeta «Brujula».",
+            &current,
+            "Siguiente",
+            2048,
+            move |url| match webdav::parse_base(&url) {
+                Ok(url) => this.sync_dav_user(url.to_string()),
+                Err(why) => dialogs::notice(&this.window, "Esa dirección no sirve", &why),
+            },
+        );
+    }
+
+    fn sync_dav_user(self: &Rc<Self>, url: String) {
+        let current = self.settings.borrow().sync.webdav_user.clone();
+        let this = self.clone();
+        dialogs::ask_text(
+            &self.window,
+            "Usuario del servidor",
+            "Tu usuario en el servidor.",
+            &current,
+            "Siguiente",
+            256,
+            move |user| {
+                let user = user.trim().to_owned();
+                if webdav::valid_user(&user) {
+                    this.sync_dav_password(url.clone(), user);
+                } else {
+                    dialogs::notice(
+                        &this.window,
+                        "Ese usuario no sirve",
+                        "No puede estar vacío ni llevar «:».",
+                    );
+                }
+            },
+        );
+    }
+
+    fn sync_dav_password(self: &Rc<Self>, url: String, user: String) {
+        let this = self.clone();
+        dialogs::ask_secret(
+            &self.window,
+            "Contraseña de aplicación",
+            "Créala en tu servidor (en Nextcloud: Ajustes → Seguridad) y no uses la de tu cuenta: así la puedes retirar sola. Se guarda en el llavero del sistema.",
+            "Conectar",
+            move |typed| {
+                let Some(password) = crate::keyring::clean_key(&typed) else {
+                    dialogs::notice(
+                        &this.window,
+                        "Esa contraseña no sirve",
+                        "Una contraseña de aplicación son letras, números y guiones, sin espacios.",
+                    );
+                    return;
+                };
+                this.sync_dav_connect(url.clone(), user.clone(), password);
+            },
+        );
+    }
+
+    /// Makes the folder and lists it before anything is saved, so a mistake shows at once.
+    fn sync_dav_connect(self: &Rc<Self>, url: String, user: String, password: Zeroizing<String>) {
+        self.set_sync_status("Conectando con el servidor…");
+        let target = Target::Dav {
+            url: url.clone(),
+            user: user.clone(),
+            password: password.clone(),
+        };
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            if let Err(why) = try_target(target).await {
+                this.set_sync_status("");
+                dialogs::notice(&this.window, "No se pudo conectar con el servidor", &why);
+                return;
+            }
+            if crate::keyring::store_webdav_password(&password)
+                .await
+                .is_err()
+            {
+                dialogs::notice(
+                    &this.window,
+                    "La contraseña no se guardó en el llavero",
+                    "Brújula sincroniza mientras esté abierta, pero tendrás que configurar el servidor otra vez al abrirla.",
+                );
+            }
+            *this.sync_keys.dav_password.borrow_mut() = Some(password);
+            this.sync_keys.dav_asked.set(true);
+            this.use_sync_place(|sync| {
+                sync.webdav = url;
+                sync.webdav_user = user;
+            });
+        });
+    }
+
+    /// Syncs from now on with what `set` writes, in place of whatever was used before.
+    fn use_sync_place(self: &Rc<Self>, set: impl FnOnce(&mut brujula_core::settings::Sync)) {
         {
             let mut settings = self.settings.borrow_mut();
-            settings.sync.folder = path.to_owned();
-            settings.sync.account.clear();
+            settings.sync.forget_places();
+            set(&mut settings.sync);
             settings.sync.enabled = true;
         }
         self.save_settings();
         self.sync_busy.set(false);
         self.sync_round();
         self.refresh_settings_pages();
+    }
+
+    /// Asks rclone which remotes it has, and which of them and what folder to use.
+    fn sync_rclone_setup(self: &Rc<Self>) {
+        self.set_sync_status("Preguntando a rclone…");
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let remotes = gio::spawn_blocking(|| rclone::list_remotes(RCLONE))
+                .await
+                .unwrap_or_else(|_| Err(String::new()));
+            this.set_sync_status("");
+            match remotes {
+                Err(why) => dialogs::notice(&this.window, "No se pudo usar rclone", &why),
+                Ok(remotes) if remotes.is_empty() => dialogs::notice(
+                    &this.window,
+                    "rclone no tiene ningún remoto",
+                    "Crea uno con «rclone config» en una terminal y vuelve aquí.",
+                ),
+                Ok(remotes) => this.sync_rclone_ask(&remotes),
+            }
+        });
+    }
+
+    fn sync_rclone_ask(self: &Rc<Self>, remotes: &[String]) {
+        let mut current = self.settings.borrow().sync.rclone.clone();
+        if current.is_empty() {
+            current.clone_from(&remotes[0]);
+        }
+        let this = self.clone();
+        dialogs::ask_text(
+            &self.window,
+            "Remoto de rclone",
+            &format!(
+                "El remoto y, detrás, la carpeta donde Brújula crea «Brujula», como nube:Copias. Configurados en rclone: {}",
+                remotes.join("  ")
+            ),
+            &current,
+            "Conectar",
+            512,
+            move |typed| match rclone::parse_remote(&typed) {
+                Ok(remote) => this.sync_rclone_connect(remote),
+                Err(why) => dialogs::notice(&this.window, "Ese remoto no sirve", &why),
+            },
+        );
+    }
+
+    /// Makes the folder and lists it before anything is saved, so a mistake shows at once.
+    fn sync_rclone_connect(self: &Rc<Self>, remote: String) {
+        self.set_sync_status("Conectando con rclone…");
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            if let Err(why) = try_target(Target::Rclone(remote.clone())).await {
+                this.set_sync_status("");
+                dialogs::notice(&this.window, "No se pudo usar ese remoto", &why);
+                return;
+            }
+            this.use_sync_place(|sync| sync.rclone = remote);
+        });
+    }
+
+    fn sync_rclone_forget(self: &Rc<Self>) {
+        self.settings.borrow_mut().sync.rclone.clear();
+        self.save_settings();
+        self.set_sync_status("");
+        self.refresh_settings_pages();
+        self.sync_round();
+    }
+
+    fn sync_dav_forget(self: &Rc<Self>) {
+        {
+            let mut settings = self.settings.borrow_mut();
+            settings.sync.webdav.clear();
+            settings.sync.webdav_user.clear();
+        }
+        self.save_settings();
+        self.sync_dav_drop_password();
+        self.set_sync_status("");
+        self.refresh_settings_pages();
+        self.sync_round();
+    }
+
+    /// A server that is no longer used leaves no password behind.
+    fn sync_dav_drop_password(&self) {
+        *self.sync_keys.dav_password.borrow_mut() = None;
+        self.sync_keys.dav_asked.set(false);
+        glib::spawn_future_local(async {
+            let _ = crate::keyring::clear_webdav_password().await;
+        });
+    }
+
+    /// Syncs through `path` from now on, in place of any account.
+    fn use_sync_folder(self: &Rc<Self>, path: &str) {
+        if !cloud::valid_folder(path) || !std::path::Path::new(path).is_dir() {
+            return;
+        }
+        self.use_sync_place(|sync| sync.folder = path.to_owned());
     }
 
     /// Draws the preferences page again if it is open, so it shows what changed under it.
@@ -266,10 +510,28 @@ impl Browser {
         }
     }
 
-    /// The folder the data is exchanged in, or what to tell the user when there is none.
-    fn sync_dir(&self, cfg: &brujula_core::settings::Sync) -> Result<std::path::PathBuf, String> {
-        if cfg.account.is_empty() && cfg.folder.is_empty() {
-            return Err("Elige una cuenta de la nube o una carpeta.".to_owned());
+    /// Where the data is exchanged, or what to tell the user when there is nowhere.
+    fn sync_target(&self, cfg: &brujula_core::settings::Sync) -> Result<Target, String> {
+        if !cfg.webdav.is_empty() {
+            let Some(password) = self.sync_keys.dav_password.borrow().clone() else {
+                return Err(
+                    "Falta la contraseña del servidor WebDAV: vuelve a configurarlo.".to_owned(),
+                );
+            };
+            return Ok(Target::Dav {
+                url: cfg.webdav.clone(),
+                user: cfg.webdav_user.clone(),
+                password,
+            });
+        }
+        if !cfg.rclone.is_empty() {
+            return Ok(Target::Rclone(cfg.rclone.clone()));
+        }
+        if !cfg.has_place() {
+            return Err(
+                "Elige una cuenta de la nube, una carpeta, un servidor o un remoto de rclone."
+                    .to_owned(),
+            );
         }
         if cfg.folder.is_empty() {
             let Some(account) = accounts().into_iter().find(|a| a.id == cfg.account) else {
@@ -282,7 +544,7 @@ impl Browser {
                     account.label()
                 ));
             }
-            return Ok(dir);
+            return Ok(Target::Folder(dir));
         }
         // A folder the user picked: the client that keeps it in sync is theirs, so there is no
         // mount to check, only that the folder is still there.
@@ -290,13 +552,19 @@ impl Browser {
         if !cloud::valid_folder(&cfg.folder) || !dir.is_dir() {
             return Err("La carpeta elegida ya no existe.".to_owned());
         }
-        Ok(dir)
+        Ok(Target::Folder(dir))
     }
 
     /// One round: write this device's files that changed, read the others and merge them.
     pub(super) fn sync_round(self: &Rc<Self>) {
         if self.sync_busy.get() || self.restoring.get() {
             return;
+        }
+        // Another account, folder or remote took the server's place.
+        if self.settings.borrow().sync.webdav.is_empty()
+            && self.sync_keys.dav_password.borrow().is_some()
+        {
+            self.sync_dav_drop_password();
         }
         if !self.settings.borrow().sync.enabled {
             self.set_sync_status("");
@@ -314,8 +582,31 @@ impl Browser {
             self.set_sync_status("Elige qué sincronizar.");
             return;
         }
-        let dir = match self.sync_dir(&cfg) {
-            Ok(dir) => dir,
+        // Somewhere else than last time: what was read and written there says nothing about
+        // here, and everything has to be written again.
+        let place = [
+            &cfg.account,
+            &cfg.folder,
+            &cfg.webdav,
+            &cfg.webdav_user,
+            &cfg.rclone,
+        ]
+        .map(String::as_str)
+        .join("\n");
+        if self.sync_keys.place.replace(place.clone()) != place {
+            self.sync_keys.sent.borrow_mut().clear();
+            self.sync_keys.text.borrow_mut().clear();
+            *self.sync_keys.peers.borrow_mut() = Peers::default();
+        }
+        if !cfg.webdav.is_empty()
+            && self.sync_keys.dav_password.borrow().is_none()
+            && !self.sync_keys.dav_asked.replace(true)
+        {
+            self.sync_dav_lookup();
+            return;
+        }
+        let target = match self.sync_target(&cfg) {
+            Ok(target) => target,
             Err(why) => {
                 self.set_sync_status(&why);
                 return;
@@ -383,7 +674,7 @@ impl Browser {
         glib::spawn_future_local(async move {
             let id = cfg.device_id.clone();
             let result = gio::spawn_blocking(move || {
-                let outcome = run_round(&dir, &id, &key, text, &writes, options, &mut peers);
+                let outcome = run_round(&target, &id, &key, text, &writes, options, &mut peers);
                 (peers, outcome)
             })
             .await;
@@ -414,6 +705,19 @@ impl Browser {
                 }
                 Err(_) => this.set_sync_status("La sincronización falló."),
             }
+        });
+    }
+
+    /// The app password of the WebDAV server is in the keyring after the first time.
+    fn sync_dav_lookup(self: &Rc<Self>) {
+        self.sync_busy.set(true);
+        self.set_sync_status("Buscando la contraseña del servidor en el llavero…");
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let password = crate::keyring::lookup_webdav_password().await;
+            this.sync_busy.set(false);
+            *this.sync_keys.dav_password.borrow_mut() = password;
+            this.sync_round();
         });
     }
 
@@ -608,6 +912,10 @@ impl Browser {
             "phrase" => self.sync_phrase(),
             "change" => self.sync_change_phrase(),
             "rotate" => self.sync_rotate_key(),
+            "webdav" => self.sync_dav_setup(),
+            "webdav_forget" => self.sync_dav_forget(),
+            "rclone" => self.sync_rclone_setup(),
+            "rclone_forget" => self.sync_rclone_forget(),
             "forget" => {
                 self.sync_drop_key();
                 self.set_sync_status("Escribe la frase de sincronización para empezar.");
@@ -620,8 +928,8 @@ impl Browser {
     /// The phrase of this device: it joins the key the cloud folder has, or makes one.
     fn sync_phrase(self: &Rc<Self>) {
         let cfg = self.settings.borrow().sync.clone();
-        let dir = match self.sync_dir(&cfg) {
-            Ok(dir) => dir,
+        let target = match self.sync_target(&cfg) {
+            Ok(target) => target,
             Err(why) => {
                 dialogs::notice(&self.window, "Elige primero dónde sincronizar", &why);
                 return;
@@ -629,10 +937,16 @@ impl Browser {
         };
         let this = self.clone();
         glib::spawn_future_local(async move {
-            let there = dir.clone();
-            match gio::spawn_blocking(move || sync::read_key_file(&there)).await {
+            let there = target.clone();
+            let read = gio::spawn_blocking(move || {
+                there
+                    .store()
+                    .and_then(|store| sync::read_key_file_in(&*store))
+            })
+            .await;
+            match read {
                 Ok(Ok(Some(text))) => this.sync_join(&text),
-                Ok(Ok(None)) => this.sync_create(dir, false),
+                Ok(Ok(None)) => this.sync_create(target, false),
                 Ok(Err(why)) => dialogs::notice(&this.window, "No se pudo leer la nube", &why),
                 Err(_) => dialogs::notice(&this.window, "No se pudo leer la nube", ""),
             }
@@ -669,7 +983,7 @@ impl Browser {
 
     /// Asks for a new phrase and makes a new key under it. `replace` is for starting again: the
     /// key that was there, and the files sealed with it, go.
-    fn sync_create(self: &Rc<Self>, dir: std::path::PathBuf, replace: bool) {
+    fn sync_create(self: &Rc<Self>, target: Target, replace: bool) {
         self.ask_master(
             "Crea la frase de sincronización",
             &format!(
@@ -680,8 +994,24 @@ impl Browser {
             Box::new(move |b, phrase| {
                 let key = DataKey::generate().map_err(|e| e.to_string())?;
                 let text = KeyFile::wrap(&key, phrase).map_err(|e| e.to_string())?;
-                sync::write_key_file(&dir, &text, replace)?;
-                b.sync_set_key(key, text);
+                // The write can go over the network: it does not hold up the window.
+                let (b, target) = (b.clone(), target.clone());
+                glib::spawn_future_local(async move {
+                    let wrote = text.clone();
+                    let result = gio::spawn_blocking(move || {
+                        target
+                            .store()
+                            .and_then(|s| sync::write_key_file_in(&*s, &wrote, replace))
+                    })
+                    .await;
+                    match result {
+                        Ok(Ok(())) => b.sync_set_key(key, text),
+                        Ok(Err(why)) => {
+                            dialogs::notice(&b.window, "No se pudo guardar la frase", &why)
+                        }
+                        Err(_) => dialogs::notice(&b.window, "No se pudo guardar la frase", ""),
+                    }
+                });
                 Ok(())
             }),
             Box::new(|_| {}),
@@ -694,8 +1024,8 @@ impl Browser {
             return;
         };
         let cfg = self.settings.borrow().sync.clone();
-        let dir = match self.sync_dir(&cfg) {
-            Ok(dir) => dir,
+        let target = match self.sync_target(&cfg) {
+            Ok(target) => target,
             Err(why) => {
                 dialogs::notice(&self.window, "No se pudo cambiar la frase", &why);
                 return;
@@ -710,8 +1040,23 @@ impl Browser {
             true,
             Box::new(move |b, phrase| {
                 let text = KeyFile::wrap(&key, phrase).map_err(|e| e.to_string())?;
-                sync::rewrite_key_file(&dir, &text)?;
-                *b.sync_keys.text.borrow_mut() = text;
+                let (b, target) = (b.clone(), target.clone());
+                glib::spawn_future_local(async move {
+                    let wrote = text.clone();
+                    let result = gio::spawn_blocking(move || {
+                        target
+                            .store()
+                            .and_then(|s| sync::rewrite_key_file_in(&*s, &wrote))
+                    })
+                    .await;
+                    match result {
+                        Ok(Ok(())) => *b.sync_keys.text.borrow_mut() = text,
+                        Ok(Err(why)) => {
+                            dialogs::notice(&b.window, "No se pudo cambiar la frase", &why)
+                        }
+                        Err(_) => dialogs::notice(&b.window, "No se pudo cambiar la frase", ""),
+                    }
+                });
                 Ok(())
             }),
             Box::new(|_| {}),
@@ -722,8 +1067,8 @@ impl Browser {
     /// longer opens anything that is written from now on.
     fn sync_rotate_key(self: &Rc<Self>) {
         let cfg = self.settings.borrow().sync.clone();
-        let dir = match self.sync_dir(&cfg) {
-            Ok(dir) => dir,
+        let target = match self.sync_target(&cfg) {
+            Ok(target) => target,
             Err(why) => {
                 dialogs::notice(&self.window, "No se puede empezar de nuevo", &why);
                 return;
@@ -742,7 +1087,7 @@ impl Browser {
             "cancel",
             move |choice| {
                 if choice == "again" {
-                    this.sync_create(dir.clone(), true);
+                    this.sync_create(target.clone(), true);
                 }
             },
         );
@@ -759,7 +1104,7 @@ struct RoundOptions {
 /// One round in a thread of its own: the key file is checked, this device's files are written
 /// and the other devices' read. Gives back the key file as the folder holds it now.
 fn run_round(
-    dir: &std::path::Path,
+    target: &Target,
     id: &str,
     key: &DataKey,
     mut text: String,
@@ -767,10 +1112,11 @@ fn run_round(
     options: RoundOptions,
     peers: &mut Peers,
 ) -> Result<(sync::Round, String), ExchangeError> {
+    let store = target.store().map_err(ExchangeError::Failed)?;
     if text.is_empty() {
         // The key came from the keyring: the folder has to have the key file for the other
         // devices to join, and has to be about this key.
-        match sync::read_key_file(dir).map_err(ExchangeError::Failed)? {
+        match sync::read_key_file_in(&*store).map_err(ExchangeError::Failed)? {
             Some(there) => {
                 let same = KeyFile::parse(&there).is_ok_and(|file| file.id() == key.id());
                 if !same {
@@ -793,7 +1139,7 @@ fn run_round(
         plain: options.plain,
         read_passwords: options.read_passwords,
     };
-    let round = sync::exchange(dir, &own, peers)?;
+    let round = sync::exchange_in(&*store, &own, peers)?;
     if let Some(new) = &round.key_file {
         text.clone_from(new);
     }
