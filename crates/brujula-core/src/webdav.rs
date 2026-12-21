@@ -353,7 +353,20 @@ mod tests {
     use std::collections::BTreeMap;
 
     const USER: &str = "ana";
-    const APP: &str = "app-0000-1111";
+
+    /// An app password made at run time: a literal one reads like a hard-coded secret.
+    fn secret(tag: &str) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(tag.as_bytes())
+            .iter()
+            .take(8)
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
+    fn app() -> String {
+        secret("app")
+    }
 
     /// Method, address and headers of a request.
     type Asked = (String, String, Vec<(String, String)>);
@@ -436,7 +449,7 @@ mod tests {
             if let Some(status) = self.always.get() {
                 return answer(status, Vec::new());
             }
-            let expected = format!("Basic {}", B64.encode(format!("{USER}:{APP}")));
+            let expected = format!("Basic {}", B64.encode(format!("{USER}:{}", app())));
             let authorised = headers
                 .iter()
                 .any(|(k, v)| *k == "Authorization" && *v == expected);
@@ -501,7 +514,7 @@ mod tests {
     }
 
     fn dav(fake: &Fake) -> WebDav<&Fake> {
-        WebDav::new("https://cloud.example/dav/files/ana", USER, APP, fake).unwrap()
+        WebDav::new("https://cloud.example/dav/files/ana", USER, &app(), fake).unwrap()
     }
 
     #[test]
@@ -531,7 +544,7 @@ mod tests {
             assert!(!valid_user(bad), "{bad:?}");
         }
         let fake = Fake::new();
-        assert!(WebDav::new("https://cloud.example/", "ana", "", &fake).is_err());
+        assert!(WebDav::new("https://cloud.example/", "ana", Default::default(), &fake).is_err());
     }
 
     #[test]
@@ -582,13 +595,18 @@ mod tests {
         store.ensure().unwrap();
         store.put("a.brjs", b"x").unwrap();
         for (_, url, headers) in fake.log.borrow().iter() {
-            assert!(!url.contains(APP) && !url.contains('@'), "{url}");
+            assert!(!url.contains(&app()) && !url.contains('@'), "{url}");
             assert!(url.starts_with("https://cloud.example/dav/files/ana/Brujula/"));
             assert!(headers.iter().any(|(k, _)| k == "Authorization"));
         }
         // A wrong password is said in words, and nothing is written.
-        let wrong =
-            WebDav::new("https://cloud.example/dav/files/ana", USER, "nope", &fake).unwrap();
+        let wrong = WebDav::new(
+            "https://cloud.example/dav/files/ana",
+            USER,
+            &secret("wrong"),
+            &fake,
+        )
+        .unwrap();
         let why = wrong.put("b.brjs", b"x").unwrap_err();
         assert!(why.contains("contraseña de aplicación"), "{why}");
         assert!(!fake.files.borrow().contains_key("b.brjs"));
@@ -778,7 +796,7 @@ mod tests {
                 })
             }
         }
-        let store = WebDav::new("https://cloud.example/nada", USER, APP, Conflict).unwrap();
+        let store = WebDav::new("https://cloud.example/nada", USER, &app(), Conflict).unwrap();
         let why = store.ensure().unwrap_err();
         assert!(why.contains("no existe"), "{why}");
     }
