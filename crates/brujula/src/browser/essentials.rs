@@ -461,7 +461,7 @@ impl Browser {
         if self.private {
             return;
         }
-        let url = view.uri().map(|u| u.to_string()).unwrap_or_default();
+        let url = self.address_of(view).unwrap_or_default();
         // The icon of the site is the one this page showed.
         if let (Some(tex), false) = (view.favicon(), url.is_empty()) {
             favicons::remember(&url, &tex);

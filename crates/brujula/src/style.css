@@ -409,3 +409,7 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 /* Four buttons (with the assistant on) and the spaces share the narrowest sidebar. */
 .brujula-bottom > button, .brujula-bottom > menubutton > button, .brujula-bottom > box > menubutton > button { min-width: 18px; min-height: 26px; padding: 2px 5px; margin: 0; }
 .brujula-bottom .brujula-newfolder { margin: 0; }
+
+/* A tab in the DRM player: what is said over the picture while it starts or when it fails. */
+.brujula-drm { background: black; }
+.brujula-drm-status { color: white; padding: 18px 22px; border-radius: 16px; background: alpha(black, 0.72); }

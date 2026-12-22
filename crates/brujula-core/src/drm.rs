@@ -250,25 +250,26 @@ pub fn route<'a>(found: &'a [Found], preferred: &str, player_supported: bool) ->
     choose(found, preferred).map_or(Route::Nowhere, Route::Browser)
 }
 
-/// The sentence of the notice when the player takes the page.
-pub fn player_notice(host: &str, ready: bool) -> String {
-    if ready {
-        format!(
-            "{host} usa contenido con protección (DRM). Brújula lo reproduce en su reproductor, en una ventana aparte."
-        )
-    } else {
-        format!(
-            "{host} usa contenido con protección (DRM). Brújula lo reproduce en su reproductor, en una ventana aparte; se descarga una vez (unos 125 MB)."
-        )
-    }
+/// The sentence of the notice when the player could take the page and is not here yet.
+pub fn player_notice(host: &str) -> String {
+    format!(
+        "{host} usa vídeo o música con protección (DRM). Brújula puede mostrarlo en esta misma pestaña con su reproductor, que se descarga una vez (unos 125 MB)."
+    )
+}
+
+/// What is said the first time the player shows a site.
+pub fn player_shown(host: &str) -> String {
+    format!(
+        "{host} se muestra con el reproductor de contenido protegido (DRM). Guarda sus propias sesiones: puede que tengas que entrar en tu cuenta una vez."
+    )
 }
 
 /// A note for the preferences page when the player is what will be used.
 pub fn player_summary(ready: bool) -> String {
     if ready {
-        "Se abriría en el Reproductor de Brújula, que ya está instalado.".to_owned()
+        "Se ve en la misma pestaña con el Reproductor de Brújula, que ya está instalado.".to_owned()
     } else {
-        "Se abriría en el Reproductor de Brújula; se descarga la primera vez (unos 125 MB) y Widevine lo baja él mismo.".to_owned()
+        "Se ve en la misma pestaña con el Reproductor de Brújula; se descarga la primera vez (unos 125 MB) y Widevine lo baja él mismo.".to_owned()
     }
 }
 
@@ -516,8 +517,7 @@ mod tests {
 
     #[test]
     fn the_player_notice_says_when_it_has_to_be_downloaded() {
-        assert!(player_notice("netflix.com", false).contains("125 MB"));
-        assert!(!player_notice("netflix.com", true).contains("125 MB"));
+        assert!(player_notice("netflix.com").contains("125 MB"));
         assert!(player_summary(false).contains("125 MB"));
         assert!(player_summary(true).contains("instalado"));
     }

@@ -74,7 +74,11 @@ impl Browser {
 
     /// The address of the page as a code for the camera of a phone.
     pub(super) fn show_page_qr(self: &Rc<Self>) {
-        let Some(url) = self.current_view().as_ref().and_then(web_address) else {
+        let Some(url) = self
+            .current_view()
+            .and_then(|v| self.address_of(&v))
+            .filter(|u| brujula_core::drm_embed::web_address(u).is_some())
+        else {
             return;
         };
         let url = cleanurl::clean(&url);

@@ -473,18 +473,18 @@ fn drm_rows(s: &Settings, view: &Extras) -> String {
         .map(|h| {
             let h = escape(h);
             format!(
-                r#"<div class="row"><div class="what"><b>{h}</b><p>Sin avisos de DRM.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_unsilence" data-v="{h}" data-remove="1">Volver a avisar</button></div></div>"#
+                r#"<div class="row"><div class="what"><b>{h}</b><p>Se ve siempre con el motor normal, sin avisos de DRM.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_unsilence" data-v="{h}" data-remove="1">Volver a usarlo</button></div></div>"#
             )
         })
         .collect();
     [
         row(
-            "Avisar del contenido con DRM",
-            "Netflix, Disney+, Prime Video, Spotify… cifran el vídeo con Widevine y el motor de Brújula (WebKitGTK) no puede reproducirlo. Brújula te avisa y puede abrir la página en otro navegador que sí lo haga.",
+            "Contenido protegido (DRM) en la pestaña",
+            "Netflix, Disney+, Prime Video, Spotify… cifran el vídeo con Widevine y el motor de Brújula (WebKitGTK) no puede reproducirlo. Brújula muestra esas páginas en su misma pestaña con un reproductor que sí puede, o te ofrece otro navegador.",
             &switch("drm_notice", s.drm_notice),
         ),
         stacked(
-            "Navegador para el DRM",
+            "Con qué se abre el DRM",
             if view.drm_summary.is_empty() {
                 "Elige cuál abre las páginas protegidas."
             } else {

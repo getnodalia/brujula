@@ -1,13 +1,34 @@
 //! Protected video and music (DRM). WebKitGTK cannot play it (see `brujula_core::drm`), so a
-//! page that needs it gets a notice and is opened in Brújula's own player (an Electron build
-//! with Widevine, downloaded the first time, see `brujula_core::drm_player`) or in a browser on
-//! this computer that carries Widevine.
+//! page that needs it is shown, in its own tab, by Brújula's player (an Electron build with
+//! Widevine, downloaded the first time, see `brujula_core::drm_player` and `drm_pane`), or
+//! opened in a browser on this computer that carries Widevine.
+//!
+//! While the player shows a tab, the web view of that tab waits behind it with an empty page.
+//! Whatever needs the address, the title or the icon of a page asks `address_of`, `title_of` and
+//! `icon_of`, which know where to look.
 
 use super::*;
 
 use std::path::PathBuf;
 
+use brujula_core::drm_embed::{Ask, Event};
 use brujula_core::{drm, drm_player};
+
+use super::drm_pane::{Pane, Start, Told};
+
+/// What waits in the view behind the player.
+const BLANK: &str = "about:blank";
+
+/// A tab shown by the player.
+pub(super) struct DrmTab {
+    pub(super) pane: Rc<Pane>,
+    /// The page the tab was on before, to go back to it.
+    before: Option<webkit6::BackForwardListItem>,
+    /// The icon of the site, once the player has it.
+    icon: RefCell<Option<gdk::Texture>>,
+    /// Whether the window was full screen before the page asked for it.
+    was_full: Cell<Option<bool>>,
+}
 
 /// Where the player lives.
 fn player_root() -> PathBuf {
@@ -176,17 +197,367 @@ impl Browser {
         Ok(browser.name.to_owned())
     }
 
-    /// Starts the player for `url`; it has to be installed.
-    fn drm_launch_player(url: &str) -> Result<(), String> {
-        let root = player_root();
-        // The page it runs belongs to this version of Brújula: written at every start.
-        drm_player::write_launcher(&root)?;
-        let (program, args) = drm_player::command(&root, url)?;
-        spawn_detached(program, args)
+    /// How to start the player; it has to be installed.
+    fn drm_start() -> Start {
+        Rc::new(|frames| {
+            let root = player_root();
+            // The page it runs belongs to this version of Brújula: written at every start.
+            drm_player::write_launcher(&root)?;
+            // The default profile keeps the player's usual folder, with the sites signed in.
+            let own = (paths::profile() != brujula_core::profiles::DEFAULT_ID)
+                .then(|| paths::data_dir().join("drm-profile"));
+            let (program, args) = drm_player::command(&root, frames, own.as_deref())?;
+            let mut command = std::process::Command::new(program);
+            command.args(args);
+            clean_environment(&mut command);
+            Ok(command)
+        })
     }
 
-    /// Downloads the player, then opens `url` in it (when there is one).
-    fn drm_install_player(self: &Rc<Self>, url: Option<String>) {
+    pub(super) fn in_drm(&self, id: TabId) -> bool {
+        self.drm_tabs.borrow().contains_key(&id)
+    }
+
+    fn drm_pane(&self, id: TabId) -> Option<Rc<Pane>> {
+        self.drm_tabs.borrow().get(&id).map(|t| t.pane.clone())
+    }
+
+    fn drm_front(&self) -> Option<(TabId, Rc<Pane>)> {
+        let id = self.model.borrow().selected()?;
+        Some((id, self.drm_pane(id)?))
+    }
+
+    /// Puts `new` where the page `old` of a tab is: the stack, the split view or its window. `old`
+    /// waits in the stack, out of sight: WebKit can crash when a view that is loading is taken
+    /// out of its window.
+    fn swap_page(&self, id: TabId, old: &gtk::Widget, new: &gtk::Widget) {
+        let name = format!("tab-{}", id.0);
+        let behind = format!("behind-{}", id.0);
+        if new.parent().is_some() {
+            self.stack.remove(new);
+        }
+        if let Some((a, _)) = self.split_pair().filter(|_| self.in_split(id)) {
+            if a == id {
+                self.split_paned.set_start_child(Some(new));
+            } else {
+                self.split_paned.set_end_child(Some(new));
+            }
+            self.stack.add_named(old, Some(&behind));
+            return;
+        }
+        if let Some(f) = self.floats.borrow().get(&id) {
+            f.window.set_child(Some(new));
+            self.stack.add_named(old, Some(&behind));
+            return;
+        }
+        self.stack.page(old).set_name(&behind);
+        self.stack.add_named(new, Some(&name));
+        if self.model.borrow().selected() == Some(id) {
+            self.show_page(id);
+        }
+    }
+
+    /// Shows `url` in the tab with the player.
+    fn drm_enter(self: &Rc<Self>, id: TabId, url: &str) {
+        if let Some(pane) = self.drm_pane(id) {
+            pane.load(url);
+            return;
+        }
+        let Some(view) = self.views.borrow().get(&id).cloned() else {
+            return;
+        };
+        let zoom = brujula_core::adblock::normalize_host(url)
+            .map_or(brujula_core::zoom::DEFAULT, |h| self.zooms.borrow().get(&h));
+        let this = Rc::downgrade(self);
+        let pane = Pane::new(
+            url,
+            self.private,
+            view.is_muted(),
+            f64::from(zoom) / 100.0,
+            Self::drm_start(),
+            Box::new(move |told| {
+                if let Some(b) = this.upgrade() {
+                    b.drm_told_by(id, told);
+                }
+            }),
+        );
+        self.follow_focus(id, &pane.root);
+        let p = Rc::downgrade(&pane);
+        view.connect_is_muted_notify(move |v| {
+            if let Some(p) = p.upgrade() {
+                p.set_muted(v.is_muted());
+            }
+        });
+        let p = Rc::downgrade(&pane);
+        view.connect_zoom_level_notify(move |v| {
+            if let Some(p) = p.upgrade() {
+                p.set_zoom(v.zoom_level());
+            }
+        });
+        let page = pane.root.clone().upcast::<gtk::Widget>();
+        self.drm_tabs.borrow_mut().insert(
+            id,
+            DrmTab {
+                pane,
+                before: view.back_forward_list().and_then(|l| l.back_item()),
+                icon: RefCell::new(view.favicon().or_else(|| {
+                    // The icons kept on disk are those of the ordinary window.
+                    (!self.private).then(|| favicons::lookup(url)).flatten()
+                })),
+                was_full: Cell::new(None),
+            },
+        );
+        self.swap_page(id, view.upcast_ref(), &page);
+        // The page must not go on by itself back there.
+        view.load_uri(BLANK);
+        self.drm_page(id, url.to_owned(), String::new());
+        if self.model.borrow().selected() == Some(id) {
+            self.drm_focus(id);
+        }
+    }
+
+    /// Takes the player out of a tab and puts its web view back.
+    fn drm_leave(self: &Rc<Self>, id: TabId) {
+        self.drm_fullscreen(id, false);
+        let Some(tab) = self.drm_tabs.borrow_mut().remove(&id) else {
+            return;
+        };
+        if let Some(view) = self.views.borrow().get(&id).cloned() {
+            self.swap_page(id, tab.pane.root.upcast_ref(), view.upcast_ref());
+            // The picture has no more to show.
+            if tab.pane.root.parent().is_some() {
+                self.stack.remove(&tab.pane.root);
+            }
+        }
+        self.set_audible(id, false);
+        self.focus_page();
+        self.sync_chrome();
+    }
+
+    /// The tab is closing.
+    pub(super) fn drm_close(self: &Rc<Self>, id: TabId) {
+        if self.in_drm(id) {
+            self.drm_leave(id);
+        }
+    }
+
+    /// Back to Brújula's own engine, which is kept for this site until Brújula closes.
+    fn drm_to_plain(self: &Rc<Self>, id: TabId) {
+        let Some(url) = self.drm_pane(id).map(|p| p.url()) else {
+            return;
+        };
+        if let Some(host) = drm::needs_drm(&url, &self.settings.borrow().drm_sites) {
+            self.drm_plain.borrow_mut().insert(host);
+        }
+        self.drm_leave(id);
+        if let Some(view) = self.views.borrow().get(&id) {
+            view.load_uri(&url);
+        }
+    }
+
+    /// The address and the title of the page of `view`, when the player shows it.
+    pub(super) fn drm_page_of(&self, view: &WebView) -> Option<(String, String)> {
+        let id = self.id_of(view)?;
+        let url = self.drm_pane(id)?.url();
+        let title = self.model.borrow().get(id).map(|t| t.title.clone());
+        Some((url, title.unwrap_or_default()))
+    }
+
+    /// Another site has another icon.
+    fn drm_keep_icon(&self, id: TabId, url: &str) {
+        let before = self.model.borrow().get(id).map(|t| host_of(&t.url));
+        if before.is_none_or(|h| h == host_of(url)) {
+            return;
+        }
+        if let Some(t) = self.drm_tabs.borrow().get(&id) {
+            t.icon
+                .replace((!self.private).then(|| favicons::lookup(url)).flatten());
+        }
+    }
+
+    pub(super) fn drm_icon(&self, id: TabId) -> Option<gdk::Texture> {
+        self.drm_tabs.borrow().get(&id)?.icon.borrow().clone()
+    }
+
+    /// The view of a tab began to show something. When it is not the empty page, somebody sent
+    /// the tab elsewhere and the player has no more to do in it.
+    pub(super) fn drm_committed(self: &Rc<Self>, view: &WebView) {
+        let Some(id) = self.id_of(view).filter(|id| self.in_drm(*id)) else {
+            return;
+        };
+        if let Some(url) = view.uri().filter(|u| u != BLANK) {
+            self.drm_leave(id);
+            let title = view.title().map(|t| t.to_string()).unwrap_or_default();
+            self.drm_page(id, url.to_string(), title);
+        }
+    }
+
+    fn drm_page(self: &Rc<Self>, id: TabId, url: String, title: String) {
+        let changes = self.model.borrow_mut().update(id, |t| {
+            t.url = url;
+            if !title.is_empty() {
+                t.title = title;
+            }
+        });
+        self.apply(changes);
+        if self.model.borrow().selected() == Some(id) {
+            self.update_nav();
+        }
+    }
+
+    /// What the player says about a tab.
+    fn drm_told_by(self: &Rc<Self>, id: TabId, told: Told) {
+        match told {
+            Told::Leave => self.drm_to_plain(id),
+            Told::NoWidevine => self.toast.show(
+                Some(id),
+                "ndl-shield-check-symbolic",
+                "El reproductor no pudo preparar Widevine: el vídeo protegido puede no verse. Comprueba la conexión y vuelve a abrir la pestaña.",
+                Vec::new(),
+            ),
+            Told::Page(Event::Page { url, title, .. }) => {
+                self.drm_keep_icon(id, &url);
+                self.drm_page(id, url.clone(), title.clone());
+                self.record_address(&url, &title);
+            }
+            Told::Page(Event::Icon(png)) => {
+                let Ok(icon) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(png)) else {
+                    return;
+                };
+                if let Some(t) = self.drm_tabs.borrow().get(&id) {
+                    if !self.private {
+                        favicons::remember(&t.pane.url(), &icon);
+                    }
+                    t.icon.replace(Some(icon));
+                }
+                self.sync_row(id);
+                self.schedule_essentials();
+            }
+            Told::Page(Event::Loading(on)) => {
+                let changes = self.model.borrow_mut().update(id, |t| t.loading = on);
+                self.apply(changes);
+            }
+            Told::Page(Event::Failed(_)) => {
+                let changes = self.model.borrow_mut().update(id, |t| t.loading = false);
+                self.apply(changes);
+            }
+            Told::Page(Event::Audible(on)) => self.set_audible(id, on),
+            Told::Page(Event::Fullscreen(on)) => self.drm_fullscreen(id, on),
+            Told::Page(Event::Open(url)) => {
+                self.open_tab(&url, Some(id), true);
+            }
+            Told::Page(Event::Closed) => self.close_tab(id),
+            Told::Page(Event::Frame { .. } | Event::Cursor(_) | Event::Copied(_)) => {}
+        }
+    }
+
+    /// The page asked for the full screen, or left it.
+    fn drm_fullscreen(&self, id: TabId, on: bool) {
+        let tabs = self.drm_tabs.borrow();
+        let Some(tab) = tabs.get(&id) else { return };
+        let floating = self.floats.borrow().get(&id).map(|f| f.window.clone());
+        let window = floating
+            .clone()
+            .unwrap_or_else(|| self.window.clone().upcast());
+        if on {
+            if tab.was_full.get().is_none() {
+                self.toast.hide();
+                tab.was_full.set(Some(window.is_fullscreen()));
+                if floating.is_none() {
+                    self.set_web_fullscreen(true);
+                }
+                window.fullscreen();
+            }
+        } else if let Some(was) = tab.was_full.take() {
+            if floating.is_none() {
+                self.set_web_fullscreen(false);
+            }
+            if !was {
+                window.unfullscreen();
+            }
+        }
+    }
+
+    pub(super) fn drm_focus(&self, id: TabId) -> bool {
+        let pane = self.drm_pane(id);
+        if let Some(p) = &pane {
+            p.focus();
+        }
+        pane.is_some()
+    }
+
+    pub(super) fn drm_reload(&self, id: Option<TabId>) -> bool {
+        let pane = id.and_then(|id| self.drm_pane(id));
+        if let Some(p) = &pane {
+            p.ask(&Ask::Reload);
+        }
+        pane.is_some()
+    }
+
+    /// Whether the tab in front can go back and forward, when the player shows it.
+    pub(super) fn drm_nav(&self) -> Option<(bool, bool)> {
+        let id = self.model.borrow().selected()?;
+        let tabs = self.drm_tabs.borrow();
+        let t = tabs.get(&id)?;
+        Some((
+            t.pane.back.get() || t.before.is_some(),
+            t.pane.forward.get(),
+        ))
+    }
+
+    /// Back or forward in the player; false when it does not show the tab in front. Going back
+    /// from its first page returns to where the tab was before.
+    pub(super) fn drm_go(self: &Rc<Self>, back: bool) -> bool {
+        let Some((id, pane)) = self.drm_front() else {
+            return false;
+        };
+        if !back {
+            pane.ask(&Ask::Forward);
+        } else if pane.back.get() {
+            pane.ask(&Ask::Back);
+        } else {
+            let before = self
+                .drm_tabs
+                .borrow()
+                .get(&id)
+                .and_then(|t| t.before.clone());
+            if let Some(item) = before {
+                self.drm_leave(id);
+                if let Some(view) = self.views.borrow().get(&id) {
+                    view.go_to_back_forward_list_item(&item);
+                }
+            }
+        }
+        true
+    }
+
+    /// An address for the tab in front: another protected page stays in the player.
+    pub(super) fn drm_navigate(&self, url: &str) -> bool {
+        let Some((_, pane)) = self.drm_front() else {
+            return false;
+        };
+        let stays = drm::needs_drm(url, &self.settings.borrow().drm_sites)
+            .is_some_and(|h| !self.drm_plain.borrow().contains(&h));
+        if stays {
+            pane.load(url);
+        }
+        stays
+    }
+
+    /// A tab that loaded in the background is looked at when it comes to the front.
+    pub(super) fn drm_check_soon(self: &Rc<Self>, id: TabId) {
+        let this = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            let Some(b) = this.upgrade() else { return };
+            let view = b.views.borrow().get(&id).cloned();
+            if let Some(v) = view {
+                b.drm_check(&v);
+            }
+        });
+    }
+
+    /// Downloads the player, then shows `url` with it in its tab.
+    fn drm_install_player(self: &Rc<Self>, id: TabId, url: String) {
         if self.drm_installing.replace(true) {
             return;
         }
@@ -204,10 +575,10 @@ impl Browser {
                 Ok(Ok(())) => {
                     this.toast
                         .flash("ndl-shield-check-symbolic", "Reproductor de Brújula listo");
-                    if let Some(url) = url {
-                        if let Err(why) = Self::drm_launch_player(&url) {
-                            dialogs::notice(&this.window, "No se pudo abrir", &why);
-                        }
+                    // Only if the tab is still where it was.
+                    let there = this.model.borrow().get(id).is_some_and(|t| t.url == url);
+                    if there {
+                        this.drm_enter(id, &url);
                     }
                 }
                 Ok(Err(why)) => {
@@ -230,13 +601,20 @@ impl Browser {
         });
     }
 
-    /// The page in front, handed to a browser with Widevine; it also marks the site, so the
-    /// notice comes next time.
+    /// The page in front, shown with support for DRM; it also marks the site, so it is shown that
+    /// way next time. In the player already, it goes back to the ordinary engine.
     pub(super) fn drm_open_current(self: &Rc<Self>) {
+        if let Some((id, _)) = self.drm_front() {
+            self.drm_to_plain(id);
+            return;
+        }
         let Some(url) = self.current_view().and_then(|v| v.uri()) else {
             return;
         };
         let url = url.to_string();
+        if let Some(host) = drm::needs_drm(&url, &self.settings.borrow().drm_sites) {
+            self.drm_plain.borrow_mut().remove(&host);
+        }
         if self.drm_open(&url, true) {
             if let Some(host) = brujula_core::adblock::normalize_host(&url) {
                 let known = drm::needs_drm(&url, &self.settings.borrow().drm_sites).is_some();
@@ -247,20 +625,26 @@ impl Browser {
         }
     }
 
-    /// Opens `url` in the player or in a browser with Widevine; false (after saying why) if it
+    /// Shows `url`, the page in front, with the player or opens it in a browser with Widevine; false (after saying why) if it
     /// could not. The player may first have to be downloaded: then this is true at once.
     fn drm_open(self: &Rc<Self>, url: &str, say_failure: bool) -> bool {
         let found = self.drm_browsers();
-        let result = match self.drm_route(&found) {
-            drm::Route::Player if drm_player::installed(&player_root()) => {
-                Self::drm_launch_player(url)
+        let front = self.model.borrow().selected();
+        let result = match (self.drm_route(&found), front) {
+            (drm::Route::Player, Some(id)) => {
+                if brujula_core::drm_embed::web_address(url).is_none() {
+                    Err("Solo se pueden abrir páginas web.".to_owned())
+                } else if drm_player::installed(&player_root()) {
+                    self.drm_enter(id, url);
+                    Ok(())
+                } else {
+                    self.drm_install_player(id, url.to_owned());
+                    Ok(())
+                }
             }
-            drm::Route::Player => {
-                self.drm_install_player(Some(url.to_owned()));
-                Ok(())
-            }
-            drm::Route::Browser(_) => self.drm_launch(url, &found).map(|_| ()),
-            drm::Route::Nowhere => {
+            (drm::Route::Player, None) => Err("No hay ninguna pestaña abierta.".to_owned()),
+            (drm::Route::Browser(_), _) => self.drm_launch(url, &found).map(|_| ()),
+            (drm::Route::Nowhere, _) => {
                 Err("No hay ningún navegador con Widevine instalado.".to_owned())
             }
         };
@@ -275,10 +659,15 @@ impl Browser {
         }
     }
 
-    /// Called when a page has started to arrive: tells about DRM, once per site per session.
+    /// Called when a page has started to arrive: a protected one goes to the player, if it is
+    /// here. What was done, or what can be, is told once per site per session.
     pub(super) fn drm_check(self: &Rc<Self>, view: &WebView) {
         let Some(id) = self.id_of(view) else { return };
-        if self.model.borrow().selected() != Some(id) || shows_own_page(view) {
+        if self.model.borrow().selected() != Some(id)
+            || shows_own_page(view)
+            || self.in_drm(id)
+            || self.lazy.borrow().contains_key(&id)
+        {
             return;
         }
         let Some(url) = view.uri().map(|u| u.to_string()) else {
@@ -295,14 +684,32 @@ impl Browser {
         let Some(host) = host.filter(|_| notice) else {
             return;
         };
-        if !self.drm_told.borrow_mut().insert(host.clone()) {
+        if self.drm_plain.borrow().contains(&host) {
             return;
         }
         let found = self.drm_browsers();
         let route = self.drm_route(&found);
         let ready = drm_player::installed(&player_root());
+        let first = self.drm_told.borrow_mut().insert(host.clone());
+        if ready && matches!(route, drm::Route::Player) {
+            // Not from inside the signal of the view it takes the place of.
+            let this = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                let Some(b) = this.upgrade() else { return };
+                if !b.in_drm(id) && b.model.borrow().get(id).is_some_and(|t| t.url == url) {
+                    b.drm_enter(id, &url);
+                    if first {
+                        b.drm_say_shown(id, &host);
+                    }
+                }
+            });
+            return;
+        }
+        if !first {
+            return;
+        }
         let text = match route {
-            drm::Route::Player => drm::player_notice(&host, ready),
+            drm::Route::Player => drm::player_notice(&host),
             drm::Route::Browser(b) => drm::notice(&host, Some(b)),
             drm::Route::Nowhere => drm::notice(&host, None),
         };
@@ -312,12 +719,7 @@ impl Browser {
         let mut offered: Vec<(String, bool)> /* label, is the main button */ = Vec::new();
         match route {
             drm::Route::Player => {
-                let label = if ready {
-                    "Abrir en el reproductor"
-                } else {
-                    "Instalar y abrir"
-                };
-                offered.push((label.to_owned(), true));
+                offered.push(("Instalar y ver aquí".to_owned(), true));
                 let preferred = self.settings.borrow().drm_browser.clone();
                 if let Some(c) = drm::choose(&found, &preferred) {
                     offered.push((format!("Abrir en {}", c.name), false));
@@ -329,7 +731,9 @@ impl Browser {
         for (label, main) in offered {
             let this = Rc::downgrade(self);
             let page = url.clone();
-            let label = if self.private {
+            // The player keeps nothing of a private tab; another browser does.
+            let here = main && matches!(route, drm::Route::Player);
+            let label = if self.private && !here {
                 format!("{label} (no será privado)")
             } else {
                 label
@@ -367,5 +771,34 @@ impl Browser {
         ));
         self.toast
             .show(Some(id), "ndl-shield-check-symbolic", &text, actions);
+    }
+
+    /// The first time a site is shown by the player: how to undo it.
+    fn drm_say_shown(self: &Rc<Self>, id: TabId, host: &str) {
+        let this = Rc::downgrade(self);
+        let normal = Box::new(move || {
+            if let Some(b) = this.upgrade() {
+                b.drm_to_plain(id);
+            }
+        });
+        let this = Rc::downgrade(self);
+        let silenced = host.to_owned();
+        let never = Box::new(move || {
+            if let Some(b) = this.upgrade() {
+                if drm::remember(&mut b.settings.borrow_mut().drm_silenced, &silenced) {
+                    b.save_settings();
+                }
+                b.drm_to_plain(id);
+            }
+        });
+        self.toast.show(
+            Some(id),
+            "ndl-shield-check-symbolic",
+            &drm::player_shown(host),
+            vec![
+                ("Ver la página normal".to_owned(), true, normal),
+                ("Nunca en este sitio".to_owned(), false, never),
+            ],
+        );
     }
 }

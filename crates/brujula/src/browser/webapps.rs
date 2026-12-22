@@ -14,20 +14,20 @@ impl Browser {
         let Some(view) = self.current_view() else {
             return;
         };
-        let url = view.uri().map(|u| u.to_string()).unwrap_or_default();
+        let url = self.address_of(&view).unwrap_or_default();
         if !(url.starts_with("https://") || url.starts_with("http://")) {
             return self.webapp_alert(
                 "Esta página no se puede instalar",
                 "Solo las páginas web (http o https) pueden ser una aplicación.",
             );
         }
-        let title = view.title().map(|t| t.to_string()).unwrap_or_default();
+        let title = self.title_of(&view);
         let name = if title.trim().is_empty() {
             host_of(&url)
         } else {
             title.chars().take(40).collect()
         };
-        let icon = view.favicon();
+        let icon = self.id_of(&view).and_then(|id| self.icon_of(id));
         let this = self.clone();
         self.ask_text(
             "Instalar como aplicación web",

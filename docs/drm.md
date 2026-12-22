@@ -1,14 +1,15 @@
 # Vídeo y música con DRM (Netflix, Disney+, Prime Video, Spotify…)
 
-> **Desde 0.11.0 hay un Reproductor de Brújula** (ver [«Reproductor de Brújula»](#reproductor-de-brújula-0110)
-> al final): una ventana aparte con Widevine. El resto de esta página explica por qué las
-> pestañas no pueden y qué hace el aviso.
+> **Desde 0.13.0 el contenido protegido se ve dentro de la pestaña**, con el
+> [Reproductor de Brújula](#reproductor-de-brújula), sin ventana aparte. El resto de esta página
+> explica por qué el motor normal no puede y qué alternativas hay.
 
-**Resumen:** el motor de Brújula, WebKitGTK, no puede reproducir contenido con DRM. Brújula
-lo dice en cuanto abres un sitio así y te ofrece abrir esa página en un navegador de tu
-equipo que sí lo reproduce (Chrome, Edge, Firefox, Vivaldi, Brave u Opera).
+**Resumen:** el motor de Brújula, WebKitGTK, no puede reproducir contenido con DRM. Al abrir un
+sitio así, Brújula muestra esa pestaña con un reproductor que sí puede, que se descarga la primera
+vez, o te ofrece abrirla en un navegador de tu equipo (Chrome, Edge, Firefox, Vivaldi, Brave u
+Opera).
 
-## Por qué no se reproduce dentro de Brújula
+## Por qué no lo reproduce el motor de Brújula
 
 Estas plataformas cifran el vídeo y solo entregan la clave a un módulo de descifrado
 (**Widevine**) que el navegador carga mediante las *Encrypted Media Extensions* (EME). Comprobado
@@ -32,7 +33,7 @@ typeof MediaKeys                               →  "undefined"
 - En Linux de escritorio Widevine solo llega a **L3** (por software), sea cual sea el navegador;
   la calidad máxima la fija cada servicio (ver «Calidad máxima» más abajo).
 
-Por eso **Brújula no puede prometer DRM dentro de la ventana** con el motor actual. Lo que sí hace:
+Por eso el contenido protegido lo dibuja otro motor.
 
 ## Calidad máxima (investigado 2026-11-14)
 
@@ -64,15 +65,15 @@ Chromium propio no daría más y podría dar menos (el servicio decide por el na
    Rakuten TV, DAZN, Atresplayer, Mitele, Discovery+, Starz, Spotify web, Tidal y Amazon
    Music; en Amazon solo la parte de vídeo (`/gp/video`). Puedes añadir los tuyos con el menú
    «Abrir con soporte de DRM…».
-2. **Te avisa** con una nota sobre la página, una vez por sitio y sesión: «Netflix usa
-   contenido con protección… Firefox sí», con el botón **Abrir en Firefox** (o el que
-   tengas) y «No avisar de este sitio».
-3. **Abre la página en el otro navegador**: los basados en Chromium en modo aplicación
+2. **Muestra la pestaña con el reproductor** si está instalado. Si no, una nota ofrece
+   **Instalar y ver aquí**, abrirla en un navegador con Widevine o no avisar de ese sitio. La
+   primera vez de cada sesión dice cómo volver a la página normal.
+3. **Si eliges otro navegador**, abre la página en él: los basados en Chromium en modo aplicación
    (`--app=<dirección>`: una ventana limpia con solo el sitio, con tu sesión de ese navegador);
    Firefox en una ventana nueva. Se elige el primero instalado que trae Widevine (Chrome,
    Edge), luego los que lo descargan la primera vez (Firefox, Vivaldi, Brave, Opera) y por
    último Chromium, que normalmente no lo trae. Se puede fijar uno en
-   Preferencias → Seguridad → «Navegador para el DRM».
+   Preferencias → Seguridad → «Con qué se abre el DRM».
 4. **Seguridad**: solo direcciones `http(s)`, pasadas como argumentos (nunca por un shell);
    dentro de un AppImage se limpia el entorno para que el otro navegador no cargue las
    bibliotecas de Brújula. En una ventana privada el botón avisa de que la página
@@ -80,7 +81,7 @@ Chromium propio no daría más y podría dar menos (el servicio decide por el na
 5. `enable-encrypted-media` queda **activado** en las vistas: en una compilación de WebKit
    que tenga EME (Clear Key, o un Widevine que alguien haya conectado) funciona sin más cambios.
 
-Se apaga en Preferencias → Seguridad → «Avisar del contenido con DRM».
+Se apaga en Preferencias → Seguridad → «Contenido protegido (DRM) en la pestaña».
 
 ## Camino a DRM dentro de Brújula
 
@@ -92,13 +93,24 @@ Ninguna es barata. Lo comprobado hasta ahora:
 | **Motor Chromium (CEF) solo para pestañas con DRM** | Integrar CEF en la app GTK (ventana aparte o incrustada), unos 300 MB más. CEF no trae Widevine: se usa el `libwidevinecdm.so` del Chrome o Firefox del usuario (`--widevine-cdm-path`), como hacen Electron y otros | Técnicamente posible; hay que revisar los términos de Widevine de uso con un CDM copiado |
 | **El camino actual** (abrir en otro navegador) | Nada | Funciona hoy |
 
-## Reproductor de Brújula (0.11.0)
+## Reproductor de Brújula
 
-Una ventana de [Electron de castLabs](https://github.com/castlabs/electron-releases) (la
+Un [Electron de castLabs](https://github.com/castlabs/electron-releases) (la
 versión con Widevine) que Brújula descarga la primera vez, desde la página de publicaciones de
 castLabs, comprueba con una huella SHA-256 escrita en el código (`brujula-core/src/drm_player.rs`)
-y guarda en `~/.local/share/brujula/drm-player/`. La ventana es `drm_player/main.js`: solo
-abre direcciones `http(s)`, sin menús ni barra, con la partición persistente `persist:drm` y solo
+y guarda en `~/.local/share/brujula/drm-player/`. No abre ninguna ventana:
+
+- `drm_player/embed.js` dibuja la página fuera de pantalla y deja cada imagen en un archivo en
+  memoria, dentro de una carpeta que solo puede abrir tu usuario (`$XDG_RUNTIME_DIR`).
+- Brújula pinta esa imagen en la pestaña (`browser/drm_pane.rs`) y le devuelve el ratón, el
+  teclado, el tamaño y el volumen. Hablan por la entrada y la salida del proceso, con un objeto
+  JSON por línea; lo que llega del reproductor se comprueba en `brujula-core/src/drm_embed.rs`.
+- Un solo proceso sirve a todas las pestañas. Empieza con la primera y se va con la última.
+- Las ventanas de inicio de sesión que abre una web se dibujan en la misma pestaña.
+
+Solo abre direcciones `http(s)`, con la partición persistente `persist:drm` (en una ventana
+privada, una que no se guarda), así que las sesiones son suyas y hay que entrar en cada cuenta
+una vez. Solo
 concede los permisos de pantalla completa, de clave de contenido y de copiar al portapapeles.
 Widevine lo baja y actualiza el propio reproductor (`components.whenReady()` de castLabs).
 
@@ -115,7 +127,8 @@ Por qué esta vía y no otras:
 | Electron oficial | Tiene los códecs pero **no** el cargador de Widevine (`widevine-cdm-path` no existe) |
 | Electron de castLabs | Widevine + códecs. Es la que se usa |
 
-Límites: nivel L3, sin 4K ni HDR; solo Linux x86-64; el sandbox de Chromium necesita
+Límites: el bloqueador, las extensiones, la búsqueda en la página y el modo lectura no llegan a
+estas pestañas; el sitio normal vuelve con «Abrir con soporte de DRM…» otra vez. Nivel L3, sin 4K ni HDR; solo Linux x86-64; el sandbox de Chromium necesita
 *user namespaces* sin privilegios (lo normal en las distribuciones actuales). La licencia de
 Widevine la acepta quien lo descarga; Brújula no incluye ni redistribuye ningún módulo ni el
 Electron. Ver [widevine-licencia.md](widevine-licencia.md).

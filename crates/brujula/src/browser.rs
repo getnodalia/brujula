@@ -53,6 +53,7 @@ mod cloudsync;
 mod davtransport;
 mod downloads_panel;
 mod drm;
+mod drm_pane;
 mod essentials;
 mod ext;
 mod ext_api;
@@ -403,6 +404,10 @@ pub struct Browser {
     zooms: RefCell<brujula_core::zoom::Zooms>,
     /// The protected sites already told about in this session.
     drm_told: RefCell<std::collections::HashSet<String>>,
+    /// The tabs shown by the DRM player.
+    drm_tabs: RefCell<HashMap<TabId, drm::DrmTab>>,
+    /// The protected sites the person wants in the ordinary engine, for this session.
+    drm_plain: RefCell<std::collections::HashSet<String>>,
     /// The DRM player is being downloaded.
     drm_installing: Cell<bool>,
     /// The card that shows a link in a preview, and the page in it.
@@ -932,6 +937,8 @@ impl Browser {
                     .unwrap_or_default(),
             ),
             drm_told: RefCell::new(std::collections::HashSet::new()),
+            drm_tabs: RefCell::new(HashMap::new()),
+            drm_plain: RefCell::new(std::collections::HashSet::new()),
             drm_installing: Cell::new(false),
             peek,
             peek_view: RefCell::new(None),
@@ -1055,7 +1062,9 @@ impl Browser {
         action(
             "close-tab",
             Box::new(|b| {
-                if let Some(id) = b.model.borrow().selected() {
+                // Not in the `if let`: the model would stay borrowed while the tab closes.
+                let id = b.model.borrow().selected();
+                if let Some(id) = id {
                     b.close_tab(id);
                 }
             }),
@@ -1105,6 +1114,9 @@ impl Browser {
         action(
             "reload",
             Box::new(|b| {
+                if b.drm_reload(b.model.borrow().selected()) {
+                    return;
+                }
                 if let Some(v) = b.current_view() {
                     if v.is_loading() {
                         v.stop_loading()
@@ -1149,6 +1161,9 @@ impl Browser {
         action(
             "back",
             Box::new(|b| {
+                if b.drm_go(true) {
+                    return;
+                }
                 if let Some(v) = b.current_view() {
                     v.go_back()
                 }
@@ -1157,6 +1172,9 @@ impl Browser {
         action(
             "forward",
             Box::new(|b| {
+                if b.drm_go(false) {
+                    return;
+                }
                 if let Some(v) = b.current_view() {
                     v.go_forward()
                 }
@@ -1265,9 +1283,7 @@ impl Browser {
                 if !chosen {
                     b.cancel_new_tab();
                 }
-                if let Some(v) = b.current_view() {
-                    v.grab_focus();
-                }
+                b.focus_page();
             }
         });
 
@@ -1709,6 +1725,48 @@ impl Browser {
         let _ = paths::write_atomic(&paths::session_file(), &s.to_json());
     }
 
+    /// Gives the keyboard to the page in front.
+    fn focus_page(&self) {
+        let Some(id) = self.model.borrow().selected() else {
+            return;
+        };
+        if self.drm_focus(id) {
+            return;
+        }
+        if let Some(v) = self.views.borrow().get(&id) {
+            v.grab_focus();
+        }
+    }
+
+    /// What shows the page of a tab: its view, or the DRM player's picture.
+    fn tab_page(&self, id: TabId) -> Option<gtk::Widget> {
+        if let Some(t) = self.drm_tabs.borrow().get(&id) {
+            return Some(t.pane.root.clone().upcast());
+        }
+        self.views.borrow().get(&id).map(|v| v.clone().upcast())
+    }
+
+    /// The address of the page a tab shows, whether its view or the DRM player shows it.
+    fn address_of(&self, view: &WebView) -> Option<String> {
+        self.drm_page_of(view)
+            .map(|(url, _)| url)
+            .or_else(|| view.uri().map(|u| u.to_string()))
+    }
+
+    fn title_of(&self, view: &WebView) -> String {
+        self.drm_page_of(view)
+            .map(|(_, title)| title)
+            .or_else(|| view.title().map(|t| t.to_string()))
+            .unwrap_or_default()
+    }
+
+    fn icon_of(&self, id: TabId) -> Option<gdk::Texture> {
+        if self.in_drm(id) {
+            return self.drm_icon(id);
+        }
+        self.views.borrow().get(&id)?.favicon()
+    }
+
     fn current_view(&self) -> Option<WebView> {
         let id = self.model.borrow().selected()?;
         self.views.borrow().get(&id).cloned()
@@ -1805,6 +1863,9 @@ impl Browser {
             if let Some(b) = this.upgrade() {
                 if let Some(id) = b.id_of(v) {
                     let title = v.title().map(|t| t.to_string()).unwrap_or_default();
+                    if b.in_drm(id) {
+                        return;
+                    }
                     b.note_title(v, &title);
                     let c = b.model.borrow_mut().update(id, |t| t.title = title);
                     b.apply(c);
@@ -1814,7 +1875,7 @@ impl Browser {
         let this = Rc::downgrade(self);
         view.connect_uri_notify(move |v| {
             if let Some(b) = this.upgrade() {
-                if let Some(id) = b.id_of(v) {
+                if let Some(id) = b.id_of(v).filter(|id| !b.in_drm(*id)) {
                     // A load that fails (no network) leaves the view without an address; the tab
                     // keeps the one it was opened with, so it is still there on the next start.
                     let Some(uri) = v.uri().map(|u| u.to_string()).filter(|u| !u.is_empty()) else {
@@ -1828,7 +1889,7 @@ impl Browser {
         let this = Rc::downgrade(self);
         view.connect_is_loading_notify(move |v| {
             if let Some(b) = this.upgrade() {
-                if let Some(id) = b.id_of(v) {
+                if let Some(id) = b.id_of(v).filter(|id| !b.in_drm(*id)) {
                     let loading = v.is_loading();
                     let c = b.model.borrow_mut().update(id, |t| t.loading = loading);
                     b.apply(c);
@@ -1896,6 +1957,7 @@ impl Browser {
                     if let Some(id) = b.id_of(v) {
                         b.ext_committed(id, v);
                     }
+                    b.drm_committed(v);
                     b.apply_zoom(v);
                     b.drm_check(v);
                 }
@@ -2239,6 +2301,7 @@ impl Browser {
                         self.end_split();
                     }
                     self.unfloat(id, true);
+                    self.drm_close(id);
                     self.lazy.borrow_mut().remove(&id);
                     if let Some(r) = self.rows.borrow_mut().remove(&id) {
                         self.list.remove(&r.row);
@@ -2274,9 +2337,8 @@ impl Browser {
                     self.syncing.set(false);
                     self.load_if_lazy();
                     self.sync_chrome();
-                    if let Some(v) = self.views.borrow().get(&id) {
-                        v.grab_focus();
-                    }
+                    self.focus_page();
+                    self.drm_check_soon(id);
                 }
             }
         }
@@ -2597,17 +2659,15 @@ impl Browser {
         r.close.set_visible(!tab.pinned);
         r.pin.set_visible(tab.pinned);
         r.home.set_visible(self.can_return_home(id));
-        if let Some(v) = self.views.borrow().get(&id) {
-            match v.favicon() {
-                Some(tex) => {
-                    r.favicon_pic.set_paintable(Some(&tex));
-                    r.favicon_pic.set_visible(true);
-                    r.favicon_icon.set_visible(false);
-                }
-                None => {
-                    r.favicon_pic.set_visible(false);
-                    r.favicon_icon.set_visible(true);
-                }
+        match self.icon_of(id) {
+            Some(tex) => {
+                r.favicon_pic.set_paintable(Some(&tex));
+                r.favicon_pic.set_visible(true);
+                r.favicon_icon.set_visible(false);
+            }
+            None => {
+                r.favicon_pic.set_visible(false);
+                r.favicon_icon.set_visible(true);
             }
         }
     }
@@ -2674,6 +2734,11 @@ impl Browser {
     }
 
     fn update_nav(&self) {
+        if let Some((back, forward)) = self.drm_nav() {
+            self.set_action_enabled("back", back);
+            self.set_action_enabled("forward", forward);
+            return;
+        }
         if let Some(v) = self.current_view() {
             self.set_action_enabled("back", v.can_go_back());
             self.set_action_enabled("forward", v.can_go_forward());
@@ -2682,7 +2747,7 @@ impl Browser {
 
     /// The host of the page in front, as the allow list spells it.
     fn current_host(&self) -> Option<String> {
-        let uri = self.current_view()?.uri()?;
+        let uri = self.address_of(&self.current_view()?)?;
         if !(uri.starts_with("http://") || uri.starts_with("https://")) {
             return None;
         }
@@ -3337,6 +3402,9 @@ impl Browser {
     }
 
     fn navigate(self: &Rc<Self>, url: &str) {
+        if self.drm_navigate(url) {
+            return;
+        }
         match self.current_view() {
             Some(v) => {
                 say_who_to(&v, url, true);
@@ -3462,6 +3530,9 @@ impl Browser {
         add(
             "Recargar",
             Box::new(move |b| {
+                if b.drm_reload(Some(id)) {
+                    return;
+                }
                 if let Some(v) = b.views.borrow().get(&id) {
                     v.reload()
                 }

@@ -106,9 +106,9 @@ impl Browser {
         let Some(v) = self.current_view() else { return };
         v.set_zoom_level(f64::from(percent) / 100.0);
         // Only web pages keep a level of their own, and never in a private window.
-        let host = v
-            .uri()
-            .and_then(|u| brujula_core::adblock::normalize_host(u.as_str()));
+        let host = self
+            .address_of(&v)
+            .and_then(|u| brujula_core::adblock::normalize_host(&u));
         if let Some(host) = host.filter(|_| !self.private) {
             if self.zooms.borrow_mut().set(&host, percent) {
                 let _ = paths::write_atomic(&paths::zoom_file(), &self.zooms.borrow().to_json());
@@ -122,6 +122,9 @@ impl Browser {
 
     /// Puts the level this site had last time on a page that has just started to load.
     pub(super) fn apply_zoom(&self, view: &WebView) {
+        if self.id_of(view).is_some_and(|id| self.in_drm(id)) {
+            return;
+        }
         let host = view
             .uri()
             .and_then(|u| brujula_core::adblock::normalize_host(u.as_str()));
@@ -133,7 +136,7 @@ impl Browser {
     }
 
     fn copy_link(self: &Rc<Self>) {
-        let Some(url) = self.current_view().and_then(|v| v.uri()) else {
+        let Some(url) = self.current_view().and_then(|v| self.address_of(&v)) else {
             return;
         };
         if !(url.starts_with("http://") || url.starts_with("https://")) {

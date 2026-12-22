@@ -46,6 +46,7 @@ impl Browser {
         if self.lazy.borrow().contains_key(&id)
             || self.in_split(id)
             || self.is_floating(id)
+            || self.in_drm(id)
             || !self.views.borrow().contains_key(&id)
         {
             return;
