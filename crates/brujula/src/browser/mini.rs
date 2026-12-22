@@ -153,8 +153,9 @@ impl Browser {
         let taken = self.mini.borrow_mut().take();
         let Some(mini) = taken else { return };
         let uri = mini.view.uri().map(|u| u.to_string());
-        mini.window.close();
+        // The full window first: closing the small one with nothing else on show ends Brújula.
         self.window.present();
+        mini.window.close();
         if let Some(uri) = uri.filter(|u| is_web(u)) {
             self.open_tab(&uri, None, true);
         }
