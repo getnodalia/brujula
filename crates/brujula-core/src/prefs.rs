@@ -3052,7 +3052,7 @@ mod tests {
     #[test]
     fn drm_settings_saved_with_junk_are_cleaned_when_read() {
         let s = Settings::from_json(
-            r#"{"drm_browser":"netscape","drm_sites":["Ok.Example","a b","x"],"drm_silenced":["netflix.com"]}"#,
+            r#"{"drm_browser":"netscape","drm_sites":["Ok.Example","a b","x","youtube.com"],"drm_silenced":["netflix.com"]}"#,
         );
         assert!(s.drm_browser.is_empty());
         assert_eq!(s.drm_sites, ["ok.example"]);

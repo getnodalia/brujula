@@ -457,6 +457,8 @@ impl Settings {
             }
             *list = clean;
         }
+        // Earlier versions could leave these marked.
+        s.drm_sites.retain(|h| !crate::drm::plain_host(h));
         if !ARCHIVE_CHOICES.contains(&s.archive_after_hours) {
             s.archive_after_hours = 24;
         }

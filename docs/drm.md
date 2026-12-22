@@ -65,7 +65,9 @@ Chromium propio no daría más y podría dar menos (el servicio decide por el na
    Rakuten TV, DAZN, Atresplayer, Mitele, Discovery+, Starz, Spotify web, Tidal y Amazon
    Music, Apple Music, Deezer, MUBI y otros; en Amazon solo la parte de vídeo (`/gp/video`).
    Puedes añadir el tuyo desde la paleta de comandos («Ver este sitio con el reproductor de
-   DRM») y quitarlo en Preferencias → Seguridad.
+   DRM») y quitarlo con la misma orden o en Preferencias → Seguridad. YouTube y Twitch no
+   necesitan DRM: se ven siempre en la pestaña normal, aunque una versión anterior los dejara
+   marcados. La orden los abre con el reproductor solo esa vez.
 2. **Abre esas páginas solas con el reproductor**, en su misma pestaña, si está instalado. Si
    no, una nota ofrece **Instalar y ver aquí**, abrirla en un navegador con Widevine o no avisar
    de ese sitio. El reproductor guarda sus sesiones en `~/.local/share/brujula/drm-profile`, o

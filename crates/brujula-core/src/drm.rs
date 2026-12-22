@@ -64,6 +64,35 @@ const SITES: &[(&str, &str)] = &[
     ("flooxer.com", ""),
 ];
 
+/// Sites that play without DRM, whoever marked them: in the player they lose the session of the
+/// tab, and Google refuses to sign in there. Their protected corners (`tv.youtube.com`) are not
+/// covered.
+const PLAIN_SITES: &[&str] = &[
+    "youtube.com",
+    "youtu.be",
+    "youtube-nocookie.com",
+    "twitch.tv",
+];
+
+/// Whether a host is one of the sites that play without DRM.
+pub fn plain_host(host: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    // The second one is a step of signing in to Google anywhere, not a page to look at.
+    !matches!(host.as_str(), "tv.youtube.com" | "accounts.youtube.com")
+        && PLAIN_SITES.iter().any(|s| {
+            host.strip_suffix(s)
+                .is_some_and(|r| r.is_empty() || r.ends_with('.'))
+        })
+}
+
+/// Whether `url` is of a site that plays without DRM.
+pub fn plays_plain(url: &str) -> bool {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|u| u.host_str().map(plain_host))
+        .unwrap_or(false)
+}
+
 /// How many sites the user may add on top of the built-in ones, and how long a name can be.
 pub const MAX_EXTRA_SITES: usize = 200;
 
@@ -81,6 +110,9 @@ pub fn needs_drm(url: &str, extra: &[String]) -> Option<String> {
         if (host == *site || host.ends_with(&format!(".{site}"))) && path.starts_with(prefix) {
             return Some((*site).to_owned());
         }
+    }
+    if plain_host(&host) {
+        return None;
     }
     extra
         .iter()
@@ -427,6 +459,30 @@ mod tests {
             Some("mi-tele.example")
         );
         assert!(needs_drm("https://otra.example/", &extra).is_none());
+    }
+
+    #[test]
+    fn a_site_without_drm_is_never_a_protected_one() {
+        let extra = vec!["youtube.com".to_owned()];
+        for url in [
+            "https://www.youtube.com/watch?v=1",
+            "https://music.youtube.com/",
+            "https://youtu.be/1",
+        ] {
+            assert!(needs_drm(url, &extra).is_none(), "{url}");
+            assert!(plays_plain(url), "{url}");
+        }
+        assert!(needs_drm("https://tv.youtube.com/", &["tv.youtube.com".to_owned()]).is_some());
+        for url in [
+            "https://notyoutube.com/",
+            "https://youtube.com.evil.example/",
+            "https://accounts.google.com/",
+            "https://accounts.youtube.com/accounts/SetSID",
+            "https://tv.apple.com/",
+            "about:blank",
+        ] {
+            assert!(!plays_plain(url), "{url}");
+        }
     }
 
     #[test]

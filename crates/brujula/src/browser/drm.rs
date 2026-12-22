@@ -343,12 +343,22 @@ impl Browser {
         }
     }
 
-    /// Back to Brújula's own engine, which is kept for this site until Brújula closes.
+    /// Back to Brújula's own engine: until Brújula closes for a site of the list, and for good
+    /// for one that the person had added.
     fn drm_to_plain(self: &Rc<Self>, id: TabId) {
         let Some(url) = self.drm_pane(id).map(|p| p.url()) else {
             return;
         };
         if let Some(host) = drm::needs_drm(&url, &self.settings.borrow().drm_sites) {
+            let added = {
+                let sites = &mut self.settings.borrow_mut().drm_sites;
+                let before = sites.len();
+                sites.retain(|h| *h != host);
+                sites.len() != before
+            };
+            if added {
+                self.save_settings();
+            }
             self.drm_plain.borrow_mut().insert(host);
         }
         self.drm_leave(id);
@@ -417,6 +427,15 @@ impl Browser {
                 "El reproductor no pudo preparar Widevine: el vídeo protegido puede no verse. Comprueba la conexión y vuelve a abrir la pestaña.",
                 Vec::new(),
             ),
+            Told::Page(Event::Page { url, .. })
+                if drm::plays_plain(&url) && !self.drm_was_plain(id) =>
+            {
+                // A link led to a site that has no need of the player: it goes on in the tab.
+                self.drm_leave(id);
+                if let Some(view) = self.views.borrow().get(&id) {
+                    view.load_uri(&url);
+                }
+            }
             Told::Page(Event::Page { url, title, .. }) => {
                 self.drm_keep_icon(id, &url);
                 self.drm_page(id, url.clone(), title.clone());
@@ -458,6 +477,15 @@ impl Browser {
             Told::Page(Event::PasskeyCancelled(name)) => self.pk_cancel(&name),
             Told::Page(Event::Frame { .. } | Event::Cursor(_) | Event::Copied(_)) => {}
         }
+    }
+
+    /// Whether the page of a tab, until now, was of a site without DRM: the person asked for the
+    /// player there (a film bought on YouTube has DRM).
+    fn drm_was_plain(&self, id: TabId) -> bool {
+        self.model
+            .borrow()
+            .get(id)
+            .is_some_and(|t| drm::plays_plain(&t.url))
     }
 
     /// The page asked for the full screen, or left it.
@@ -616,7 +644,7 @@ impl Browser {
     }
 
     /// The page in front, shown with support for DRM; it also marks the site, so it is shown that
-    /// way next time. In the player already, it goes back to the ordinary engine.
+    /// way next time (not one that plays without DRM). In the player already, it goes back to the ordinary engine.
     pub(super) fn drm_open_current(self: &Rc<Self>) {
         if let Some((id, _)) = self.drm_front() {
             self.drm_to_plain(id);
@@ -632,7 +660,10 @@ impl Browser {
         if self.drm_open(&url, true) {
             if let Some(host) = brujula_core::adblock::normalize_host(&url) {
                 let known = drm::needs_drm(&url, &self.settings.borrow().drm_sites).is_some();
-                if !known && drm::remember(&mut self.settings.borrow_mut().drm_sites, &host) {
+                if !known
+                    && !drm::plain_host(&host)
+                    && drm::remember(&mut self.settings.borrow_mut().drm_sites, &host)
+                {
                     self.save_settings();
                 }
             }
