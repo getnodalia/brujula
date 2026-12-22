@@ -206,9 +206,9 @@ impl Browser {
             // The default profile keeps the player's usual folder, with the sites signed in.
             let own = (paths::profile() != brujula_core::profiles::DEFAULT_ID)
                 .then(|| paths::data_dir().join("drm-profile"));
-            let (program, args) = drm_player::command(&root, frames, own.as_deref())?;
+            let (program, args) = drm_player::command(&root, own.as_deref())?;
             let mut command = std::process::Command::new(program);
-            command.args(args);
+            command.args(args).env(drm_player::FRAMES_VAR, frames);
             clean_environment(&mut command);
             Ok(command)
         })

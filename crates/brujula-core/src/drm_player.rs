@@ -179,27 +179,24 @@ fn extract(zip_path: &Path, dest: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// What to run to start the player: the program and its arguments, never a shell line. `frames`
-/// is the folder its pictures go to; `profile` keeps its sessions apart from the default ones.
+/// The variable that tells the player the folder of its pictures.
+pub const FRAMES_VAR: &str = "BRUJULA_DRM_FRAMES";
+
+/// What to run to start the player: the program and its arguments, never a shell line. `profile` keeps its sessions apart from the default ones.
 pub fn command(
     root: &Path,
-    frames: &Path,
     profile: Option<&Path>,
 ) -> Result<(PathBuf, Vec<std::ffi::OsString>), String> {
     if !installed(root) {
         return Err("el reproductor no está instalado".to_owned());
     }
-    let switch = |name: &str, value: &Path| {
-        let mut s = std::ffi::OsString::from(name);
-        s.push(value);
-        s
-    };
     let mut args = Vec::new();
     if let Some(dir) = profile {
-        args.push(switch("--user-data-dir=", dir));
+        let mut switch = std::ffi::OsString::from("--user-data-dir=");
+        switch.push(dir);
+        args.push(switch);
     }
     args.push(root.join("app").join("main.js").into_os_string());
-    args.push(switch("--brujula-frames=", frames));
     Ok((binary(root), args))
 }
 
@@ -273,18 +270,16 @@ mod tests {
     #[test]
     fn the_command_needs_an_installed_player_of_this_version() {
         let dir = scratch("command");
-        let frames = Path::new("/run/user/1000/x");
-        assert!(command(&dir, frames, None).is_err());
+        assert!(command(&dir, None).is_err());
         std::fs::create_dir_all(dir.join("electron")).unwrap();
         std::fs::write(dir.join("electron/electron"), b"x").unwrap();
         std::fs::write(marker(&dir), VERSION).unwrap();
         assert!(installed(&dir));
-        let (program, args) = command(&dir, frames, None).unwrap();
+        let (program, args) = command(&dir, None).unwrap();
         assert!(program.ends_with("electron/electron"));
-        assert_eq!(args.len(), 2);
+        assert_eq!(args.len(), 1);
         assert!(Path::new(&args[0]).ends_with("app/main.js"));
-        assert_eq!(args[1], "--brujula-frames=/run/user/1000/x");
-        let (_, args) = command(&dir, frames, Some(Path::new("/p"))).unwrap();
+        let (_, args) = command(&dir, Some(Path::new("/p"))).unwrap();
         assert_eq!(args[0], "--user-data-dir=/p");
         std::fs::write(marker(&dir), "0.0.1").unwrap();
         assert!(!installed(&dir));
@@ -299,6 +294,7 @@ mod tests {
         assert!(
             main.contains("persist:drm")
                 && main.contains("offscreen")
+                && main.contains(FRAMES_VAR)
                 && main.contains("components.whenReady")
         );
         assert!(std::fs::read_to_string(dir.join("app/package.json"))

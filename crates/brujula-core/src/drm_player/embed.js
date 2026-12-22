@@ -18,8 +18,14 @@ const web = (u) => {
     return false;
   }
 };
-// `--brujula-frames=<folder>`: where the pictures go, a folder only this user can read.
-const frames = (process.argv.find((a) => a.startsWith('--brujula-frames=')) || '').slice(17);
+// Where the pictures go: a folder of Brújula's that only this user can read. It is emptied at the
+// end, so nothing with another name is taken for it.
+const frames = path.resolve(process.env.BRUJULA_DRM_FRAMES || '');
+if (!/^brujula-drm-\d+-\d+$/.test(path.basename(frames))) app.exit(1);
+/** Opens a web address, and nothing else, in a page. */
+const go = (wc, url) => {
+  if (web(url)) wc.loadURL(new URL(url).href, { userAgent: UA }).catch(() => {});
+};
 const say = (o) => process.stdout.write(`@brujula ${JSON.stringify(o)}\n`);
 
 // Sites decide what to offer by the browser they see: present it as the Chrome it is built on.
@@ -71,7 +77,7 @@ class Tab {
     }
     const win = new BrowserWindow(this.options());
     this.add(win);
-    win.loadURL(o.url, { userAgent: UA }).catch(() => {});
+    go(win.webContents, o.url);
   }
 
   // A pop-up is an ordinary window that is never shown: Electron does not draw off screen the
@@ -153,7 +159,7 @@ class Tab {
       if (main && code !== -3) say({ id: this.id, ev: 'failed', why: String(why || code), url });
     });
     wc.on('render-process-gone', (_e, d) => say({ id: this.id, ev: 'failed', why: d.reason }));
-    wc.on('page-favicon-updated', (_e, urls) => { if (front()) this.icon(wc, urls); });
+    wc.on('page-favicon-updated', (_e, urls) => { if (front()) this.icon(wc, urls).catch(() => {}); });
     wc.on('cursor-changed', (_e, type) => front() && say({ id: this.id, ev: 'cursor', type }));
     wc.on('enter-html-full-screen', () => say({ id: this.id, ev: 'fullscreen', on: true }));
     wc.on('leave-html-full-screen', () => say({ id: this.id, ev: 'fullscreen', on: false }));
@@ -256,7 +262,7 @@ class Tab {
     if (o.op === 'close') return this.close();
     if (!wc) return undefined;
     switch (o.op) {
-      case 'load': return web(o.url) ? void wc.loadURL(o.url, { userAgent: UA }).catch(() => {}) : undefined;
+      case 'load': return go(wc, o.url);
       case 'back':
         if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();
         else if (this.stack.length > 1) this.win.close();
