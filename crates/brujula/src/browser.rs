@@ -364,6 +364,11 @@ pub struct Browser {
     strip: gtk::Box,
     /// The space switcher at the foot of the sidebar.
     space_bar: gtk::Box,
+    /// What the spaces scroll in, the row they get when the buttons leave them no room, and the
+    /// row of the buttons.
+    space_scroll: gtk::ScrolledWindow,
+    space_row: gtk::Box,
+    bottom: gtk::Box,
     bookmarks: RefCell<Bookmarks>,
     spaces: RefCell<Spaces>,
     folders: RefCell<Folders>,
@@ -648,7 +653,8 @@ impl Browser {
         new_tab_row.append(&new_tab);
         new_tab_row.append(&folder_button);
         // The downloads button stays at the bottom, on its own.
-        // The bottom row: the spaces, and the downloads at its end. One row, not two.
+        // The bottom row: the spaces, and the downloads at its end. One row, unless the sidebar
+        // is too narrow for both (`fit_bottom`).
         let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         bottom.add_css_class("brujula-bottom");
         bottom.set_margin_start(8);
@@ -676,6 +682,12 @@ impl Browser {
         bottom.append(&hist.side_button);
         bottom.append(&ai.ui.side_button);
         bottom.append(&dl.slot_side);
+        let space_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        space_row.set_margin_start(8);
+        space_row.set_margin_end(8);
+        space_row.set_margin_top(4);
+        space_row.set_visible(false);
+        side.append(&space_row);
         side.append(&bottom);
 
         // Window controls live in a bar that slides down from the top edge of the page when
@@ -905,6 +917,9 @@ impl Browser {
             topbar,
             strip,
             space_bar,
+            space_scroll,
+            space_row,
+            bottom,
             bookmarks: RefCell::new(
                 std::fs::read_to_string(paths::bookmarks_file())
                     .map(|t| Bookmarks::from_json(&t))
@@ -3034,6 +3049,49 @@ impl Browser {
         self.split
             .set_max_sidebar_width(f64::from(width + SIDEBAR_PANE_GAP));
         self.content.set_size_request(width + 80, -1);
+        self.fit_bottom(width);
+    }
+
+    /// Gives the spaces a row of their own when they do not fit next to the buttons: scrolled in
+    /// a corner, their icons were cut by the edge.
+    fn fit_bottom(&self, width: i32) {
+        let natural = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1).1;
+        let scroll = self.space_scroll.upcast_ref::<gtk::Widget>();
+        let gap = self.bottom.spacing();
+        let mut needed = natural(self.space_bar.upcast_ref());
+        let mut child = self.bottom.first_child();
+        while let Some(w) = child {
+            if w.is_visible() && &w != scroll {
+                needed += natural(&w) + gap;
+            }
+            child = w.next_sibling();
+        }
+        let room = width - self.bottom.margin_start() - self.bottom.margin_end();
+        let own_row = needed > room;
+        if own_row == self.space_row.is_visible() {
+            return;
+        }
+        if own_row {
+            self.bottom.remove(scroll);
+            self.space_row.append(scroll);
+            self.bottom.set_halign(gtk::Align::Center);
+        } else {
+            self.space_row.remove(scroll);
+            self.bottom.prepend(scroll);
+            self.bottom.set_halign(gtk::Align::Fill);
+        }
+        self.space_row.set_visible(own_row);
+    }
+
+    /// Looks at the bottom row again once what changed in it has its style.
+    fn fit_bottom_soon(self: &Rc<Self>) {
+        let this = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            if let Some(b) = this.upgrade() {
+                let width = b.settings.borrow().appearance.sidebar_width;
+                b.fit_bottom(i32::try_from(width).unwrap_or(200));
+            }
+        });
     }
 
     /// Dragging the sidebar's edge changes its width between the bounds Preferences has too; the

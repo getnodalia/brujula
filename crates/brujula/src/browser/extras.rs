@@ -236,6 +236,7 @@ impl Browser {
             }
         });
         self.space_bar.append(&add);
+        self.fit_bottom_soon();
     }
 
     /// A change to a space made on the preferences page: `remove`, `name.<id>` or `icon.<id>`.

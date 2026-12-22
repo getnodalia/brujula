@@ -250,6 +250,12 @@ pub fn route<'a>(found: &'a [Found], preferred: &str, player_supported: bool) ->
     choose(found, preferred).map_or(Route::Nowhere, Route::Browser)
 }
 
+/// Whether two addresses are of the same host.
+pub fn same_site(a: &str, b: &str) -> bool {
+    let host = |u: &str| url::Url::parse(u).ok()?.host_str().map(str::to_owned);
+    host(a).is_some_and(|h| host(b).as_ref() == Some(&h))
+}
+
 /// The sentence of the notice when the player could take the page and is not here yet.
 pub fn player_notice(host: &str) -> String {
     format!(
@@ -513,6 +519,19 @@ mod tests {
         assert!(matches!(route(&found, "", false), Route::Browser(f) if f.id == "chrome"));
         assert_eq!(route(&[], "", false), Route::Nowhere);
         assert_eq!(route(&[], "", true), Route::Player);
+    }
+
+    #[test]
+    fn a_site_that_rewrites_its_address_is_still_the_same_one() {
+        assert!(same_site(
+            "https://tv.apple.com/",
+            "https://tv.apple.com/es?ctx=1"
+        ));
+        assert!(!same_site(
+            "https://tv.apple.com/",
+            "https://www.apple.com/"
+        ));
+        assert!(!same_site("about:blank", "about:blank"));
     }
 
     #[test]

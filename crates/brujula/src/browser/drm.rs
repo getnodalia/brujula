@@ -575,10 +575,8 @@ impl Browser {
                 Ok(Ok(())) => {
                     this.toast
                         .flash("ndl-shield-check-symbolic", "Reproductor de Brújula listo");
-                    // Only if the tab is still where it was.
-                    let there = this.model.borrow().get(id).is_some_and(|t| t.url == url);
-                    if there {
-                        this.drm_enter(id, &url);
+                    if let Some(now) = this.drm_still_at(id, &url) {
+                        this.drm_enter(id, &now);
                     }
                 }
                 Ok(Err(why)) => {
@@ -599,6 +597,13 @@ impl Browser {
                 }
             }
         });
+    }
+
+    /// Where a tab is now, if it has not left the site of `url`. The address itself may well be
+    /// another one: a site rewrites it as it loads, and the player takes a while to download.
+    fn drm_still_at(&self, id: TabId, url: &str) -> Option<String> {
+        let now = self.model.borrow().get(id)?.url.clone();
+        drm::same_site(&now, url).then_some(now)
     }
 
     /// The page in front, shown with support for DRM; it also marks the site, so it is shown that
@@ -696,8 +701,11 @@ impl Browser {
             let this = Rc::downgrade(self);
             glib::idle_add_local_once(move || {
                 let Some(b) = this.upgrade() else { return };
-                if !b.in_drm(id) && b.model.borrow().get(id).is_some_and(|t| t.url == url) {
-                    b.drm_enter(id, &url);
+                if b.in_drm(id) {
+                    return;
+                }
+                if let Some(now) = b.drm_still_at(id, &url) {
+                    b.drm_enter(id, &now);
                     if first {
                         b.drm_say_shown(id, &host);
                     }
