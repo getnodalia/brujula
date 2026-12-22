@@ -5,7 +5,7 @@
 //
 // Brújula writes one JSON object per line to stdin; the answers go to stdout the same way, after
 // the mark `@brujula `, so nothing else printed there can be taken for one.
-const { app, BrowserWindow, nativeImage, session, components, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeImage, session, components, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
@@ -42,6 +42,10 @@ process.on('uncaughtException', (e) => {
 });
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// Off screen, Electron gives no mouse and no keys to a frame that lives in another process, and
+// many logins (Apple's among them) are a frame of another site. So the frames of a page share its
+// process, which stays in its sandbox; one site still cannot read another.
+app.commandLine.appendSwitch('disable-site-isolation-trials');
 
 /** Tabs by id: the page and the pop-ups over it (a login), the last one in front. */
 const tabs = new Map();
@@ -94,6 +98,9 @@ class Tab {
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
+        // Passkeys: see preload.js. Logins often live in a frame.
+        preload: path.join(__dirname, 'preload.js'),
+        nodeIntegrationInSubFrames: true,
         backgroundThrottling: false,
         disableHtmlFullscreenWindowResize: true,
         ...(popup ? {} : { offscreen: { deviceScaleFactor: this.scale } }),
@@ -284,12 +291,37 @@ class Tab {
         return void wc.executeJavaScript('String(getSelection())', true)
           .then((text) => { if (text) say({ id: this.id, ev: 'copied', text }); if (o.cut) wc.delete(); })
           .catch(() => {});
+      case 'passkey': {
+        const asked = passkeys.get(o.rid);
+        passkeys.delete(o.rid);
+        return asked ? asked.done(o.answer) : undefined;
+      }
       case 'unfullscreen':
         return void wc.executeJavaScript('document.exitFullscreen()', true).catch(() => {});
       default: return undefined;
     }
   }
 }
+
+/** The passkeys asked for and not answered yet, by the name of the request. */
+const passkeys = new Map();
+const tabOf = (wc) => [...tabs.values()].find((t) => t.wc === wc);
+
+// The origin comes from the frame itself, never from what the page says.
+ipcMain.handle('brujula-wa', (event, m) => {
+  const frame = event.senderFrame;
+  const tab = tabOf(event.sender);
+  if (!frame || !tab || passkeys.has(m.rid)) return { err: 'NotAllowedError' };
+  return new Promise((done) => {
+    passkeys.set(m.rid, { done, wc: event.sender });
+    say({ id: tab.id, ev: 'passkey', rid: m.rid, type: m.kind, options: m.options, origin: frame.origin, top: event.sender.mainFrame.origin });
+  });
+});
+ipcMain.on('brujula-wa-cancel', (event, rid) => {
+  const asked = passkeys.get(rid);
+  const tab = tabOf(event.sender);
+  if (asked && tab && asked.wc === event.sender) say({ id: tab.id, ev: 'passkey-cancel', rid });
+});
 
 app.on('window-all-closed', () => {}); // Brújula says when to leave, closing stdin.
 

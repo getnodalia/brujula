@@ -21,6 +21,9 @@ const MAX_TITLE: usize = 512;
 const MAX_COPY: usize = 4 * 1024 * 1024;
 /// The largest icon, in base 64.
 const MAX_ICON: usize = 64 * 1024;
+/// The longest options of a passkey, in bytes, and the longest name of a request.
+const MAX_OPTIONS: usize = 256 * 1024;
+const MAX_REQUEST: usize = 80;
 /// The longest line that is read.
 pub const MAX_LINE: u64 = 8 * 1024 * 1024;
 
@@ -55,6 +58,20 @@ pub enum Event {
     Copied(String),
     /// The page closed itself.
     Closed,
+    /// A page asks for a passkey, and gives up asking.
+    Passkey(Passkey),
+    PasskeyCancelled(String),
+}
+
+/// A request for a passkey. The origins are those of the frame that asked and of the page it is
+/// in, as the player knows them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Passkey {
+    pub id: String,
+    pub create: bool,
+    pub options: String,
+    pub origin: String,
+    pub top: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,6 +99,10 @@ struct Raw {
     text: String,
     png: String,
     widevine: String,
+    rid: String,
+    options: String,
+    origin: String,
+    top: String,
     #[serde(rename = "type")]
     kind: String,
 }
@@ -135,9 +156,34 @@ pub fn parse(line: &str) -> Option<Message> {
         "open" => Event::Open(web_address(&raw.url)?),
         "copied" if raw.text.len() <= MAX_COPY => Event::Copied(raw.text),
         "closed" => Event::Closed,
+        "passkey" => Event::Passkey(Passkey {
+            create: match raw.kind.as_str() {
+                "create" => true,
+                "get" => false,
+                _ => return None,
+            },
+            origin: origin(&raw.origin)?,
+            top: origin(&raw.top)?,
+            id: request_id(raw.rid)?,
+            options: Some(raw.options).filter(|o| o.len() <= MAX_OPTIONS)?,
+        }),
+        "passkey-cancel" => Event::PasskeyCancelled(request_id(raw.rid)?),
         _ => return None,
     };
     Some(Message::Tab(raw.id, event))
+}
+
+/// `text` if it is the origin of a web page and nothing else.
+fn origin(text: &str) -> Option<String> {
+    let parsed = url::Url::parse(text).ok()?;
+    let own = parsed.origin().ascii_serialization();
+    (matches!(parsed.scheme(), "http" | "https") && own == text).then_some(own)
+}
+
+/// The name the page's script gives to a request.
+fn request_id(text: String) -> Option<String> {
+    let plain = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
+    ((8..=MAX_REQUEST).contains(&text.len()) && text.bytes().all(plain)).then_some(text)
 }
 
 /// The icon the player sends, in base 64. Only a small PNG is one.
@@ -276,6 +322,8 @@ pub enum Ask {
     /// `undo`, `redo` or `selectAll`.
     Edit(&'static str),
     LeaveFullscreen,
+    /// The answer to the request with this name, in JSON: `ok` or `err` and `msg`.
+    Passkey(String, serde_json::Value),
     Close,
 }
 
@@ -322,6 +370,9 @@ pub fn line(id: u32, ask: &Ask) -> String {
         Ask::Copy { cut } => json!({"id": id, "op": "copy", "cut": cut}),
         Ask::Edit(what) => json!({"id": id, "op": "edit", "what": what}),
         Ask::LeaveFullscreen => json!({"id": id, "op": "unfullscreen"}),
+        Ask::Passkey(rid, answer) => {
+            json!({"id": id, "op": "passkey", "rid": rid, "answer": answer})
+        }
         Ask::Close => json!({"id": id, "op": "close"}),
     }
     .to_string()
@@ -374,6 +425,39 @@ mod tests {
         ] {
             assert_eq!(frame(slot, w, h), None, "{slot} {w} {h}");
         }
+    }
+
+    #[test]
+    fn a_passkey_is_asked_for_by_an_origin_and_nothing_else() {
+        let ask = |kind: &str, rid: &str, origin: &str| {
+            parse(&format!(
+                "@brujula {{\"ev\":\"passkey\",\"id\":2,\"rid\":\"{rid}\",\"type\":\"{kind}\",\"options\":\"{{}}\",\"origin\":\"{origin}\",\"top\":\"https://tv.apple.com\"}}"
+            ))
+        };
+        let Some(Message::Tab(2, Event::Passkey(p))) =
+            ask("get", "w0abcdef123", "https://idmsa.apple.com")
+        else {
+            panic!("a good request was refused");
+        };
+        assert!(!p.create);
+        assert_eq!(p.origin, "https://idmsa.apple.com");
+        assert_eq!(p.top, "https://tv.apple.com");
+        for (kind, rid, origin) in [
+            ("steal", "w0abcdef123", "https://a.example"),
+            ("get", "short", "https://a.example"),
+            ("get", "W0ABCDEF123", "https://a.example"),
+            ("get", "w0abcdef123", "https://a.example/path"),
+            ("get", "w0abcdef123", "https://user@a.example"),
+            ("get", "w0abcdef123", "file://"),
+            ("get", "w0abcdef123", "null"),
+        ] {
+            assert_eq!(ask(kind, rid, origin), None, "{kind} {rid} {origin}");
+        }
+        let answer = Ask::Passkey("w0abcdef123".to_owned(), json!({"err": "NotAllowedError"}));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&line(2, &answer)).unwrap(),
+            json!({"id": 2, "op": "passkey", "rid": "w0abcdef123", "answer": {"err": "NotAllowedError"}})
+        );
     }
 
     #[test]

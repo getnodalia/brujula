@@ -257,6 +257,9 @@ impl Settings {
                 }
                 self.drm_browser = value.to_owned();
             }
+            "drm_forget" => {
+                self.drm_sites.retain(|h| h != value);
+            }
             "drm_unsilence" => {
                 self.drm_silenced.retain(|h| h != value);
             }
@@ -467,20 +470,30 @@ fn drm_rows(s: &Settings, view: &Extras) -> String {
             name = escape(name)
         ));
     }
+    let added: String = s
+        .drm_sites
+        .iter()
+        .map(|h| {
+            let h = escape(h);
+            format!(
+                r#"<div class="row"><div class="what"><b>{h}</b><p>Lo añadiste tú: se abre siempre con el reproductor.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_forget" data-v="{h}" data-remove="1">Quitar</button></div></div>"#
+            )
+        })
+        .collect();
     let silenced: String = s
         .drm_silenced
         .iter()
         .map(|h| {
             let h = escape(h);
             format!(
-                r#"<div class="row"><div class="what"><b>{h}</b><p>Se ve siempre con el motor normal, sin avisos de DRM.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_unsilence" data-v="{h}" data-remove="1">Volver a usarlo</button></div></div>"#
+                r#"<div class="row"><div class="what"><b>{h}</b><p>No se ofrece instalar el reproductor.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_unsilence" data-v="{h}" data-remove="1">Volver a avisar</button></div></div>"#
             )
         })
         .collect();
     [
         row(
             "Contenido protegido (DRM) en la pestaña",
-            "Netflix, Disney+, Prime Video, Spotify… cifran el vídeo con Widevine y el motor de Brújula (WebKitGTK) no puede reproducirlo. Brújula muestra esas páginas en su misma pestaña con un reproductor que sí puede, o te ofrece otro navegador.",
+            "Netflix, Disney+, Prime Video, Spotify… cifran el vídeo con Widevine y el motor de Brújula (WebKitGTK) no puede reproducirlo. Brújula abre esas páginas sola, en su misma pestaña, con un reproductor que sí puede.",
             &switch("drm_notice", s.drm_notice),
         ),
         stacked(
@@ -492,6 +505,7 @@ fn drm_rows(s: &Settings, view: &Extras) -> String {
             },
             &format!(r#"<div class="segs" role="group" style="flex-wrap:wrap">{choices}</div>"#),
         ),
+        added,
         silenced,
     ]
     .concat()
@@ -3026,6 +3040,11 @@ mod tests {
         assert!(page.contains(r#"data-k="drm_browser" data-v="firefox""#));
         assert!(page.contains("Se abriría en Firefox."));
         assert!(page.contains(r#"data-k="drm_unsilence" data-v="netflix.com""#));
+        s.drm_sites = vec!["ejemplo.org".to_owned()];
+        let page = render(&s, &Bookmarks::default(), &Spaces::default(), &extras);
+        assert!(page.contains(r#"data-k="drm_forget" data-v="ejemplo.org""#));
+        s.apply("drm_forget", "ejemplo.org").unwrap();
+        assert!(s.drm_sites.is_empty());
         s.apply("drm_unsilence", "netflix.com").unwrap();
         assert!(s.drm_silenced.is_empty());
     }

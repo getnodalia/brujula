@@ -5,9 +5,12 @@
 // the tab itself, never from here, and the answer is only ever a credential made by the phone.
 // The other half (passkeys.js) runs in a world of its own and is the only one that talks to the
 // browser.
-(() => {
+// It is one function, called where it is put: in a web view with `false`, and in the DRM player
+// with `true`, whose engine has passkeys of its own that cannot ask a phone and are replaced.
+(replace) => {
   'use strict';
-  if (window.PublicKeyCredential || !window.isSecureContext || window.top !== window) return;
+  if (!window.isSecureContext) return;
+  if (!replace && (window.PublicKeyCredential || window.top !== window)) return;
 
   const REQ = 'brujula-wa';
   const REPLY = 'brujula-wa-reply';
@@ -227,4 +230,4 @@
     configurable: true,
     enumerable: true,
   });
-})();
+}

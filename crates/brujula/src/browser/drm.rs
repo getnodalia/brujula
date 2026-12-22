@@ -198,15 +198,17 @@ impl Browser {
     }
 
     /// How to start the player; it has to be installed.
-    fn drm_start() -> Start {
-        Rc::new(|frames| {
+    fn drm_start(&self) -> Start {
+        let passkeys = self.settings.borrow().passkeys_enabled;
+        Rc::new(move |frames| {
             let root = player_root();
             // The page it runs belongs to this version of Brújula: written at every start.
-            drm_player::write_launcher(&root)?;
-            // The default profile keeps the player's usual folder, with the sites signed in.
-            let own = (paths::profile() != brujula_core::profiles::DEFAULT_ID)
-                .then(|| paths::data_dir().join("drm-profile"));
-            let (program, args) = drm_player::command(&root, own.as_deref())?;
+            let script = passkeys.then_some(super::passkeys::PAGE_SCRIPT);
+            drm_player::write_launcher(&root, script)?;
+            // Without a folder of its own Electron uses one that any other program built on it
+            // may share (`~/.config/Electron`).
+            let own = paths::data_dir().join("drm-profile");
+            let (program, args) = drm_player::command(&root, &own)?;
             let mut command = std::process::Command::new(program);
             command.args(args).env(drm_player::FRAMES_VAR, frames);
             clean_environment(&mut command);
@@ -274,7 +276,7 @@ impl Browser {
             self.private,
             view.is_muted(),
             f64::from(zoom) / 100.0,
-            Self::drm_start(),
+            self.drm_start(),
             Box::new(move |told| {
                 if let Some(b) = this.upgrade() {
                     b.drm_told_by(id, told);
@@ -447,6 +449,13 @@ impl Browser {
                 self.open_tab(&url, Some(id), true);
             }
             Told::Page(Event::Closed) => self.close_tab(id),
+            Told::Page(Event::Passkey(asked)) => {
+                let Some(pane) = self.drm_pane(id) else { return };
+                let name = asked.id.clone();
+                let done = Box::new(move |answer| pane.ask(&Ask::Passkey(name, answer)));
+                self.pk_from_player(id, asked, done);
+            }
+            Told::Page(Event::PasskeyCancelled(name)) => self.pk_cancel(&name),
             Told::Page(Event::Frame { .. } | Event::Cursor(_) | Event::Copied(_)) => {}
         }
     }
@@ -678,13 +687,11 @@ impl Browser {
         let Some(url) = view.uri().map(|u| u.to_string()) else {
             return;
         };
-        let (notice, host) = {
+        let (notice, host, silenced) = {
             let s = self.settings.borrow();
             let host = drm::needs_drm(&url, &s.drm_sites);
-            (
-                s.drm_notice,
-                host.filter(|h| !s.drm_silenced.iter().any(|x| x == h)),
-            )
+            let silenced = host.as_ref().is_some_and(|h| s.drm_silenced.contains(h));
+            (s.drm_notice, host, silenced)
         };
         let Some(host) = host.filter(|_| notice) else {
             return;
@@ -713,7 +720,8 @@ impl Browser {
             });
             return;
         }
-        if !first {
+        // «No avisar» is about this offer: with the player here, protected pages just open.
+        if !first || silenced {
             return;
         }
         let text = match route {
@@ -781,32 +789,13 @@ impl Browser {
             .show(Some(id), "ndl-shield-check-symbolic", &text, actions);
     }
 
-    /// The first time a site is shown by the player: how to undo it.
+    /// The first time a site is shown by the player: that it is, and that its accounts are asked for again.
     fn drm_say_shown(self: &Rc<Self>, id: TabId, host: &str) {
-        let this = Rc::downgrade(self);
-        let normal = Box::new(move || {
-            if let Some(b) = this.upgrade() {
-                b.drm_to_plain(id);
-            }
-        });
-        let this = Rc::downgrade(self);
-        let silenced = host.to_owned();
-        let never = Box::new(move || {
-            if let Some(b) = this.upgrade() {
-                if drm::remember(&mut b.settings.borrow_mut().drm_silenced, &silenced) {
-                    b.save_settings();
-                }
-                b.drm_to_plain(id);
-            }
-        });
         self.toast.show(
             Some(id),
             "ndl-shield-check-symbolic",
             &drm::player_shown(host),
-            vec![
-                ("Ver la página normal".to_owned(), true, normal),
-                ("Nunca en este sitio".to_owned(), false, never),
-            ],
+            Vec::new(),
         );
     }
 }

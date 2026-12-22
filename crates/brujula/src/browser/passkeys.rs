@@ -23,7 +23,7 @@ use webkit6::{javascriptcore, UserContentInjectedFrames, UserScript, UserScriptI
 const WORLD: &str = "brujula-wa";
 const HANDLER: &str = "brujulaWa";
 /// What the page sees.
-const PAGE_SCRIPT: &str = include_str!("passkeys_main.js");
+pub(super) const PAGE_SCRIPT: &str = include_str!("passkeys_main.js");
 /// What talks to the browser.
 const WORLD_SCRIPT: &str = include_str!("passkeys.js");
 /// The QR code, in pixels a side, before the quiet zone.
@@ -78,7 +78,7 @@ impl Browser {
         );
         // The page's half goes in the world of the page, which is the one the page reads.
         self.ucm.add_script(&UserScript::new(
-            PAGE_SCRIPT,
+            &format!("({PAGE_SCRIPT})(false);"),
             UserContentInjectedFrames::TopFrame,
             UserScriptInjectionTime::Start,
             &[],
@@ -114,9 +114,7 @@ impl Browser {
         };
         match m["t"].as_str().unwrap_or("") {
             "cancel" => {
-                if let Some(a) = self.pk.active.borrow().as_ref().filter(|a| a.id == id) {
-                    a.cancel.cancel();
-                }
+                self.pk_cancel(&id);
                 done(json!({}));
             }
             "req" => self.pk_request(id, done),
@@ -176,12 +174,50 @@ impl Browser {
                     Request {
                         kind,
                         origin,
+                        top_origin: None,
                         options: options.to_owned(),
                     },
                     done,
                 );
             },
         );
+    }
+
+    /// A page in the DRM player asks for a passkey. The player says which frame did, which the
+    /// page cannot change; `done` gets the answer.
+    pub(super) fn pk_from_player(
+        self: &Rc<Self>,
+        tab: TabId,
+        asked: brujula_core::drm_embed::Passkey,
+        done: Done,
+    ) {
+        let refuse = |done: Done, msg: &str| done(json!({"err": "NotAllowedError", "msg": msg}));
+        if !self.settings.borrow().passkeys_enabled {
+            return refuse(done, "Passkeys are turned off.");
+        }
+        if self.model.borrow().selected() != Some(tab) {
+            return refuse(done, "The request is not from the page in front.");
+        }
+        if self.pk.active.borrow().is_some() || !valid_id(&asked.id) {
+            return refuse(done, "Another passkey request is in progress.");
+        }
+        let request = Request {
+            kind: if asked.create {
+                Kind::Create
+            } else {
+                Kind::Get
+            },
+            top_origin: (asked.top != asked.origin).then_some(asked.top),
+            origin: asked.origin,
+            options: asked.options,
+        };
+        self.pk_ceremony(asked.id, request, done);
+    }
+
+    pub(super) fn pk_cancel(&self, id: &str) {
+        if let Some(a) = self.pk.active.borrow().as_ref().filter(|a| a.id == id) {
+            a.cancel.cancel();
+        }
     }
 
     fn pk_ceremony(self: &Rc<Self>, id: String, request: Request, done: Done) {

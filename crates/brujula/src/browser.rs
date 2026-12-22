@@ -3848,10 +3848,6 @@ fn main_menu() -> gio::Menu {
     opts.append(Some("Extensiones"), Some("win.open-extensions"));
     opts.append(Some("Añadir a esenciales"), Some("win.add-essential"));
     opts.append(
-        Some("Abrir con soporte de DRM (Netflix…)"),
-        Some("win.open-drm"),
-    );
-    opts.append(
         Some("Instalar como aplicación web…"),
         Some("win.install-webapp"),
     );

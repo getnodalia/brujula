@@ -63,11 +63,13 @@ Chromium propio no daría más y podría dar menos (el servicio decide por el na
 1. **Reconoce los sitios con DRM** (`brujula-core/src/drm.rs`): Netflix, Disney+, Max, Prime
    Video, Hulu, Paramount+, Peacock, Apple TV, Crunchyroll, SkyShowtime, Movistar+, Filmin,
    Rakuten TV, DAZN, Atresplayer, Mitele, Discovery+, Starz, Spotify web, Tidal y Amazon
-   Music; en Amazon solo la parte de vídeo (`/gp/video`). Puedes añadir los tuyos con el menú
-   «Abrir con soporte de DRM…».
-2. **Muestra la pestaña con el reproductor** si está instalado. Si no, una nota ofrece
-   **Instalar y ver aquí**, abrirla en un navegador con Widevine o no avisar de ese sitio. La
-   primera vez de cada sesión dice cómo volver a la página normal.
+   Music, Apple Music, Deezer, MUBI y otros; en Amazon solo la parte de vídeo (`/gp/video`).
+   Puedes añadir el tuyo desde la paleta de comandos («Ver este sitio con el reproductor de
+   DRM») y quitarlo en Preferencias → Seguridad.
+2. **Abre esas páginas solas con el reproductor**, en su misma pestaña, si está instalado. Si
+   no, una nota ofrece **Instalar y ver aquí**, abrirla en un navegador con Widevine o no avisar
+   de ese sitio. El reproductor guarda sus sesiones en `~/.local/share/brujula/drm-profile`, o
+   en la carpeta del perfil.
 3. **Si eliges otro navegador**, abre la página en él: los basados en Chromium en modo aplicación
    (`--app=<dirección>`: una ventana limpia con solo el sitio, con tu sesión de ese navegador);
    Firefox en una ventana nueva. Se elige el primero instalado que trae Widevine (Chrome,
@@ -107,6 +109,11 @@ y guarda en `~/.local/share/brujula/drm-player/`. No abre ninguna ventana:
   JSON por línea; lo que llega del reproductor se comprueba en `brujula-core/src/drm_embed.rs`.
 - Un solo proceso sirve a todas las pestañas. Empieza con la primera y se va con la última.
 - Las ventanas de inicio de sesión que abre una web se dibujan en la misma pestaña.
+- Las llaves de acceso funcionan como en el resto de Brújula: el código QR lo enseña Brújula y la
+  página recibe la respuesta (`drm_player/preload.js`). El origen de quien pide lo dice el motor.
+- Los marcos de otro sitio comparten proceso con la página que los contiene, porque Electron no
+  les pasa el ratón ni el teclado fuera de pantalla si están en otro. Un sitio sigue sin poder
+  leer a otro, pero falta la capa extra de separar procesos que tiene un navegador Chromium.
 
 Solo abre direcciones `http(s)`, con la partición persistente `persist:drm` (en una ventana
 privada, una que no se guarda), así que las sesiones son suyas y hay que entrar en cada cuenta
@@ -128,7 +135,7 @@ Por qué esta vía y no otras:
 | Electron de castLabs | Widevine + códecs. Es la que se usa |
 
 Límites: el bloqueador, las extensiones, la búsqueda en la página y el modo lectura no llegan a
-estas pestañas; el sitio normal vuelve con «Abrir con soporte de DRM…» otra vez. Nivel L3, sin 4K ni HDR; solo Linux x86-64; el sandbox de Chromium necesita
+estas pestañas; el sitio normal vuelve con la misma orden de la paleta. Nivel L3, sin 4K ni HDR; solo Linux x86-64; el sandbox de Chromium necesita
 *user namespaces* sin privilegios (lo normal en las distribuciones actuales). La licencia de
 Widevine la acepta quien lo descarga; Brújula no incluye ni redistribuye ningún módulo ni el
 Electron. Ver [widevine-licencia.md](widevine-licencia.md).

@@ -21,6 +21,7 @@ fn request(kind: Kind, origin: &str, options: &str) -> Request {
     Request {
         kind,
         origin: origin.to_owned(),
+        top_origin: None,
         options: options.to_owned(),
     }
 }
@@ -56,6 +57,25 @@ async fn a_subdomain_may_use_the_registrable_domain() {
             .await
             .is_ok()
     );
+}
+
+#[tokio::test]
+async fn a_frame_asks_with_its_own_domain_and_says_where_it_is() {
+    let framed = |top: &str| Request {
+        top_origin: Some(top.to_owned()),
+        ..request(Kind::Get, "https://login.example.com", GET)
+    };
+    let Ok(Prepared::Get(r)) = prepare(&framed("https://films.example.org")).await else {
+        panic!("a frame could not ask for its own domain");
+    };
+    let said = r.client_data_json();
+    assert!(said.contains(r#""crossOrigin":true"#), "{said}");
+    assert!(
+        said.contains(r#""topOrigin":"https://films.example.org""#),
+        "{said}"
+    );
+    let f = failed(prepare(&framed("http://films.example.org")).await);
+    assert_eq!(f.reason, Reason::WrongSite);
 }
 
 #[tokio::test]

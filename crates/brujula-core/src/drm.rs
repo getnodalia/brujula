@@ -46,6 +46,22 @@ const SITES: &[(&str, &str)] = &[
     ("listen.tidal.com", ""),
     ("music.amazon.com", ""),
     ("music.amazon.es", ""),
+    ("music.apple.com", ""),
+    ("deezer.com", ""),
+    ("mubi.com", ""),
+    ("viki.com", ""),
+    ("hidive.com", ""),
+    ("now.com", ""),
+    ("nowtv.com", ""),
+    ("nowtv.it", ""),
+    ("sky.com", "/watch"),
+    ("canalplus.com", ""),
+    ("viaplay.com", ""),
+    ("joyn.de", ""),
+    ("channel4.com", ""),
+    ("fubo.tv", ""),
+    ("f1tv.formula1.com", ""),
+    ("flooxer.com", ""),
 ];
 
 /// How many sites the user may add on top of the built-in ones, and how long a name can be.
