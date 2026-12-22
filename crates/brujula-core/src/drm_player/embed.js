@@ -307,7 +307,11 @@ app.whenReady().then(async () => {
     try {
       const o = JSON.parse(line);
       if (o.op === 'open') {
-        if (web(o.url) && !tabs.has(o.id)) tabs.set(o.id, new Tab(o.id, o));
+        // The number names the files of the tab: it has to be one.
+        const id = Number(o.id);
+        if (web(o.url) && Number.isSafeInteger(id) && id >= 0 && !tabs.has(id)) {
+          tabs.set(id, new Tab(id, o));
+        }
       } else {
         const tab = tabs.get(o.id);
         if (tab) tab.run(o);
