@@ -7,7 +7,7 @@
 // browser.
 // It is one function, called where it is put: in a web view with `false`, and in the DRM player
 // with `true`, whose engine has passkeys of its own that cannot ask a phone and are replaced.
-(replace) => {
+function brujulaPasskeys(replace) {
   'use strict';
   if (!window.isSecureContext) return;
   if (!replace && (window.PublicKeyCredential || window.top !== window)) return;
