@@ -147,15 +147,18 @@ impl Browser {
         dialog.set_initial_folder(Some(&gio::File::for_path(glib::home_dir())));
         let this = self.clone();
         let view = view.clone();
-        dialog.open(Some(&self.window), gio::Cancellable::NONE, move |result| {
-            if let Some(path) = result.ok().and_then(|f| f.path()) {
+        crate::files::pick_path(
+            dialog,
+            &self.window,
+            crate::files::Pick::File,
+            move |path| {
                 let that = this.clone();
                 this.import_file(
                     path,
                     Box::new(move |counts| that.welcome_told(&view, "file", counts)),
                 );
-            }
-        });
+            },
+        );
     }
 
     /// Saves what was chosen and goes to the new-tab page.

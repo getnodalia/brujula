@@ -8,6 +8,7 @@
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use nodalia_gtk::gtk::prelude::*;
@@ -20,7 +21,9 @@ use crate::dialogs;
 /// The most that is handed over in one drop: the files travel through memory.
 const DROP_LIMIT: u64 = 100 * 1024 * 1024;
 
-/// Rebuilds the files in the page, for the two scripts under it.
+/// Rebuilds the files in the page, for the two scripts under it. The entry WebKit makes for a file
+/// that is not on the disk has no contents («Path does not exist»), and sites that look for folders
+/// among what is dropped read the files through it: each item gets an entry that gives its file.
 const FILES_JS: &str = r#"
 const list = JSON.parse(files).map(f => {
   const raw = atob(f.data), bytes = new Uint8Array(raw.length);
@@ -29,6 +32,16 @@ const list = JSON.parse(files).map(f => {
 });
 const transfer = new DataTransfer();
 for (const f of list) transfer.items.add(f);
+const entries = list.map((f, i) => {
+  const entry = {
+    isFile: true, isDirectory: false, name: f.name, fullPath: '/' + f.name, filesystem: null,
+    file: ok => { setTimeout(() => ok(f)); },
+    getParent: (ok, no) => { if (no) setTimeout(() => no(new DOMException('', 'NotFoundError'))); },
+  };
+  const item = transfer.items[i];
+  Object.defineProperty(item, 'webkitGetAsEntry', {value: () => entry, configurable: true});
+  return item;
+});
 "#;
 
 /// Sends the paste to whatever has the focus.
@@ -69,12 +82,16 @@ if (input && !input.disabled) {
 }
 send(el, 'dragenter');
 send(el, 'dragover');
-await new Promise(r => setTimeout(r, 200));
-const now = at();
-if (now !== el) { send(now, 'dragenter'); send(el, 'dragleave'); el = now; }
-const taken = !send(el, 'dragover');
+let taken = false;
+// A slow page may need a moment to put its layer up.
+for (let i = 0; i < 5 && !taken; i++) {
+  await new Promise(r => setTimeout(r, 200));
+  const now = at();
+  if (now !== el) { send(now, 'dragenter'); send(el, 'dragleave'); el = now; }
+  taken = !send(el, 'dragover');
+}
 send(el, taken ? 'drop' : 'dragleave');
-return taken;
+return taken && entries.length > 0;
 "#;
 
 /// Connects the picker, the drop and the paste of files to `view`.
@@ -108,14 +125,8 @@ fn connect_picker(view: &WebView) {
         let request = request.clone();
         let view = view.downgrade();
         glib::spawn_future_local(async move {
-            let chosen = if many {
-                dialog
-                    .open_multiple_future(window.as_ref())
-                    .await
-                    .map(|l| files_of(&l))
-            } else {
-                dialog.open_future(window.as_ref()).await.map(|f| vec![f])
-            };
+            let what = if many { Pick::Files } else { Pick::File };
+            let chosen = pick(&dialog, window.as_ref(), what).await;
             match chosen {
                 Ok(files) => {
                     let paths: Vec<String> = files
@@ -150,6 +161,116 @@ fn connect_picker(view: &WebView) {
         });
         true
     });
+}
+
+/// Whether the desktop turned the picker down without showing it. GTK reports a desktop that has
+/// none as if the user had closed it, only at once: nobody closes a window that fast.
+fn never_shown(e: &glib::Error, after: Duration) -> bool {
+    after < Duration::from_millis(400) || e.matches(gtk::DialogError::Failed)
+}
+
+/// What a picker is opened for.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Pick {
+    File,
+    Files,
+    Folder,
+    Save,
+}
+
+/// Opens the picker of the desktop, and Brújula's own if the desktop has none that works.
+///
+/// # Errors
+///
+/// `gtk::DialogError::Dismissed` or `Cancelled` when the user closed it.
+pub async fn pick(
+    dialog: &gtk::FileDialog,
+    window: Option<&gtk::Window>,
+    what: Pick,
+) -> Result<Vec<gio::File>, glib::Error> {
+    let asked = Instant::now();
+    let chosen = match what {
+        Pick::File => dialog.open_future(window).await.map(|f| vec![f]),
+        Pick::Files => dialog
+            .open_multiple_future(window)
+            .await
+            .map(|l| files_of(&l)),
+        Pick::Folder => dialog.select_folder_future(window).await.map(|f| vec![f]),
+        Pick::Save => dialog.save_future(window).await.map(|f| vec![f]),
+    };
+    match chosen {
+        Err(e) if never_shown(&e, asked.elapsed()) => {
+            eprintln!("brujula: el selector del escritorio no se abrió ({e}); va el propio");
+            own_picker(dialog, window, what).await
+        }
+        other => other,
+    }
+}
+
+/// [`pick`] for one file or folder, told to `done` with its path once chosen.
+pub fn pick_path(
+    dialog: gtk::FileDialog,
+    window: &impl IsA<gtk::Window>,
+    what: Pick,
+    done: impl FnOnce(PathBuf) + 'static,
+) {
+    let window = window.clone().upcast::<gtk::Window>();
+    glib::spawn_future_local(async move {
+        let chosen = pick(&dialog, Some(&window), what).await;
+        if let Some(path) = chosen.ok().and_then(|l| l.first().and_then(|f| f.path())) {
+            done(path);
+        }
+    });
+}
+
+/// GTK's own picker, drawn by Brújula, for desktops whose picker does not work.
+#[allow(deprecated)] // `FileDialog` always goes through the desktop; this is the one that does not.
+async fn own_picker(
+    asked: &gtk::FileDialog,
+    window: Option<&gtk::Window>,
+    what: Pick,
+) -> Result<Vec<gio::File>, glib::Error> {
+    let (action, accept) = match what {
+        Pick::File | Pick::Files => (gtk::FileChooserAction::Open, "Abrir"),
+        Pick::Folder => (gtk::FileChooserAction::SelectFolder, "Elegir"),
+        Pick::Save => (gtk::FileChooserAction::Save, "Guardar"),
+    };
+    let title = asked.title();
+    let dialog = gtk::FileChooserDialog::new(
+        Some(title.as_str()),
+        window,
+        action,
+        &[
+            ("Cancelar", gtk::ResponseType::Cancel),
+            (accept, gtk::ResponseType::Accept),
+        ],
+    );
+    dialog.set_default_response(gtk::ResponseType::Accept);
+    dialog.set_modal(true);
+    dialog.set_select_multiple(what == Pick::Files);
+    if let Some(folder) = asked.initial_folder() {
+        // Without it, the picker starts where it always does.
+        let _ = dialog.set_current_folder(Some(&folder));
+    }
+    if let Some(name) = asked.initial_name().filter(|_| what == Pick::Save) {
+        dialog.set_current_name(&name);
+    }
+    if let Some(filters) = asked.filters() {
+        for filter in filters.iter::<gtk::FileFilter>().filter_map(Result::ok) {
+            dialog.add_filter(&filter);
+        }
+    }
+    if let Some(filter) = asked.default_filter() {
+        dialog.set_filter(&filter);
+    }
+    let answer = dialog.run_future().await;
+    let files = files_of(&dialog.files());
+    dialog.destroy();
+    if answer == gtk::ResponseType::Accept && !files.is_empty() {
+        Ok(files)
+    } else {
+        Err(glib::Error::new(gtk::DialogError::Dismissed, ""))
+    }
 }
 
 fn files_of(list: &gio::ListModel) -> Vec<gio::File> {
@@ -388,6 +509,15 @@ fn read_up_to(path: &Path, limit: u64) -> Result<(Vec<u8>, u64), Refused> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picker_refused_at_once_is_not_taken_for_one_the_user_closed() {
+        let closed = glib::Error::new(gtk::DialogError::Dismissed, "");
+        assert!(never_shown(&closed, Duration::from_millis(3)));
+        assert!(!never_shown(&closed, Duration::from_secs(2)));
+        let failed = glib::Error::new(gtk::DialogError::Failed, "");
+        assert!(never_shown(&failed, Duration::from_secs(25)));
+    }
 
     #[test]
     fn a_file_is_packed_with_its_name_type_and_bytes() {

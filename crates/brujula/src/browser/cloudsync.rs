@@ -141,11 +141,10 @@ impl Browser {
                     .build();
                 dialog.set_initial_folder(Some(&gio::File::for_path(home())));
                 let this = self.clone();
-                dialog.select_folder(Some(&self.window), gio::Cancellable::NONE, move |result| {
-                    if let Some(path) = result.ok().and_then(|f| f.path()) {
-                        if let Some(path) = path.to_str() {
-                            this.use_sync_folder(path);
-                        }
+                let what = crate::files::Pick::Folder;
+                crate::files::pick_path(dialog, &self.window, what, move |path| {
+                    if let Some(path) = path.to_str() {
+                        this.use_sync_folder(path);
                     }
                 });
             }

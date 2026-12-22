@@ -143,8 +143,13 @@ impl Browser {
         let this = Rc::downgrade(self);
         let window = self.window.clone();
         glib::spawn_future_local(async move {
-            let file = match dialog.save_future(Some(&window)).await {
-                Ok(file) => file,
+            let chosen =
+                crate::files::pick(&dialog, Some(window.upcast_ref()), crate::files::Pick::Save);
+            let file = match chosen.await {
+                Ok(files) => match files.into_iter().next() {
+                    Some(file) => file,
+                    None => return,
+                },
                 Err(e)
                     if e.matches(gtk::DialogError::Dismissed)
                         || e.matches(gtk::DialogError::Cancelled) =>
