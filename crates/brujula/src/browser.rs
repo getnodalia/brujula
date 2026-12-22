@@ -522,6 +522,7 @@ impl Browser {
         session.set_tls_errors_policy(webkit6::TLSErrorsPolicy::Fail);
         session.set_itp_enabled(true);
         let ucm = UserContentManager::new();
+        crate::fonts::mend_emoji(&ucm);
         let filters = Filters::new(ucm.clone());
 
         let window = ndl::ApplicationWindow::new(app);

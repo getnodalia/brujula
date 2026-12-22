@@ -7,7 +7,9 @@
 use nodalia_gtk::gtk::gio;
 use nodalia_gtk::gtk::glib;
 use nodalia_gtk::gtk::{self, prelude::*};
-use webkit6::URISchemeRequest;
+use webkit6::{
+    URISchemeRequest, UserContentInjectedFrames, UserContentManager, UserStyleLevel, UserStyleSheet,
+};
 
 pub const SCHEME: &str = "brujula-font";
 
@@ -35,6 +37,17 @@ pub fn install() {
             eprintln!("brujula: no se pudo usar la tipografía: {e}");
         }
     }
+}
+
+/// Keeps the emoji font off the spaces and digits of the pages; see `brujula_core::fonts`.
+pub fn mend_emoji(ucm: &UserContentManager) {
+    ucm.add_style_sheet(&UserStyleSheet::new(
+        &brujula_core::fonts::emoji_sheet(),
+        UserContentInjectedFrames::AllFrames,
+        UserStyleLevel::User,
+        &[],
+        &[],
+    ));
 }
 
 pub fn serve(req: &URISchemeRequest) {

@@ -151,6 +151,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
     }
     crate::browser::keep_cookies(&session, &paths::webapp_cookies_file(&app.id));
     let ucm = UserContentManager::new();
+    crate::fonts::mend_emoji(&ucm);
     let filters = Filters::new(ucm.clone());
     filters.set_allow(settings.allowlist.clone());
     let view = WebView::builder()
