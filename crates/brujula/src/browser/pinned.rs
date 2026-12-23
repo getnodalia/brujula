@@ -52,25 +52,7 @@ impl Browser {
     pub(super) fn set_pinned_page_here(self: &Rc<Self>, id: TabId) {
         let changes = self.model.borrow_mut().set_home_here(id);
         self.apply(changes);
-        self.sync_row(id);
+        self.side_list.redraw();
         self.schedule_save();
-    }
-
-    /// The button of a row that takes the tab back. It is only shown while the tab is away.
-    pub(super) fn make_home_button(self: &Rc<Self>, id: TabId) -> gtk::Button {
-        let home = gtk::Button::builder()
-            .icon_name("ndl-home-symbolic")
-            .css_classes(["flat", "circular", "brujula-tab-home"])
-            .tooltip_text("Volver a la página anclada")
-            .valign(gtk::Align::Center)
-            .visible(false)
-            .build();
-        let this = Rc::downgrade(self);
-        home.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.return_to_pinned(id);
-            }
-        });
-        home
     }
 }

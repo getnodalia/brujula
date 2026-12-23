@@ -311,6 +311,22 @@ impl Surface {
         });
     }
 
+    /// Says a press is a finger's, so lists scroll under it instead of dragging their rows.
+    fn touch(self: &Rc<Self>, gesture: &gtk::GestureDrag, at: (f64, f64), phase: egui::TouchPhase) {
+        let finger = gesture
+            .current_event_device()
+            .is_some_and(|d| d.source() == gdk::InputSource::Touchscreen);
+        if finger {
+            self.push(Event::Touch {
+                device_id: egui::TouchDeviceId(0),
+                id: egui::TouchId(0),
+                phase,
+                pos: pos2(at.0 as f32, at.1 as f32),
+                force: None,
+            });
+        }
+    }
+
     fn wire_pointer(self: &Rc<Self>) {
         let motion = gtk::EventControllerMotion::new();
         let this = Rc::downgrade(self);
@@ -337,6 +353,7 @@ impl Surface {
             if let Some(s) = this.upgrade() {
                 s.modifiers.set(modifiers(g.current_event_state()));
                 s.focus();
+                s.touch(g, (x, y), egui::TouchPhase::Start);
                 s.button(g.current_button(), (x, y), true);
             }
         });
@@ -345,6 +362,7 @@ impl Surface {
             if let Some(s) = this.upgrade() {
                 if let Some((x, y)) = g.start_point() {
                     s.button(g.current_button(), (x + dx, y + dy), false);
+                    s.touch(g, (x + dx, y + dy), egui::TouchPhase::End);
                 }
             }
         });
@@ -408,6 +426,10 @@ impl Surface {
             let Some(s) = this.upgrade() else {
                 return glib::Propagation::Proceed;
             };
+            // A popover opened from the area is its child: its keys are its own.
+            if !s.area.is_focus() {
+                return glib::Propagation::Proceed;
+            }
             s.key(key, state, true)
         });
         let this = Rc::downgrade(self);
@@ -445,6 +467,11 @@ impl Surface {
     ) -> glib::Propagation {
         let modifiers = modifiers(state);
         self.modifiers.set(modifiers);
+        // Outside a text field, Space presses what has the keyboard.
+        if key == gdk::Key::space && !modifiers.command && !self.context().text_edit_focused() {
+            self.push(key_event(egui::Key::Space, pressed, modifiers));
+            return glib::Propagation::Stop;
+        }
         let Some(name) = key_name(key) else {
             return glib::Propagation::Proceed;
         };
@@ -605,4 +632,25 @@ fn make_painter() -> Result<egui_glow::Painter, String> {
         Ok::<_, &str>(gl)
     })?;
     egui_glow::Painter::new(Arc::new(gl), "", None, true).map_err(|e| e.to_string())
+}
+
+/// A GTK picture as a texture of `ctx`.
+pub fn upload(ctx: &egui::Context, texture: &gdk::Texture) -> egui::TextureHandle {
+    let mut downloader = gdk::TextureDownloader::new(texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8Premultiplied);
+    let (bytes, stride) = downloader.download_bytes();
+    let (width, height) = (
+        texture.width().max(0) as usize,
+        texture.height().max(0) as usize,
+    );
+    let mut pixels = Vec::with_capacity(width * height * 4);
+    for row in bytes.chunks(stride.max(1)).take(height) {
+        pixels.extend_from_slice(row.get(..width * 4).unwrap_or_default());
+    }
+    pixels.resize(width * height * 4, 0);
+    ctx.load_texture(
+        "favicon",
+        egui::ColorImage::from_rgba_premultiplied([width, height], &pixels),
+        egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)),
+    )
 }

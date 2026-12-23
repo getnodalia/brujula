@@ -803,7 +803,7 @@ impl Browser {
                     };
                     let c = self.model.borrow_mut().move_to(id, to);
                     self.apply(c);
-                    self.reorder_rows();
+                    self.side_list.redraw();
                     Ok(())
                 }),
                 Op::Folder { name, tabs } => self.ai_file_tabs(&usable, name, tabs),
@@ -825,7 +825,7 @@ impl Browser {
                 Err(why) => skipped.push(why),
             }
         }
-        self.reorder_rows();
+        self.side_list.redraw();
         let closed = plan.closes().len();
         self.ai.ui.add_note(&format!(
             "Organizó las pestañas: {done} de {} pasos{}.",
@@ -880,7 +880,7 @@ impl Browser {
                         .borrow_mut()
                         .add(space, name, brujula_core::folders::Rule::Manual);
                 let made = made.ok_or("ya hay demasiadas carpetas")?;
-                self.rebuild_folder_rows();
+                self.folders_changed();
                 made
             }
         };

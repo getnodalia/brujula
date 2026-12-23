@@ -91,14 +91,16 @@ fn day_label(last_ms: u64) -> String {
 }
 
 impl HistoryUi {
-    /// `tabs` is the list of tabs, which this puts in the stack as its first page.
-    pub fn new(tabs: &impl IsA<gtk::Widget>) -> Self {
+    /// The stack takes the place of the list of tabs while it shows, and is hidden otherwise.
+    pub fn new() -> Self {
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::SlideLeftRight)
             .transition_duration(220)
             .vexpand(true)
             .build();
-        stack.add_named(tabs, Some("tabs"));
+        // Where it comes from when it slides in.
+        stack.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("tabs"));
+        stack.set_visible(false);
 
         let back = gtk::Button::builder()
             .icon_name("ndl-arrow-left-symbolic")
@@ -216,11 +218,14 @@ impl Browser {
         let this = Rc::downgrade(self);
         self.hist.side_button.connect_toggled(move |button| {
             let Some(b) = this.upgrade() else { return };
+            b.hist.stack.set_visible(button.is_active());
             b.hist.stack.set_visible_child_name(if button.is_active() {
                 "history"
             } else {
                 "tabs"
             });
+            let essentials = b.essentials.borrow().items().len();
+            b.side_list.hide_list(button.is_active(), essentials);
             if button.is_active() {
                 b.refill_history();
                 b.hist.search.grab_focus();

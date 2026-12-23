@@ -5,4 +5,5 @@
 #![forbid(unsafe_code)]
 
 pub mod look;
+pub mod sidebar;
 pub mod spotlight;

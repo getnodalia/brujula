@@ -77,6 +77,7 @@ mod pinned;
 mod profiles_ui;
 mod reading;
 mod routes;
+mod side;
 mod sleep;
 mod split;
 mod system_theme;
@@ -231,23 +232,6 @@ thread_local! {
     static BROWSER: RefCell<Option<Rc<Browser>>> = const { RefCell::new(None) };
 }
 
-struct Row {
-    row: gtk::ListBoxRow,
-    /// Always 16x16: its size comes from an empty spacer, and the site's icon
-    /// (`favicon_pic`) or the generic one (`favicon_icon`) is laid over it and scaled to fit, so
-    /// a large favicon cannot spill out of the row.
-    favicon: gtk::Overlay,
-    favicon_pic: gtk::Picture,
-    favicon_icon: gtk::Image,
-    title: gtk::Label,
-    close: gtk::Button,
-    audio: gtk::Image,
-    pin: gtk::Image,
-    /// Takes a pinned tab that has wandered off back to its page.
-    home: gtk::Button,
-    spinner: gtk::Spinner,
-}
-
 /// The buttons that sit above the page. Built twice: in the sidebar, and in a slim bar that
 /// shows only while the sidebar is hidden. They share actions, so they stay in step.
 struct Chrome {
@@ -373,10 +357,6 @@ pub struct Browser {
     bookmarks: RefCell<Bookmarks>,
     spaces: RefCell<Spaces>,
     folders: RefCell<Folders>,
-    /// The rows of the folders in the sidebar list, between the rows of their tabs.
-    folder_rows: RefCell<HashMap<u32, folders::FolderRow>>,
-    /// The button that makes a folder.
-    folder_button: gtk::Button,
     /// The sites kept as icons at the top of the sidebar.
     essentials: RefCell<brujula_core::essentials::Essentials>,
     ess: essentials::EssentialsUi,
@@ -455,8 +435,6 @@ pub struct Browser {
     system_dark: Cell<bool>,
     /// What the tab chips of the horizontal layout last showed.
     strip_key: RefCell<String>,
-    /// Where each tab was put the last time the rows were put in order (see `layout_key`).
-    layout_key: RefCell<String>,
     /// Sites that did not answer on HTTPS; they open as asked until the browser is closed.
     http_only: RefCell<std::collections::HashSet<String>>,
     /// The tabs that show why their page did not load.
@@ -467,7 +445,8 @@ pub struct Browser {
     restoring: Cell<bool>,
     hide_bar: RefCell<Option<glib::SourceId>>,
     hide_side: RefCell<Option<glib::SourceId>>,
-    list: gtk::ListBox,
+    /// The essentials, the tabs and their folders, drawn by Nodalia UI.
+    side_list: side::SideList,
     stack: gtk::Stack,
     progress: gtk::ProgressBar,
     chromes: Vec<Chrome>,
@@ -491,9 +470,6 @@ pub struct Browser {
     settings: RefCell<Settings>,
     model: RefCell<TabModel>,
     views: RefCell<HashMap<TabId, WebView>>,
-    rows: RefCell<HashMap<TabId, Row>>,
-    /// True while we change the list selection ourselves.
-    syncing: Cell<bool>,
     /// Set when the rules are being rebuilt for a site switch; the page reloads once they land.
     pending_reload: Cell<bool>,
     /// The address of the last page asked about its web manifest, and whether it has one.
@@ -605,30 +581,7 @@ impl Browser {
         address.append(&side_chrome.shield);
         address.append(&side_chrome.star);
 
-        let list = gtk::ListBox::new();
-        list.set_selection_mode(gtk::SelectionMode::Single);
-        list.add_css_class("navigation-sidebar");
-        list.add_css_class("brujula-tabs");
-        let scroller = gtk::ScrolledWindow::builder()
-            .child(&list)
-            .vexpand(true)
-            .margin_start(8)
-            .margin_end(8)
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .build();
-        let new_tab_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        new_tab_content.append(&gtk::Image::from_icon_name("ndl-plus-symbolic"));
-        // The label gives way when the sidebar is narrow, so the buttons beside it never keep it
-        // from shrinking.
-        let new_tab_label = gtk::Label::new(Some("Nueva pestaña"));
-        new_tab_label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        new_tab_content.append(&new_tab_label);
-        let new_tab = gtk::Button::builder()
-            .child(&new_tab_content)
-            .css_classes(["flat", "brujula-newtab"])
-            .action_name("win.new-tab")
-            .build();
-        new_tab.set_tooltip_text(Some("Nueva pestaña (Ctrl+T)"));
+        let side_list = side::SideList::new();
 
         let side = gtk::Box::new(gtk::Orientation::Vertical, 0);
         side.add_css_class("ndl-island");
@@ -636,23 +589,10 @@ impl Browser {
         side.append(&side_header);
         side.append(&address);
         let ess = essentials::EssentialsUi::new();
-        side.append(&ess.grid);
-        let new_tab_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        side.append(&new_tab_row);
-        let hist = history_panel::HistoryUi::new(&scroller);
+        side.append(side_list.widget());
+        let hist = history_panel::HistoryUi::new();
         side.append(&hist.stack);
-        let folder_button = gtk::Button::builder()
-            .icon_name("ndl-folder-plus-symbolic")
-            .css_classes(["flat", "brujula-newfolder"])
-            .tooltip_text("Nueva carpeta")
-            .build();
-        new_tab.set_hexpand(true);
         let dl = downloads_panel::DownloadsUi::new();
-        // The button of a new tab sits right above the tabs, with the one of a new folder.
-        new_tab_row.set_margin_start(8);
-        new_tab_row.set_margin_end(8);
-        new_tab_row.append(&new_tab);
-        new_tab_row.append(&folder_button);
         // The downloads button stays at the bottom, on its own.
         // The bottom row: the spaces, and the downloads at its end. One row, unless the sidebar
         // is too narrow for both (`fit_bottom`).
@@ -945,8 +885,6 @@ impl Browser {
             ),
             spaces: RefCell::new(Spaces::default()),
             folders: RefCell::new(Folders::default()),
-            folder_rows: RefCell::new(HashMap::new()),
-            folder_button,
             essentials: RefCell::new(essentials::load()),
             ess,
             dl,
@@ -996,7 +934,6 @@ impl Browser {
             lazy: RefCell::new(HashMap::new()),
             https_tried: RefCell::new(HashMap::new()),
             strip_key: RefCell::new(String::new()),
-            layout_key: RefCell::new(String::new()),
             system_dark: Cell::new(gtk::Settings::default().is_some_and(|s| {
                 s.gtk_interface_color_scheme() == gtk::InterfaceColorScheme::Dark
             })),
@@ -1006,7 +943,7 @@ impl Browser {
             restoring: Cell::new(false),
             hide_bar: RefCell::new(None),
             hide_side: RefCell::new(None),
-            list,
+            side_list,
             stack,
             progress,
             chromes: vec![side_chrome, slim_chrome, top_chrome],
@@ -1028,8 +965,6 @@ impl Browser {
             settings: RefCell::new(settings),
             model: RefCell::new(TabModel::new()),
             views: RefCell::new(HashMap::new()),
-            rows: RefCell::new(HashMap::new()),
-            syncing: Cell::new(false),
             pending_reload: Cell::new(false),
             page_manifest: RefCell::new((String::new(), false)),
             update: RefCell::new(updates::UpdateState::default()),
@@ -1323,36 +1258,6 @@ impl Browser {
             }
         });
 
-        // Selecting a row selects the tab.
-        let this = Rc::downgrade(self);
-        self.list.connect_row_selected(move |_, row| {
-            let Some(b) = this.upgrade() else { return };
-            if b.syncing.get() {
-                return;
-            }
-            let Some(row) = row else { return };
-            // A folder is not a tab: clicking it folds or unfolds it, and the tab in front stays
-            // selected.
-            if let Some(folder) = row
-                .widget_name()
-                .strip_prefix("folder-")
-                .and_then(|n| n.parse::<u32>().ok())
-            {
-                b.toggle_folder(folder);
-                return;
-            }
-            let id = b
-                .rows
-                .borrow()
-                .iter()
-                .find(|(_, r)| &r.row == row)
-                .map(|(id, _)| *id);
-            if let Some(id) = id {
-                let c = b.model.borrow_mut().select(id);
-                b.apply(c);
-            }
-        });
-
         // New rules: hide ads on pages already open; if nothing was applied before, those
         // pages loaded unfiltered, so reload the one in front.
         let this = Rc::downgrade(self);
@@ -1376,50 +1281,7 @@ impl Browser {
         });
 
         self.wire_hover();
-        self.wire_folders();
-
-        // The sidebar lists the tabs of the space in front.
-        let this = Rc::downgrade(self);
-        self.list.set_filter_func(move |row| {
-            let Some(b) = this.upgrade() else { return true };
-            let Some(id) = row
-                .widget_name()
-                .strip_prefix("tab-")
-                .and_then(|n| n.parse::<u64>().ok())
-            else {
-                // A folder row shows in the space the folder belongs to.
-                let folder = row
-                    .widget_name()
-                    .strip_prefix("folder-")
-                    .and_then(|n| n.parse::<u32>().ok());
-                return match (folder, b.model.try_borrow(), b.folders.try_borrow()) {
-                    (Some(f), Ok(model), Ok(folders)) => {
-                        folders
-                            .get(f)
-                            .is_none_or(|f| f.space == model.current_space())
-                            && folders.shown(f)
-                    }
-                    _ => true,
-                };
-            };
-            // Being changed right now: show it, the filter runs again when that is done.
-            let (Ok(model), Ok(folders)) = (b.model.try_borrow(), b.folders.try_borrow()) else {
-                return true;
-            };
-            model.get(TabId(id)).is_none_or(|t| {
-                if t.space != model.current_space() {
-                    return false;
-                }
-                // Folded away, unless it is the tab in front.
-                match folders.folder_of(t.folder, t.space, &t.url, &t.title) {
-                    Some(f) => {
-                        model.selected() == Some(t.id)
-                            || (folders.get(f).is_none_or(|f| f.open) && folders.shown(f))
-                    }
-                    None => true,
-                }
-            })
-        });
+        self.side_list.attach(self);
 
         // Save the session on close.
         let this = Rc::downgrade(self);
@@ -1702,8 +1564,7 @@ impl Browser {
             self.apply(c);
         }
         self.restoring.set(false);
-        self.rebuild_folder_rows();
-        self.list.invalidate_filter();
+        self.folders_changed();
         self.rebuild_spaces();
         self.load_if_lazy();
         for u in urls {
@@ -1949,8 +1810,8 @@ impl Browser {
                     favicons::remember(&uri, &tex);
                     b.schedule_essentials();
                 }
-                if let Some(id) = b.id_of(v) {
-                    b.sync_row(id);
+                if b.id_of(v).is_some() {
+                    b.side_list.redraw();
                 }
             }
         });
@@ -2334,17 +2195,11 @@ impl Browser {
 
     /// Brings the widgets in line with the model after a change.
     fn apply(self: &Rc<Self>, changes: Vec<Change>) {
-        // Tabs coming, going, moving or being selected change what the list shows. A title, an
-        // address or the loading state does not, unless it sends the tab to another folder, and
-        // pages report those all the time: the rows are put in order again only when needed.
-        let mut structural = changes.is_empty();
         for change in changes {
             self.emit_tab_change(&change);
-            structural |= !matches!(change, Change::Updated(_));
             match change {
                 Change::Opened(id) => {
                     self.model.borrow_mut().touch(id, now_ms());
-                    self.add_row(id);
                 }
                 Change::Closed(id) => {
                     if self.in_split(id) {
@@ -2353,17 +2208,14 @@ impl Browser {
                     self.unfloat(id, true);
                     self.drm_close(id);
                     self.lazy.borrow_mut().remove(&id);
-                    if let Some(r) = self.rows.borrow_mut().remove(&id) {
-                        self.list.remove(&r.row);
-                    }
                     self.failures.borrow_mut().remove(&id);
                     if let Some(v) = self.views.borrow_mut().remove(&id) {
                         self.stack.remove(&v);
                     }
                 }
-                Change::Moved(_) => self.reorder_rows(),
+                // The list is drawn from the model, below.
+                Change::Moved(_) => {}
                 Change::Updated(id) => {
-                    self.sync_row(id);
                     if self.model.borrow().selected() == Some(id) {
                         self.sync_chrome();
                     }
@@ -2372,20 +2224,6 @@ impl Browser {
                     self.model.borrow_mut().touch(id, now_ms());
                     self.follow_space_of(id);
                     self.show_page(id);
-                    self.syncing.set(true);
-                    for (rid, r) in self.rows.borrow().iter() {
-                        if *rid == id {
-                            r.row.add_css_class("brujula-current");
-                            self.list.select_row(Some(&r.row));
-                        } else {
-                            r.row.remove_css_class("brujula-current");
-                        }
-                    }
-                    if !self.rows.borrow().contains_key(&id) {
-                        // An essential's page: no row of the list is the current one.
-                        self.list.unselect_all();
-                    }
-                    self.syncing.set(false);
                     self.load_if_lazy();
                     self.sync_chrome();
                     self.focus_page();
@@ -2393,13 +2231,9 @@ impl Browser {
                 }
             }
         }
+        self.side_list.redraw();
         if self.model.borrow().is_empty() {
             return;
-        }
-        // Opened tabs appear at their model position.
-        if structural || self.layout_changed() {
-            self.reorder_rows();
-            self.list.invalidate_filter();
         }
         self.schedule_save();
         if self.horizontal() {
@@ -2444,216 +2278,7 @@ impl Browser {
         for c in &changes {
             self.emit_tab_change(c);
         }
-        self.sync_row(id);
-    }
-
-    fn add_row(self: &Rc<Self>, id: TabId) {
-        // The page of an essential has no row: its icon is its tab.
-        if self
-            .model
-            .borrow()
-            .get(id)
-            .is_some_and(|t| t.essential.is_some())
-        {
-            return;
-        }
-        let favicon_icon = gtk::Image::from_icon_name("ndl-globe-symbolic");
-        favicon_icon.set_pixel_size(16);
-        let favicon_pic = gtk::Picture::new();
-        favicon_pic.set_content_fit(gtk::ContentFit::Contain);
-        favicon_pic.set_can_shrink(true);
-        favicon_pic.set_visible(false);
-        let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        spacer.set_size_request(16, 16);
-        let favicon = gtk::Overlay::new();
-        favicon.set_child(Some(&spacer));
-        favicon.add_overlay(&favicon_icon);
-        favicon.add_overlay(&favicon_pic);
-        favicon.set_valign(gtk::Align::Center);
-        favicon.set_halign(gtk::Align::Center);
-        favicon.set_overflow(gtk::Overflow::Hidden);
-        favicon.add_css_class("brujula-tab-favicon");
-        let spinner = gtk::Spinner::new();
-        spinner.set_visible(false);
-        let title = gtk::Label::builder()
-            .xalign(0.0)
-            .hexpand(true)
-            .ellipsize(gtk::pango::EllipsizeMode::End)
-            .css_classes(["brujula-tab-title"])
-            .build();
-        let audio = gtk::Image::from_icon_name("ndl-volume-symbolic");
-        audio.set_pixel_size(14);
-        audio.set_visible(false);
-        // A click on the speaker mutes the tab, as in Arc and every browser with sound.
-        let mute_click = gtk::GestureClick::builder()
-            .button(gdk::BUTTON_PRIMARY)
-            .build();
-        let this = Rc::downgrade(self);
-        mute_click.connect_pressed(move |g, _, _, _| {
-            g.set_state(gtk::EventSequenceState::Claimed);
-            if let Some(b) = this.upgrade() {
-                b.toggle_mute(id);
-            }
-        });
-        audio.add_controller(mute_click);
-        let pin = gtk::Image::from_icon_name("ndl-pin-symbolic");
-        pin.set_pixel_size(14);
-        pin.set_visible(false);
-        let home = self.make_home_button(id);
-        let close = gtk::Button::builder()
-            .icon_name("ndl-close-symbolic")
-            .css_classes(["flat", "circular", "brujula-tab-close"])
-            .tooltip_text("Cerrar pestaña")
-            .valign(gtk::Align::Center)
-            .build();
-
-        let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        content.add_css_class("brujula-tab");
-        content.append(&favicon);
-        content.append(&spinner);
-        content.append(&title);
-        content.append(&audio);
-        content.append(&pin);
-        content.append(&home);
-        content.append(&close);
-        let row = gtk::ListBoxRow::new();
-        row.add_css_class("brujula-row");
-        row.set_widget_name(&format!("tab-{}", id.0));
-        row.set_child(Some(&content));
-
-        let this = Rc::downgrade(self);
-        close.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.close_tab(id);
-            }
-        });
-
-        // Middle click closes; right click opens the tab menu.
-        let click = gtk::GestureClick::builder().button(0).build();
-        let this = Rc::downgrade(self);
-        let row_w = row.clone();
-        click.connect_pressed(move |g, _, x, y| {
-            let Some(b) = this.upgrade() else { return };
-            match g.current_button() {
-                gdk::BUTTON_MIDDLE => b.close_tab(id),
-                gdk::BUTTON_SECONDARY => b.show_tab_menu(id, &row_w, x, y),
-                _ => {}
-            }
-        });
-        row.add_controller(click);
-        self.wire_tab_drag(&row, id);
-
-        self.list.append(&row);
-        // A tab that has just been opened slides in once (see the CSS); the class goes after.
-        if !self.restoring.get() {
-            row.add_css_class("brujula-new");
-            let row_w = row.clone();
-            glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
-                row_w.remove_css_class("brujula-new");
-            });
-        }
-        self.rows.borrow_mut().insert(
-            id,
-            Row {
-                row,
-                favicon,
-                favicon_pic,
-                favicon_icon,
-                title,
-                close,
-                audio,
-                pin,
-                home,
-                spinner,
-            },
-        );
-        self.sync_row(id);
-    }
-
-    /// Puts the rows in display order: the pinned tabs that are in no folder, then each folder
-    /// with its tabs under it, then the rest. Tabs of a smart folder land in it on their own.
-    fn reorder_rows(&self) {
-        let model = self.model.borrow();
-        let folders = self.folders.borrow();
-        *self.layout_key.borrow_mut() = brujula_core::folders::layout_key(&model, &folders);
-        let rows = self.rows.borrow();
-        let folder_rows = self.folder_rows.borrow();
-        let folder_of =
-            |t: &brujula_core::tabs::Tab| folders.folder_of(t.folder, t.space, &t.url, &t.title);
-        let mut order: Vec<gtk::ListBoxRow> = Vec::new();
-        let tab_row = |t: &brujula_core::tabs::Tab| rows.get(&t.id).map(|r| r.row.clone());
-        order.extend(
-            model
-                .tabs()
-                .iter()
-                .filter(|t| t.pinned && folder_of(t).is_none())
-                .filter_map(tab_row),
-        );
-        for fid in folders.ordered() {
-            let Some(folder) = folders.get(fid) else {
-                continue;
-            };
-            let members: Vec<_> = model
-                .tabs()
-                .iter()
-                .filter(|t| t.essential.is_none() && folder_of(t) == Some(folder.id))
-                .collect();
-            if let Some(fr) = folder_rows.get(&folder.id) {
-                fr.sync(folder, members.len());
-                order.push(fr.row.clone());
-            }
-            order.extend(members.iter().filter_map(|t| tab_row(t)));
-        }
-        order.extend(
-            model
-                .tabs()
-                .iter()
-                .filter(|t| !t.pinned && folder_of(t).is_none())
-                .filter_map(tab_row),
-        );
-        for (i, row) in order.iter().enumerate() {
-            if row.index() != i as i32 {
-                self.list.remove(row);
-                self.list.insert(row, i as i32);
-            }
-        }
-        // Tabs inside a folder are indented, and so are folders inside folders: one step for
-        // each folder that holds them.
-        const STEP: i32 = 14;
-        for t in model.tabs() {
-            if let Some(r) = rows.get(&t.id) {
-                let inside = folder_of(t);
-                if inside.is_some() {
-                    r.row.add_css_class("brujula-in-folder");
-                } else {
-                    r.row.remove_css_class("brujula-in-folder");
-                }
-                if let Some(content) = r.row.child() {
-                    let depth = inside.map_or(0, |f| folders.depth(f));
-                    content.set_margin_start(STEP * i32::try_from(depth).unwrap_or(0));
-                }
-            }
-        }
-        for folder in folders.all() {
-            if let Some(content) = folder_rows.get(&folder.id).and_then(|fr| fr.row.child()) {
-                content
-                    .set_margin_start(STEP * i32::try_from(folders.depth(folder.id)).unwrap_or(0));
-            }
-        }
-        // Moving rows drops the selection in GTK; put it back.
-        if let Some(sel) = model.selected() {
-            if let Some(r) = rows.get(&sel) {
-                self.syncing.set(true);
-                self.list.select_row(Some(&r.row));
-                self.syncing.set(false);
-            }
-        }
-    }
-
-    /// Whether any tab sits somewhere else than when the rows were last put in order.
-    fn layout_changed(&self) -> bool {
-        brujula_core::folders::layout_key(&self.model.borrow(), &self.folders.borrow())
-            != *self.layout_key.borrow()
+        self.side_list.redraw();
     }
 
     /// Writes the session soon, once, however many changes come before then, so a crash or a
@@ -2669,59 +2294,6 @@ impl Browser {
                 b.save_session();
             }
         });
-    }
-
-    fn sync_row(&self, id: TabId) {
-        let model = self.model.borrow();
-        let (Some(tab), rows) = (model.get(id), self.rows.borrow()) else {
-            return;
-        };
-        let Some(r) = rows.get(&id) else { return };
-        let title = if !tab.title.is_empty() {
-            tab.title.clone()
-        } else if tab.url == prefs::SETTINGS_URI {
-            "Preferencias".to_owned()
-        } else if tab.url == WELCOME_URI {
-            "Bienvenida".to_owned()
-        } else if tab.url == NEWS_URI {
-            "Novedades".to_owned()
-        } else if tab.url.is_empty() || tab.url == "about:blank" || tab.url == newtab::NEWTAB_URI {
-            "Nueva pestaña".to_owned()
-        } else {
-            host_of(&tab.url)
-        };
-        r.title.set_label(&title);
-        r.title.set_tooltip_text(Some(&title));
-        r.spinner.set_visible(tab.loading);
-        r.spinner.set_spinning(tab.loading);
-        r.favicon.set_visible(!tab.loading);
-        let muted = self.views.borrow().get(&id).is_some_and(|v| v.is_muted());
-        r.audio.set_visible(tab.audible || muted);
-        r.audio.set_icon_name(Some(if muted {
-            "ndl-mute-symbolic"
-        } else {
-            "ndl-volume-symbolic"
-        }));
-        r.audio.set_tooltip_text(Some(if muted {
-            "Dar sonido a la pestaña"
-        } else {
-            "Silenciar la pestaña"
-        }));
-        r.close.set_visible(!tab.pinned);
-        r.pin.set_visible(tab.pinned);
-        r.home.set_visible(self.can_return_home(id));
-        match self.icon_of(id) {
-            Some(tex) => {
-                r.favicon_pic.set_paintable(Some(&tex));
-                r.favicon_pic.set_visible(true);
-                r.favicon_icon.set_visible(false);
-            }
-            None => {
-                r.favicon_icon.set_icon_name(Some(own_page_icon(&tab.url)));
-                r.favicon_pic.set_visible(false);
-                r.favicon_icon.set_visible(true);
-            }
-        }
     }
 
     /// Address bar, navigation buttons, window title, progress for the selected tab.
@@ -3055,6 +2627,7 @@ impl Browser {
             settings.set_gtk_application_prefer_dark_theme(dark);
         }
         self.spotlight.set_look(dark, &a.accent);
+        self.side_list.set_look(dark, &a.accent);
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
@@ -3223,7 +2796,6 @@ impl Browser {
         self.dl.place(horizontal);
         self.place_history(horizontal);
         let has_essentials = !self.essentials.borrow().is_empty();
-        self.ess.grid.set_visible(has_essentials && !horizontal);
         self.ess.rail.set_visible(has_essentials && horizontal);
     }
 

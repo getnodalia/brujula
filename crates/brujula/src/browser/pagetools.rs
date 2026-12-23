@@ -226,7 +226,7 @@ impl Browser {
         };
         let muted = !view.is_muted();
         view.set_is_muted(muted);
-        self.sync_row(id);
+        self.side_list.redraw();
         self.toast.flash(
             if muted {
                 "ndl-mute-symbolic"

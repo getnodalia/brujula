@@ -11,7 +11,7 @@ use brujula_nui::look::{self, Look};
 use brujula_nui::spotlight as view;
 use nodalia_gtk::gtk::{self, gdk, glib, prelude::*};
 
-use crate::nui::Surface;
+use crate::nui::{upload, Surface};
 
 /// A row the Spotlight shows.
 pub struct Item {
@@ -239,27 +239,6 @@ impl State {
         *self.tile_actions.borrow_mut() = actions;
         view::Results { rows, tiles }
     }
-}
-
-/// A GTK texture as one of Nodalia UI's.
-fn upload(ctx: &egui::Context, texture: &gdk::Texture) -> egui::TextureHandle {
-    let mut downloader = gdk::TextureDownloader::new(texture);
-    downloader.set_format(gdk::MemoryFormat::R8g8b8a8Premultiplied);
-    let (bytes, stride) = downloader.download_bytes();
-    let (width, height) = (
-        texture.width().max(0) as usize,
-        texture.height().max(0) as usize,
-    );
-    let mut pixels = Vec::with_capacity(width * height * 4);
-    for row in bytes.chunks(stride.max(1)).take(height) {
-        pixels.extend_from_slice(row.get(..width * 4).unwrap_or_default());
-    }
-    pixels.resize(width * height * 4, 0);
-    ctx.load_texture(
-        "favicon",
-        egui::ColorImage::from_rgba_premultiplied([width, height], &pixels),
-        egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)),
-    )
 }
 
 /// The first letter of a bookmark's name, or of its address when the name is empty.
