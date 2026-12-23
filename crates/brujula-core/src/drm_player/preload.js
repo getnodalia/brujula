@@ -103,6 +103,71 @@ webFrame.insertCSS(
   ${OPEN} optgroup option { color: var(--ink) !important; font-size: 14px !important; }`,
   { cssOrigin: 'user' },
 );
+// The subtitles of Apple TV are a menu that the page draws itself, next to the list of languages
+// above. It gets the same look, so that both read as one player. It is always over a film, and
+// its right edge stays where the page put it, clear of the button that opens it.
+const MENU = '.contextual-menu--subtitles';
+const CHOSEN = `${MENU} button:has(.contextual-menu-item__icon-container svg)`;
+webFrame.insertCSS(
+  `${MENU} {
+    --ctxmenu-item-min-width: 220px !important;
+    --ctxmenu-item-max-width: 340px !important;
+    box-sizing: border-box !important;
+    padding: 6px !important;
+    translate: calc(185px - 100%) -22px !important;
+    border-radius: 12px !important;
+    color: #f2f4f3 !important;
+  }
+  ${MENU}::before {
+    background: #232625 !important;
+    backdrop-filter: none !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%), 0 8px 28px rgb(0 0 0 / 32%) !important;
+  }
+  ${MENU} .contextual-menu__list { min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+  ${MENU} .contextual-menu__group { border: 0 !important; }
+  ${MENU} .contextual-menu__group + .contextual-menu__group {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid rgb(255 255 255 / 14%) !important;
+  }
+  ${MENU} .contextual-menu__group-title {
+    display: block !important;
+    padding: 4px 8px !important;
+    color: rgb(242 244 243 / 65%) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+  }
+  ${MENU} .contextual-menu-item {
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: none !important;
+  }
+  ${MENU} .contextual-menu-item > :is(button, label) {
+    box-sizing: border-box !important;
+    height: auto !important;
+    min-height: 32px !important;
+    padding: 6px 12px 6px 8px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: inherit !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+  }
+  ${MENU} .contextual-menu-item:is(:hover, :has(:focus-visible)) > :is(button, label) {
+    background: rgb(242 244 243 / 12%) !important;
+  }
+  ${CHOSEN} { font-weight: 600 !important; }
+  ${MENU} .contextual-menu-item__option-text { color: inherit !important; }
+  ${MENU} .contextual-menu-item__subtext {
+    color: rgb(242 244 243 / 65%) !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+  }
+  ${MENU} .contextual-menu-item__icon-container svg { fill: currentColor !important; }`,
+  { cssOrigin: 'user' },
+);
 const LOOKS = ['ink', 'paper', 'font', 'place', 'width', 'room', 'arrow', 'family'];
 /** Whether what is under a list is dark: a film always is, else the first colour behind it. */
 const onDark = (s) => {

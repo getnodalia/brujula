@@ -779,11 +779,14 @@ impl Browser {
         top_nav.append(&top_chrome.menu);
         let top_header = ndl::HeaderBar::new();
         top_header.set_show_start_title_buttons(false);
-        top_header.set_show_end_title_buttons(true);
-        // Packed at the start (not as the title) so it fills the row instead of being centred
-        // between two mirrored gaps.
-        top_header.pack_start(&top_nav);
-        top_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+        top_header.set_show_end_title_buttons(false);
+        // The row is the whole bar, with the window's controls in it: packed beside it they kept
+        // the address from passing the middle.
+        let controls = gtk::WindowControls::new(gtk::PackType::End);
+        controls.set_valign(gtk::Align::Center);
+        controls.set_margin_start(8);
+        top_nav.append(&controls);
+        top_header.set_title_widget(Some(&top_nav));
         let tabs_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         tabs_row.set_margin_start(8);
         tabs_row.set_margin_end(8);
@@ -1853,6 +1856,9 @@ impl Browser {
             b = b.related_view(r);
         }
         let view = b.build();
+        if related.is_none() {
+            wait_for_page(&view);
+        }
         // Before `harden`, which refuses every permission it is asked about.
         let this = Rc::downgrade(self);
         self.notifier.attach(
@@ -3834,6 +3840,38 @@ fn host_of(url: &str) -> String {
                 .map(|h| h.trim_start_matches("www.").to_owned())
         })
         .unwrap_or_else(|| url.to_owned())
+}
+
+/// Keeps a new view out of the picture until its page has been drawn. WebKit answers the first
+/// drawing of a view by waiting for the process of the page, up to half a second each time and
+/// with the whole window stopped: at start, or when a tab wakes up, that process is still being
+/// launched.
+fn wait_for_page(view: &WebView) {
+    /// From a page arriving to its first picture being here.
+    const DRAWN: std::time::Duration = std::time::Duration::from_millis(50);
+    /// A page that has not come this long after it was asked for is slow, not its process.
+    const LONGEST: std::time::Duration = std::time::Duration::from_millis(1500);
+    let show_in = |view: &WebView, wait| {
+        let view = view.downgrade();
+        glib::timeout_add_local_once(wait, move || {
+            if let Some(v) = view.upgrade() {
+                v.set_opacity(1.0);
+            }
+        });
+    };
+    view.set_opacity(0.0);
+    view.connect_load_changed(move |v, event| {
+        if v.opacity() < 1.0 {
+            show_in(
+                v,
+                match event {
+                    LoadEvent::Committed | LoadEvent::Finished => DRAWN,
+                    _ => LONGEST,
+                },
+            );
+        }
+    });
+    view.connect_web_process_terminated(|v, _| v.set_opacity(1.0));
 }
 
 /// The icon of a tab whose page has none of its own: Brújula's pages say which one they are.
