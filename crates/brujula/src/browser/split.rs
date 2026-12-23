@@ -41,14 +41,10 @@ impl Browser {
         if a == b || self.is_floating(a) || self.is_floating(b) {
             return;
         }
-        let (va, vb) = {
-            let views = self.views.borrow();
-            match (views.get(&a), views.get(&b)) {
-                (Some(va), Some(vb)) => (va.clone(), vb.clone()),
-                _ => return,
-            }
-        };
         self.end_split();
+        let (Some(va), Some(vb)) = (self.tab_page(a), self.tab_page(b)) else {
+            return;
+        };
         self.stack.remove(&va);
         self.stack.remove(&vb);
         self.split_paned.set_start_child(Some(&va));
@@ -74,8 +70,8 @@ impl Browser {
         self.split_paned.set_start_child(None::<&gtk::Widget>);
         self.split_paned.set_end_child(None::<&gtk::Widget>);
         for id in [a, b] {
-            if let Some(v) = self.views.borrow().get(&id) {
-                self.stack.add_named(v, Some(&format!("tab-{}", id.0)));
+            if let Some(v) = self.tab_page(id) {
+                self.stack.add_named(&v, Some(&format!("tab-{}", id.0)));
             }
         }
         self.mark_split_rows();
@@ -96,7 +92,7 @@ impl Browser {
     }
 
     /// Clicking into a page of the split view selects its tab.
-    pub(super) fn follow_focus(self: &Rc<Self>, id: TabId, view: &WebView) {
+    pub(super) fn follow_focus(self: &Rc<Self>, id: TabId, view: &impl IsA<gtk::Widget>) {
         let focus = gtk::EventControllerFocus::new();
         let this = Rc::downgrade(self);
         focus.connect_enter(move |_| {

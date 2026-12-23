@@ -539,7 +539,7 @@ pub fn render(page: &Page) -> String {
 <html lang="{lang}" data-theme="{theme}"><head><meta charset="utf-8">{csp}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<style>{faces}{css}</style></head>
+<style>{faces}{palette}{css}</style></head>
 <body style="--accent:{accent}"><main>
 <div class="stage">
 <section class="step intro" data-step="intro">{mascot}<h1 id="type" aria-label="{title}"></h1><p class="tagline">{tagline}</p></section>
@@ -558,6 +558,7 @@ pub fn render(page: &Page) -> String {
         lang = escape(w.code),
         title = escape(w.t(Text::Welcome)),
         faces = crate::fonts::FACES,
+        palette = crate::palette::page_css(),
         css = CSS,
         mascot = crate::newtab::MASCOT,
         tagline = escape(w.t(Text::Tagline)),
@@ -580,13 +581,9 @@ pub fn render(page: &Page) -> String {
 }
 
 const CSS: &str = r#"
-:root{color-scheme:light dark;--bg:#f5f6f8;--fg:#12161a;--muted:#617079;--card:#fff;--line:#e3e7ec;--chip:#edf0f3;--shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -14px rgba(16,24,40,.18)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6)}}
-:root[data-theme=light]{color-scheme:light;--bg:#f5f6f8;--fg:#12161a;--muted:#617079;--card:#fff;--line:#e3e7ec;--chip:#edf0f3;--shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -14px rgba(16,24,40,.18)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:Inter,"Adwaita Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
 main{height:100%;width:min(38rem,calc(100% - 3rem));margin:0 auto;display:flex;flex-direction:column;padding:0 0 1.6rem}
 .stage{flex:1;min-height:0;position:relative;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;margin:0 -.75rem}
 .step{display:none;animation:in .35s ease both;padding:1.5rem .75rem}

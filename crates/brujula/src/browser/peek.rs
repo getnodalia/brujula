@@ -152,6 +152,7 @@ impl Browser {
             .vexpand(true)
             .build();
         harden(&view);
+        crate::files::connect(&view);
         // A page in the card cannot open windows, and can only go to web addresses.
         view.connect_create(|_, _| None);
         view.connect_decide_policy(|_, decision, kind| {

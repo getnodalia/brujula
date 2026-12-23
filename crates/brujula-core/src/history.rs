@@ -431,6 +431,37 @@ impl History {
 
     /// Entries whose title or address contains every word of `query`, the most visited and
     /// most recent first.
+    /// The front pages of the sites opened most, best first: the address and a short name. One per
+    /// site, and only of sites seen more than once.
+    pub fn favourites(&self, limit: usize) -> Vec<(String, String)> {
+        let mut sites: std::collections::BTreeMap<String, (u32, u64)> = Default::default();
+        for v in &self.items {
+            let Ok(url) = url::Url::parse(&v.url) else {
+                continue;
+            };
+            if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
+                continue;
+            }
+            let site = sites.entry(url.origin().ascii_serialization()).or_default();
+            site.0 = site.0.saturating_add(v.visits);
+            site.1 = site.1.max(v.last);
+        }
+        let mut sites: Vec<_> = sites.into_iter().filter(|(_, (n, _))| *n > 1).collect();
+        sites.sort_by_key(|(_, seen)| std::cmp::Reverse(*seen));
+        sites
+            .into_iter()
+            .take(limit)
+            .map(|(origin, _)| {
+                let host = origin
+                    .split_once("://")
+                    .map_or(origin.as_str(), |(_, h)| h)
+                    .trim_start_matches("www.")
+                    .to_owned();
+                (format!("{origin}/"), host)
+            })
+            .collect()
+    }
+
     pub fn search(&self, query: &str, limit: usize) -> Vec<&Visit> {
         let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
         if words.is_empty() {
@@ -454,6 +485,21 @@ impl History {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn favourites_are_one_per_site_and_never_a_single_visit() {
+        let mut h = History::default();
+        for t in 1..=3 {
+            h.record("https://www.a.test/x", "A", t * 1_000_000);
+        }
+        h.record("https://www.a.test/y", "A", 9_000_000);
+        h.record("https://once.test/", "Once", 9_500_000);
+        let got = h.favourites(8);
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert_eq!(got[0].0, "https://www.a.test/");
+        assert_eq!(got[0].1, "a.test");
+        assert!(h.favourites(0).is_empty());
+    }
 
     #[test]
     fn a_page_visited_again_moves_to_the_front_and_counts() {

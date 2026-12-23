@@ -20,8 +20,7 @@ use brujula_core::prefs;
 use brujula_core::search;
 use brujula_core::session::Session;
 use brujula_core::settings::{
-    text_on, Layout, Settings, TabPosition, Theme, ACCENT_DEFAULT, SIDEBAR_WIDTH_MAX,
-    SIDEBAR_WIDTH_MIN,
+    text_on, Layout, Settings, TabPosition, Theme, SIDEBAR_WIDTH_MAX, SIDEBAR_WIDTH_MIN,
 };
 use brujula_core::sitepermissions;
 use brujula_core::spaces::Spaces;
@@ -54,11 +53,13 @@ mod cloudsync;
 mod davtransport;
 mod downloads_panel;
 mod drm;
+mod drm_pane;
 mod essentials;
 mod ext;
 mod ext_api;
 mod ext_install;
 mod extras;
+mod failed;
 mod find;
 mod float;
 mod folders;
@@ -74,6 +75,7 @@ mod passwords;
 mod peek;
 mod pinned;
 mod profiles_ui;
+mod reading;
 mod routes;
 mod sleep;
 mod split;
@@ -157,6 +159,9 @@ pub fn install_app_actions(app: &gtk::Application) {
     app.set_accels_for_action("win.zoom-out", &["<Ctrl>minus", "<Ctrl>KP_Subtract"]);
     app.set_accels_for_action("win.zoom-reset", &["<Ctrl>0", "<Ctrl>KP_0"]);
     app.set_accels_for_action("win.print", &["<Ctrl>p"]);
+    app.set_accels_for_action("win.reader", &["F9", "<Ctrl><Alt>r"]);
+    app.set_accels_for_action("win.save-page", &["<Ctrl>s"]);
+    app.set_accels_for_action("win.shortcuts", &["F1", "<Ctrl>question"]);
     app.set_accels_for_action("win.fullscreen", &["F11"]);
     app.set_accels_for_action("win.inspector", &["F12", "<Ctrl><Shift>i"]);
     for n in 1..=9 {
@@ -342,7 +347,7 @@ const SIDEBAR_GRIP_INSIDE: i32 = 6;
 /// added to the width asked for to leave the island itself that wide.
 const SIDEBAR_PANE_GAP: i32 = 16;
 
-const URL_PLACEHOLDER: &str = "Buscar o escribir una dirección";
+const URL_PLACEHOLDER: &str = "Buscar o ir a…";
 
 pub struct Browser {
     window: ndl::ApplicationWindow,
@@ -360,6 +365,11 @@ pub struct Browser {
     strip: gtk::Box,
     /// The space switcher at the foot of the sidebar.
     space_bar: gtk::Box,
+    /// What the spaces scroll in, the row they get when the buttons leave them no room, and the
+    /// row of the buttons.
+    space_scroll: gtk::ScrolledWindow,
+    space_row: gtk::Box,
+    bottom: gtk::Box,
     bookmarks: RefCell<Bookmarks>,
     spaces: RefCell<Spaces>,
     folders: RefCell<Folders>,
@@ -400,6 +410,10 @@ pub struct Browser {
     zooms: RefCell<brujula_core::zoom::Zooms>,
     /// The protected sites already told about in this session.
     drm_told: RefCell<std::collections::HashSet<String>>,
+    /// The tabs shown by the DRM player.
+    drm_tabs: RefCell<HashMap<TabId, drm::DrmTab>>,
+    /// The protected sites the person wants in the ordinary engine, for this session.
+    drm_plain: RefCell<std::collections::HashSet<String>>,
     /// The DRM player is being downloaded.
     drm_installing: Cell<bool>,
     /// The card that shows a link in a preview, and the page in it.
@@ -445,6 +459,10 @@ pub struct Browser {
     layout_key: RefCell<String>,
     /// Sites that did not answer on HTTPS; they open as asked until the browser is closed.
     http_only: RefCell<std::collections::HashSet<String>>,
+    /// The tabs that show why their page did not load.
+    failures: RefCell<HashMap<TabId, brujula_core::failure::Why>>,
+    /// The tab whose next load is that notice.
+    failure_coming: Cell<Option<TabId>>,
     /// True while the saved tabs are being put back; the tab that ends up in front loads then.
     restoring: Cell<bool>,
     hide_bar: RefCell<Option<glib::SourceId>>,
@@ -519,6 +537,7 @@ impl Browser {
         session.set_tls_errors_policy(webkit6::TLSErrorsPolicy::Fail);
         session.set_itp_enabled(true);
         let ucm = UserContentManager::new();
+        crate::fonts::mend_emoji(&ucm);
         let filters = Filters::new(ucm.clone());
 
         let window = ndl::ApplicationWindow::new(app);
@@ -564,29 +583,27 @@ impl Browser {
             .tooltip_text("Notas de este espacio")
             .build();
         // The top row is the browser's own: the menu and moving through pages. What the page in
-        // front allows (bookmark, blocker, extensions, install) sits under the address, and what
+        // front allows (bookmark, blocker, install) sits inside the address, and what
         // belongs to the window (notes, library, assistant) at the bottom.
         side_header.pack_start(&side_chrome.menu);
         side_header.pack_start(&side_chrome.back);
         side_header.pack_start(&side_chrome.forward);
         side_header.pack_start(&side_chrome.reload);
+        side_header.pack_start(&side_chrome.ext);
         // The window's title says nothing the tab does not, and takes room the sidebar needs.
         side_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
 
-        // The tools of the page in front, under its address.
-        let nav = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-        nav.add_css_class("brujula-nav");
-        nav.set_margin_start(8);
-        nav.set_margin_end(8);
-        nav.set_margin_bottom(6);
-        nav.append(&side_chrome.star);
-        nav.append(&side_chrome.shield);
-        nav.append(&side_chrome.ext);
-        nav.append(&side_chrome.page_action);
-
-        side_chrome.url_button.set_margin_start(8);
-        side_chrome.url_button.set_margin_end(8);
-        side_chrome.url_button.set_margin_bottom(6);
+        // The address, with what can be done with the page in front inside the same field.
+        let address = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        address.add_css_class("brujula-address");
+        address.add_css_class("brujula-nav");
+        address.set_margin_start(8);
+        address.set_margin_end(8);
+        address.set_margin_bottom(8);
+        address.append(&side_chrome.url_button);
+        address.append(&side_chrome.page_action);
+        address.append(&side_chrome.shield);
+        address.append(&side_chrome.star);
 
         let list = gtk::ListBox::new();
         list.set_selection_mode(gtk::SelectionMode::Single);
@@ -600,7 +617,6 @@ impl Browser {
             .hscrollbar_policy(gtk::PolicyType::Never)
             .build();
         let new_tab_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        new_tab_content.set_halign(gtk::Align::Center);
         new_tab_content.append(&gtk::Image::from_icon_name("ndl-plus-symbolic"));
         // The label gives way when the sidebar is narrow, so the buttons beside it never keep it
         // from shrinking.
@@ -618,8 +634,7 @@ impl Browser {
         side.add_css_class("ndl-island");
         side.add_css_class("brujula-side");
         side.append(&side_header);
-        side.append(&side_chrome.url_button);
-        side.append(&nav);
+        side.append(&address);
         let ess = essentials::EssentialsUi::new();
         side.append(&ess.grid);
         let new_tab_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -639,7 +654,8 @@ impl Browser {
         new_tab_row.append(&new_tab);
         new_tab_row.append(&folder_button);
         // The downloads button stays at the bottom, on its own.
-        // The bottom row: the spaces, and the downloads at its end. One row, not two.
+        // The bottom row: the spaces, and the downloads at its end. One row, unless the sidebar
+        // is too narrow for both (`fit_bottom`).
         let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         bottom.add_css_class("brujula-bottom");
         bottom.set_margin_start(8);
@@ -654,7 +670,8 @@ impl Browser {
             .hscrollbar_policy(gtk::PolicyType::External)
             .build();
         if private {
-            let badge = gtk::Label::new(Some("Privado"));
+            // An icon: the word made the bar wider than the narrowest sidebar.
+            let badge = gtk::Image::from_icon_name("ndl-eye-off-symbolic");
             badge.add_css_class("brujula-privatebadge");
             badge.set_tooltip_text(Some(
                 "Ventana privada: no guarda historial, cookies ni pestañas",
@@ -666,6 +683,12 @@ impl Browser {
         bottom.append(&hist.side_button);
         bottom.append(&ai.ui.side_button);
         bottom.append(&dl.slot_side);
+        let space_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        space_row.set_margin_start(8);
+        space_row.set_margin_end(8);
+        space_row.set_margin_top(4);
+        space_row.set_visible(false);
+        side.append(&space_row);
         side.append(&bottom);
 
         // Window controls live in a bar that slides down from the top edge of the page when
@@ -756,11 +779,14 @@ impl Browser {
         top_nav.append(&top_chrome.menu);
         let top_header = ndl::HeaderBar::new();
         top_header.set_show_start_title_buttons(false);
-        top_header.set_show_end_title_buttons(true);
-        // Packed at the start (not as the title) so it fills the row instead of being centred
-        // between two mirrored gaps.
-        top_header.pack_start(&top_nav);
-        top_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+        top_header.set_show_end_title_buttons(false);
+        // The row is the whole bar, with the window's controls in it: packed beside it they kept
+        // the address from passing the middle.
+        let controls = gtk::WindowControls::new(gtk::PackType::End);
+        controls.set_valign(gtk::Align::Center);
+        controls.set_margin_start(8);
+        top_nav.append(&controls);
+        top_header.set_title_widget(Some(&top_nav));
         let tabs_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         tabs_row.set_margin_start(8);
         tabs_row.set_margin_end(8);
@@ -895,6 +921,9 @@ impl Browser {
             topbar,
             strip,
             space_bar,
+            space_scroll,
+            space_row,
+            bottom,
             bookmarks: RefCell::new(
                 std::fs::read_to_string(paths::bookmarks_file())
                     .map(|t| Bookmarks::from_json(&t))
@@ -927,6 +956,8 @@ impl Browser {
                     .unwrap_or_default(),
             ),
             drm_told: RefCell::new(std::collections::HashSet::new()),
+            drm_tabs: RefCell::new(HashMap::new()),
+            drm_plain: RefCell::new(std::collections::HashSet::new()),
             drm_installing: Cell::new(false),
             peek,
             peek_view: RefCell::new(None),
@@ -956,6 +987,8 @@ impl Browser {
                 s.gtk_interface_color_scheme() == gtk::InterfaceColorScheme::Dark
             })),
             http_only: RefCell::new(std::collections::HashSet::new()),
+            failures: RefCell::new(HashMap::new()),
+            failure_coming: Cell::new(None),
             restoring: Cell::new(false),
             hide_bar: RefCell::new(None),
             hide_side: RefCell::new(None),
@@ -1005,6 +1038,7 @@ impl Browser {
         }
         this.apply_appearance();
         this.watch_system_theme();
+        this.watch_network();
         this.apply_layout();
         this.wire_sidebar_grip();
         this.wire();
@@ -1050,7 +1084,9 @@ impl Browser {
         action(
             "close-tab",
             Box::new(|b| {
-                if let Some(id) = b.model.borrow().selected() {
+                // Not in the `if let`: the model would stay borrowed while the tab closes.
+                let id = b.model.borrow().selected();
+                if let Some(id) = id {
                     b.close_tab(id);
                 }
             }),
@@ -1100,6 +1136,9 @@ impl Browser {
         action(
             "reload",
             Box::new(|b| {
+                if b.drm_reload(b.model.borrow().selected()) {
+                    return;
+                }
                 if let Some(v) = b.current_view() {
                     if v.is_loading() {
                         v.stop_loading()
@@ -1144,6 +1183,9 @@ impl Browser {
         action(
             "back",
             Box::new(|b| {
+                if b.drm_go(true) {
+                    return;
+                }
                 if let Some(v) = b.current_view() {
                     v.go_back()
                 }
@@ -1152,6 +1194,9 @@ impl Browser {
         action(
             "forward",
             Box::new(|b| {
+                if b.drm_go(false) {
+                    return;
+                }
                 if let Some(v) = b.current_view() {
                     v.go_forward()
                 }
@@ -1260,9 +1305,7 @@ impl Browser {
                 if !chosen {
                     b.cancel_new_tab();
                 }
-                if let Some(v) = b.current_view() {
-                    v.grab_focus();
-                }
+                b.focus_page();
             }
         });
 
@@ -1704,6 +1747,48 @@ impl Browser {
         let _ = paths::write_atomic(&paths::session_file(), &s.to_json());
     }
 
+    /// Gives the keyboard to the page in front.
+    fn focus_page(&self) {
+        let Some(id) = self.model.borrow().selected() else {
+            return;
+        };
+        if self.drm_focus(id) {
+            return;
+        }
+        if let Some(v) = self.views.borrow().get(&id) {
+            v.grab_focus();
+        }
+    }
+
+    /// What shows the page of a tab: its view, or the DRM player's picture.
+    fn tab_page(&self, id: TabId) -> Option<gtk::Widget> {
+        if let Some(t) = self.drm_tabs.borrow().get(&id) {
+            return Some(t.pane.root.clone().upcast());
+        }
+        self.views.borrow().get(&id).map(|v| v.clone().upcast())
+    }
+
+    /// The address of the page a tab shows, whether its view or the DRM player shows it.
+    fn address_of(&self, view: &WebView) -> Option<String> {
+        self.drm_page_of(view)
+            .map(|(url, _)| url)
+            .or_else(|| view.uri().map(|u| u.to_string()))
+    }
+
+    fn title_of(&self, view: &WebView) -> String {
+        self.drm_page_of(view)
+            .map(|(_, title)| title)
+            .or_else(|| view.title().map(|t| t.to_string()))
+            .unwrap_or_default()
+    }
+
+    fn icon_of(&self, id: TabId) -> Option<gdk::Texture> {
+        if self.in_drm(id) {
+            return self.drm_icon(id);
+        }
+        self.views.borrow().get(&id)?.favicon()
+    }
+
     fn current_view(&self) -> Option<WebView> {
         let id = self.model.borrow().selected()?;
         self.views.borrow().get(&id).cloned()
@@ -1771,6 +1856,9 @@ impl Browser {
             b = b.related_view(r);
         }
         let view = b.build();
+        if related.is_none() {
+            wait_for_page(&view);
+        }
         // Before `harden`, which refuses every permission it is asked about.
         let this = Rc::downgrade(self);
         self.notifier.attach(
@@ -1793,12 +1881,16 @@ impl Browser {
         // The microphone and the camera are asked about each time; `harden` refuses the rest.
         ask_about_media(&view, &self.window);
         harden(&view);
+        crate::files::connect(&view);
 
         let this = Rc::downgrade(self);
         view.connect_title_notify(move |v| {
             if let Some(b) = this.upgrade() {
                 if let Some(id) = b.id_of(v) {
                     let title = v.title().map(|t| t.to_string()).unwrap_or_default();
+                    if b.in_drm(id) {
+                        return;
+                    }
                     b.note_title(v, &title);
                     let c = b.model.borrow_mut().update(id, |t| t.title = title);
                     b.apply(c);
@@ -1808,7 +1900,7 @@ impl Browser {
         let this = Rc::downgrade(self);
         view.connect_uri_notify(move |v| {
             if let Some(b) = this.upgrade() {
-                if let Some(id) = b.id_of(v) {
+                if let Some(id) = b.id_of(v).filter(|id| !b.in_drm(*id)) {
                     // A load that fails (no network) leaves the view without an address; the tab
                     // keeps the one it was opened with, so it is still there on the next start.
                     let Some(uri) = v.uri().map(|u| u.to_string()).filter(|u| !u.is_empty()) else {
@@ -1822,7 +1914,7 @@ impl Browser {
         let this = Rc::downgrade(self);
         view.connect_is_loading_notify(move |v| {
             if let Some(b) = this.upgrade() {
-                if let Some(id) = b.id_of(v) {
+                if let Some(id) = b.id_of(v).filter(|id| !b.in_drm(*id)) {
                     let loading = v.is_loading();
                     let c = b.model.borrow_mut().update(id, |t| t.loading = loading);
                     b.apply(c);
@@ -1880,6 +1972,9 @@ impl Browser {
         let this = Rc::downgrade(self);
         view.connect_load_changed(move |v, ev| {
             if let Some(b) = this.upgrade() {
+                if ev == LoadEvent::Started {
+                    b.failure_over(v);
+                }
                 if ev == LoadEvent::Committed || ev == LoadEvent::Finished {
                     b.update_nav();
                 }
@@ -1890,6 +1985,7 @@ impl Browser {
                     if let Some(id) = b.id_of(v) {
                         b.ext_committed(id, v);
                     }
+                    b.drm_committed(v);
                     b.apply_zoom(v);
                     b.drm_check(v);
                 }
@@ -1910,11 +2006,19 @@ impl Browser {
         // A site that does not speak HTTPS at all opens as it was asked for. A bad certificate is
         // different: the site does speak HTTPS, so there is no falling back, and the error stays.
         let this = Rc::downgrade(self);
-        view.connect_load_failed_with_tls_errors(move |_, uri, _, _| {
+        view.connect_load_failed_with_tls_errors(move |v, uri, _, errors| {
+            let Some(b) = this.upgrade() else {
+                return false;
+            };
+            b.https_tried.borrow_mut().remove(uri);
+            b.certificate_failed(v, uri, errors);
+            true
+        });
+        let this = Rc::downgrade(self);
+        view.connect_web_process_terminated(move |v, reason| {
             if let Some(b) = this.upgrade() {
-                b.https_tried.borrow_mut().remove(uri);
+                b.page_crashed(v, reason);
             }
-            false
         });
         let this = Rc::downgrade(self);
         view.connect_load_failed(move |v, _, uri, error| {
@@ -1923,7 +2027,7 @@ impl Browser {
             };
             let original = b.https_tried.borrow_mut().remove(uri);
             let Some(original) = original else {
-                return false;
+                return b.load_failed(v, uri, error);
             };
             if error.matches(webkit6::NetworkError::Cancelled) {
                 return false;
@@ -2111,7 +2215,10 @@ impl Browser {
             if page != newtab::NEWTAB_URI {
                 return true;
             }
-            if uri == newtab::CHOOSE_ENGINE_URI {
+            if uri == newtab::SEARCH_URI {
+                let _ =
+                    gtk::prelude::WidgetExt::activate_action(&b.window, "win.open-spotlight", None);
+            } else if uri == newtab::CHOOSE_ENGINE_URI {
                 b.render_newtab(v, true);
             } else if let Some(engine) = newtab::parse_set_engine(&uri) {
                 {
@@ -2230,10 +2337,12 @@ impl Browser {
                         self.end_split();
                     }
                     self.unfloat(id, true);
+                    self.drm_close(id);
                     self.lazy.borrow_mut().remove(&id);
                     if let Some(r) = self.rows.borrow_mut().remove(&id) {
                         self.list.remove(&r.row);
                     }
+                    self.failures.borrow_mut().remove(&id);
                     if let Some(v) = self.views.borrow_mut().remove(&id) {
                         self.stack.remove(&v);
                     }
@@ -2265,9 +2374,8 @@ impl Browser {
                     self.syncing.set(false);
                     self.load_if_lazy();
                     self.sync_chrome();
-                    if let Some(v) = self.views.borrow().get(&id) {
-                        v.grab_focus();
-                    }
+                    self.focus_page();
+                    self.drm_check_soon(id);
                 }
             }
         }
@@ -2588,17 +2696,16 @@ impl Browser {
         r.close.set_visible(!tab.pinned);
         r.pin.set_visible(tab.pinned);
         r.home.set_visible(self.can_return_home(id));
-        if let Some(v) = self.views.borrow().get(&id) {
-            match v.favicon() {
-                Some(tex) => {
-                    r.favicon_pic.set_paintable(Some(&tex));
-                    r.favicon_pic.set_visible(true);
-                    r.favicon_icon.set_visible(false);
-                }
-                None => {
-                    r.favicon_pic.set_visible(false);
-                    r.favicon_icon.set_visible(true);
-                }
+        match self.icon_of(id) {
+            Some(tex) => {
+                r.favicon_pic.set_paintable(Some(&tex));
+                r.favicon_pic.set_visible(true);
+                r.favicon_icon.set_visible(false);
+            }
+            None => {
+                r.favicon_icon.set_icon_name(Some(own_page_icon(&tab.url)));
+                r.favicon_pic.set_visible(false);
+                r.favicon_icon.set_visible(true);
             }
         }
     }
@@ -2640,13 +2747,19 @@ impl Browser {
         } else {
             "ndl-refresh-symbolic"
         };
+        let web = tab.url.starts_with("http://") || tab.url.starts_with("https://");
         drop(model);
         self.window.set_title(Some(&title));
         for c in &self.chromes {
             c.url_label.set_label(&label);
             c.url_label.set_tooltip_text(Some(&label));
             c.url_icon.set_icon_name(Some(icon));
+            // A closed lock says what is true of nearly every page: only the rest is marked.
+            c.url_icon.set_visible(icon != "ndl-lock-symbolic");
             c.reload.set_icon_name(reload_icon);
+            // Brújula's own pages have nothing to block or to bookmark.
+            c.shield.set_visible(web);
+            c.star.set_visible(web);
         }
         self.toast.hide_unless(self.model.borrow().selected());
         self.find.close_unless(self.current_view().as_ref());
@@ -2665,6 +2778,11 @@ impl Browser {
     }
 
     fn update_nav(&self) {
+        if let Some((back, forward)) = self.drm_nav() {
+            self.set_action_enabled("back", back);
+            self.set_action_enabled("forward", forward);
+            return;
+        }
         if let Some(v) = self.current_view() {
             self.set_action_enabled("back", v.can_go_back());
             self.set_action_enabled("forward", v.can_go_forward());
@@ -2673,7 +2791,7 @@ impl Browser {
 
     /// The host of the page in front, as the allow list spells it.
     fn current_host(&self) -> Option<String> {
-        let uri = self.current_view()?.uri()?;
+        let uri = self.address_of(&self.current_view()?)?;
         if !(uri.starts_with("http://") || uri.starts_with("https://")) {
             return None;
         }
@@ -2732,6 +2850,8 @@ impl Browser {
         if self.private {
             return;
         }
+        // A Spotlight left open would cover them.
+        self.spotlight.close();
         let existing = self
             .model
             .borrow()
@@ -2896,13 +3016,17 @@ impl Browser {
     /// Theme, accent and the rest of the look the user chose.
     fn apply_appearance(&self) {
         let a = self.settings.borrow().appearance.clone();
-        self.appearance_css.load_from_string(&appearance::css(&a));
-        let style = ndl::StyleManager::default();
         let dark = match a.theme {
             Theme::System => self.system_dark.get(),
             Theme::Light => false,
             Theme::Dark => true,
         };
+        self.appearance_css.load_from_string(&format!(
+            "{}{}",
+            brujula_core::palette::window_css(dark),
+            appearance::css(&a)
+        ));
+        let style = ndl::StyleManager::default();
         style.set_color_scheme(if dark {
             ndl::ColorScheme::ForceDark
         } else {
@@ -2916,11 +3040,8 @@ impl Browser {
             #[allow(deprecated)]
             settings.set_gtk_application_prefer_dark_theme(dark);
         }
-        if a.accent == ACCENT_DEFAULT {
-            style.set_accent(None);
-        } else {
-            style.set_accent(Some((&a.accent, text_on(&a.accent))));
-        }
+        // The default too: it is Brújula's green, not the blue of Nodalia Design.
+        style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
         if a.layout == Layout::Frame {
             self.window.add_css_class("brujula-frame");
@@ -2957,6 +3078,49 @@ impl Browser {
         self.split
             .set_max_sidebar_width(f64::from(width + SIDEBAR_PANE_GAP));
         self.content.set_size_request(width + 80, -1);
+        self.fit_bottom(width);
+    }
+
+    /// Gives the spaces a row of their own when they do not fit next to the buttons: scrolled in
+    /// a corner, their icons were cut by the edge.
+    fn fit_bottom(&self, width: i32) {
+        let natural = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1).1;
+        let scroll = self.space_scroll.upcast_ref::<gtk::Widget>();
+        let gap = self.bottom.spacing();
+        let mut needed = natural(self.space_bar.upcast_ref());
+        let mut child = self.bottom.first_child();
+        while let Some(w) = child {
+            if w.is_visible() && &w != scroll {
+                needed += natural(&w) + gap;
+            }
+            child = w.next_sibling();
+        }
+        let room = width - self.bottom.margin_start() - self.bottom.margin_end();
+        let own_row = needed > room;
+        if own_row == self.space_row.is_visible() {
+            return;
+        }
+        if own_row {
+            self.bottom.remove(scroll);
+            self.space_row.append(scroll);
+            self.bottom.set_homogeneous(true);
+        } else {
+            self.space_row.remove(scroll);
+            self.bottom.prepend(scroll);
+            self.bottom.set_homogeneous(false);
+        }
+        self.space_row.set_visible(own_row);
+    }
+
+    /// Looks at the bottom row again once what changed in it has its style.
+    fn fit_bottom_soon(self: &Rc<Self>) {
+        let this = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            if let Some(b) = this.upgrade() {
+                let width = b.settings.borrow().appearance.sidebar_width;
+                b.fit_bottom(i32::try_from(width).unwrap_or(200));
+            }
+        });
     }
 
     /// Dragging the sidebar's edge changes its width between the bounds Preferences has too; the
@@ -3090,12 +3254,28 @@ impl Browser {
             Theme::Light => "light",
             Theme::Dark => "dark",
         };
+        // The sites opened most, unless the person turned the quick access off.
+        let sites = if settings.newtab_sites && !self.private {
+            self.history.borrow().favourites(6)
+        } else {
+            Vec::new()
+        };
+        let sites: Vec<newtab::Site> = sites
+            .into_iter()
+            .map(|(url, name)| newtab::Site {
+                icon: favicons::lookup(&url).map(|t| t.save_to_png_bytes().to_vec()),
+                url,
+                name,
+            })
+            .collect();
         newtab::render(&newtab::Page {
             choosing,
             lang: &lang,
             theme,
             accent: &settings.appearance.accent,
             hour,
+            private: self.private,
+            sites: &sites,
         })
     }
 
@@ -3309,6 +3489,9 @@ impl Browser {
     }
 
     fn navigate(self: &Rc<Self>, url: &str) {
+        if self.drm_navigate(url) {
+            return;
+        }
         match self.current_view() {
             Some(v) => {
                 say_who_to(&v, url, true);
@@ -3434,6 +3617,9 @@ impl Browser {
         add(
             "Recargar",
             Box::new(move |b| {
+                if b.drm_reload(Some(id)) {
+                    return;
+                }
                 if let Some(v) = b.views.borrow().get(&id) {
                     v.reload()
                 }
@@ -3656,51 +3842,131 @@ fn host_of(url: &str) -> String {
         .unwrap_or_else(|| url.to_owned())
 }
 
+/// Keeps a new view out of the picture until its page has been drawn. WebKit answers the first
+/// drawing of a view by waiting for the process of the page, up to half a second each time and
+/// with the whole window stopped: at start, or when a tab wakes up, that process is still being
+/// launched.
+fn wait_for_page(view: &WebView) {
+    /// From a page arriving to its first picture being here.
+    const DRAWN: std::time::Duration = std::time::Duration::from_millis(50);
+    /// A page that has not come this long after it was asked for is slow, not its process.
+    const LONGEST: std::time::Duration = std::time::Duration::from_millis(1500);
+    let show_in = |view: &WebView, wait| {
+        let view = view.downgrade();
+        glib::timeout_add_local_once(wait, move || {
+            if let Some(v) = view.upgrade() {
+                v.set_opacity(1.0);
+            }
+        });
+    };
+    view.set_opacity(0.0);
+    view.connect_load_changed(move |v, event| {
+        if v.opacity() < 1.0 {
+            show_in(
+                v,
+                match event {
+                    LoadEvent::Committed | LoadEvent::Finished => DRAWN,
+                    _ => LONGEST,
+                },
+            );
+        }
+    });
+    view.connect_web_process_terminated(|v, _| v.set_opacity(1.0));
+}
+
+/// The icon of a tab whose page has none of its own: Brújula's pages say which one they are.
+fn own_page_icon(url: &str) -> &'static str {
+    match url {
+        prefs::SETTINGS_URI => "ndl-settings-symbolic",
+        NEWS_URI => "ndl-sparkle-symbolic",
+        "" | "about:blank" | newtab::NEWTAB_URI => "ndl-search-symbolic",
+        _ => "ndl-globe-symbolic",
+    }
+}
+
+/// A menu out of its entries: the label and the action of each.
+fn menu_of(entries: &[(&str, &str)]) -> gio::Menu {
+    let menu = gio::Menu::new();
+    for (label, action) in entries {
+        menu.append(Some(label), Some(action));
+    }
+    menu
+}
+
+/// The menu of the browser. What is used every day is at hand; the rest is one level down, by
+/// what it acts on.
 fn main_menu() -> gio::Menu {
     let m = gio::Menu::new();
-    let tabs = gio::Menu::new();
-    tabs.append(Some("Nueva pestaña"), Some("win.new-tab"));
-    tabs.append(Some("Reabrir pestaña cerrada"), Some("win.reopen-tab"));
-    tabs.append(Some("Limpiar pestañas sin anclar"), Some("win.clear-tabs"));
-    tabs.append(Some("Volver a la página anclada"), Some("win.return-home"));
-    tabs.append(
-        Some("Nueva ventana privada"),
-        Some("app.new-private-window"),
+    m.append_section(
+        None,
+        &menu_of(&[
+            ("Nueva pestaña", "win.new-tab"),
+            ("Nueva ventana privada", "app.new-private-window"),
+            ("Reabrir pestaña cerrada", "win.reopen-tab"),
+        ]),
     );
-    m.append_section(None, &tabs);
     let page = gio::Menu::new();
-    page.append(Some("Buscar en la página"), Some("win.find"));
-    page.append(Some("Copiar el enlace"), Some("win.copy-link"));
-    page.append(Some("Capturar la página"), Some("win.screenshot"));
-    page.append(Some("Ocultar un elemento de la página"), Some("win.zap"));
-    page.append(Some("Silenciar o dar sonido"), Some("win.toggle-mute"));
-    page.append(Some("Imprimir…"), Some("win.print"));
-    page.append(Some("Acercar"), Some("win.zoom-in"));
-    page.append(Some("Alejar"), Some("win.zoom-out"));
-    page.append(Some("Zoom normal"), Some("win.zoom-reset"));
-    page.append(Some("Pantalla completa"), Some("win.fullscreen"));
-    page.append(Some("Inspeccionar"), Some("win.inspector"));
-    m.append_submenu(Some("Página"), &page);
-    let opts = gio::Menu::new();
-    opts.append(Some("Barra lateral"), Some("win.toggle-sidebar"));
-    opts.append(Some("Bloqueador de anuncios"), Some("win.toggle-adblock"));
-    opts.append(Some("Cambiar buscador"), Some("win.change-engine"));
-    opts.append(Some("Extensiones"), Some("win.open-extensions"));
-    opts.append(Some("Añadir a esenciales"), Some("win.add-essential"));
-    opts.append(
-        Some("Abrir con soporte de DRM (Netflix…)"),
-        Some("win.open-drm"),
+    page.append_section(
+        None,
+        &menu_of(&[
+            ("Copiar el enlace", "win.copy-link"),
+            ("Código QR de la página", "win.page-qr"),
+            ("Capturar la página", "win.screenshot"),
+            ("Guardar la página…", "win.save-page"),
+            ("Imprimir…", "win.print"),
+        ]),
     );
-    opts.append(
-        Some("Instalar como aplicación web…"),
-        Some("win.install-webapp"),
+    page.append_section(
+        None,
+        &menu_of(&[
+            ("Modo lectura", "win.reader"),
+            ("Ocultar un elemento de la página", "win.zap"),
+            ("Silenciar o dar sonido", "win.toggle-mute"),
+            ("Inspeccionar", "win.inspector"),
+        ]),
     );
-    opts.append(Some("Asistente de IA"), Some("win.toggle-assistant"));
-    opts.append(Some("Preferencias"), Some("win.open-settings"));
-    m.append_section(None, &opts);
-    let about = gio::Menu::new();
-    about.append(Some("Acerca de Brújula"), Some("win.about"));
-    m.append_section(None, &about);
+    let view = gio::Menu::new();
+    view.append_section(
+        None,
+        &menu_of(&[
+            ("Acercar", "win.zoom-in"),
+            ("Alejar", "win.zoom-out"),
+            ("Zoom normal", "win.zoom-reset"),
+        ]),
+    );
+    view.append_section(
+        None,
+        &menu_of(&[
+            ("Barra lateral", "win.toggle-sidebar"),
+            ("Pantalla completa", "win.fullscreen"),
+        ]),
+    );
+    let tab = menu_of(&[
+        ("Añadir a esenciales", "win.add-essential"),
+        ("Volver a la página anclada", "win.return-home"),
+        ("Limpiar pestañas sin anclar", "win.clear-tabs"),
+    ]);
+    let tools = menu_of(&[
+        ("Bloqueador de anuncios", "win.toggle-adblock"),
+        ("Extensiones", "win.open-extensions"),
+        ("Asistente de IA", "win.toggle-assistant"),
+        ("Cambiar buscador", "win.change-engine"),
+        ("Instalar como aplicación web…", "win.install-webapp"),
+    ]);
+    let more = menu_of(&[("Buscar en la página", "win.find")]);
+    more.append_submenu(Some("Página"), &page);
+    more.append_submenu(Some("Ver"), &view);
+    more.append_submenu(Some("Pestañas"), &tab);
+    more.append_submenu(Some("Herramientas"), &tools);
+    m.append_section(None, &more);
+    m.append_section(
+        None,
+        &menu_of(&[
+            ("Preferencias", "win.open-settings"),
+            ("Atajos de teclado", "win.shortcuts"),
+            ("Acerca de Brújula", "win.about"),
+        ]),
+    );
     m
 }
 

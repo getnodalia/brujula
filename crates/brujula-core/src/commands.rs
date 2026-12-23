@@ -24,6 +24,10 @@ win.toggle-mute|Silenciar o dar sonido a la pestaña|mute audio volumen sonido|C
 win.zoom-in|Acercar la página|zoom aumentar mas grande|Ctrl++|ndl-plus-symbolic\n\
 win.zoom-out|Alejar la página|zoom reducir mas pequeña|Ctrl+-|ndl-minus-symbolic\n\
 win.zoom-reset|Zoom normal|restablecer 100 tamaño|Ctrl+0|ndl-fit-symbolic\n\
+win.reader|Modo lectura|leer articulo texto limpio reader|F9|ndl-book-symbolic\n\
+win.page-qr|Mostrar el código QR de la página|qr movil telefono compartir||ndl-link-symbolic\n\
+win.save-page|Guardar la página|descargar archivo mhtml sin conexion|Ctrl+S|ndl-drive-symbolic\n\
+win.shortcuts|Atajos de teclado|teclas ayuda shortcuts|F1|ndl-action-symbolic\n\
 win.print|Imprimir la página|pdf papel impresora|Ctrl+P|ndl-print-symbolic\n\
 win.fullscreen|Pantalla completa|ventana maximizar|F11|ndl-fullscreen-symbolic\n\
 win.inspector|Inspeccionar la página|desarrollador consola codigo devtools|F12|ndl-code-symbolic\n\
@@ -36,7 +40,7 @@ win.toggle-history|Biblioteca|historial descargas capturas archivo visitadas pag
 win.return-home|Volver a la página anclada|esencial fijada inicio home casa|Alt+Inicio|ndl-home-symbolic\n\
 win.zap|Ocultar un elemento de la página (Zap)|zap quitar esconder anuncio banner boost|Ctrl+Alt+Z|ndl-eye-off-symbolic\n\
 win.add-essential|Añadir a esenciales|fijar favoritos||ndl-pin-symbolic\n\
-win.open-drm|Abrir con soporte de DRM (Netflix…)|widevine netflix disney spotify video protegido||ndl-shield-check-symbolic";
+win.open-drm|Ver este sitio con el reproductor de DRM, o dejar de hacerlo|widevine netflix disney spotify video protegido||ndl-shield-check-symbolic";
 
 static ALL: std::sync::OnceLock<Vec<Command>> = std::sync::OnceLock::new();
 

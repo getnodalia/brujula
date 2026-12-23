@@ -68,6 +68,8 @@ pub struct Request {
     pub kind: Kind,
     /// The origin of the page that asked, as the browser knows it: `https://example.com`.
     pub origin: String,
+    /// The origin of the page around it, when a frame of another site asked.
+    pub top_origin: Option<String>,
     /// `PublicKeyCredentialCreationOptionsJSON` or `PublicKeyCredentialRequestOptionsJSON`.
     pub options: String,
 }
@@ -298,8 +300,23 @@ async fn prepare(request: &Request) -> Result<Prepared, Failure> {
     if !is_secure_origin(&request.origin) {
         return Err(Failure::new(Reason::WrongSite, "not a secure origin"));
     }
+    if request
+        .top_origin
+        .as_deref()
+        .is_some_and(|top| !is_secure_origin(top))
+    {
+        return Err(Failure::new(Reason::WrongSite, "not in a secure page"));
+    }
     let origin = RequestOrigin::try_from(request.origin.as_str())
         .map_err(|e| Failure::new(Reason::WrongSite, e.to_string()))?;
+    let origin = match request.top_origin.as_deref() {
+        None => origin,
+        Some(top) => {
+            let top = RequestOrigin::try_from(top)
+                .map_err(|e| Failure::new(Reason::WrongSite, e.to_string()))?;
+            RequestOrigin::new_cross_origin(origin.origin, top.origin)
+        }
+    };
     let list = psl_list::BuiltInList;
     let settings = RequestSettings {
         origin: OriginValidation::Validate {

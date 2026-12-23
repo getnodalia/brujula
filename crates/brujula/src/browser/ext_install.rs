@@ -139,10 +139,7 @@ impl Browser {
             })
             .build();
         let this = self.clone();
-        let done = move |res: Result<gio::File, glib::Error>| {
-            let Some(path) = res.ok().and_then(|f| f.path()) else {
-                return;
-            };
+        let done = move |path: std::path::PathBuf| {
             if folder {
                 this.stage(Source::Folder(path));
             } else {
@@ -169,11 +166,12 @@ impl Browser {
                 });
             }
         };
-        if folder {
-            dialog.select_folder(Some(&self.window), gio::Cancellable::NONE, done);
+        let what = if folder {
+            crate::files::Pick::Folder
         } else {
-            dialog.open(Some(&self.window), gio::Cancellable::NONE, done);
-        }
+            crate::files::Pick::File
+        };
+        crate::files::pick_path(dialog, &self.window, what, done);
     }
 
     /// Downloads an extension of the Chrome Web Store, given its address or id.

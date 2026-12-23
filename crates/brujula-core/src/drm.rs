@@ -46,7 +46,62 @@ const SITES: &[(&str, &str)] = &[
     ("listen.tidal.com", ""),
     ("music.amazon.com", ""),
     ("music.amazon.es", ""),
+    ("music.apple.com", ""),
+    ("deezer.com", ""),
+    ("mubi.com", ""),
+    ("viki.com", ""),
+    ("hidive.com", ""),
+    ("now.com", ""),
+    ("nowtv.com", ""),
+    ("nowtv.it", ""),
+    ("sky.com", "/watch"),
+    ("canalplus.com", ""),
+    ("viaplay.com", ""),
+    ("joyn.de", ""),
+    ("channel4.com", ""),
+    ("fubo.tv", ""),
+    ("f1tv.formula1.com", ""),
+    ("flooxer.com", ""),
 ];
+
+/// Sites that play without DRM, whoever marked them: in the player they lose the session of the
+/// tab, and Google refuses to sign in there. Their protected corners (`tv.youtube.com`) are not
+/// covered.
+const PLAIN_SITES: &[&str] = &[
+    "youtube.com",
+    "youtu.be",
+    "youtube-nocookie.com",
+    "twitch.tv",
+];
+
+/// Whether a host is one of the sites that play without DRM.
+pub fn plain_host(host: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    // The second one is a step of signing in to Google anywhere, not a page to look at.
+    !matches!(host.as_str(), "tv.youtube.com" | "accounts.youtube.com")
+        && PLAIN_SITES.iter().any(|s| {
+            host.strip_suffix(s)
+                .is_some_and(|r| r.is_empty() || r.ends_with('.'))
+        })
+}
+
+/// Whether `url` is of a site that plays without DRM.
+pub fn plays_plain(url: &str) -> bool {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|u| u.host_str().map(plain_host))
+        .unwrap_or(false)
+}
+
+/// Whether `url` is the page where Google says that it will not sign in from this browser.
+pub fn google_refused(url: &str) -> bool {
+    url::Url::parse(url).is_ok_and(|u| {
+        u.host_str() == Some("accounts.google.com") && u.path().ends_with("/signin/rejected")
+    })
+}
+
+/// What is said then: Google turns away every engine that lives inside another program.
+pub const GOOGLE_REFUSED: &str = "Google no deja iniciar sesión dentro del reproductor de contenido protegido. No es un problema de tu cuenta: vuelve atrás y entra en esta web con tu correo y contraseña.";
 
 /// How many sites the user may add on top of the built-in ones, and how long a name can be.
 pub const MAX_EXTRA_SITES: usize = 200;
@@ -65,6 +120,9 @@ pub fn needs_drm(url: &str, extra: &[String]) -> Option<String> {
         if (host == *site || host.ends_with(&format!(".{site}"))) && path.starts_with(prefix) {
             return Some((*site).to_owned());
         }
+    }
+    if plain_host(&host) {
+        return None;
     }
     extra
         .iter()
@@ -250,25 +308,32 @@ pub fn route<'a>(found: &'a [Found], preferred: &str, player_supported: bool) ->
     choose(found, preferred).map_or(Route::Nowhere, Route::Browser)
 }
 
-/// The sentence of the notice when the player takes the page.
-pub fn player_notice(host: &str, ready: bool) -> String {
-    if ready {
-        format!(
-            "{host} usa contenido con protección (DRM). Brújula lo reproduce en su reproductor, en una ventana aparte."
-        )
-    } else {
-        format!(
-            "{host} usa contenido con protección (DRM). Brújula lo reproduce en su reproductor, en una ventana aparte; se descarga una vez (unos 125 MB)."
-        )
-    }
+/// Whether two addresses are of the same host.
+pub fn same_site(a: &str, b: &str) -> bool {
+    let host = |u: &str| url::Url::parse(u).ok()?.host_str().map(str::to_owned);
+    host(a).is_some_and(|h| host(b).as_ref() == Some(&h))
+}
+
+/// The sentence of the notice when the player could take the page and is not here yet.
+pub fn player_notice(host: &str) -> String {
+    format!(
+        "{host} usa vídeo o música con protección (DRM). Brújula puede mostrarlo en esta misma pestaña con su reproductor, que se descarga una vez (unos 125 MB)."
+    )
+}
+
+/// What is said the first time the player shows a site.
+pub fn player_shown(host: &str) -> String {
+    format!(
+        "{host} se muestra con el reproductor de contenido protegido (DRM). Guarda sus propias sesiones: puede que tengas que entrar en tu cuenta una vez."
+    )
 }
 
 /// A note for the preferences page when the player is what will be used.
 pub fn player_summary(ready: bool) -> String {
     if ready {
-        "Se abriría en el Reproductor de Brújula, que ya está instalado.".to_owned()
+        "Se ve en la misma pestaña con el Reproductor de Brújula, que ya está instalado.".to_owned()
     } else {
-        "Se abriría en el Reproductor de Brújula; se descarga la primera vez (unos 125 MB) y Widevine lo baja él mismo.".to_owned()
+        "Se ve en la misma pestaña con el Reproductor de Brújula; se descarga la primera vez (unos 125 MB) y Widevine lo baja él mismo.".to_owned()
     }
 }
 
@@ -407,6 +472,45 @@ mod tests {
     }
 
     #[test]
+    fn a_site_without_drm_is_never_a_protected_one() {
+        let extra = vec!["youtube.com".to_owned()];
+        for url in [
+            "https://www.youtube.com/watch?v=1",
+            "https://music.youtube.com/",
+            "https://youtu.be/1",
+        ] {
+            assert!(needs_drm(url, &extra).is_none(), "{url}");
+            assert!(plays_plain(url), "{url}");
+        }
+        assert!(needs_drm("https://tv.youtube.com/", &["tv.youtube.com".to_owned()]).is_some());
+        for url in [
+            "https://notyoutube.com/",
+            "https://youtube.com.evil.example/",
+            "https://accounts.google.com/",
+            "https://accounts.youtube.com/accounts/SetSID",
+            "https://tv.apple.com/",
+            "about:blank",
+        ] {
+            assert!(!plays_plain(url), "{url}");
+        }
+    }
+
+    #[test]
+    fn the_refusal_of_google_is_known_by_its_address() {
+        assert!(google_refused(
+            "https://accounts.google.com/v3/signin/rejected?hl=es&rrk=46"
+        ));
+        for url in [
+            "https://accounts.google.com/v3/signin/identifier?x=/signin/rejected",
+            "https://accounts.google.com.evil.example/signin/rejected",
+            "https://example.com/signin/rejected",
+            "",
+        ] {
+            assert!(!google_refused(url), "{url}");
+        }
+    }
+
+    #[test]
     fn installed_browsers_keep_the_offer_order_and_use_the_first_program_found() {
         let found = installed(here(&["firefox", "google-chrome", "google-chrome-stable"]));
         let ids: Vec<_> = found.iter().map(|f| f.id).collect();
@@ -515,9 +619,21 @@ mod tests {
     }
 
     #[test]
+    fn a_site_that_rewrites_its_address_is_still_the_same_one() {
+        assert!(same_site(
+            "https://tv.apple.com/",
+            "https://tv.apple.com/es?ctx=1"
+        ));
+        assert!(!same_site(
+            "https://tv.apple.com/",
+            "https://www.apple.com/"
+        ));
+        assert!(!same_site("about:blank", "about:blank"));
+    }
+
+    #[test]
     fn the_player_notice_says_when_it_has_to_be_downloaded() {
-        assert!(player_notice("netflix.com", false).contains("125 MB"));
-        assert!(!player_notice("netflix.com", true).contains("125 MB"));
+        assert!(player_notice("netflix.com").contains("125 MB"));
         assert!(player_summary(false).contains("125 MB"));
         assert!(player_summary(true).contains("instalado"));
     }

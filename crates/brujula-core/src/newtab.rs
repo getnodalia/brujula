@@ -4,6 +4,7 @@
 //! intercepts; none of it reaches the net, and it runs no scripts.
 
 use crate::search::{self, Engine, ENGINES};
+use base64::Engine as _;
 
 pub const NEWTAB_URI: &str = "brujula://newtab";
 pub const SET_ENGINE_PREFIX: &str = "brujula://set-engine/";
@@ -14,6 +15,8 @@ pub struct Strings {
     pub choose_title: &'static str,
     pub choose_hint: &'static str,
     pub search_hint: &'static str,
+    pub private_title: &'static str,
+    pub private_hint: &'static str,
 }
 
 pub fn strings(lang: &str) -> Strings {
@@ -22,14 +25,18 @@ pub fn strings(lang: &str) -> Strings {
             title: "Nueva pestaña",
             choose_title: "Elige tu buscador",
             choose_hint: "Puedes cambiarlo cuando quieras en los ajustes.",
-            search_hint: "Pulsa Ctrl+L para buscar o ir a una página.",
+            search_hint: "Busca o escribe una dirección",
+            private_title: "Ventana privada",
+            private_hint: "Al cerrarla no quedan historial, cookies ni pestañas. Las webs, tu proveedor de internet y quien lleve la red sí pueden ver lo que visitas.",
         }
     } else {
         Strings {
             title: "New tab",
             choose_title: "Choose your search engine",
             choose_hint: "You can change it any time in the settings.",
-            search_hint: "Press Ctrl+L to search or go to a page.",
+            search_hint: "Search or type an address",
+            private_title: "Private window",
+            private_hint: "Closing it leaves no history, cookies or tabs. The sites, your internet provider and whoever runs the network can still see what you visit.",
         }
     }
 }
@@ -59,6 +66,51 @@ pub struct Page<'a> {
     pub accent: &'a str,
     /// Hour of the day, 0 to 23, for the greeting.
     pub hour: u32,
+    /// A private window: says what it does and does not hide.
+    pub private: bool,
+    /// The sites opened most, as tiles under the search.
+    pub sites: &'a [Site],
+}
+
+/// A site of the page.
+pub struct Site {
+    pub url: String,
+    pub name: String,
+    /// Its icon, a PNG.
+    pub icon: Option<Vec<u8>>,
+}
+
+fn tiles(sites: &[Site]) -> String {
+    if sites.is_empty() {
+        return String::new();
+    }
+    let tiles: String = sites
+        .iter()
+        .filter(|s| s.url.starts_with("https://") || s.url.starts_with("http://"))
+        .map(|s| {
+            let face = match &s.icon {
+                Some(png) => format!(
+                    r#"<img alt="" src="data:image/png;base64,{}">"#,
+                    base64::engine::general_purpose::STANDARD.encode(png)
+                ),
+                None => {
+                    let first: String = s
+                        .name
+                        .chars()
+                        .take(1)
+                        .flat_map(char::to_uppercase)
+                        .collect();
+                    format!("<i>{}</i>", escape(&first))
+                }
+            };
+            format!(
+                r#"<a class="site" href="{}"><span>{face}</span><b>{}</b></a>"#,
+                escape(&s.url),
+                escape(&s.name)
+            )
+        })
+        .collect();
+    format!(r#"<nav class="sites">{tiles}</nav>"#)
 }
 
 fn greeting(hour: u32, spanish: bool) -> &'static str {
@@ -73,13 +125,24 @@ fn greeting(hour: u32, spanish: bool) -> &'static str {
     }
 }
 
+/// The page asking for the Spotlight.
+pub const SEARCH_URI: &str = "brujula://search";
+
 pub fn render(page: &Page) -> String {
     let s = strings(page.lang);
     let spanish = page.lang.to_lowercase().starts_with("es");
     let body = if page.choosing {
         picker(&s)
     } else {
-        format!(r#"<p class="hint">{}</p>"#, escape(s.search_hint))
+        format!(
+            r#"<a class="ask" href="{SEARCH_URI}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>{}</span><kbd>Ctrl L</kbd></a>{}"#,
+            escape(s.search_hint),
+            if page.private {
+                format!(r#"<p class="hint">{}</p>"#, escape(s.private_hint))
+            } else {
+                tiles(page.sites)
+            }
+        )
     };
     let theme = match page.theme {
         "light" | "dark" => page.theme,
@@ -92,7 +155,7 @@ pub fn render(page: &Page) -> String {
 <html lang="{lang}" data-theme="{theme}"><head><meta charset="utf-8">{csp}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<style>{faces}{css}</style></head>
+<style>{faces}{palette}{css}</style></head>
 <body style="--accent:{accent}"><main>
 <header>{mascot}
 <h1>{greeting}</h1></header>
@@ -108,8 +171,13 @@ pub fn render(page: &Page) -> String {
         }),
         title = escape(s.title),
         faces = crate::fonts::FACES,
+        palette = crate::palette::page_css(),
         css = CSS,
-        greeting = greeting(page.hour, spanish),
+        greeting = if page.private {
+            s.private_title
+        } else {
+            greeting(page.hour, spanish)
+        },
     )
 }
 
@@ -141,27 +209,34 @@ pub fn parse_set_engine(uri: &str) -> Option<&'static Engine> {
 pub(crate) const MASCOT: &str = include_str!("mascot.svg");
 
 const CSS: &str = r#"
-:root{color-scheme:light dark;--bg:#f5f6f8;--fg:#12161a;--muted:#617079;--card:#fff;--line:#e3e7ec;--chip:#edf0f3;--shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -14px rgba(16,24,40,.18)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6)}}
-:root[data-theme=light]{color-scheme:light;--bg:#f5f6f8;--fg:#12161a;--muted:#617079;--card:#fff;--line:#e3e7ec;--chip:#edf0f3;--shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -14px rgba(16,24,40,.18)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6)}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
-body{font-family:Inter,"Adwaita Sans",system-ui,sans-serif;background:radial-gradient(70rem 36rem at 50% -12%,color-mix(in srgb,var(--accent) 15%,transparent),transparent),var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
-main{width:min(40rem,calc(100% - 3rem));margin:0 auto;padding:15vh 0 4rem}
-header{text-align:center;margin-bottom:2rem}
-header h1{margin-top:.4rem}
-.mascot{width:8.6rem;height:8.6rem;overflow:visible}
+body{background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+main{width:min(44rem,calc(100% - 3rem));margin:0 auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:3rem 0 12vh}
+header{display:flex;flex-direction:column;align-items:center;gap:1.1rem;margin-bottom:2rem;text-align:center}
+.mascot{width:6.5rem;height:6.5rem;overflow:visible}
 .mascot .bob{animation:bob 5s ease-in-out 3;transform-origin:60px 120px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.mascot .bob{animation:none}}
-h1{font-size:1.9rem;font-weight:500;letter-spacing:-.03em;margin:.6rem 0 0;color:var(--fg)}
+h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:600;letter-spacing:-.035em;line-height:1.05;margin:0;color:var(--fg);text-wrap:balance}
+.ask{display:flex;align-items:center;gap:.8rem;height:3.5rem;padding:0 1rem 0 1.25rem;border-radius:1.1rem;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--muted);text-decoration:none;font-size:1.02rem}
+.ask span{flex:1}
+.ask:hover,.ask:focus-visible{border-color:var(--accent);color:var(--fg);outline:none}
+kbd{font:inherit;font-size:.78rem;font-weight:550;color:var(--muted);background:var(--chip);border-radius:.5rem;padding:.28rem .55rem}
+.sites{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem;margin-top:1.6rem}
+.site{width:7rem;display:flex;flex-direction:column;align-items:center;gap:.55rem;padding:.8rem .4rem .7rem;border-radius:1rem;color:var(--fg);text-decoration:none}
+.site:hover,.site:focus-visible{background:var(--chip);outline:none}
+.site span{display:grid;place-items:center;width:3rem;height:3rem;border-radius:.95rem;background:var(--card);border:1px solid var(--line)}
+.site img{width:1.5rem;height:1.5rem;object-fit:contain}
+.site i{font-style:normal;font-weight:650;font-size:1.15rem;color:var(--accent)}
+.site b{font-weight:500;font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h2{font-size:.75rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 .8rem;text-align:center}
 .eng svg{width:64%;height:64%;display:block}
 .eng{display:grid;place-items:center;flex:none;width:1.9rem;height:1.9rem;border-radius:.6rem;color:#fff;font-weight:750;font-size:1rem}
 .choose{text-align:center;margin-top:0}
 .choose h2{font-size:1.25rem;letter-spacing:0;text-transform:none;color:var(--fg);font-weight:600;margin:0 0 .4rem}
 .hint{color:var(--muted);margin:0 0 1.6rem}
+.ask+.hint{margin:1.6rem auto 0;max-width:30rem;text-align:center;line-height:1.55}
 .engines{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center}
 .engine{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.1rem .65rem .7rem;border-radius:1rem;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500;box-shadow:var(--shadow)}
 .engine:hover,.engine:focus-visible{border-color:var(--accent);outline:none}
@@ -179,6 +254,8 @@ mod tests {
             theme: "system",
             accent: "#0c9a58",
             hour: 10,
+            private: false,
+            sites: &[],
         }
     }
 
@@ -187,7 +264,34 @@ mod tests {
         let html = render(&page(false, "es"));
         assert!(!html.contains("<form") && !html.contains("<input"));
         assert!(!html.contains("<script"));
-        assert!(html.contains("Ctrl+L"));
+        assert!(html.contains("Ctrl L"));
+    }
+
+    #[test]
+    fn the_sites_are_links_with_an_icon_or_a_letter() {
+        let sites = [
+            Site {
+                url: "https://a.test/".into(),
+                name: "a.test".into(),
+                icon: Some(vec![1, 2, 3]),
+            },
+            Site {
+                url: "https://b.test/".into(),
+                name: "<b>".into(),
+                icon: None,
+            },
+            Site {
+                url: "javascript:alert(1)".into(),
+                name: "x".into(),
+                icon: None,
+            },
+        ];
+        let mut p = page(false, "es");
+        p.sites = &sites;
+        let html = render(&p);
+        assert!(html.contains("data:image/png;base64,AQID"));
+        assert!(html.contains("&lt;b&gt;") && !html.contains("javascript:alert"));
+        assert!(html.contains(SEARCH_URI));
     }
 
     #[test]
@@ -202,7 +306,21 @@ mod tests {
             assert!(html.contains(&e.badge()), "{}", e.id);
         }
         assert!(html.contains("Choose your search engine"));
-        assert!(!html.contains("Ctrl+L"));
+        assert!(!html.contains("Ctrl L"));
+    }
+
+    #[test]
+    fn a_private_window_says_what_it_hides_and_shows_no_sites() {
+        let sites = [Site {
+            url: "https://a.test/".into(),
+            name: "a.test".into(),
+            icon: None,
+        }];
+        let mut p = page(false, "es");
+        p.private = true;
+        p.sites = &sites;
+        let html = render(&p);
+        assert!(html.contains("Ventana privada") && !html.contains("a.test"));
     }
 
     #[test]

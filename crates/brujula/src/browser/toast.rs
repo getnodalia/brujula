@@ -115,9 +115,14 @@ impl Toast {
     /// A short note with no buttons that goes away by itself ("Enlace copiado").
     pub(super) fn flash(self: &Rc<Self>, icon: &str, text: &str) {
         self.show(None, icon, text, Vec::new());
+        self.hide_after(std::time::Duration::from_millis(1800));
+    }
+
+    /// The notice on screen goes away by itself, unless another one takes its place before.
+    pub(super) fn hide_after(self: &Rc<Self>, wait: std::time::Duration) {
         let serial = self.serial.get();
         let weak = Rc::downgrade(self);
-        glib::timeout_add_local_once(std::time::Duration::from_millis(1800), move || {
+        glib::timeout_add_local_once(wait, move || {
             if let Some(t) = weak.upgrade() {
                 if t.serial.get() == serial {
                     t.hide();

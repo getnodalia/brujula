@@ -36,9 +36,13 @@ impl Browser {
         let drowsy = sleep::drowsy(&self.model.borrow(), now, after, |t| {
             self.notifier.allows(&t.url)
         });
+        if drowsy.is_empty() {
+            return;
+        }
         for id in drowsy {
             self.sleep_tab(id);
         }
+        crate::memory::give_back();
     }
 
     /// Replaces the page of a tab with an empty one and remembers the address to load again.
@@ -53,6 +57,10 @@ impl Browser {
         let Some(url) = self.model.borrow().get(id).map(|t| t.url.clone()) else {
             return;
         };
+        // The player goes with the last tab that uses it. Opening the tab again starts it.
+        if self.in_drm(id) {
+            self.drm_leave(id);
+        }
         if let Some(old) = self.views.borrow_mut().remove(&id) {
             self.stack.remove(&old);
         }

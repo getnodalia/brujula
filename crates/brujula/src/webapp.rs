@@ -119,6 +119,7 @@ pub fn run(id: &str) -> glib::ExitCode {
         .build();
     gapp.connect_startup(|app| {
         ndl::init();
+        crate::fonts::install();
         icons::install();
         app.set_accels_for_action("win.back", &["<Alt>Left"]);
         app.set_accels_for_action("win.forward", &["<Alt>Right"]);
@@ -150,6 +151,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
     }
     crate::browser::keep_cookies(&session, &paths::webapp_cookies_file(&app.id));
     let ucm = UserContentManager::new();
+    crate::fonts::mend_emoji(&ucm);
     let filters = Filters::new(ucm.clone());
     filters.set_allow(settings.allowlist.clone());
     let view = WebView::builder()
@@ -159,6 +161,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
         .vexpand(true)
         .build();
     crate::browser::harden_settings(&view);
+    crate::files::connect(&view);
     // WhatsApp, Outlook and a few more refuse a WebKit on Linux: they hear what they accept.
     crate::browser::say_who_to(&view, &app.url, true);
     view.connect_load_changed(|v, _| {
@@ -358,7 +361,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
 
 /// Theme and accent of the browser's preferences; «Sistema» follows the desktop.
 fn apply_look(settings: &Settings) {
-    use brujula_core::settings::{text_on, Theme, ACCENT_DEFAULT};
+    use brujula_core::settings::{text_on, Theme};
     let a = &settings.appearance;
     let style = ndl::StyleManager::default();
     let desktop_dark = gtk::Settings::default()
@@ -378,9 +381,7 @@ fn apply_look(settings: &Settings) {
         #[allow(deprecated)]
         settings.set_gtk_application_prefer_dark_theme(dark);
     }
-    if a.accent != ACCENT_DEFAULT {
-        style.set_accent(Some((&a.accent, text_on(&a.accent))));
-    }
+    style.set_accent(Some((&a.accent, text_on(&a.accent))));
 }
 
 fn nav_button(icon: &str, tip: &str, action: &str) -> gtk::Button {

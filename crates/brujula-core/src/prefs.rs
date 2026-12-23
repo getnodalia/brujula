@@ -242,6 +242,9 @@ impl Settings {
             "quick_links" => {
                 self.quick_links = flag(value)?;
             }
+            "newtab_sites" => {
+                self.newtab_sites = flag(value)?;
+            }
             "new_tabs_in_background" => {
                 self.new_tabs_in_background = flag(value)?;
             }
@@ -253,6 +256,9 @@ impl Settings {
                     return Err(format!("unknown browser: {value}"));
                 }
                 self.drm_browser = value.to_owned();
+            }
+            "drm_forget" => {
+                self.drm_sites.retain(|h| h != value);
             }
             "drm_unsilence" => {
                 self.drm_silenced.retain(|h| h != value);
@@ -464,24 +470,34 @@ fn drm_rows(s: &Settings, view: &Extras) -> String {
             name = escape(name)
         ));
     }
+    let added: String = s
+        .drm_sites
+        .iter()
+        .map(|h| {
+            let h = escape(h);
+            format!(
+                r#"<div class="row"><div class="what"><b>{h}</b><p>Lo añadiste tú: se abre siempre con el reproductor.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_forget" data-v="{h}" data-remove="1">Quitar</button></div></div>"#
+            )
+        })
+        .collect();
     let silenced: String = s
         .drm_silenced
         .iter()
         .map(|h| {
             let h = escape(h);
             format!(
-                r#"<div class="row"><div class="what"><b>{h}</b><p>Sin avisos de DRM.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_unsilence" data-v="{h}" data-remove="1">Volver a avisar</button></div></div>"#
+                r#"<div class="row"><div class="what"><b>{h}</b><p>No se ofrece instalar el reproductor.</p></div><div class="ctl"><button type="button" class="seg plain" data-k="drm_unsilence" data-v="{h}" data-remove="1">Volver a avisar</button></div></div>"#
             )
         })
         .collect();
     [
         row(
-            "Avisar del contenido con DRM",
-            "Netflix, Disney+, Prime Video, Spotify… cifran el vídeo con Widevine y el motor de Brújula (WebKitGTK) no puede reproducirlo. Brújula te avisa y puede abrir la página en otro navegador que sí lo haga.",
+            "Contenido protegido (DRM) en la pestaña",
+            "Netflix, Disney+, Prime Video, Spotify… cifran el vídeo con Widevine y el motor de Brújula (WebKitGTK) no puede reproducirlo. Brújula abre esas páginas sola, en su misma pestaña, con un reproductor que sí puede.",
             &switch("drm_notice", s.drm_notice),
         ),
         stacked(
-            "Navegador para el DRM",
+            "Con qué se abre el DRM",
             if view.drm_summary.is_empty() {
                 "Elige cuál abre las páginas protegidas."
             } else {
@@ -489,6 +505,7 @@ fn drm_rows(s: &Settings, view: &Extras) -> String {
             },
             &format!(r#"<div class="segs" role="group" style="flex-wrap:wrap">{choices}</div>"#),
         ),
+        added,
         silenced,
     ]
     .concat()
@@ -646,17 +663,16 @@ profiles|Perfiles|Perfiles|Una persona por perfil, con sus propios marcadores, p
 essentials|Esenciales|Esenciales|Los sitios que abres a todas horas, como iconos en la barra lateral y en todos los espacios. Un clic los abre o vuelve a su pestaña.|pin
 bookmarks|Marcadores|Marcadores|Las páginas que guardaste con la estrella.|bookmark
 history|Historial|Historial|Las páginas que visitas, guardadas solo en este equipo. Una ventana privada no deja rastro.|history
-passwords|Contraseñas|Contraseñas|Se guardan cifradas con una contraseña maestra, solo en este equipo. No se sincronizan ni se usan en ventanas privadas.|lock
-import|Importar|Importar de otro navegador|Trae tus marcadores, historial, cookies y contraseñas de otro navegador de este equipo, o de un archivo. Lo que ya tienes no se borra.|archive
-webapps|Aplicaciones web|Aplicaciones web|Un sitio en su propia ventana, con su icono en el lanzador y su propio perfil. También desde el menú, con «Instalar como aplicación web…».|globe
-routes|Enlaces|Enrutador de enlaces|Elige en qué espacio se abre un enlace según su sitio, como Air Traffic Control de Arc. Vale para los enlaces que llegan de otras aplicaciones; lo que pulsas dentro de Brújula no cambia.|workspace
-boosts|Boosts|Boosts|Cambia el aspecto de un sitio: modo oscuro y tu propio CSS. Solo estilo, nunca scripts. Para ganar al CSS de la web, termina cada regla con !important.|sparkle
+passwords|Contraseñas|Contraseñas|Se guardan cifradas con una contraseña maestra, solo en este equipo. No se sincronizan ni se usan en ventanas privadas.|key
+import|Importar|Importar de otro navegador|Trae tus marcadores, historial, cookies y contraseñas de otro navegador de este equipo, o de un archivo. Lo que ya tienes no se borra.|download
+webapps|Aplicaciones web|Aplicaciones web|Un sitio en su propia ventana, con su icono en el lanzador y su propio perfil. También desde el menú, con «Instalar como aplicación web…».|window
+routes|Enlaces|Enrutador de enlaces|Elige en qué espacio se abre un enlace según su sitio, como Air Traffic Control de Arc. Vale para los enlaces que llegan de otras aplicaciones; lo que pulsas dentro de Brújula no cambia.|link
+boosts|Boosts|Boosts|Cambia el aspecto de un sitio: modo oscuro y tu propio CSS. Solo estilo, nunca scripts. Para ganar al CSS de la web, termina cada regla con !important.|brush
 ai|IA|Inteligencia artificial|Un asistente opcional que responde y puede ayudarte con tus pestañas, con tu propia clave. Está apagado hasta que lo actives.|sparkle
 extensions|Extensiones|Extensiones|Extensiones de Chromium: instálalas desde una carpeta, un archivo .crx o la Chrome Web Store. Funcionan con scripts de página, ventanas emergentes, segundo plano y reglas de bloqueo; no todas funcionarán.|blocks
-archive|Archivo|Archivo|Las pestañas que llevan tiempo sin usarse se cierran solas y quedan guardadas aquí.|clock
+archive|Archivo|Archivo|Las pestañas que llevan tiempo sin usarse se cierran solas y quedan guardadas aquí.|archive
 sync|Sincronización|Sincronización|Lleva marcadores, historial, espacios y pestañas a tus otros dispositivos con tu nube, cifrados.|cloud
 privacy|Privacidad|Privacidad|Bloqueador de anuncios y rastreadores.|shield-check
-sites|Sitios|Sitios sin bloqueador|Páginas donde el bloqueador está apagado.|globe
 security|Seguridad|Seguridad|Lo que Brújula hace por ti sin preguntar.|lock
 about|Acerca de|Acerca de||info"#;
 
@@ -678,7 +694,7 @@ const NAV_GROUPS: &[(&str, &[&str])] = &[
     ),
     (
         "Privacidad y seguridad",
-        &["privacy", "sites", "security", "passwords"],
+        &["privacy", "security", "passwords"],
     ),
     ("Funciones", &["ai", "extensions", "boosts", "webapps"]),
     ("Brújula", &["import", "sync", "about"]),
@@ -894,6 +910,11 @@ fn history_section(s: &Settings, view: &Extras) -> String {
             "Guardar el historial",
             "Si lo apagas, las páginas nuevas no se guardan. Las que ya hay siguen hasta que las borres.",
             &switch("history_enabled", s.history_enabled),
+        ),
+        row(
+            "Sitios más visitados en la página de inicio",
+            "La página de nueva pestaña enseña los seis sitios que más abres, sacados de este historial.",
+            &switch("newtab_sites", s.newtab_sites),
         ),
         row(
             "Borrar",
@@ -1927,10 +1948,11 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
                 &switch("adblock", s.adblock_enabled),
             ),
             lists,
+            r#"<h3 class="sub">Sitios sin bloqueador</h3>"#.to_owned(),
+            allowed,
         ]
         .concat(),
     );
-    let sites = section("sites", &allowed);
     let spaces_section = section(
         "spaces",
         &spaces
@@ -2058,17 +2080,18 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
 <html lang="es" data-theme="{theme}"><head><meta charset="utf-8">{csp}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preferencias</title>
-<style>{faces}{css}</style></head>
+<style>{faces}{palette}{css}</style></head>
 <body style="--accent:{accent};--on-accent:{on_accent}">
 <div class="shell">
 <nav class="nav" aria-label="Secciones"><h1>Preferencias</h1><input id="navq" class="navq" type="search" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste" autocomplete="off">{nav}<p class="navnone" hidden>Ningún ajuste se llama así.</p></nav>
-<main>{general}{appearance}{layout_section}{spaces_section}{profiles_section}{essentials_section}{bookmarks_section}{history_section}{passwords_section}{import_section}{webapps_section}{routes_section}{boosts_section}{ai_section}{extensions_section}{archive_section}{sync_section}{privacy}{sites}{security}{about}</main>
+<main>{general}{appearance}{layout_section}{spaces_section}{profiles_section}{essentials_section}{bookmarks_section}{history_section}{passwords_section}{import_section}{webapps_section}{routes_section}{boosts_section}{ai_section}{extensions_section}{archive_section}{sync_section}{privacy}{security}{about}</main>
 </div>
 <script>{js}</script>
 </body></html>
 "##,
         csp = crate::csp::meta(Some(JS)),
         faces = crate::fonts::FACES,
+        palette = crate::palette::page_css(),
         css = CSS,
         js = JS,
         accent = escape(&a.accent),
@@ -2101,7 +2124,7 @@ Extensiones|extensiones chrome chromium complementos plugins addons instalar crx
 Archivo de pestañas|archivar archivo pestañas antiguas cerradas recuperar|archive
 Sincronización|sincronizar nube icloud onedrive google drive dropbox dispositivos cifrado frase historial|sync
 Bloqueador de anuncios|adblock anuncios rastreadores listas|privacy
-Sitios sin bloqueador|excepciones permitidos|sites
+Sitios sin bloqueador|excepciones permitidos|privacy
 Seguridad|descargas permisos certificados micrófono cámara ubicación notificaciones avisos|security
 Actualizaciones|actualizar actualización versión nueva novedades update|about"#;
 
@@ -2126,23 +2149,21 @@ pub fn section_title(id: &str) -> &'static str {
 }
 
 const CSS: &str = r#"
-:root{color-scheme:light dark;--bg:#f3f4f6;--fg:#12161a;--muted:#5d6872;--card:#fff;--line:#e4e7ec;--chip:#eef0f4;--mf:#dfe3e8;--sb:#f9fafb;--pg:#fff;--line2:#d3d8de;--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--mf:#1a1f23;--sb:#252b30;--pg:#2f363c;--line2:#454d54;--shadow:0 1px 2px rgba(0,0,0,.3)}}
-:root[data-theme=light]{color-scheme:light;--bg:#f3f4f6;--fg:#12161a;--muted:#5d6872;--card:#fff;--line:#e4e7ec;--chip:#eef0f4;--mf:#dfe3e8;--sb:#f9fafb;--pg:#fff;--line2:#d3d8de;--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.08)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1214;--fg:#eef1f3;--muted:#98a5ae;--card:#171c1f;--line:#262d32;--chip:#20272b;--mf:#1a1f23;--sb:#252b30;--pg:#2f363c;--line2:#454d54;--shadow:0 1px 2px rgba(0,0,0,.3)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,"Adwaita Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.45;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;-webkit-font-smoothing:antialiased}
 .shell{display:grid;grid-template-columns:14.5rem minmax(0,44rem);justify-content:center;gap:3.5rem;padding:3.25rem 2rem 8rem}
 .nav{position:sticky;top:3rem;align-self:start;display:flex;flex-direction:column;gap:.15rem}
 .nav h1{font-size:1.65rem;font-weight:700;letter-spacing:-.03em;margin:0 0 .8rem .8rem}
-.nav{max-height:calc(100vh - 4.5rem);overflow-y:auto;scrollbar-width:thin;padding:0 .35rem .5rem 0}
+.nav{max-height:calc(100vh - 4.5rem);overflow-y:auto;scrollbar-width:thin;scrollbar-color:transparent transparent;padding:0 .35rem .5rem 0}
+.nav:hover,.nav:focus-within{scrollbar-color:var(--line) transparent}
 .navq{font:inherit;color:var(--fg);background:var(--chip);border:1px solid transparent;border-radius:.75rem;padding:.6rem .8rem;margin:0 0 .4rem;width:100%;outline:none}
 .navq:focus{border-color:var(--accent);background:var(--card)}
 .grp{display:flex;flex-direction:column;gap:.1rem}
 .grp[hidden],.nav a[hidden]{display:none}
 .grp h2{font-size:.75rem;font-weight:650;color:var(--muted);margin:.85rem 0 .3rem .8rem}
 .navnone{color:var(--muted);font-size:.9rem;margin:.6rem .8rem}
-.nav a{display:flex;align-items:center;gap:.75rem;color:var(--muted);text-decoration:none;padding:.45rem .8rem;border-radius:.75rem;font-size:.95rem;transition:background .15s,color .15s}
+.nav a{display:flex;align-items:center;gap:.75rem;color:var(--fg);text-decoration:none;padding:.45rem .8rem;border-radius:.75rem;font-size:.95rem;transition:background .15s,color .15s}
+.nav a .ico{color:var(--muted)}
 .nav a:hover{background:var(--chip);color:var(--fg)}
 .nav a.on{background:var(--card);color:var(--fg);box-shadow:var(--shadow);font-weight:560}
 .nav a.on .ico{color:var(--accent)}
@@ -2154,6 +2175,7 @@ main>section.on{display:block}
 h2{font-size:1.4rem;font-weight:660;letter-spacing:-.02em;margin:0;line-height:1.2}
 .shead p{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.15rem;box-shadow:var(--shadow)}
+.sub{font-size:.95rem;font-weight:650;margin:0;padding:1.4rem 1.25rem .5rem;border-top:1px solid var(--line)}
 .row{display:flex;gap:1.5rem;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row.stack{flex-direction:column;align-items:stretch;gap:.9rem}
@@ -2981,6 +3003,9 @@ mod tests {
     fn links_from_other_apps_open_in_a_card_unless_switched_off() {
         let mut s = Settings::default();
         assert!(s.quick_links);
+        assert!(s.newtab_sites);
+        s.apply("newtab_sites", "0").unwrap();
+        assert!(!s.newtab_sites);
         s.apply("quick_links", "0").unwrap();
         assert!(!s.quick_links);
         assert!(s.apply("quick_links", "x").is_err());
@@ -3017,6 +3042,11 @@ mod tests {
         assert!(page.contains(r#"data-k="drm_browser" data-v="firefox""#));
         assert!(page.contains("Se abriría en Firefox."));
         assert!(page.contains(r#"data-k="drm_unsilence" data-v="netflix.com""#));
+        s.drm_sites = vec!["ejemplo.org".to_owned()];
+        let page = render(&s, &Bookmarks::default(), &Spaces::default(), &extras);
+        assert!(page.contains(r#"data-k="drm_forget" data-v="ejemplo.org""#));
+        s.apply("drm_forget", "ejemplo.org").unwrap();
+        assert!(s.drm_sites.is_empty());
         s.apply("drm_unsilence", "netflix.com").unwrap();
         assert!(s.drm_silenced.is_empty());
     }
@@ -3024,7 +3054,7 @@ mod tests {
     #[test]
     fn drm_settings_saved_with_junk_are_cleaned_when_read() {
         let s = Settings::from_json(
-            r#"{"drm_browser":"netscape","drm_sites":["Ok.Example","a b","x"],"drm_silenced":["netflix.com"]}"#,
+            r#"{"drm_browser":"netscape","drm_sites":["Ok.Example","a b","x","youtube.com"],"drm_silenced":["netflix.com"]}"#,
         );
         assert!(s.drm_browser.is_empty());
         assert_eq!(s.drm_sites, ["ok.example"]);

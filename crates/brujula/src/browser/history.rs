@@ -35,12 +35,19 @@ impl Browser {
 
     /// Notes the page a view finished loading.
     pub(super) fn record_visit(self: &Rc<Self>, view: &WebView) {
-        if self.private || !self.settings.borrow().history_enabled {
+        if self.id_of(view).is_some_and(|id| self.in_drm(id)) || self.is_failure(view) {
             return;
         }
         let Some(uri) = view.uri() else { return };
         let title = view.title().map(|t| t.to_string()).unwrap_or_default();
-        if self.history.borrow_mut().record(&uri, &title, now_ms()) {
+        self.record_address(&uri, &title);
+    }
+
+    pub(super) fn record_address(self: &Rc<Self>, uri: &str, title: &str) {
+        if self.private || !self.settings.borrow().history_enabled {
+            return;
+        }
+        if self.history.borrow_mut().record(uri, title, now_ms()) {
             self.history_changed();
             self.schedule_history_save();
         }
@@ -48,7 +55,11 @@ impl Browser {
 
     /// The title of a page often arrives after the page does.
     pub(super) fn note_title(self: &Rc<Self>, view: &WebView, title: &str) {
-        if self.private || !self.settings.borrow().history_enabled || title.is_empty() {
+        if self.private
+            || !self.settings.borrow().history_enabled
+            || title.is_empty()
+            || self.is_failure(view)
+        {
             return;
         }
         let Some(uri) = view.uri() else { return };
