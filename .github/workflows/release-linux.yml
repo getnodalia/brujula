@@ -32,7 +32,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed base-devel git rust gtk4 webkitgtk-6.0 libsoup3 \
             glib-networking librsvg patchelf file desktop-file-utils github-cli dbus systemd-libs
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG }}
           fetch-depth: 0
