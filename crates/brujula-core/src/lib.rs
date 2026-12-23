@@ -22,6 +22,7 @@ pub mod drm_player;
 pub mod edge;
 pub mod essentials;
 pub mod ext;
+pub mod failure;
 pub mod folders;
 pub mod fonts;
 pub mod history;

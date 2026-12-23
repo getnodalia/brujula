@@ -59,6 +59,7 @@ mod ext;
 mod ext_api;
 mod ext_install;
 mod extras;
+mod failed;
 mod find;
 mod float;
 mod folders;
@@ -458,6 +459,10 @@ pub struct Browser {
     layout_key: RefCell<String>,
     /// Sites that did not answer on HTTPS; they open as asked until the browser is closed.
     http_only: RefCell<std::collections::HashSet<String>>,
+    /// The tabs that show why their page did not load.
+    failures: RefCell<HashMap<TabId, brujula_core::failure::Why>>,
+    /// The tab whose next load is that notice.
+    failure_coming: Cell<Option<TabId>>,
     /// True while the saved tabs are being put back; the tab that ends up in front loads then.
     restoring: Cell<bool>,
     hide_bar: RefCell<Option<glib::SourceId>>,
@@ -983,6 +988,8 @@ impl Browser {
                 s.gtk_interface_color_scheme() == gtk::InterfaceColorScheme::Dark
             })),
             http_only: RefCell::new(std::collections::HashSet::new()),
+            failures: RefCell::new(HashMap::new()),
+            failure_coming: Cell::new(None),
             restoring: Cell::new(false),
             hide_bar: RefCell::new(None),
             hide_side: RefCell::new(None),
@@ -1032,6 +1039,7 @@ impl Browser {
         }
         this.apply_appearance();
         this.watch_system_theme();
+        this.watch_network();
         this.apply_layout();
         this.wire_sidebar_grip();
         this.wire();
@@ -1962,6 +1970,9 @@ impl Browser {
         let this = Rc::downgrade(self);
         view.connect_load_changed(move |v, ev| {
             if let Some(b) = this.upgrade() {
+                if ev == LoadEvent::Started {
+                    b.failure_over(v);
+                }
                 if ev == LoadEvent::Committed || ev == LoadEvent::Finished {
                     b.update_nav();
                 }
@@ -1993,11 +2004,19 @@ impl Browser {
         // A site that does not speak HTTPS at all opens as it was asked for. A bad certificate is
         // different: the site does speak HTTPS, so there is no falling back, and the error stays.
         let this = Rc::downgrade(self);
-        view.connect_load_failed_with_tls_errors(move |_, uri, _, _| {
+        view.connect_load_failed_with_tls_errors(move |v, uri, _, errors| {
+            let Some(b) = this.upgrade() else {
+                return false;
+            };
+            b.https_tried.borrow_mut().remove(uri);
+            b.certificate_failed(v, uri, errors);
+            true
+        });
+        let this = Rc::downgrade(self);
+        view.connect_web_process_terminated(move |v, reason| {
             if let Some(b) = this.upgrade() {
-                b.https_tried.borrow_mut().remove(uri);
+                b.page_crashed(v, reason);
             }
-            false
         });
         let this = Rc::downgrade(self);
         view.connect_load_failed(move |v, _, uri, error| {
@@ -2006,7 +2025,7 @@ impl Browser {
             };
             let original = b.https_tried.borrow_mut().remove(uri);
             let Some(original) = original else {
-                return false;
+                return b.load_failed(v, uri, error);
             };
             if error.matches(webkit6::NetworkError::Cancelled) {
                 return false;
@@ -2321,6 +2340,7 @@ impl Browser {
                     if let Some(r) = self.rows.borrow_mut().remove(&id) {
                         self.list.remove(&r.row);
                     }
+                    self.failures.borrow_mut().remove(&id);
                     if let Some(v) = self.views.borrow_mut().remove(&id) {
                         self.stack.remove(&v);
                     }
