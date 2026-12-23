@@ -104,17 +104,18 @@ webFrame.insertCSS(
   { cssOrigin: 'user' },
 );
 // The subtitles of Apple TV are a menu that the page draws itself, next to the list of languages
-// above. It gets the same look, so that both read as one player. It is always over a film, and
-// its right edge stays where the page put it, clear of the button that opens it.
+// above. It gets the same look, so that both read as one player: dark whatever the theme, because it
+// is always over a film, and clear of the button that opens it.
 const MENU = '.contextual-menu--subtitles';
 const CHOSEN = `${MENU} button:has(.contextual-menu-item__icon-container svg)`;
 webFrame.insertCSS(
   `${MENU} {
     --ctxmenu-item-min-width: 220px !important;
     --ctxmenu-item-max-width: 340px !important;
+    --ctxmenu-item-color: #f2f4f3 !important;
     box-sizing: border-box !important;
     padding: 6px !important;
-    translate: calc(185px - 100%) -22px !important;
+    translate: 0 -18px !important;
     border-radius: 12px !important;
     color: #f2f4f3 !important;
   }
@@ -144,6 +145,7 @@ webFrame.insertCSS(
     background: none !important;
   }
   ${MENU} .contextual-menu-item > :is(button, label) {
+    appearance: none !important;
     box-sizing: border-box !important;
     height: auto !important;
     min-height: 32px !important;
@@ -158,6 +160,11 @@ webFrame.insertCSS(
   ${MENU} .contextual-menu-item:is(:hover, :has(:focus-visible)) > :is(button, label) {
     background: rgb(242 244 243 / 12%) !important;
   }
+  ${MENU} .contextual-menu-item > :is(button, label):focus-visible { outline: none !important; }
+  ${MENU} .contextual-menu-item > label { padding-left: 24px !important; }
+  ${MENU} .contextual-menu-item__option-wrapper--icon-start { gap: 6px !important; }
+  ${MENU} .contextual-menu-item__option-wrapper--icon-start .contextual-menu-item__icon-container,
+  ${CHOSEN} svg { display: block !important; width: 10px !important; height: 10px !important; }
   ${CHOSEN} { font-weight: 600 !important; }
   ${MENU} .contextual-menu-item__option-text { color: inherit !important; }
   ${MENU} .contextual-menu-item__subtext {
