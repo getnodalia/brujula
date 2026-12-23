@@ -1,3 +1,4 @@
+mod a11y;
 mod browser;
 mod dialogs;
 mod favicons;

@@ -50,7 +50,7 @@ pub struct Spotlight {
     /// Dims the window behind the card; a click on it closes.
     pub scrim: gtk::Box,
     /// Only as large as the card and its shadow (see `view::placement`).
-    pub root: gtk::GLArea,
+    pub root: gtk::Overlay,
     release: RefCell<Option<glib::SourceId>>,
     surface: Rc<Surface>,
     state: Rc<State>,
@@ -96,7 +96,7 @@ impl Spotlight {
                 });
             }
         });
-        let root = surface.area.clone();
+        let root = surface.root.clone();
         root.set_visible(false);
         let scrim = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         scrim.add_css_class("brujula-scrim");

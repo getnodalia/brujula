@@ -21,7 +21,9 @@ Hecho: el Spotlight. El resto de la interfaz sigue en GTK.
 
 Memoria: cada zona de Nodalia UI guarda búferes de imagen de su tamaño, así que ocupan solo lo que dibujan (el Spotlight, su tarjeta; el oscurecido de detrás lo pone GTK). El Spotlight devuelve su contexto de OpenGL 20 segundos después de cerrarse.
 
-Lo que una vista en Nodalia UI aún no tiene: los lectores de pantalla no la leen (no hay puente de AccessKit a la accesibilidad de GTK) y, sin OpenGL, no se dibuja.
+Lectores de pantalla: la accesibilidad de GTK solo ve un área de dibujo vacía. Con un lector encendido (`org.a11y.Status`), `crates/brujula/src/a11y.rs` pone encima un widget invisible de GTK por cada cosa del árbol de AccessKit de la vista; al pulsarlo se pulsa la cosa, y lo que gana el foco (o la fila que eligen las flechas) se anuncia.
+
+Lo que una vista en Nodalia UI aún no tiene: sin OpenGL no se dibuja.
 
 ## Decisiones
 

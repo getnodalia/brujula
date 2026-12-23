@@ -53,6 +53,9 @@
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
 .brujula-newtab { min-height: 38px; margin: 0; border-radius: 11px; font-size: var(--ndl-font-size-small); }
 
+/* What a screen reader reads over the Nodalia UI views: exactly where things are drawn. */
+.brujula-spoken { min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; box-shadow: none; }
+
 /* Spotlight: the dim behind it. */
 .brujula-scrim { background: rgba(0, 0, 0, 0.35); animation: brujula-scrim-in 200ms ease-out; }
 @keyframes brujula-scrim-in { from { opacity: 0; } to { opacity: 1; } }

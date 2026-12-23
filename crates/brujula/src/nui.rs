@@ -10,15 +10,21 @@ use std::os::raw::c_void;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use egui::accesskit::{Action, ActionRequest, TreeId, TreeUpdate};
 use egui::{pos2, vec2, Event, Modifiers, Pos2};
 use egui_glow::glow;
 use nodalia_gtk::gtk::{self, gdk, glib, prelude::*};
+
+use crate::a11y::{self, Mirror};
 
 /// Builds the frame: the view, and what the person did in it.
 type Draw = Box<dyn FnMut(&mut egui::Ui)>;
 
 pub struct Surface {
     pub area: gtk::GLArea,
+    /// The area, with what a screen reader reads over it. It is what goes in the window.
+    pub root: gtk::Overlay,
+    mirror: RefCell<Option<Mirror>>,
     /// Made anew when the graphics memory is given back, so everything is uploaded again.
     ctx: RefCell<egui::Context>,
     fonts: egui::FontDefinitions,
@@ -48,8 +54,12 @@ impl Surface {
             .hexpand(true)
             .vexpand(true)
             .build();
+        let root = gtk::Overlay::new();
+        root.set_child(Some(&area));
         let this = Rc::new(Self {
             area,
+            root,
+            mirror: RefCell::new(None),
             ctx: RefCell::new(context(&fonts)),
             fonts,
             painter: RefCell::new(None),
@@ -175,8 +185,13 @@ impl Surface {
             return;
         };
         let ctx = self.context();
+        let reading = a11y::screen_reader();
+        if reading {
+            ctx.enable_accesskit();
+        }
         let mut output = ctx.run_ui(input, |ui| draw(ui));
         drop(draw);
+        self.say(reading, output.platform_output.accesskit_update.take());
 
         let shapes = std::mem::take(&mut output.shapes);
         let triangles = ctx.tessellate(shapes, output.pixels_per_point);
@@ -199,6 +214,42 @@ impl Surface {
         if let Some(delay) = delay {
             self.later(delay);
         }
+    }
+
+    /// Keeps the widgets of the screen reader as the frame just drawn, or takes them away.
+    fn say(self: &Rc<Self>, reading: bool, tree: Option<TreeUpdate>) {
+        if !reading {
+            if let Some(mirror) = self.mirror.borrow_mut().take() {
+                self.root.remove_overlay(&mirror.layer);
+                self.context().disable_accesskit();
+            }
+            return;
+        }
+        let Some(tree) = tree else { return };
+        let this = Rc::downgrade(self);
+        // Widgets cannot change while the frame is being drawn.
+        glib::idle_add_local_once(move || {
+            let Some(s) = this.upgrade() else { return };
+            if s.mirror.borrow().is_none() {
+                let this = Rc::downgrade(&s);
+                let mirror = Mirror::new(move |target_node| {
+                    if let Some(s) = this.upgrade() {
+                        s.push(Event::AccessKitActionRequest(ActionRequest {
+                            action: Action::Click,
+                            target_tree: TreeId::ROOT,
+                            target_node,
+                            data: None,
+                        }));
+                    }
+                });
+                s.root.add_overlay(&mirror.layer);
+                *s.mirror.borrow_mut() = Some(mirror);
+            }
+            let mirror = s.mirror.borrow();
+            if let Some(mirror) = mirror.as_ref() {
+                mirror.show(&tree, &s.area);
+            }
+        });
     }
 
     /// Asks for the frame Nodalia UI wants, now or after a while.
