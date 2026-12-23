@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Brújula's interface on Nodalia UI. Nothing here knows about GTK or WebKit: each view is
+//! drawn into an `egui::Ui` and says what the person did, and the browser carries it out.
+
+#![forbid(unsafe_code)]
+
+pub mod look;
+pub mod spotlight;

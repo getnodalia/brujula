@@ -3,7 +3,7 @@ name = "brujula"
 description = "Brújula, the Nodalix web browser: WebKit, vertical tabs, a built-in ad blocker and the Nodalia Design Language."
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
+rust-version = "1.95"
 license.workspace = true
 
 [[bin]]
@@ -12,6 +12,11 @@ path = "src/main.rs"
 
 [dependencies]
 brujula-core = { path = "../brujula-core" }
+brujula-nui = { path = "../brujula-nui" }
+egui = "0.37"
+egui_glow = "0.37"
+egui_system_font_provider = "0.37"
+libloading = "0.9"
 brujula-passkeys = { path = "../brujula-passkeys" }
 nodalia-gtk = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d" }

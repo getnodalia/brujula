@@ -9,8 +9,17 @@ retirarlo.
 
 | Crate | Qué es |
 | --- | --- |
+| `crates/brujula-nui` | La interfaz en Nodalia UI: el aspecto y las vistas, sin GTK ni WebKit. Se prueba sin pantalla. |
 | `crates/brujula-core` | La lógica sin interfaz: modelo de pestañas, barra de direcciones, listas del bloqueador, ajustes y sesión. Se prueba sin GTK ni WebKit. |
 | `crates/brujula` | La app: ventana NDL, barra lateral de pestañas, vistas web y el bloqueador conectado a WebKit. |
+
+## Paso a Nodalia UI
+
+La interfaz de Brújula pasa a Nodalia UI (el motor de la suite, que conserva los nombres de egui) pieza a pieza. La web la sigue mostrando WebKitGTK, que necesita una ventana de GTK; dentro de ella, `crates/brujula/src/nui.rs` es una superficie OpenGL donde dibuja Nodalia UI y que le entrega ratón, teclado, método de entrada y portapapeles. Cada vista vive en `crates/brujula-nui` y devuelve lo que hizo la persona; el navegador lo ejecuta.
+
+Hecho: el Spotlight. El resto de la interfaz sigue en GTK.
+
+Lo que una vista en Nodalia UI aún no tiene: los lectores de pantalla no la leen (no hay puente de AccessKit a la accesibilidad de GTK) y, sin OpenGL, no se dibuja.
 
 ## Decisiones
 

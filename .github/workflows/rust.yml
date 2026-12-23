@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   core:
-    name: brujula-core and brujula-passkeys
+    name: brujula-core, brujula-nui and brujula-passkeys
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -34,6 +34,6 @@ jobs:
       # The UI crate needs GTK 4.20+ and WebKitGTK 6.0, which this runner does not have, so only
       # the UI-free crates are built and tested here.
       - name: Clippy
-        run: cargo clippy -p brujula-core -p brujula-passkeys --all-targets -- -D warnings
+        run: cargo clippy -p brujula-core -p brujula-nui -p brujula-passkeys --all-targets -- -D warnings
       - name: Test
-        run: cargo test -p brujula-core -p brujula-passkeys
+        run: cargo test -p brujula-core -p brujula-nui -p brujula-passkeys

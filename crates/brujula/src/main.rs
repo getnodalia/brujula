@@ -8,6 +8,7 @@ mod icons;
 mod keyring;
 mod memory;
 mod notify;
+mod nui;
 mod paths;
 mod profiles;
 mod save_download;

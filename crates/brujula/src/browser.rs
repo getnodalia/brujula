@@ -3040,6 +3040,7 @@ impl Browser {
             #[allow(deprecated)]
             settings.set_gtk_application_prefer_dark_theme(dark);
         }
+        self.spotlight.set_look(dark, &a.accent);
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
