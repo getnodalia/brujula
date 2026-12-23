@@ -347,7 +347,7 @@ const SIDEBAR_GRIP_INSIDE: i32 = 6;
 /// added to the width asked for to leave the island itself that wide.
 const SIDEBAR_PANE_GAP: i32 = 16;
 
-const URL_PLACEHOLDER: &str = "Buscar o escribir una dirección";
+const URL_PLACEHOLDER: &str = "Buscar o ir a…";
 
 pub struct Browser {
     window: ndl::ApplicationWindow,
@@ -583,29 +583,27 @@ impl Browser {
             .tooltip_text("Notas de este espacio")
             .build();
         // The top row is the browser's own: the menu and moving through pages. What the page in
-        // front allows (bookmark, blocker, extensions, install) sits under the address, and what
+        // front allows (bookmark, blocker, install) sits inside the address, and what
         // belongs to the window (notes, library, assistant) at the bottom.
         side_header.pack_start(&side_chrome.menu);
         side_header.pack_start(&side_chrome.back);
         side_header.pack_start(&side_chrome.forward);
         side_header.pack_start(&side_chrome.reload);
+        side_header.pack_start(&side_chrome.ext);
         // The window's title says nothing the tab does not, and takes room the sidebar needs.
         side_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
 
-        // The tools of the page in front, under its address.
-        let nav = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-        nav.add_css_class("brujula-nav");
-        nav.set_margin_start(8);
-        nav.set_margin_end(8);
-        nav.set_margin_bottom(6);
-        nav.append(&side_chrome.star);
-        nav.append(&side_chrome.shield);
-        nav.append(&side_chrome.ext);
-        nav.append(&side_chrome.page_action);
-
-        side_chrome.url_button.set_margin_start(8);
-        side_chrome.url_button.set_margin_end(8);
-        side_chrome.url_button.set_margin_bottom(6);
+        // The address, with what can be done with the page in front inside the same field.
+        let address = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        address.add_css_class("brujula-address");
+        address.add_css_class("brujula-nav");
+        address.set_margin_start(8);
+        address.set_margin_end(8);
+        address.set_margin_bottom(8);
+        address.append(&side_chrome.url_button);
+        address.append(&side_chrome.page_action);
+        address.append(&side_chrome.shield);
+        address.append(&side_chrome.star);
 
         let list = gtk::ListBox::new();
         list.set_selection_mode(gtk::SelectionMode::Single);
@@ -619,7 +617,6 @@ impl Browser {
             .hscrollbar_policy(gtk::PolicyType::Never)
             .build();
         let new_tab_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        new_tab_content.set_halign(gtk::Align::Center);
         new_tab_content.append(&gtk::Image::from_icon_name("ndl-plus-symbolic"));
         // The label gives way when the sidebar is narrow, so the buttons beside it never keep it
         // from shrinking.
@@ -637,8 +634,7 @@ impl Browser {
         side.add_css_class("ndl-island");
         side.add_css_class("brujula-side");
         side.append(&side_header);
-        side.append(&side_chrome.url_button);
-        side.append(&nav);
+        side.append(&address);
         let ess = essentials::EssentialsUi::new();
         side.append(&ess.grid);
         let new_tab_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -2701,6 +2697,7 @@ impl Browser {
                 r.favicon_icon.set_visible(false);
             }
             None => {
+                r.favicon_icon.set_icon_name(Some(own_page_icon(&tab.url)));
                 r.favicon_pic.set_visible(false);
                 r.favicon_icon.set_visible(true);
             }
@@ -2744,13 +2741,19 @@ impl Browser {
         } else {
             "ndl-refresh-symbolic"
         };
+        let web = tab.url.starts_with("http://") || tab.url.starts_with("https://");
         drop(model);
         self.window.set_title(Some(&title));
         for c in &self.chromes {
             c.url_label.set_label(&label);
             c.url_label.set_tooltip_text(Some(&label));
             c.url_icon.set_icon_name(Some(icon));
+            // A closed lock says what is true of nearly every page: only the rest is marked.
+            c.url_icon.set_visible(icon != "ndl-lock-symbolic");
             c.reload.set_icon_name(reload_icon);
+            // Brújula's own pages have nothing to block or to bookmark.
+            c.shield.set_visible(web);
+            c.star.set_visible(web);
         }
         self.toast.hide_unless(self.model.borrow().selected());
         self.find.close_unless(self.current_view().as_ref());
@@ -3094,11 +3097,11 @@ impl Browser {
         if own_row {
             self.bottom.remove(scroll);
             self.space_row.append(scroll);
-            self.bottom.set_halign(gtk::Align::Center);
+            self.bottom.set_homogeneous(true);
         } else {
             self.space_row.remove(scroll);
             self.bottom.prepend(scroll);
-            self.bottom.set_halign(gtk::Align::Fill);
+            self.bottom.set_homogeneous(false);
         }
         self.space_row.set_visible(own_row);
     }
@@ -3833,51 +3836,99 @@ fn host_of(url: &str) -> String {
         .unwrap_or_else(|| url.to_owned())
 }
 
+/// The icon of a tab whose page has none of its own: Brújula's pages say which one they are.
+fn own_page_icon(url: &str) -> &'static str {
+    match url {
+        prefs::SETTINGS_URI => "ndl-settings-symbolic",
+        NEWS_URI => "ndl-sparkle-symbolic",
+        "" | "about:blank" | newtab::NEWTAB_URI => "ndl-search-symbolic",
+        _ => "ndl-globe-symbolic",
+    }
+}
+
+/// A menu out of its entries: the label and the action of each.
+fn menu_of(entries: &[(&str, &str)]) -> gio::Menu {
+    let menu = gio::Menu::new();
+    for (label, action) in entries {
+        menu.append(Some(label), Some(action));
+    }
+    menu
+}
+
+/// The menu of the browser. What is used every day is at hand; the rest is one level down, by
+/// what it acts on.
 fn main_menu() -> gio::Menu {
     let m = gio::Menu::new();
-    let tabs = gio::Menu::new();
-    tabs.append(Some("Nueva pestaña"), Some("win.new-tab"));
-    tabs.append(Some("Reabrir pestaña cerrada"), Some("win.reopen-tab"));
-    tabs.append(Some("Limpiar pestañas sin anclar"), Some("win.clear-tabs"));
-    tabs.append(Some("Volver a la página anclada"), Some("win.return-home"));
-    tabs.append(
-        Some("Nueva ventana privada"),
-        Some("app.new-private-window"),
+    m.append_section(
+        None,
+        &menu_of(&[
+            ("Nueva pestaña", "win.new-tab"),
+            ("Nueva ventana privada", "app.new-private-window"),
+            ("Reabrir pestaña cerrada", "win.reopen-tab"),
+        ]),
     );
-    m.append_section(None, &tabs);
     let page = gio::Menu::new();
-    page.append(Some("Buscar en la página"), Some("win.find"));
-    page.append(Some("Copiar el enlace"), Some("win.copy-link"));
-    page.append(Some("Capturar la página"), Some("win.screenshot"));
-    page.append(Some("Ocultar un elemento de la página"), Some("win.zap"));
-    page.append(Some("Silenciar o dar sonido"), Some("win.toggle-mute"));
-    page.append(Some("Modo lectura"), Some("win.reader"));
-    page.append(Some("Código QR de la página"), Some("win.page-qr"));
-    page.append(Some("Guardar la página…"), Some("win.save-page"));
-    page.append(Some("Imprimir…"), Some("win.print"));
-    page.append(Some("Acercar"), Some("win.zoom-in"));
-    page.append(Some("Alejar"), Some("win.zoom-out"));
-    page.append(Some("Zoom normal"), Some("win.zoom-reset"));
-    page.append(Some("Pantalla completa"), Some("win.fullscreen"));
-    page.append(Some("Inspeccionar"), Some("win.inspector"));
-    m.append_submenu(Some("Página"), &page);
-    let opts = gio::Menu::new();
-    opts.append(Some("Barra lateral"), Some("win.toggle-sidebar"));
-    opts.append(Some("Bloqueador de anuncios"), Some("win.toggle-adblock"));
-    opts.append(Some("Cambiar buscador"), Some("win.change-engine"));
-    opts.append(Some("Extensiones"), Some("win.open-extensions"));
-    opts.append(Some("Añadir a esenciales"), Some("win.add-essential"));
-    opts.append(
-        Some("Instalar como aplicación web…"),
-        Some("win.install-webapp"),
+    page.append_section(
+        None,
+        &menu_of(&[
+            ("Copiar el enlace", "win.copy-link"),
+            ("Código QR de la página", "win.page-qr"),
+            ("Capturar la página", "win.screenshot"),
+            ("Guardar la página…", "win.save-page"),
+            ("Imprimir…", "win.print"),
+        ]),
     );
-    opts.append(Some("Asistente de IA"), Some("win.toggle-assistant"));
-    opts.append(Some("Preferencias"), Some("win.open-settings"));
-    m.append_section(None, &opts);
-    let about = gio::Menu::new();
-    about.append(Some("Atajos de teclado"), Some("win.shortcuts"));
-    about.append(Some("Acerca de Brújula"), Some("win.about"));
-    m.append_section(None, &about);
+    page.append_section(
+        None,
+        &menu_of(&[
+            ("Modo lectura", "win.reader"),
+            ("Ocultar un elemento de la página", "win.zap"),
+            ("Silenciar o dar sonido", "win.toggle-mute"),
+            ("Inspeccionar", "win.inspector"),
+        ]),
+    );
+    let view = gio::Menu::new();
+    view.append_section(
+        None,
+        &menu_of(&[
+            ("Acercar", "win.zoom-in"),
+            ("Alejar", "win.zoom-out"),
+            ("Zoom normal", "win.zoom-reset"),
+        ]),
+    );
+    view.append_section(
+        None,
+        &menu_of(&[
+            ("Barra lateral", "win.toggle-sidebar"),
+            ("Pantalla completa", "win.fullscreen"),
+        ]),
+    );
+    let tab = menu_of(&[
+        ("Añadir a esenciales", "win.add-essential"),
+        ("Volver a la página anclada", "win.return-home"),
+        ("Limpiar pestañas sin anclar", "win.clear-tabs"),
+    ]);
+    let tools = menu_of(&[
+        ("Bloqueador de anuncios", "win.toggle-adblock"),
+        ("Extensiones", "win.open-extensions"),
+        ("Asistente de IA", "win.toggle-assistant"),
+        ("Cambiar buscador", "win.change-engine"),
+        ("Instalar como aplicación web…", "win.install-webapp"),
+    ]);
+    let more = menu_of(&[("Buscar en la página", "win.find")]);
+    more.append_submenu(Some("Página"), &page);
+    more.append_submenu(Some("Ver"), &view);
+    more.append_submenu(Some("Pestañas"), &tab);
+    more.append_submenu(Some("Herramientas"), &tools);
+    m.append_section(None, &more);
+    m.append_section(
+        None,
+        &menu_of(&[
+            ("Preferencias", "win.open-settings"),
+            ("Atajos de teclado", "win.shortcuts"),
+            ("Acerca de Brújula", "win.about"),
+        ]),
+    );
     m
 }
 

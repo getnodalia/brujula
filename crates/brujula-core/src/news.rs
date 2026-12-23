@@ -37,6 +37,51 @@ fn inline(text: &str) -> String {
     out
 }
 
+/// Up to this many characters after the first sentence are shown as they are: a fold that hides
+/// a few words costs more than it saves.
+const SHORT: usize = 90;
+
+/// One piece of news: what it is about on its own line, one sentence, and the rest folded.
+fn item(text: &str) -> String {
+    let Some((lead, rest)) = text
+        .strip_prefix("**")
+        .and_then(|t| t.split_once("**"))
+        .filter(|(lead, _)| lead.ends_with('.'))
+    else {
+        return format!("<li>{}</li>", inline(text));
+    };
+    let lead = inline(lead.trim_end_matches('.'));
+    let rest = rest.trim();
+    let (first, more) = first_sentence(rest);
+    let said = if more.chars().count() <= SHORT {
+        match rest {
+            "" => String::new(),
+            _ => format!("<p>{}</p>", inline(rest)),
+        }
+    } else {
+        format!(
+            "<p>{}</p><details><summary>Más</summary><p>{}</p></details>",
+            inline(first),
+            inline(more)
+        )
+    };
+    format!("<li><strong>{lead}</strong>{said}</li>")
+}
+
+/// Splits after the first sentence, never inside `` `code` ``, bold or brackets.
+fn first_sentence(text: &str) -> (&str, &str) {
+    for (at, _) in text.match_indices(". ") {
+        let (head, tail) = text.split_at(at + 1);
+        let whole = head.matches('`').count() % 2 == 0
+            && head.matches("**").count() % 2 == 0
+            && head.matches('(').count() == head.matches(')').count();
+        if whole {
+            return (head, tail.trim_start());
+        }
+    }
+    (text, "")
+}
+
 /// The body of the notes as HTML: headings, paragraphs and bullet lists.
 fn body(notes: &str) -> String {
     let mut out = String::new();
@@ -44,7 +89,7 @@ fn body(notes: &str) -> String {
     let mut skipping = false;
     for line in notes.lines() {
         let line = line.trim_end();
-        if let Some(item) = line.strip_prefix("- ") {
+        if let Some(news) = line.strip_prefix("- ") {
             if skipping {
                 continue;
             }
@@ -52,7 +97,7 @@ fn body(notes: &str) -> String {
                 out.push_str("<ul>");
                 list = true;
             }
-            out.push_str(&format!("<li>{}</li>", inline(item)));
+            out.push_str(&item(news));
             continue;
         }
         if list {
@@ -155,7 +200,12 @@ p{color:var(--muted);line-height:1.55;margin:.5rem 0}
 ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 li{padding:.85rem 1.1rem;line-height:1.5;overflow-wrap:anywhere}
 li+li{border-top:1px solid var(--line)}
-strong{font-weight:650}
+li strong:has(+p){display:block;font-weight:650}
+li p{margin:.2rem 0 0}
+summary{margin-top:.35rem;width:max-content;color:var(--accent);font-weight:600;font-size:.92rem;cursor:pointer;list-style:none;border-radius:6px}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+details[open] summary{display:none}
 code{background:var(--chip);border-radius:6px;padding:.08rem .38rem;font-size:.92em}
 "#;
 
@@ -191,6 +241,32 @@ mod tests {
             !html.contains("chmod +x Brujula"),
             "the install section is not news"
         );
+    }
+
+    #[test]
+    fn a_long_piece_of_news_shows_one_sentence_and_folds_the_rest() {
+        let long = "x".repeat(SHORT + 1);
+        assert_eq!(
+            item(&format!("**Algo.** Una (a. b) y `c. d` <e>. {long}")),
+            format!(
+                "<li><strong>Algo</strong><p>Una (a. b) y <code>c. d</code> &lt;e&gt;.</p>\
+                 <details><summary>Más</summary><p>{long}</p></details></li>"
+            )
+        );
+        assert_eq!(
+            item("**Algo.** Una. Dos."),
+            "<li><strong>Algo</strong><p>Una. Dos.</p></li>"
+        );
+        assert_eq!(
+            item("**Solo esto.**"),
+            "<li><strong>Solo esto</strong></li>"
+        );
+        assert_eq!(
+            item("**Código QR**, para abrirla"),
+            "<li><strong>Código QR</strong>, para abrirla</li>"
+        );
+        // Nothing of the notes is lost in the folding.
+        assert_eq!(first_sentence("sin punto"), ("sin punto", ""));
     }
 
     #[test]

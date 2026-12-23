@@ -11,6 +11,14 @@
 }
 .brujula-urlbutton:hover { background: alpha(currentColor, 0.1); }
 
+/* In the sidebar the field also holds the buttons of the page: the pill is the box around them. */
+.brujula-address { border-radius: 12px; background: alpha(currentColor, 0.06); padding-right: 5px; }
+.brujula-address:hover { background: alpha(currentColor, 0.08); }
+.brujula-side .brujula-address button.brujula-urlbutton, .brujula-side .brujula-address button.brujula-urlbutton:hover {
+  min-height: 38px; padding: 0 4px 0 12px; border-radius: 12px; background: transparent;
+}
+.brujula-side .brujula-address button:not(.brujula-urlbutton) { margin: 6px 0; }
+
 /* Tabs: tall enough to read, with room around the favicon and the close button. */
 .brujula-tabs { padding: 0; }
 .brujula-row { margin: 1px 0; padding: 0; min-height: 38px; border-radius: 11px; }
@@ -43,7 +51,7 @@
 .brujula-library-tab { padding: 6px; min-width: 16px; min-height: 24px; }
 .brujula-library-thumb { border-radius: 6px; }
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
-.brujula-newtab { min-height: 36px; margin: 0 var(--ndl-space-xs); }
+.brujula-newtab { min-height: 38px; margin: 0; border-radius: 11px; font-size: var(--ndl-font-size-small); }
 
 /* Spotlight */
 .brujula-scrim { background: rgba(0, 0, 0, 0.35); }
@@ -92,7 +100,8 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-folder .brujula-folder-name { font-weight: 600; }
 .brujula-folder-count { font-size: var(--ndl-font-size-small); }
 .brujula-in-folder .brujula-tab { padding-left: calc(var(--ndl-space-md) + 14px); }
-.brujula-side .brujula-newtab { padding-left: var(--ndl-space-xs); padding-right: var(--ndl-space-xs); }
+/* Its icon and its words line up with those of the tabs under it. */
+.brujula-side .brujula-newtab { padding-left: 12px; padding-right: var(--ndl-space-xs); }
 .brujula-newfolder { min-width: 20px; min-height: 28px; padding: 0 var(--ndl-space-xs); margin-right: var(--ndl-space-xs); }
 
 /* The mark of a private window: it keeps nothing. */

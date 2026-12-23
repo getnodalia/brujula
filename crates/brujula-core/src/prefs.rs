@@ -663,17 +663,16 @@ profiles|Perfiles|Perfiles|Una persona por perfil, con sus propios marcadores, p
 essentials|Esenciales|Esenciales|Los sitios que abres a todas horas, como iconos en la barra lateral y en todos los espacios. Un clic los abre o vuelve a su pestaña.|pin
 bookmarks|Marcadores|Marcadores|Las páginas que guardaste con la estrella.|bookmark
 history|Historial|Historial|Las páginas que visitas, guardadas solo en este equipo. Una ventana privada no deja rastro.|history
-passwords|Contraseñas|Contraseñas|Se guardan cifradas con una contraseña maestra, solo en este equipo. No se sincronizan ni se usan en ventanas privadas.|lock
-import|Importar|Importar de otro navegador|Trae tus marcadores, historial, cookies y contraseñas de otro navegador de este equipo, o de un archivo. Lo que ya tienes no se borra.|archive
-webapps|Aplicaciones web|Aplicaciones web|Un sitio en su propia ventana, con su icono en el lanzador y su propio perfil. También desde el menú, con «Instalar como aplicación web…».|globe
-routes|Enlaces|Enrutador de enlaces|Elige en qué espacio se abre un enlace según su sitio, como Air Traffic Control de Arc. Vale para los enlaces que llegan de otras aplicaciones; lo que pulsas dentro de Brújula no cambia.|workspace
-boosts|Boosts|Boosts|Cambia el aspecto de un sitio: modo oscuro y tu propio CSS. Solo estilo, nunca scripts. Para ganar al CSS de la web, termina cada regla con !important.|sparkle
+passwords|Contraseñas|Contraseñas|Se guardan cifradas con una contraseña maestra, solo en este equipo. No se sincronizan ni se usan en ventanas privadas.|key
+import|Importar|Importar de otro navegador|Trae tus marcadores, historial, cookies y contraseñas de otro navegador de este equipo, o de un archivo. Lo que ya tienes no se borra.|download
+webapps|Aplicaciones web|Aplicaciones web|Un sitio en su propia ventana, con su icono en el lanzador y su propio perfil. También desde el menú, con «Instalar como aplicación web…».|window
+routes|Enlaces|Enrutador de enlaces|Elige en qué espacio se abre un enlace según su sitio, como Air Traffic Control de Arc. Vale para los enlaces que llegan de otras aplicaciones; lo que pulsas dentro de Brújula no cambia.|link
+boosts|Boosts|Boosts|Cambia el aspecto de un sitio: modo oscuro y tu propio CSS. Solo estilo, nunca scripts. Para ganar al CSS de la web, termina cada regla con !important.|brush
 ai|IA|Inteligencia artificial|Un asistente opcional que responde y puede ayudarte con tus pestañas, con tu propia clave. Está apagado hasta que lo actives.|sparkle
 extensions|Extensiones|Extensiones|Extensiones de Chromium: instálalas desde una carpeta, un archivo .crx o la Chrome Web Store. Funcionan con scripts de página, ventanas emergentes, segundo plano y reglas de bloqueo; no todas funcionarán.|blocks
-archive|Archivo|Archivo|Las pestañas que llevan tiempo sin usarse se cierran solas y quedan guardadas aquí.|clock
+archive|Archivo|Archivo|Las pestañas que llevan tiempo sin usarse se cierran solas y quedan guardadas aquí.|archive
 sync|Sincronización|Sincronización|Lleva marcadores, historial, espacios y pestañas a tus otros dispositivos con tu nube, cifrados.|cloud
 privacy|Privacidad|Privacidad|Bloqueador de anuncios y rastreadores.|shield-check
-sites|Sitios|Sitios sin bloqueador|Páginas donde el bloqueador está apagado.|globe
 security|Seguridad|Seguridad|Lo que Brújula hace por ti sin preguntar.|lock
 about|Acerca de|Acerca de||info"#;
 
@@ -695,7 +694,7 @@ const NAV_GROUPS: &[(&str, &[&str])] = &[
     ),
     (
         "Privacidad y seguridad",
-        &["privacy", "sites", "security", "passwords"],
+        &["privacy", "security", "passwords"],
     ),
     ("Funciones", &["ai", "extensions", "boosts", "webapps"]),
     ("Brújula", &["import", "sync", "about"]),
@@ -1949,10 +1948,11 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
                 &switch("adblock", s.adblock_enabled),
             ),
             lists,
+            r#"<h3 class="sub">Sitios sin bloqueador</h3>"#.to_owned(),
+            allowed,
         ]
         .concat(),
     );
-    let sites = section("sites", &allowed);
     let spaces_section = section(
         "spaces",
         &spaces
@@ -2084,7 +2084,7 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
 <body style="--accent:{accent};--on-accent:{on_accent}">
 <div class="shell">
 <nav class="nav" aria-label="Secciones"><h1>Preferencias</h1><input id="navq" class="navq" type="search" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste" autocomplete="off">{nav}<p class="navnone" hidden>Ningún ajuste se llama así.</p></nav>
-<main>{general}{appearance}{layout_section}{spaces_section}{profiles_section}{essentials_section}{bookmarks_section}{history_section}{passwords_section}{import_section}{webapps_section}{routes_section}{boosts_section}{ai_section}{extensions_section}{archive_section}{sync_section}{privacy}{sites}{security}{about}</main>
+<main>{general}{appearance}{layout_section}{spaces_section}{profiles_section}{essentials_section}{bookmarks_section}{history_section}{passwords_section}{import_section}{webapps_section}{routes_section}{boosts_section}{ai_section}{extensions_section}{archive_section}{sync_section}{privacy}{security}{about}</main>
 </div>
 <script>{js}</script>
 </body></html>
@@ -2124,7 +2124,7 @@ Extensiones|extensiones chrome chromium complementos plugins addons instalar crx
 Archivo de pestañas|archivar archivo pestañas antiguas cerradas recuperar|archive
 Sincronización|sincronizar nube icloud onedrive google drive dropbox dispositivos cifrado frase historial|sync
 Bloqueador de anuncios|adblock anuncios rastreadores listas|privacy
-Sitios sin bloqueador|excepciones permitidos|sites
+Sitios sin bloqueador|excepciones permitidos|privacy
 Seguridad|descargas permisos certificados micrófono cámara ubicación notificaciones avisos|security
 Actualizaciones|actualizar actualización versión nueva novedades update|about"#;
 
@@ -2162,7 +2162,8 @@ body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;-webkit-font
 .grp[hidden],.nav a[hidden]{display:none}
 .grp h2{font-size:.75rem;font-weight:650;color:var(--muted);margin:.85rem 0 .3rem .8rem}
 .navnone{color:var(--muted);font-size:.9rem;margin:.6rem .8rem}
-.nav a{display:flex;align-items:center;gap:.75rem;color:var(--muted);text-decoration:none;padding:.45rem .8rem;border-radius:.75rem;font-size:.95rem;transition:background .15s,color .15s}
+.nav a{display:flex;align-items:center;gap:.75rem;color:var(--fg);text-decoration:none;padding:.45rem .8rem;border-radius:.75rem;font-size:.95rem;transition:background .15s,color .15s}
+.nav a .ico{color:var(--muted)}
 .nav a:hover{background:var(--chip);color:var(--fg)}
 .nav a.on{background:var(--card);color:var(--fg);box-shadow:var(--shadow);font-weight:560}
 .nav a.on .ico{color:var(--accent)}
@@ -2174,6 +2175,7 @@ main>section.on{display:block}
 h2{font-size:1.4rem;font-weight:660;letter-spacing:-.02em;margin:0;line-height:1.2}
 .shead p{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.15rem;box-shadow:var(--shadow)}
+.sub{font-size:.95rem;font-weight:650;margin:0;padding:1.4rem 1.25rem .5rem;border-top:1px solid var(--line)}
 .row{display:flex;gap:1.5rem;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row.stack{flex-direction:column;align-items:stretch;gap:.9rem}
