@@ -125,6 +125,14 @@ class Tab {
     if (wc.isOffscreen()) wc.setFrameRate(FPS);
     else this.draw(this.shown);
     wc.setAudioMuted(this.muted);
+    // A window that is never shown never has the focus, and a page without it is told of none:
+    // menus that open or stay open by the focus did nothing.
+    try {
+      wc.debugger.attach('1.3');
+      wc.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
+    } catch (_) {
+      // The page works all the same, without those menus.
+    }
     // Without a screen a new window starts at one pixel, whatever it was asked.
     win.setContentSize(this.w, this.h);
     wc.on('paint', (_event, _dirty, image) => {
