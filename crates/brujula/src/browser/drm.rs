@@ -437,6 +437,14 @@ impl Browser {
                 }
             }
             Told::Page(Event::Page { url, title, .. }) => {
+                if drm::google_refused(&url) {
+                    self.toast.show(
+                        Some(id),
+                        "ndl-shield-check-symbolic",
+                        drm::GOOGLE_REFUSED,
+                        Vec::new(),
+                    );
+                }
                 self.drm_keep_icon(id, &url);
                 self.drm_page(id, url.clone(), title.clone());
                 self.record_address(&url, &title);

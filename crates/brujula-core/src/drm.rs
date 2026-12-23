@@ -93,6 +93,16 @@ pub fn plays_plain(url: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// Whether `url` is the page where Google says that it will not sign in from this browser.
+pub fn google_refused(url: &str) -> bool {
+    url::Url::parse(url).is_ok_and(|u| {
+        u.host_str() == Some("accounts.google.com") && u.path().ends_with("/signin/rejected")
+    })
+}
+
+/// What is said then: Google turns away every engine that lives inside another program.
+pub const GOOGLE_REFUSED: &str = "Google no deja iniciar sesión dentro del reproductor de contenido protegido. No es un problema de tu cuenta: vuelve atrás y entra en esta web con tu correo y contraseña.";
+
 /// How many sites the user may add on top of the built-in ones, and how long a name can be.
 pub const MAX_EXTRA_SITES: usize = 200;
 
@@ -482,6 +492,21 @@ mod tests {
             "about:blank",
         ] {
             assert!(!plays_plain(url), "{url}");
+        }
+    }
+
+    #[test]
+    fn the_refusal_of_google_is_known_by_its_address() {
+        assert!(google_refused(
+            "https://accounts.google.com/v3/signin/rejected?hl=es&rrk=46"
+        ));
+        for url in [
+            "https://accounts.google.com/v3/signin/identifier?x=/signin/rejected",
+            "https://accounts.google.com.evil.example/signin/rejected",
+            "https://example.com/signin/rejected",
+            "",
+        ] {
+            assert!(!google_refused(url), "{url}");
         }
     }
 
