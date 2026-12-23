@@ -125,7 +125,7 @@ impl Browser {
 
     pub(super) fn show_folder_menu(self: &Rc<Self>, id: u32, x: f64, y: f64) {
         let pop = gtk::Popover::new();
-        pop.set_parent(self.side_list.widget());
+        pop.set_parent(self.side_list.area());
         pop.set_has_arrow(false);
         pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
         let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -195,7 +195,7 @@ impl Browser {
     pub(super) fn show_folder_editor(self: &Rc<Self>, id: Option<u32>, at: Option<egui::Rect>) {
         let current = id.and_then(|i| self.folders.borrow().get(i).cloned());
         let pop = gtk::Popover::new();
-        pop.set_parent(self.side_list.widget());
+        pop.set_parent(self.side_list.area());
         if let Some(r) = at {
             pop.set_pointing_to(Some(&gdk::Rectangle::new(
                 r.min.x as i32,

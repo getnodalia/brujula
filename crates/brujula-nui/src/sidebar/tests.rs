@@ -55,6 +55,7 @@ fn sample() -> Model {
             Entry::Tab(noisy),
         ],
         hide_list: false,
+        every_row: false,
     }
 }
 
@@ -264,4 +265,18 @@ fn left_alone_it_stops_asking_for_frames() {
     let (mut h, _) = harness(sample());
     let steps = h.run();
     assert!(steps < 30, "{steps}");
+}
+
+#[test]
+fn a_screen_reader_gets_the_rows_that_are_out_of_sight() {
+    let mut model = sample();
+    model
+        .entries
+        .extend((100..160).map(|i| Entry::Tab(tab(i, &format!("Tab {i}")))));
+    let (mut h, seen) = harness(model);
+    h.run_steps(3);
+    assert!(h.query_by_label("Tab 159").is_none());
+    seen.borrow_mut().model.every_row = true;
+    h.run_steps(3);
+    assert!(h.query_by_label("Tab 159").is_some());
 }

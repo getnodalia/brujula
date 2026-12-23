@@ -59,7 +59,12 @@ impl SideList {
     }
 
     /// The widget, for the sidebar's column.
-    pub fn widget(&self) -> &gtk::GLArea {
+    pub fn widget(&self) -> &gtk::Overlay {
+        &self.surface.root
+    }
+
+    /// What menus and popovers open from.
+    pub fn area(&self) -> &gtk::GLArea {
         &self.surface.area
     }
 
@@ -85,9 +90,10 @@ impl SideList {
     /// as what is above it.
     pub fn hide_list(&self, hide: bool, essentials: usize) {
         self.state.hide_list.set(hide);
-        let area = &self.surface.area;
-        area.set_vexpand(!hide);
-        area.set_height_request(if hide {
+        let root = &self.surface.root;
+        self.surface.area.set_vexpand(!hide);
+        root.set_vexpand(!hide);
+        root.set_height_request(if hide {
             view::top_height(essentials).ceil() as i32
         } else {
             -1
@@ -266,6 +272,7 @@ impl State {
             essentials,
             entries,
             hide_list: self.hide_list.get(),
+            every_row: crate::a11y::screen_reader(),
         })
     }
 
@@ -336,7 +343,7 @@ impl Browser {
     /// Carries out what the person did in the list.
     fn side_did(self: &Rc<Self>, outcome: view::Outcome) {
         use view::Outcome;
-        let area = self.side_list.widget().clone();
+        let area = self.side_list.area().clone();
         match outcome {
             Outcome::Select(id) => {
                 let changes = self.model.borrow_mut().select(TabId(id));

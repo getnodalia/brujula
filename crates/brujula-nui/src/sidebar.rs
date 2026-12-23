@@ -102,6 +102,8 @@ pub struct Model {
     pub entries: Vec<Entry>,
     /// The history takes the place of the list.
     pub hide_list: bool,
+    /// Lay out the rows that are out of sight too: a screen reader reads them.
+    pub every_row: bool,
 }
 
 /// What the person did. A position is where to open a menu, in points of the area.
@@ -212,7 +214,7 @@ impl Sidebar {
 
         if !model.hide_list {
             let list = Rect::from_min_max(pos2(area.left(), row.bottom() + 1.0), area.max);
-            outcome = self.list(ui, look, list, &model.entries).or(outcome);
+            outcome = self.list(ui, look, list, model).or(outcome);
         }
 
         outcome = self.dragging(ui, look, model).or(outcome);
@@ -339,7 +341,8 @@ impl Sidebar {
         outcome
     }
 
-    fn list(&mut self, ui: &mut Ui, look: &Look, rect: Rect, entries: &[Entry]) -> Option<Outcome> {
+    fn list(&mut self, ui: &mut Ui, look: &Look, rect: Rect, model: &Model) -> Option<Outcome> {
+        let entries = &model.entries;
         let now = ui.input(|i| i.time);
         // Which tabs are new, and which one has come to the front.
         let mut seen = HashMap::with_capacity(entries.len());
@@ -397,7 +400,7 @@ impl Sidebar {
                 }
             }
         }
-        let output = scroll.show_rows(&mut child, ROW, entries.len(), |ui, range| {
+        let mut rows = |ui: &mut Ui, range: std::ops::Range<usize>| {
             if push != 0.0 {
                 ui.scroll_with_delta(vec2(0.0, push));
                 ui.ctx().request_repaint();
@@ -434,7 +437,12 @@ impl Sidebar {
                     }
                 }
             }
-        });
+        };
+        let output = if model.every_row {
+            scroll.show(&mut child, |ui| rows(ui, 0..entries.len()))
+        } else {
+            scroll.show_rows(&mut child, ROW, entries.len(), rows)
+        };
         self.offset = output.state.clamped_offset().y;
         self.height = output.inner_rect.height();
 

@@ -17,7 +17,7 @@ retirarlo.
 
 La interfaz de Brújula pasa a Nodalia UI (el motor de la suite, que conserva los nombres de egui) pieza a pieza. La web la sigue mostrando WebKitGTK, que necesita una ventana de GTK; dentro de ella, `crates/brujula/src/nui.rs` es una superficie OpenGL donde dibuja Nodalia UI y que le entrega ratón, teclado, método de entrada y portapapeles. Cada vista vive en `crates/brujula-nui` y devuelve lo que hizo la persona; el navegador lo ejecuta.
 
-Hecho: el Spotlight. El resto de la interfaz sigue en GTK.
+Hecho: el Spotlight y, en la barra lateral, los esenciales y la lista de pestañas. El resto de la interfaz sigue en GTK.
 
 Memoria: cada zona de Nodalia UI guarda búferes de imagen de su tamaño, así que ocupan solo lo que dibujan (el Spotlight, su tarjeta; el oscurecido de detrás lo pone GTK). El Spotlight devuelve su contexto de OpenGL 20 segundos después de cerrarse.
 
