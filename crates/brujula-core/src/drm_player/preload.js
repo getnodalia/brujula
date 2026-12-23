@@ -49,6 +49,7 @@ webFrame.insertCSS(
     border: 1px solid var(--edge) !important;
     border-radius: 12px !important;
     box-shadow: 0 8px 28px rgb(0 0 0 / 32%) !important;
+    font-family: var(--brujula-list-family) !important;
     font-size: 14px !important;
     line-height: 20px !important;
     text-align: start !important;
@@ -62,6 +63,7 @@ webFrame.insertCSS(
     --edge: rgb(255 255 255 / 14%);
   }
   ${OPEN} :is(option, optgroup, legend) {
+    font-family: inherit !important;
     font-size: inherit !important;
     line-height: inherit !important;
     text-indent: 0 !important;
@@ -101,7 +103,7 @@ webFrame.insertCSS(
   ${OPEN} optgroup option { color: var(--ink) !important; font-size: 14px !important; }`,
   { cssOrigin: 'user' },
 );
-const LOOKS = ['ink', 'paper', 'font', 'place', 'width', 'room', 'arrow'];
+const LOOKS = ['ink', 'paper', 'font', 'place', 'width', 'room', 'arrow', 'family'];
 /** Whether what is under a list is dark: a film always is, else the first colour behind it. */
 const onDark = (s) => {
   const at = s.getBoundingClientRect();
@@ -129,6 +131,7 @@ const plainList = (s) => {
   s.removeAttribute(LIST);
   for (const name of LOOKS) s.style.removeProperty(`--brujula-list-${name}`);
 };
+let last = null;
 const openList = (e) => {
   const s = e.isTrusted && listOf(e);
   if (!s || s.hasAttribute(LIST)) return;
@@ -145,8 +148,11 @@ const openList = (e) => {
   ].join(' ');
   const looks = [now.color, now.backgroundColor, now.font, place, `${at.width}px`,
     `${Math.min(h * 0.6, (up ? at.top : h - at.bottom) - 3 * GAP)}px`,
-    now.appearance === 'none' ? 'none' : 'block'];
+    now.appearance === 'none' ? 'none' : 'block',
+    // A control has a letter of its own unless told otherwise; the one around it is the page's.
+    getComputedStyle(s.parentElement ?? s.getRootNode().host).fontFamily];
   LOOKS.forEach((name, i) => s.style.setProperty(`--brujula-list-${name}`, looks[i]));
+  last = s;
   s.setAttribute(LIST, onDark(s) ? 'dark' : 'light');
   // Heard on the list itself: inside a component these do not reach the window. Once the page has
   // been told what was chosen, the list is as it was.
@@ -157,7 +163,8 @@ const openList = (e) => {
 };
 window.addEventListener('pointerdown', openList, true);
 window.addEventListener('keydown', (e) => {
-  const s = listOf(e);
+  // An empty list does not take the focus, so the one that is open is remembered.
+  const s = e.key === 'Escape' && last?.matches(':open') ? last : listOf(e);
   if (e.key === 'Escape' && s?.matches(':open')) {
     // It closes the list and nothing else: the page would take it as leaving the video.
     e.preventDefault();
