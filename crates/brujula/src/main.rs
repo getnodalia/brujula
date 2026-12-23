@@ -6,6 +6,7 @@ mod filters;
 mod fonts;
 mod icons;
 mod keyring;
+mod memory;
 mod notify;
 mod paths;
 mod profiles;

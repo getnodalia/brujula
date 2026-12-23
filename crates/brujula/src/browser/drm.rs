@@ -324,7 +324,7 @@ impl Browser {
     }
 
     /// Takes the player out of a tab and puts its web view back.
-    fn drm_leave(self: &Rc<Self>, id: TabId) {
+    pub(super) fn drm_leave(self: &Rc<Self>, id: TabId) {
         self.drm_fullscreen(id, false);
         let Some(tab) = self.drm_tabs.borrow_mut().remove(&id) else {
             return;
@@ -337,8 +337,11 @@ impl Browser {
             }
         }
         self.set_audible(id, false);
-        self.focus_page();
-        self.sync_chrome();
+        // A tab in the background may leave the player too: what is being typed keeps the keys.
+        if self.model.borrow().selected() == Some(id) {
+            self.focus_page();
+            self.sync_chrome();
+        }
     }
 
     /// The tab is closing.
