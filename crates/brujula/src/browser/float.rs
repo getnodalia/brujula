@@ -6,7 +6,7 @@ use super::*;
 
 /// The window of a floating tab and the note left in its place.
 pub(super) struct Floating {
-    window: gtk::Window,
+    pub(super) window: gtk::Window,
     note: gtk::Box,
 }
 
@@ -21,6 +21,9 @@ impl Browser {
             return;
         }
         let Some(view) = self.views.borrow().get(&id).cloned() else {
+            return;
+        };
+        let Some(page) = self.tab_page(id) else {
             return;
         };
         let title = self
@@ -53,9 +56,9 @@ impl Browser {
             }
         });
         let name = format!("tab-{}", id.0);
-        self.stack.remove(&view);
+        self.stack.remove(&page);
         self.stack.add_named(&note, Some(&name));
-        window.set_child(Some(&view));
+        window.set_child(Some(&page));
         let this = Rc::downgrade(self);
         window.connect_close_request(move |_| {
             if let Some(b) = this.upgrade() {
@@ -89,8 +92,8 @@ impl Browser {
         };
         f.window.set_child(None::<&gtk::Widget>);
         self.stack.remove(&f.note);
-        if let Some(v) = self.views.borrow().get(&id) {
-            self.stack.add_named(v, Some(&format!("tab-{}", id.0)));
+        if let Some(v) = self.tab_page(id) {
+            self.stack.add_named(&v, Some(&format!("tab-{}", id.0)));
         }
         if close {
             f.window.destroy();

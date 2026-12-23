@@ -169,6 +169,7 @@ impl Filters {
             let cached = read_cached(&lists).await;
             if !cached.is_empty() {
                 this.apply(cached).await;
+                crate::memory::give_back();
             }
         });
     }
@@ -287,6 +288,7 @@ impl Filters {
             let cached = read_cached(&lists).await;
             if !cached.is_empty() {
                 self.apply(cached).await;
+                crate::memory::give_back();
             }
         }
 
@@ -313,6 +315,7 @@ impl Filters {
         if changed {
             let fresh = read_cached(&lists).await;
             self.apply(fresh).await;
+            crate::memory::give_back();
         }
     }
 

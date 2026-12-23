@@ -11,15 +11,18 @@ pub mod bookmark_import;
 pub mod bookmarks;
 pub mod boosts;
 pub mod browser_data;
+pub mod cleanurl;
 pub mod cloud;
 pub mod commands;
 pub mod csp;
 pub mod downloads;
 pub mod drm;
+pub mod drm_embed;
 pub mod drm_player;
 pub mod edge;
 pub mod essentials;
 pub mod ext;
+pub mod failure;
 pub mod folders;
 pub mod fonts;
 pub mod history;
@@ -30,10 +33,12 @@ pub mod news;
 pub mod newtab;
 pub mod notes;
 pub mod omnibox;
+pub mod palette;
 pub mod prefs;
 pub mod profiles;
 pub mod quick;
 pub mod rclone;
+pub mod reader;
 pub mod routes;
 pub mod scan;
 pub mod scriptlets;
@@ -124,7 +129,7 @@ mod tests {
         for other in [
             "https://brujula.example/",
             "brujula-ext://abc/page.html",
-            "brujula-font://inter",
+            "brujula-font://figtree",
             "brujula",
             "ñandú://x",
             "",

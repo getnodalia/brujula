@@ -28,7 +28,7 @@ impl Browser {
         if self.private {
             return None;
         }
-        let uri = self.current_view()?.uri()?.to_string();
+        let uri = self.address_of(&self.current_view()?)?;
         if let Some(id) = ext::store_page_id(&uri) {
             return Some(PageAction::Extension(id));
         }

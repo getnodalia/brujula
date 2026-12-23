@@ -1,10 +1,12 @@
 mod browser;
 mod dialogs;
 mod favicons;
+mod files;
 mod filters;
 mod fonts;
 mod icons;
 mod keyring;
+mod memory;
 mod notify;
 mod paths;
 mod profiles;
@@ -81,6 +83,7 @@ fn main() -> gtk::glib::ExitCode {
             settings.set_gtk_decoration_layout(Some(":minimize,maximize,close"));
         }
         ndl::init();
+        fonts::install();
         icons::install();
         browser::install_css();
         browser::install_app_actions(app);

@@ -1,6 +1,7 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The DRM player: an Electron build with Widevine (castLabs' "ECS" releases) that Brújula
-//! downloads the first time a protected site is opened, and starts as a window of its own.
+//! downloads the first time a protected site is opened. It runs with no window: what it draws is
+//! shown inside the tab, and what the tab gets goes to it (see [`crate::drm_embed`]).
 //!
 //! Why not the engine of Brújula: WebKitGTK cannot load Widevine (see [`crate::drm`]). Why not
 //! CEF: it loads Widevine, but its public builds leave out H.264 and AAC, which Netflix,
@@ -27,7 +28,8 @@ pub const ZIP_URL: &str = "https://github.com/castlabs/electron-releases/release
 /// Size of the zip, in bytes (about 124 MB); more than this is not that file.
 pub const MAX_ZIP_BYTES: u64 = 200 * 1024 * 1024;
 
-const MAIN_JS: &str = include_str!("drm_player/main.js");
+const MAIN_JS: &str = include_str!("drm_player/embed.js");
+const PRELOAD_JS: &str = include_str!("drm_player/preload.js");
 const PACKAGE_JSON: &str =
     "{\"name\":\"brujula-drm-player\",\"version\":\"1.0.0\",\"main\":\"main.js\"}\n";
 const MAX_FILES: usize = 3000;
@@ -110,15 +112,20 @@ pub fn install(root: &Path, zip_path: &Path) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(&target);
     std::fs::rename(&staging, &target).map_err(|e| e.to_string())?;
     let _ = std::fs::remove_file(zip_path);
-    write_launcher(root)
+    write_launcher(root, None)
 }
 
 /// Writes the page that runs inside the player. Done at every start: it belongs to this
-/// version of Brújula, not to the download.
-pub fn write_launcher(root: &Path) -> Result<(), String> {
+/// version of Brújula, not to the download. `passkeys` is the function that gives a page its
+/// WebAuthn objects, `None` when passkeys are turned off.
+pub fn write_launcher(root: &Path, passkeys: Option<&str>) -> Result<(), String> {
     let app = root.join("app");
     std::fs::create_dir_all(&app).map_err(|e| e.to_string())?;
     std::fs::write(app.join("main.js"), MAIN_JS).map_err(|e| e.to_string())?;
+    let preload = passkeys.map_or(String::new(), |p| {
+        PRELOAD_JS.replacen("func: PAGE_SCRIPT", &format!("func: {p}"), 1)
+    });
+    std::fs::write(app.join("preload.js"), preload).map_err(|e| e.to_string())?;
     std::fs::write(app.join("package.json"), PACKAGE_JSON).map_err(|e| e.to_string())
 }
 
@@ -178,23 +185,18 @@ fn extract(zip_path: &Path, dest: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// What to run to open `url` in the player: the program and its arguments, never a shell line.
-pub fn command(root: &Path, url: &str) -> Result<(String, Vec<String>), String> {
-    let parsed = url::Url::parse(url).map_err(|_| "not an address".to_owned())?;
-    if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
-        return Err("only web addresses".to_owned());
-    }
+/// The variable that tells the player the folder of its pictures.
+pub const FRAMES_VAR: &str = "BRUJULA_DRM_FRAMES";
+
+/// What to run to start the player: the program and its arguments, never a shell line. `profile` is the folder of its sessions.
+pub fn command(root: &Path, profile: &Path) -> Result<(PathBuf, Vec<std::ffi::OsString>), String> {
     if !installed(root) {
         return Err("el reproductor no está instalado".to_owned());
     }
-    let main = root.join("app").join("main.js");
-    Ok((
-        binary(root).to_string_lossy().into_owned(),
-        vec![
-            main.to_string_lossy().into_owned(),
-            parsed.as_str().to_owned(),
-        ],
-    ))
+    let mut switch = std::ffi::OsString::from("--user-data-dir=");
+    switch.push(profile);
+    let main = root.join("app").join("main.js").into_os_string();
+    Ok((binary(root), vec![switch, main]))
 }
 
 #[cfg(test)]
@@ -265,22 +267,19 @@ mod tests {
     }
 
     #[test]
-    fn the_command_needs_an_installed_player_and_a_web_address() {
+    fn the_command_needs_an_installed_player_of_this_version() {
         let dir = scratch("command");
-        assert!(command(&dir, "https://open.spotify.com/").is_err());
+        let own = Path::new("/p");
+        assert!(command(&dir, own).is_err());
         std::fs::create_dir_all(dir.join("electron")).unwrap();
         std::fs::write(dir.join("electron/electron"), b"x").unwrap();
         std::fs::write(marker(&dir), VERSION).unwrap();
         assert!(installed(&dir));
-        let (program, args) = command(&dir, "https://open.spotify.com/a b").unwrap();
-        assert!(
-            program.ends_with("drm-player/electron/electron")
-                || program.ends_with("electron/electron")
-        );
-        assert!(args[0].ends_with("app/main.js"));
-        assert_eq!(args[1], "https://open.spotify.com/a%20b");
-        assert!(command(&dir, "file:///etc/passwd").is_err());
-        assert!(command(&dir, "javascript:alert(1)").is_err());
+        let (program, args) = command(&dir, own).unwrap();
+        assert!(program.ends_with("electron/electron"));
+        assert_eq!(args.len(), 2);
+        assert_eq!(args[0], "--user-data-dir=/p");
+        assert!(Path::new(&args[1]).ends_with("app/main.js"));
         std::fs::write(marker(&dir), "0.0.1").unwrap();
         assert!(!installed(&dir));
         let _ = std::fs::remove_dir_all(dir);
@@ -289,9 +288,16 @@ mod tests {
     #[test]
     fn the_launcher_page_is_written_from_the_one_in_the_source() {
         let dir = scratch("launcher");
-        write_launcher(&dir).unwrap();
+        write_launcher(&dir, Some("(replace) => { page(); }")).unwrap();
+        let preload = std::fs::read_to_string(dir.join("app/preload.js")).unwrap();
+        assert!(preload.contains("func: (replace) => { page(); }, args: [true]"));
         let main = std::fs::read_to_string(dir.join("app/main.js")).unwrap();
-        assert!(main.contains("persist:drm") && main.contains("components.whenReady"));
+        assert!(
+            main.contains("persist:drm")
+                && main.contains("offscreen")
+                && main.contains(FRAMES_VAR)
+                && main.contains("components.whenReady")
+        );
         assert!(std::fs::read_to_string(dir.join("app/package.json"))
             .unwrap()
             .contains("main.js"));

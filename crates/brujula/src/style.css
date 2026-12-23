@@ -3,17 +3,26 @@
 
 /* The address pill: a button that looks like a field and opens the Spotlight. */
 .brujula-urlbutton {
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 var(--ndl-space-md);
-  border-radius: 999px;
-  background: rgba(127, 127, 127, 0.12);
+  border-radius: 12px;
+  background: alpha(currentColor, 0.06);
+  font-weight: 500;
 }
-.brujula-urlbutton:hover { background: rgba(127, 127, 127, 0.2); }
+.brujula-urlbutton:hover { background: alpha(currentColor, 0.1); }
+
+/* In the sidebar the field also holds the buttons of the page: the pill is the box around them. */
+.brujula-address { border-radius: 12px; background: alpha(currentColor, 0.06); padding-right: 5px; }
+.brujula-address:hover { background: alpha(currentColor, 0.08); }
+.brujula-side .brujula-address button.brujula-urlbutton, .brujula-side .brujula-address button.brujula-urlbutton:hover {
+  min-height: 38px; padding: 0 4px 0 12px; border-radius: 12px; background: transparent;
+}
+.brujula-side .brujula-address button:not(.brujula-urlbutton) { margin: 6px 0; }
 
 /* Tabs: tall enough to read, with room around the favicon and the close button. */
 .brujula-tabs { padding: 0; }
-.brujula-row { margin: 2px 0; padding: 0; min-height: 40px; }
-.brujula-tab { padding: 0 var(--ndl-space-md); min-height: 40px; }
+.brujula-row { margin: 1px 0; padding: 0; min-height: 38px; border-radius: 11px; }
+.brujula-tab { padding: 0 6px 0 12px; min-height: 38px; }
 .brujula-tab .brujula-tab-title { font-size: var(--ndl-font-size-small); }
 .brujula-tab-favicon { opacity: 0.95; }
 .brujula-tab-close {
@@ -42,7 +51,7 @@
 .brujula-library-tab { padding: 6px; min-width: 16px; min-height: 24px; }
 .brujula-library-thumb { border-radius: 6px; }
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
-.brujula-newtab { min-height: 36px; margin: 0 var(--ndl-space-xs); }
+.brujula-newtab { min-height: 38px; margin: 0; border-radius: 11px; font-size: var(--ndl-font-size-small); }
 
 /* Spotlight */
 .brujula-scrim { background: rgba(0, 0, 0, 0.35); }
@@ -68,19 +77,19 @@
 ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius: 0; }
 
 /* Spaces switcher */
-.brujula-space { min-width: 28px; min-height: 28px; padding: 0 var(--ndl-space-xs); border-radius: 999px; }
+.brujula-space { min-width: 28px; min-height: 28px; padding: 0 var(--ndl-space-xs); border-radius: 9px; }
 .brujula-space-current { background: var(--ndl-color-accent-subtle); }
 
 /* Tab bar of the horizontal layout */
 .brujula-strip { padding: 0 var(--ndl-space-xs); }
 .brujula-chip { min-height: 32px; padding: 0 var(--ndl-space-md); border-radius: 10px; }
 .brujula-chip:hover { background: rgba(127, 127, 127, 0.14); }
-.brujula-chip-current, .brujula-chip-current:hover { background: rgba(127, 127, 127, 0.22); }
 .brujula-chip:hover .brujula-tab-close { opacity: 1; }
 
 /* The navigation row is as narrow as the sidebar can get: compact buttons (min-width counts
    the content only, so 16px of icon plus the padding and the border is 26px). */
 .brujula-topbar headerbar button, .brujula-topbar headerbar menubutton > button { min-width: 32px; padding-left: 4px; padding-right: 4px; }
+.brujula-topbar headerbar button.brujula-urlbutton { padding-left: 12px; padding-right: 12px; }
 .brujula-side .brujula-nav button, .brujula-side .brujula-nav menubutton > button { min-width: 16px; min-height: 20px; padding: 3px; }
 .brujula-side headerbar button, .brujula-side headerbar menubutton > button { min-width: 16px; min-height: 20px; padding: 3px; }
 
@@ -92,11 +101,12 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-folder .brujula-folder-name { font-weight: 600; }
 .brujula-folder-count { font-size: var(--ndl-font-size-small); }
 .brujula-in-folder .brujula-tab { padding-left: calc(var(--ndl-space-md) + 14px); }
-.brujula-side .brujula-newtab { padding-left: var(--ndl-space-xs); padding-right: var(--ndl-space-xs); }
+/* Its icon and its words line up with those of the tabs under it. */
+.brujula-side .brujula-newtab { padding-left: 12px; padding-right: var(--ndl-space-xs); }
 .brujula-newfolder { min-width: 20px; min-height: 28px; padding: 0 var(--ndl-space-xs); margin-right: var(--ndl-space-xs); }
 
 /* The mark of a private window: it keeps nothing. */
-.brujula-privatebadge{padding:2px 10px;margin-left:4px;margin-right:4px;border-radius:99px;background:alpha(#fff,0.22);color:#fff;font-weight:600;font-size:0.85em;}
+.brujula-privatebadge{min-width:28px;min-height:28px;border-radius:9px;background:alpha(#7a5af8,0.28);color:var(--ndl-color-text-primary);}
 .brujula-private .brujula-side{background:alpha(#7a5af8,0.18);}
 
 /* Essentials: the sites kept at the top of the sidebar (a grid), or in a column beside the page. */
@@ -133,10 +143,10 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-totp-code { font-family: monospace; font-size: 2.4em; font-weight: 700; letter-spacing: 0.06em; margin: 8px 0; }
 
 
-/* The titles of the app are set in Sora, the display face of Nodalia Design, as in the other
-   Nodalia apps; the text stays in Inter. */
+/* Titles are the same face as the text (Figtree), closer together. */
 .heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name, .brujula-folder .brujula-folder-name {
   font-family: var(--ndl-font-family-display);
+  letter-spacing: -0.02em;
 }
 
 /* The AI assistant's panel: an island with a header, a conversation that reads like a page, and a
@@ -146,7 +156,7 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-ai-badge {
   min-width: 34px; min-height: 34px; margin-right: 10px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--ndl-color-accent-subtle), alpha(var(--ndl-color-accent-default), 0.28));
+  background: var(--ndl-color-accent-subtle);
   color: var(--ndl-color-accent-text);
 }
 .brujula-ai-title {
@@ -168,7 +178,7 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-ai-halo {
   min-width: 56px; min-height: 56px;
   border-radius: 999px;
-  background: radial-gradient(circle, alpha(var(--ndl-color-accent-default), 0.28), alpha(var(--ndl-color-accent-default), 0.06));
+  background: var(--ndl-color-accent-subtle);
   color: var(--ndl-color-accent-text);
 }
 .brujula-ai-hello {
@@ -364,11 +374,52 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-swatch-12a5a5 { background: #12a5a5; }
 .brujula-swatch-current { box-shadow: 0 0 0 2px var(--ndl-color-surface-panel), 0 0 0 4px var(--ndl-color-accent-default); }
 
-/* The tab that is shown: a tint of the accent, with its name in a heavier weight, instead of a
-   solid block that outweighs the page. */
-.brujula-tabs row.brujula-row:selected, .brujula-tabs row.brujula-row:selected:hover {
-  background: var(--ndl-color-accent-subtle);
+/* The tab that is shown is a raised card, the brightest thing in the sidebar; the accent is kept
+   for what the person can press. */
+.brujula-tabs row.brujula-row:hover { background: alpha(currentColor, 0.05); }
+.brujula-tabs row.brujula-row:selected, .brujula-tabs row.brujula-row:selected:hover,
+.brujula-chip-current, .brujula-chip-current:hover {
+  background: var(--ndl-color-surface-raised);
   color: var(--ndl-color-text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px alpha(currentColor, 0.06);
 }
 .brujula-tabs row.brujula-row:selected .brujula-tab-title { font-weight: 600; }
-.brujula-bottom { padding-top: var(--ndl-space-xs); border-top: 1px solid alpha(currentColor, 0.1); margin-top: var(--ndl-space-xs); }
+.brujula-bottom { padding-top: var(--ndl-space-xs); border-top: 1px solid alpha(currentColor, 0.07); margin-top: var(--ndl-space-xs); }
+
+/* Buttons that stay pressed (the sidebar, the blocker) are on nearly always: they say so with
+   their colour, not with a filled pill that asks for attention. */
+.brujula-side headerbar button:checked, .brujula-side .brujula-nav button:checked,
+.brujula-side .brujula-nav menubutton > button:checked,
+.brujula-topbar headerbar button:checked, .brujula-topbar headerbar menubutton > button:checked {
+  background: transparent;
+  color: var(--ndl-color-accent-text);
+}
+.brujula-side button.flat:hover, .brujula-topbar button.flat:hover { background: alpha(currentColor, 0.08); }
+.brujula-side headerbar button, .brujula-side .brujula-nav button, .brujula-bottom button { border-radius: 9px; }
+/* Nothing in the bar below is filled until it is used, the downloads included. */
+.brujula-bottom menubutton > button.toggle:not(:checked):not(:hover) { background: transparent; box-shadow: none; }
+
+/* The Spotlight: the row about to open is tinted, and its address stays readable. */
+.brujula-spotlight { border-radius: 20px; }
+.brujula-spotlight row.brujula-spotlight-row { border-radius: 12px; margin: 1px 0; }
+.brujula-spotlight row.brujula-spotlight-row:hover { background: alpha(currentColor, 0.05); }
+.brujula-spotlight row.brujula-spotlight-row:selected, .brujula-spotlight row.brujula-spotlight-row:selected:hover {
+  background: var(--ndl-color-accent-subtle);
+  color: var(--ndl-color-text-primary);
+  font-weight: 500;
+}
+.brujula-spotlight row.brujula-spotlight-row:selected .dim-label { color: var(--ndl-color-text-secondary); opacity: 1; }
+
+/* The list of shortcuts. */
+.brujula-shortcut { padding: 7px 14px 7px 4px; border-bottom: 1px solid alpha(currentColor, 0.06); }
+.brujula-keys { padding: 3px 9px; border-radius: 7px; background: alpha(currentColor, 0.07); font-weight: 500; font-size: 0.88em; }
+.brujula-spotlight-entry > image { margin-right: 10px; }
+.brujula-spotlight-entry { padding-left: 14px; }
+
+/* Four buttons (with the assistant on) and the spaces share the narrowest sidebar. */
+.brujula-bottom > button, .brujula-bottom > menubutton > button, .brujula-bottom > box > menubutton > button { min-width: 18px; min-height: 26px; padding: 2px 5px; margin: 0; }
+.brujula-bottom .brujula-newfolder { margin: 0; }
+
+/* A tab in the DRM player: what is said over the picture while it starts or when it fails. */
+.brujula-drm { background: black; }
+.brujula-drm-status { color: white; padding: 18px 22px; border-radius: 16px; background: alpha(black, 0.72); }

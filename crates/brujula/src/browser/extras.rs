@@ -19,10 +19,10 @@ impl Browser {
     /// Adds the page in front to the bookmarks, or takes it out.
     pub(super) fn toggle_bookmark(&self) {
         let Some(v) = self.current_view() else { return };
-        let Some(url) = v.uri().map(|u| u.to_string()) else {
+        let Some(url) = self.address_of(&v) else {
             return;
         };
-        let title = v.title().map(|t| t.to_string()).unwrap_or_default();
+        let title = self.title_of(&v);
         self.bookmarks.borrow_mut().toggle(&url, &title);
         self.save_bookmarks();
         self.refresh_bookmark_action();
@@ -32,8 +32,7 @@ impl Browser {
     pub(super) fn refresh_bookmark_action(&self) {
         let url = self
             .current_view()
-            .and_then(|v| v.uri())
-            .map(|u| u.to_string())
+            .and_then(|v| self.address_of(&v))
             .unwrap_or_default();
         let marked = self.bookmarks.borrow().contains(&url);
         if let Some(a) = self.window.lookup_action("toggle-bookmark") {
@@ -237,6 +236,7 @@ impl Browser {
             }
         });
         self.space_bar.append(&add);
+        self.fit_bottom_soon();
     }
 
     /// A change to a space made on the preferences page: `remove`, `name.<id>` or `icon.<id>`.
@@ -494,7 +494,7 @@ impl Browser {
             } else {
                 host_of(&tab.url)
             };
-            let icon: gtk::Widget = match self.views.borrow().get(&id).and_then(|v| v.favicon()) {
+            let icon: gtk::Widget = match self.icon_of(id) {
                 Some(tex) => favicons::picture(&tex),
                 None => {
                     let img = gtk::Image::from_icon_name("ndl-globe-symbolic");

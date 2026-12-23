@@ -411,7 +411,7 @@ impl Browser {
                 let heading = gtk::Label::builder()
                     .label(&day)
                     .xalign(0.0)
-                    .margin_start(8)
+                    .margin_start(12)
                     .margin_top(10)
                     .margin_bottom(2)
                     .css_classes(["dim-label", "caption-heading"])
@@ -462,16 +462,30 @@ fn history_row(visit: &brujula_core::history::Visit) -> gtk::ListBoxRow {
         .css_classes(["dim-label", "caption"])
         .build();
     let col = gtk::Box::new(gtk::Orientation::Vertical, 1);
-    col.set_margin_start(8);
-    col.set_margin_end(8);
-    col.set_margin_top(5);
-    col.set_margin_bottom(5);
+    col.set_hexpand(true);
     col.append(&name);
     col.append(&host);
+    // The icon of the site is what is recognised first in a long list.
+    let icon = crate::favicons::lookup(&visit.url).map_or_else(
+        || {
+            let generic = gtk::Image::from_icon_name("ndl-globe-symbolic");
+            generic.set_pixel_size(16);
+            generic.add_css_class("dim-label");
+            generic.upcast::<gtk::Widget>()
+        },
+        |texture| crate::favicons::picture(&texture),
+    );
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    line.set_margin_start(12);
+    line.set_margin_end(8);
+    line.set_margin_top(5);
+    line.set_margin_bottom(5);
+    line.append(&icon);
+    line.append(&col);
     let row = gtk::ListBoxRow::new();
     row.add_css_class("brujula-row");
     row.set_tooltip_text(Some(&visit.url));
-    row.set_child(Some(&col));
+    row.set_child(Some(&line));
     row
 }
 
