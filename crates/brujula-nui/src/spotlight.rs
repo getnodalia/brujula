@@ -14,6 +14,12 @@ use nodalia_theme::icons::{self, Style};
 use crate::look::Look;
 
 const WIDTH: f32 = 560.0;
+/// The tallest the card gets: the field, three lines of bookmarks and the results.
+const TALL: f32 = 600.0;
+/// Room around the card for its shadow.
+const SHADE_SIDE: f32 = 40.0;
+const SHADE_TOP: f32 = 24.0;
+const SHADE_BELOW: f32 = 56.0;
 const FIELD: f32 = 44.0;
 const ROW: f32 = 46.0;
 const RESULTS: f32 = 368.0;
@@ -63,6 +69,19 @@ pub enum Outcome {
     Close,
 }
 
+/// Where the view goes in a window of `width` by `height` points: the card with room for its
+/// shadow, and no more, so the graphics memory it takes does not grow with the window. The dim
+/// behind it, and a click out there, are the host's.
+pub fn placement(width: f32, height: f32) -> Rect {
+    // The card sits a little above the middle, leaving room under the field for the results.
+    let room = height - 60.0 - RESULTS - 32.0;
+    let card = (height * 0.4 - 30.0).min(room).max(SHADE_TOP);
+    let wide = (WIDTH + 2.0 * SHADE_SIDE).min(width).max(0.0);
+    let top = card - SHADE_TOP;
+    let tall = (SHADE_TOP + TALL + SHADE_BELOW).min(height - top).max(0.0);
+    Rect::from_min_size(pos2((width - wide) / 2.0, top), vec2(wide, tall))
+}
+
 #[derive(Default)]
 pub struct Spotlight {
     text: String,
@@ -99,7 +118,7 @@ impl Spotlight {
         &self.text
     }
 
-    /// Draws over the whole of `ui` and says what the person did. `query` is asked whenever the
+    /// Draws in `ui`, which is the rectangle `placement` gives, and says what the person did. `query` is asked whenever the
     /// text changes, before Enter is looked at, so Enter never runs a row of an older text.
     pub fn ui(
         &mut self,
@@ -124,12 +143,6 @@ impl Spotlight {
             ui.ctx().request_repaint();
         }
 
-        ui.painter().rect_filled(
-            screen,
-            CornerRadius::ZERO,
-            Color32::from_black_alpha((89.0 * eased) as u8),
-        );
-
         // Before the field, which would take these for itself.
         let (down, up, enter, escape) = ui.input_mut(|i| {
             let back = i.consume_key(Modifiers::SHIFT, Key::Tab);
@@ -142,13 +155,10 @@ impl Spotlight {
             )
         });
 
-        // A little above the middle, leaving room under the field for the results.
-        let room = screen.height() - 60.0 - RESULTS - 32.0;
-        let top = (screen.height() * 0.4 - 30.0).min(room).max(24.0);
         let width = WIDTH.min(screen.width() - 24.0);
         let left = screen.center().x - width / 2.0;
         let area = Rect::from_min_max(
-            pos2(left, screen.top() + top + (1.0 - eased) * 8.0),
+            pos2(left, screen.top() + SHADE_TOP + (1.0 - eased) * 8.0),
             pos2(left + width, screen.bottom()),
         );
 
@@ -498,6 +508,22 @@ mod tests {
                 }
             });
         (harness, seen)
+    }
+
+    #[test]
+    fn the_area_holds_the_card_and_does_not_grow_with_the_window() {
+        let small = placement(1280.0, 800.0);
+        let large = placement(3840.0, 2160.0);
+        assert_eq!(small.width(), large.width());
+        assert_eq!(small.height().max(large.height()), large.height());
+        assert!(large.height() <= SHADE_TOP + TALL + SHADE_BELOW);
+        // The card starts where it did when the view covered the window.
+        assert_eq!(small.top() + SHADE_TOP, 800.0 * 0.4 - 30.0);
+        for (w, h) in [(320.0, 240.0), (0.0, 0.0), (700.0, 3000.0)] {
+            let at = placement(w, h);
+            assert!(at.left() >= 0.0 && at.right() <= w && at.top() >= 0.0);
+            assert!(at.width() >= 0.0 && at.height() >= 0.0);
+        }
     }
 
     #[test]

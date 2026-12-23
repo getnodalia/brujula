@@ -43,8 +43,15 @@ struct State {
     on_closed: RefCell<Option<Closed>>,
 }
 
+/// How long the graphics memory is kept after closing, so opening again is instant.
+const KEEP: std::time::Duration = std::time::Duration::from_secs(20);
+
 pub struct Spotlight {
+    /// Dims the window behind the card; a click on it closes.
+    pub scrim: gtk::Box,
+    /// Only as large as the card and its shadow (see `view::placement`).
     pub root: gtk::GLArea,
+    release: RefCell<Option<glib::SourceId>>,
     surface: Rc<Surface>,
     state: Rc<State>,
 }
@@ -91,12 +98,25 @@ impl Spotlight {
         });
         let root = surface.area.clone();
         root.set_visible(false);
-        state.look.borrow().apply(surface.context());
+        let scrim = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        scrim.add_css_class("brujula-scrim");
+        scrim.set_visible(false);
+        state.look.borrow().apply(&surface.context());
         let this = Rc::new(Self {
+            scrim,
             root,
+            release: RefCell::new(None),
             surface,
             state,
         });
+        let click = gtk::GestureClick::new();
+        let weak_self = Rc::downgrade(&this);
+        click.connect_released(move |_, _, _, _| {
+            if let Some(spotlight) = weak_self.upgrade() {
+                spotlight.close();
+            }
+        });
+        this.scrim.add_controller(click);
         *back.borrow_mut() = Rc::downgrade(&this);
         this
     }
@@ -109,16 +129,22 @@ impl Spotlight {
     pub fn set_look(&self, dark: bool, accent: &str) {
         let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
         let look = Look::new(dark, accent, still);
-        look.apply(self.surface.context());
+        look.apply(&self.surface.context());
         *self.state.look.borrow_mut() = look;
         self.surface.redraw();
     }
 
     /// Shows the Spotlight with `initial` selected, so typing replaces it.
     pub fn open(&self, initial: &str) {
+        // The context is a new one if the graphics memory was given back.
+        self.state.look.borrow().apply(&self.surface.context());
         self.state.view.borrow_mut().open(initial);
         self.state.open.set(true);
         self.surface.forget();
+        if let Some(pending) = self.release.take() {
+            pending.remove();
+        }
+        self.scrim.set_visible(true);
         self.root.set_visible(true);
         self.surface.focus();
         self.surface.redraw();
@@ -128,21 +154,37 @@ impl Spotlight {
         self.state.open.get()
     }
 
-    pub fn close(&self) {
+    pub fn close(self: &Rc<Self>) {
         self.close_with(false);
     }
 
-    fn close_with(&self, chosen: bool) {
+    fn close_with(self: &Rc<Self>, chosen: bool) {
         if !self.state.open.replace(false) {
             return;
         }
         self.root.set_visible(false);
+        self.scrim.set_visible(false);
+        // Most of what the bar costs is the graphics card's: it is given back after a while.
+        let weak = Rc::downgrade(self);
+        let timer = glib::timeout_add_local_once(KEEP, move || {
+            let Some(spotlight) = weak.upgrade() else {
+                return;
+            };
+            spotlight.release.take();
+            if !spotlight.is_open() {
+                spotlight.surface.release();
+                crate::memory::give_back();
+            }
+        });
+        if let Some(pending) = self.release.replace(Some(timer)) {
+            pending.remove();
+        }
         if let Some(f) = self.state.on_closed.borrow().as_ref() {
             f(chosen);
         }
     }
 
-    fn act(&self, outcome: view::Outcome) {
+    fn act(self: &Rc<Self>, outcome: view::Outcome) {
         if !self.is_open() {
             return;
         }

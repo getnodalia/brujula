@@ -884,12 +884,26 @@ impl Browser {
         overlay.add_overlay(&left_hot);
         overlay.add_overlay(&bar_revealer);
         overlay.add_overlay(&side_grip);
+        overlay.add_overlay(&spotlight.scrim);
         overlay.add_overlay(&spotlight.root);
         {
             // The grip follows the sidebar's right edge wherever the split view puts it.
             let side = side.clone();
             let grip = side_grip.clone();
+            let bar = spotlight.root.clone();
             overlay.connect_get_child_position(move |overlay, child| {
+                if child == bar.upcast_ref::<gtk::Widget>() {
+                    let at = brujula_nui::spotlight::placement(
+                        overlay.width() as f32,
+                        overlay.height() as f32,
+                    );
+                    return Some(gtk::gdk::Rectangle::new(
+                        at.left() as i32,
+                        at.top() as i32,
+                        at.width() as i32,
+                        at.height() as i32,
+                    ));
+                }
                 if child != grip.upcast_ref::<gtk::Widget>() {
                     return None;
                 }

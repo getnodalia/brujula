@@ -19,6 +19,8 @@ La interfaz de Brújula pasa a Nodalia UI (el motor de la suite, que conserva lo
 
 Hecho: el Spotlight. El resto de la interfaz sigue en GTK.
 
+Memoria: cada zona de Nodalia UI guarda búferes de imagen de su tamaño, así que ocupan solo lo que dibujan (el Spotlight, su tarjeta; el oscurecido de detrás lo pone GTK). El Spotlight devuelve su contexto de OpenGL 20 segundos después de cerrarse.
+
 Lo que una vista en Nodalia UI aún no tiene: los lectores de pantalla no la leen (no hay puente de AccessKit a la accesibilidad de GTK) y, sin OpenGL, no se dibuja.
 
 ## Decisiones

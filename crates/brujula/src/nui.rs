@@ -19,7 +19,9 @@ type Draw = Box<dyn FnMut(&mut egui::Ui)>;
 
 pub struct Surface {
     pub area: gtk::GLArea,
-    ctx: egui::Context,
+    /// Made anew when the graphics memory is given back, so everything is uploaded again.
+    ctx: RefCell<egui::Context>,
+    fonts: egui::FontDefinitions,
     painter: RefCell<Option<egui_glow::Painter>>,
     events: RefCell<Vec<Event>>,
     modifiers: Cell<Modifiers>,
@@ -40,13 +42,6 @@ impl Surface {
         fonts: egui::FontDefinitions,
         draw: impl FnMut(&mut egui::Ui) + 'static,
     ) -> Rc<Self> {
-        let ctx = egui::Context::default();
-        ctx.set_fonts(fonts);
-        ctx.add_font_provider(Arc::new(
-            egui_system_font_provider::SystemFontProvider::new(),
-        ));
-        // The page has its own zoom; the interface does not take Ctrl+plus for itself.
-        ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let area = gtk::GLArea::builder()
             .focusable(true)
             .auto_render(false)
@@ -55,7 +50,8 @@ impl Surface {
             .build();
         let this = Rc::new(Self {
             area,
-            ctx,
+            ctx: RefCell::new(context(&fonts)),
+            fonts,
             painter: RefCell::new(None),
             events: RefCell::new(Vec::new()),
             modifiers: Cell::new(Modifiers::NONE),
@@ -73,13 +69,28 @@ impl Surface {
         this
     }
 
-    pub fn context(&self) -> &egui::Context {
-        &self.ctx
+    /// The context in use; after `release` it is another one, without the look.
+    pub fn context(&self) -> egui::Context {
+        self.ctx.borrow().clone()
     }
 
     /// Draws again on the next frame.
     pub fn redraw(&self) {
         self.area.queue_render();
+    }
+
+    /// Gives back the graphics context, its buffers and what was uploaded to it, while the area
+    /// is not on screen. They are made again when it next shows.
+    pub fn release(&self) {
+        if self.area.is_mapped() {
+            return;
+        }
+        if let Some(timer) = self.timer.borrow_mut().take() {
+            timer.remove();
+        }
+        self.area.unrealize();
+        // A new context sends the glyphs and the pictures again to the next painter.
+        self.ctx.replace(context(&self.fonts));
     }
 
     /// Drops the input still waiting, which belongs to what was on screen before.
@@ -163,11 +174,12 @@ impl Surface {
         let Ok(mut draw) = self.draw.try_borrow_mut() else {
             return;
         };
-        let mut output = self.ctx.run_ui(input, |ui| draw(ui));
+        let ctx = self.context();
+        let mut output = ctx.run_ui(input, |ui| draw(ui));
         drop(draw);
 
         let shapes = std::mem::take(&mut output.shapes);
-        let triangles = self.ctx.tessellate(shapes, output.pixels_per_point);
+        let triangles = ctx.tessellate(shapes, output.pixels_per_point);
         if let Some(painter) = self.painter.borrow_mut().as_mut() {
             let size = [width as u32, height as u32];
             painter.clear(size, [0.0; 4]);
@@ -178,6 +190,7 @@ impl Surface {
                 &mut output.textures_delta,
             );
         }
+
         let delay = output
             .viewport_output
             .get(&egui::ViewportId::ROOT)
@@ -423,6 +436,17 @@ impl Surface {
             }
         });
     }
+}
+
+fn context(fonts: &egui::FontDefinitions) -> egui::Context {
+    let ctx = egui::Context::default();
+    ctx.set_fonts(fonts.clone());
+    ctx.add_font_provider(Arc::new(
+        egui_system_font_provider::SystemFontProvider::new(),
+    ));
+    // The page has its own zoom; the interface does not take Ctrl+plus for itself.
+    ctx.options_mut(|o| o.zoom_with_keyboard = false);
+    ctx
 }
 
 fn key_event(key: egui::Key, pressed: bool, modifiers: Modifiers) -> Event {
