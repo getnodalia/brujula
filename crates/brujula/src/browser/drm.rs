@@ -35,6 +35,11 @@ fn player_root() -> PathBuf {
     drm_player::dir(&paths::root_data_dir())
 }
 
+/// Where the player keeps its sessions.
+fn drm_profile() -> PathBuf {
+    paths::data_dir().join("drm-profile")
+}
+
 /// Downloads the player and unpacks it. Runs off the main thread.
 fn download_player(root: &std::path::Path) -> Result<(), String> {
     use std::io::Write;
@@ -207,7 +212,7 @@ impl Browser {
             drm_player::write_launcher(&root, script)?;
             // Without a folder of its own Electron uses one that any other program built on it
             // may share (`~/.config/Electron`).
-            let own = paths::data_dir().join("drm-profile");
+            let own = drm_profile();
             let (program, args) = drm_player::command(&root, &own)?;
             let mut command = std::process::Command::new(program);
             command.args(args).env(drm_player::FRAMES_VAR, frames);
@@ -751,8 +756,10 @@ impl Browser {
                     return;
                 }
                 if let Some(now) = b.drm_still_at(id, &url) {
+                    // The sessions of the player are news only until it has some.
+                    let new = !drm_profile().exists();
                     b.drm_enter(id, &now);
-                    if first {
+                    if first && new {
                         b.drm_say_shown(id, &host);
                     }
                 }
@@ -828,7 +835,8 @@ impl Browser {
             .show(Some(id), "ndl-shield-check-symbolic", &text, actions);
     }
 
-    /// The first time a site is shown by the player: that it is, and that its accounts are asked for again.
+    /// The first time the player is used: that it is, and that accounts are asked for again. It
+    /// leaves by itself, because it lies over the controls of the video.
     fn drm_say_shown(self: &Rc<Self>, id: TabId, host: &str) {
         self.toast.show(
             Some(id),
@@ -836,5 +844,6 @@ impl Browser {
             &drm::player_shown(host),
             Vec::new(),
         );
+        self.toast.hide_after(std::time::Duration::from_secs(8));
     }
 }

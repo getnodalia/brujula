@@ -12,28 +12,115 @@ const MAX = 64 * 1024;
 const ID = /^[a-z0-9]{8,80}$/;
 
 // Off screen, the list of a <select> is a window that nobody draws. Chromium also has one that is
-// part of the page, so a list gets that one while it is open, with the colours the page gave it. It
-// stays where it opened: the controls of a player hide, and would take the list with them.
+// part of the page, so a list gets that one while it is open. It has a look of its own, because
+// what the page says about its options was meant for a window of the system: dark letters on a
+// dark player, say. It stays where it opened: the controls of a player hide, and would take the
+// list with them.
 const LIST = 'data-brujula-list';
+const OPEN = `select[${LIST}]`;
 webFrame.insertCSS(
-  `select[${LIST}], select[${LIST}]::picker(select) { appearance: base-select !important; }
-  select[${LIST}] {
+  `${OPEN}, ${OPEN}::picker(select) { appearance: base-select !important; }
+  ${OPEN} {
     align-items: center !important;
     color: var(--brujula-list-ink) !important;
     background-color: var(--brujula-list-paper) !important;
     font: var(--brujula-list-font) !important;
   }
-  select[${LIST}]::picker(select) {
+  ${OPEN}::picker-icon { display: var(--brujula-list-arrow) !important; }
+  ${OPEN}::picker(select) {
+    --ink: #1b1d1c;
+    --paper: #ffffff;
+    --edge: rgb(0 0 0 / 14%);
     position: fixed !important;
     position-area: none !important;
     inset: var(--brujula-list-place) !important;
+    box-sizing: border-box !important;
     margin: 0 !important;
-    min-width: var(--brujula-list-width) !important;
+    padding: 6px !important;
+    min-width: max(var(--brujula-list-width), 180px) !important;
+    max-width: min(340px, 90vw) !important;
     max-height: var(--brujula-list-room) !important;
-  }`,
+    overflow: hidden auto !important;
+    overscroll-behavior: contain !important;
+    opacity: 1 !important;
+    filter: none !important;
+    color: var(--ink) !important;
+    background: var(--paper) !important;
+    border: 1px solid var(--edge) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 32%) !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    text-align: start !important;
+    text-shadow: none !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent !important;
+  }
+  ${OPEN}[${LIST}='dark']::picker(select) {
+    --ink: #f2f4f3;
+    --paper: #232625;
+    --edge: rgb(255 255 255 / 14%);
+  }
+  ${OPEN} :is(option, optgroup, legend) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-indent: 0 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    opacity: 1 !important;
+    color: inherit !important;
+    background: none !important;
+  }
+  ${OPEN} option {
+    display: flex !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 6px 12px 6px 8px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    outline: none !important;
+    font-weight: 400 !important;
+    white-space: normal !important;
+  }
+  ${OPEN} option[hidden] { display: none !important; }
+  ${OPEN} option:is(:hover, :focus):not(:disabled) {
+    background: color-mix(in srgb, currentColor 12%, transparent) !important;
+  }
+  ${OPEN} option:checked { font-weight: 600 !important; }
+  ${OPEN} option:disabled { opacity: .45 !important; }
+  ${OPEN} optgroup {
+    margin: 0 !important;
+    padding: 4px 0 0 !important;
+    color: color-mix(in srgb, var(--ink) 65%, transparent) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+  ${OPEN} optgroup option { color: var(--ink) !important; font-size: 14px !important; }`,
   { cssOrigin: 'user' },
 );
-const LOOKS = ['ink', 'paper', 'font', 'place', 'width', 'room'];
+const LOOKS = ['ink', 'paper', 'font', 'place', 'width', 'room', 'arrow'];
+/** Whether what is under a list is dark: a film always is, else the first colour behind it. */
+const onDark = (s) => {
+  const at = s.getBoundingClientRect();
+  const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+  const roots = [document, s.getRootNode()];
+  for (const root of roots) {
+    for (const v of root.querySelectorAll('video')) {
+      const r = v.getBoundingClientRect();
+      if (x > r.left && x < r.right && y > r.top && y < r.bottom) return true;
+    }
+  }
+  for (let n = s.parentNode; n; n = n.parentNode ?? n.host) {
+    if (!(n instanceof Element)) continue;
+    const c = getComputedStyle(n).backgroundColor.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/);
+    if (c && Number(c[4] ?? 1) > 0.5) return 0.299 * c[1] + 0.587 * c[2] + 0.114 * c[3] < 128;
+  }
+  return getComputedStyle(document.documentElement).colorScheme === 'dark';
+};
+const GAP = 6;
 const listOf = (e) => {
   const s = e.composedPath().find((n) => n instanceof HTMLSelectElement);
   return s && !s.multiple && s.size < 2 && !s.disabled ? s : null;
@@ -51,15 +138,16 @@ const openList = (e) => {
   const up = at.top > h - at.bottom;
   const left = at.left + at.right < w;
   const place = [
-    up ? 'auto' : `${at.bottom}px`,
+    up ? 'auto' : `${at.bottom + GAP}px`,
     left ? 'auto' : `${Math.max(0, w - at.right)}px`,
-    up ? `${h - at.top}px` : 'auto',
+    up ? `${h - at.top + GAP}px` : 'auto',
     left ? `${Math.max(0, at.left)}px` : 'auto',
   ].join(' ');
   const looks = [now.color, now.backgroundColor, now.font, place, `${at.width}px`,
-    `${Math.min(h * 0.6, (up ? at.top : h - at.bottom) - 8)}px`];
+    `${Math.min(h * 0.6, (up ? at.top : h - at.bottom) - 3 * GAP)}px`,
+    now.appearance === 'none' ? 'none' : 'block'];
   LOOKS.forEach((name, i) => s.style.setProperty(`--brujula-list-${name}`, looks[i]));
-  s.setAttribute(LIST, '');
+  s.setAttribute(LIST, onDark(s) ? 'dark' : 'light');
   // Heard on the list itself: inside a component these do not reach the window. Once the page has
   // been told what was chosen, the list is as it was.
   const done = new AbortController();
