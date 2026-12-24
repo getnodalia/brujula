@@ -6,6 +6,7 @@ use std::cell::Cell;
 
 use brujula_nui::look::{self, Look};
 use brujula_nui::sidebar as view;
+use brujula_nui::top;
 use egui::TextureHandle;
 use nodalia_gtk::gtk::gdk_pixbuf::Pixbuf;
 
@@ -75,6 +76,21 @@ impl SideList {
     /// Draws again: something it shows has changed.
     pub fn redraw(&self) {
         self.surface.redraw();
+    }
+
+    /// The last press of a button on the list, which moving the window takes.
+    pub fn press(&self) -> Option<gdk::Event> {
+        self.surface.press()
+    }
+
+    /// Where the pointer was last, in points of the area.
+    pub fn pointer(&self) -> egui::Pos2 {
+        self.surface.pointer()
+    }
+
+    /// Lets go of a button whose release the list will not hear of.
+    pub fn let_go(&self) {
+        self.surface.let_go();
     }
 
     /// Takes the window's light or dark and the person's accent.
@@ -269,6 +285,7 @@ impl State {
         // What nothing shows any more leaves the graphics card.
         *self.pictures.borrow_mut() = used;
         Some(view::Model {
+            top: browser.side_top(),
             essentials,
             entries,
             hide_list: self.hide_list.get(),
@@ -334,12 +351,194 @@ pub(super) fn tab_title(tab: &brujula_core::tabs::Tab) -> String {
     }
 }
 
+/// A popover under a button the sidebar draws. It goes once it closes.
+fn open_under(root: &gtk::Overlay, pop: &gtk::Popover, button: egui::Rect) {
+    // A button nobody sees, over the drawn one. It keeps the popover placed and sized as what is
+    // in it changes, which the drawing area does not do for one of its own.
+    let anchor = gtk::MenuButton::builder()
+        .halign(gtk::Align::Start)
+        .valign(gtk::Align::Start)
+        .margin_start(button.left() as i32)
+        .margin_top(button.top() as i32)
+        .width_request(button.width() as i32)
+        .height_request(button.height() as i32)
+        .opacity(0.0)
+        .can_target(false)
+        .focusable(false)
+        .popover(pop)
+        .build();
+    root.add_overlay(&anchor);
+    let (root, gone) = (root.clone(), anchor.clone());
+    pop.connect_closed(move |_| {
+        // Later: what was chosen in it is still on its way.
+        let (root, gone) = (root.clone(), gone.clone());
+        glib::idle_add_local_once(move || {
+            if gone.parent().is_some() {
+                root.remove_overlay(&gone);
+            }
+        });
+    });
+    // Once it has its place and its style.
+    glib::idle_add_local_once(move || anchor.popup());
+}
+
 /// Where a menu opens: the point the person pressed.
 fn spot(at: egui::Pos2) -> (f64, f64) {
     (f64::from(at.x), f64::from(at.y))
 }
 
 impl Browser {
+    /// What the top of the sidebar shows: what its buttons hold and what the actions say.
+    fn side_top(&self) -> top::Top {
+        let Some(chrome) = self.chromes.first() else {
+            return top::Top::default();
+        };
+        let action = |name: &str| self.window.lookup_action(name);
+        let enabled = |name: &str| action(name).is_some_and(|a| a.is_enabled());
+        let on = |name: &str| {
+            action(name)
+                .and_then(|a| a.state())
+                .and_then(|v| v.get::<bool>())
+                .unwrap_or(false)
+        };
+        let tip = |button: &gtk::Widget| button.tooltip_text().unwrap_or_default().to_string();
+        let switch = |button: &gtk::Widget, icon: &'static str, on: bool| {
+            button.get_visible().then(|| top::Switch {
+                on,
+                icon,
+                tip: tip(button),
+            })
+        };
+        let mark = match chrome.url_icon.icon_name().as_deref() {
+            Some("ndl-unlock-symbolic") => top::Mark::Unsafe,
+            Some("ndl-lock-symbolic") => top::Mark::Safe,
+            _ => top::Mark::Search,
+        };
+        let page_icon = match chrome.page_action.icon_name().as_deref() {
+            Some("ndl-blocks-symbolic") => "blocks",
+            _ => "window",
+        };
+        top::Top {
+            back: enabled("back"),
+            forward: enabled("forward"),
+            loading: chrome.reload.icon_name().as_deref() == Some("ndl-stop-symbolic"),
+            address: chrome.url_label.label().to_string(),
+            mark,
+            sidebar: on("toggle-sidebar"),
+            extensions: chrome.ext.get_visible(),
+            page: switch(chrome.page_action.upcast_ref(), page_icon, false),
+            shield: switch(
+                chrome.shield.upcast_ref(),
+                "shield-check",
+                on("toggle-site-adblock"),
+            ),
+            star: switch(chrome.star.upcast_ref(), "star", on("toggle-bookmark")),
+        }
+    }
+
+    /// Draws the sidebar again when something its top shows changes.
+    pub(super) fn watch_side_top(self: &Rc<Self>) {
+        let Some(chrome) = self.chromes.first() else {
+            return;
+        };
+        let widgets: [&gtk::Widget; 7] = [
+            chrome.url_label.upcast_ref(),
+            chrome.url_icon.upcast_ref(),
+            chrome.reload.upcast_ref(),
+            chrome.ext.upcast_ref(),
+            chrome.shield.upcast_ref(),
+            chrome.star.upcast_ref(),
+            chrome.page_action.upcast_ref(),
+        ];
+        for widget in widgets {
+            let this = Rc::downgrade(self);
+            widget.connect_notify_local(None, move |_, _| {
+                if let Some(b) = this.upgrade() {
+                    b.side_list.redraw();
+                }
+            });
+        }
+        for name in [
+            "back",
+            "forward",
+            "toggle-sidebar",
+            "toggle-site-adblock",
+            "toggle-bookmark",
+        ] {
+            let Some(action) = self
+                .window
+                .lookup_action(name)
+                .and_downcast::<gio::SimpleAction>()
+            else {
+                continue;
+            };
+            let this = Rc::downgrade(self);
+            action.connect_notify_local(None, move |_, _| {
+                if let Some(b) = this.upgrade() {
+                    b.side_list.redraw();
+                }
+            });
+        }
+    }
+
+    /// Does what one of the window's actions does, as its button would.
+    fn side_action(&self, name: &str) {
+        let _ = gtk::prelude::WidgetExt::activate_action(&self.window, name, None);
+    }
+
+    /// What the title bar does on a double, middle or right click, as the desktop is set up.
+    fn title_click(&self, setting: &str) {
+        let does = gtk::Settings::default()
+            .and_then(|s| s.property::<Option<String>>(setting))
+            .unwrap_or_default();
+        let toplevel = self.window.surface().and_downcast::<gdk::Toplevel>();
+        match does.as_str() {
+            "toggle-maximize" | "toggle-maximize-horizontally" | "toggle-maximize-vertically" => {
+                if self.window.is_maximized() {
+                    self.window.unmaximize();
+                } else {
+                    self.window.maximize();
+                }
+            }
+            "minimize" => self.window.minimize(),
+            "lower" => {
+                if let Some(t) = toplevel {
+                    t.lower();
+                }
+            }
+            "menu" => {
+                if let (Some(t), Some(event)) = (toplevel, self.side_list.press()) {
+                    if !t.show_window_menu(event) {
+                        // The window manager has none: the same few things, as GTK offers.
+                        let menu = menu_of(&[
+                            ("Minimizar", "window.minimize"),
+                            ("Maximizar o restaurar", "window.toggle-maximized"),
+                            ("Cerrar", "window.close"),
+                        ]);
+                        let pop = gtk::PopoverMenu::from_model(Some(&menu));
+                        let at = self.side_list.pointer();
+                        let point = egui::Rect::from_min_size(at, egui::vec2(1.0, 1.0));
+                        open_under(self.side_list.widget(), pop.upcast_ref(), point);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Hands the drag of the title bar to the window manager.
+    fn move_window(&self) {
+        let toplevel = self.window.surface().and_downcast::<gdk::Toplevel>();
+        let (Some(toplevel), Some(press)) = (toplevel, self.side_list.press()) else {
+            return;
+        };
+        if let (Some(device), Some((x, y))) = (press.device(), press.position()) {
+            toplevel.begin_move(&device, 1, x, y, press.time());
+            // The window manager has the pointer now; the release will not come here.
+            self.side_list.let_go();
+        }
+    }
+
     /// Carries out what the person did in the list.
     fn side_did(self: &Rc<Self>, outcome: view::Outcome) {
         use view::Outcome;
@@ -394,6 +593,42 @@ impl Browser {
                 self.refresh_essentials();
             }
             Outcome::Leave => self.focus_page(),
+            Outcome::Back => {
+                self.side_action("win.back");
+                self.focus_page();
+            }
+            Outcome::Forward => {
+                self.side_action("win.forward");
+                self.focus_page();
+            }
+            Outcome::Reload => {
+                self.side_action("win.reload");
+                self.focus_page();
+            }
+            Outcome::Menu(button) => {
+                let pop = gtk::PopoverMenu::from_model(Some(&main_menu()));
+                open_under(self.side_list.widget(), pop.upcast_ref(), button);
+            }
+            Outcome::Extensions(button) => {
+                let pop = gtk::Popover::new();
+                self.fill_ext_popover(&pop);
+                open_under(self.side_list.widget(), &pop, button);
+            }
+            Outcome::ToggleSidebar => self.side_action("win.toggle-sidebar"),
+            Outcome::Address => self.side_action("win.open-spotlight"),
+            Outcome::PageAction => self.run_page_action(),
+            Outcome::Shield => {
+                self.side_action("win.toggle-site-adblock");
+                self.focus_page();
+            }
+            Outcome::Star => {
+                self.side_action("win.toggle-bookmark");
+                self.focus_page();
+            }
+            Outcome::MoveWindow => self.move_window(),
+            Outcome::TitleDoubleClick => self.title_click("gtk-titlebar-double-click"),
+            Outcome::TitleMiddleClick => self.title_click("gtk-titlebar-middle-click"),
+            Outcome::TitleRightClick => self.title_click("gtk-titlebar-right-click"),
         }
         self.side_list.redraw();
     }

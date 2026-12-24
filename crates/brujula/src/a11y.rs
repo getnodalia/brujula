@@ -63,6 +63,9 @@ struct Item {
     field: bool,
     name: String,
     selected: Option<bool>,
+    /// A button that stays in: whether it is.
+    pressed: Option<bool>,
+    enabled: bool,
     /// Left, top, width and height.
     at: (i32, i32, i32, i32),
 }
@@ -136,6 +139,15 @@ impl Mirror {
                 if let Some(selected) = item.selected {
                     button.update_state(&[gtk::accessible::State::Selected(Some(selected))]);
                 }
+                if let Some(pressed) = item.pressed {
+                    let state = if pressed {
+                        gtk::AccessibleTristate::True
+                    } else {
+                        gtk::AccessibleTristate::False
+                    };
+                    button.update_state(&[gtk::accessible::State::Pressed(state)]);
+                }
+                button.set_sensitive(item.enabled);
             } else if let Some(label) = widget.downcast_ref::<gtk::Label>() {
                 label.set_label(&item.name);
             }
@@ -238,6 +250,11 @@ fn item(id: NodeId, node: &Node) -> Option<Item> {
         name,
         // egui says a row is the chosen one by calling it toggled.
         selected: (role == Role::ListBoxOption).then(|| node.toggled() == Some(Toggled::True)),
+        pressed: node
+            .toggled()
+            .filter(|_| role == Role::Button)
+            .map(|t| t == Toggled::True),
+        enabled: !node.is_disabled(),
         at: (
             bounds.x0 as i32,
             bounds.y0 as i32,

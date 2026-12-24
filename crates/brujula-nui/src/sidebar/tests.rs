@@ -8,6 +8,7 @@ use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
 
 use super::*;
+use crate::top::{Mark, Switch, Top};
 
 struct Seen {
     model: Model,
@@ -20,6 +21,25 @@ fn tab(id: u64, title: &str) -> Tab {
         title: title.to_owned(),
         icon: "globe".to_owned(),
         ..Tab::default()
+    }
+}
+
+fn top_sample() -> Top {
+    let switch = |on, icon, tip: &str| {
+        Some(Switch {
+            on,
+            icon,
+            tip: tip.to_owned(),
+        })
+    };
+    Top {
+        back: true,
+        address: "rutas.example".to_owned(),
+        mark: Mark::Unsafe,
+        sidebar: true,
+        shield: switch(true, "shield-check", "Bloqueador activo"),
+        star: switch(false, "star", "Añadir a marcadores"),
+        ..Top::default()
     }
 }
 
@@ -39,6 +59,7 @@ fn sample() -> Model {
     let mut noisy = tab(3, "Radio");
     noisy.sound = Sound::Playing;
     Model {
+        top: top_sample(),
         essentials: vec![essential(1, "Uno"), essential(2, "Dos")],
         entries: vec![
             Entry::Tab(pinned),
@@ -60,6 +81,11 @@ fn sample() -> Model {
 }
 
 fn harness(model: Model) -> (Harness<'static>, Rc<RefCell<Seen>>) {
+    harness_at(model, 0.25)
+}
+
+/// A harness where each frame takes `step` seconds.
+fn harness_at(model: Model, step: f32) -> (Harness<'static>, Rc<RefCell<Seen>>) {
     let seen = Rc::new(RefCell::new(Seen {
         model,
         outcomes: Vec::new(),
@@ -70,6 +96,7 @@ fn harness(model: Model) -> (Harness<'static>, Rc<RefCell<Seen>>) {
     let mut ready = false;
     let harness = Harness::builder()
         .with_size(vec2(220.0, 500.0))
+        .with_step_dt(step)
         .build_ui(move |ui| {
             if !ready {
                 ui.ctx().set_fonts(crate::look::fonts());
@@ -235,8 +262,8 @@ fn with_the_history_up_only_the_top_is_drawn() {
     let (mut h, _) = harness(model);
     h.run_steps(3);
     assert!(h.query_by_label("Rutas").is_none());
-    // The first tile starts where the area does.
-    let top = h.get_by_label("Uno").rect().top();
+    // The buttons of the bar are centred in its 48 points.
+    let top = h.get_by_label("Menú").rect().top() - 12.0;
     let tall = h.get_by_label("Nueva pestaña").rect().bottom() - top;
     assert!(tall <= top_height(2) + 0.5, "{tall}");
 }
@@ -279,4 +306,87 @@ fn a_screen_reader_gets_the_rows_that_are_out_of_sight() {
     seen.borrow_mut().model.every_row = true;
     h.run_steps(3);
     assert!(h.query_by_label("Tab 159").is_some());
+}
+
+#[test]
+fn the_top_moves_through_pages_and_holds_the_address() {
+    let (mut h, seen) = harness(sample());
+    h.run_steps(3);
+    for (label, outcome) in [
+        ("Atrás (Alt+←)", Outcome::Back),
+        ("Recargar (Ctrl+R)", Outcome::Reload),
+        ("Barra lateral (Ctrl+B)", Outcome::ToggleSidebar),
+        ("Dirección sin cifrar: rutas.example", Outcome::Address),
+        ("Bloqueador activo", Outcome::Shield),
+        ("Añadir a marcadores", Outcome::Star),
+    ] {
+        let at = center(&h, label);
+        click(&mut h, at, PointerButton::Primary);
+        assert_eq!(last(&seen), Some(outcome), "{label}");
+    }
+    let at = center(&h, "Menú");
+    click(&mut h, at, PointerButton::Primary);
+    assert!(matches!(last(&seen), Some(Outcome::Menu(r)) if r.contains(at)));
+    // Nothing to go forward to, nothing to install and no extension.
+    let before = seen.borrow().outcomes.len();
+    let at = center(&h, "Adelante (Alt+→)");
+    click(&mut h, at, PointerButton::Primary);
+    assert_eq!(seen.borrow().outcomes.len(), before);
+    assert!(h.query_by_label("Extensiones").is_none());
+}
+
+#[test]
+fn the_top_shows_what_the_page_offers() {
+    let mut model = sample();
+    model.top.extensions = true;
+    model.top.loading = true;
+    model.top.page = Some(Switch {
+        on: false,
+        icon: "window",
+        tip: "Instalar este sitio".to_owned(),
+    });
+    let (mut h, seen) = harness(model);
+    h.run_steps(3);
+    let at = center(&h, "Extensiones");
+    click(&mut h, at, PointerButton::Primary);
+    assert!(matches!(last(&seen), Some(Outcome::Extensions(_))));
+    for (label, outcome) in [
+        ("Detener (Ctrl+R)", Outcome::Reload),
+        ("Instalar este sitio", Outcome::PageAction),
+    ] {
+        let at = center(&h, label);
+        click(&mut h, at, PointerButton::Primary);
+        assert_eq!(last(&seen), Some(outcome), "{label}");
+    }
+}
+
+#[test]
+fn the_empty_bar_is_the_title_bar_of_the_window() {
+    // Frames as short as a screen's, so two clicks are close enough to be a double one.
+    let (mut h, seen) = harness_at(sample(), 1.0 / 60.0);
+    h.run_steps(3);
+    let menu = center(&h, "Menú");
+    let side = center(&h, "Barra lateral (Ctrl+B)");
+    let empty = pos2((menu.x + 3.0 * 24.0 + side.x) / 2.0, menu.y);
+    drag(&mut h, empty, empty + vec2(30.0, 20.0));
+    assert_eq!(last(&seen), Some(Outcome::MoveWindow));
+    // Long enough after the drag for the next click not to count as its second.
+    h.run_steps(60);
+    click(&mut h, empty, PointerButton::Primary);
+    click(&mut h, empty, PointerButton::Primary);
+    assert_eq!(last(&seen), Some(Outcome::TitleDoubleClick));
+    h.run_steps(60);
+    click(&mut h, empty, PointerButton::Secondary);
+    assert_eq!(last(&seen), Some(Outcome::TitleRightClick));
+    h.run_steps(60);
+    click(&mut h, empty, PointerButton::Middle);
+    assert_eq!(last(&seen), Some(Outcome::TitleMiddleClick));
+    // A drag that starts on a button is not one of the title bar.
+    seen.borrow_mut().outcomes.clear();
+    drag(&mut h, menu, menu + vec2(30.0, 40.0));
+    assert!(seen
+        .borrow()
+        .outcomes
+        .iter()
+        .all(|o| *o != Outcome::MoveWindow));
 }
