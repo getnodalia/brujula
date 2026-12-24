@@ -2422,6 +2422,7 @@ impl Browser {
             .set_look(dark, appearance::dark_frame(&a), &a.accent);
         self.hist.set_look(dark, &a.accent);
         self.dl.set_look(dark, &a.accent);
+        dialogs::set_look(self.side_list.look());
         self.floatbar.set_look(self.side_list.look());
         self.find.set_look(self.side_list.look());
         self.tabbar.set_look(&self.side_list.drawn_look());

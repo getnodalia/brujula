@@ -14,6 +14,7 @@
 use super::*;
 
 use brujula_core::vault::origin_of;
+use brujula_nui::dialog::{Button, Dialog, Kind as Tone};
 use brujula_passkeys::{
     Canceller, Ceremony, Event, Failure, Kind, QrMatrix, Reason, Request, Stage,
 };
@@ -26,10 +27,6 @@ const HANDLER: &str = "brujulaWa";
 pub(super) const PAGE_SCRIPT: &str = include_str!("passkeys_main.js");
 /// What talks to the browser.
 const WORLD_SCRIPT: &str = include_str!("passkeys.js");
-/// The QR code, in pixels a side, before the quiet zone.
-pub(super) const QR_PX: i32 = 216;
-/// Light squares around the code, as the QR standard asks.
-const QUIET: usize = 2;
 
 /// The state of the passkeys in a window.
 #[derive(Default)]
@@ -246,7 +243,7 @@ impl Browser {
         host: &str,
         kind: Kind,
     ) -> Result<String, Failure> {
-        let mut shown: Option<QrDialog> = None;
+        let mut shown: Option<dialogs::Open> = None;
         let canceller = ceremony.canceller();
         while let Some(event) = ceremony.next().await {
             match event {
@@ -255,15 +252,15 @@ impl Browser {
                         canceller.cancel();
                         continue;
                     };
-                    let d = QrDialog::new(host, kind, matrix);
                     let stop = canceller.clone();
-                    d.dialog.connect_response(None, move |_, _| stop.cancel());
-                    d.dialog.present(Some(&self.window));
-                    shown = Some(d);
+                    let view = qr_dialog(host, kind, &matrix);
+                    shown = Some(dialogs::present(&self.window, view, move |_, _| {
+                        stop.cancel();
+                    }));
                 }
                 Event::Stage(stage) => {
                     if let Some(d) = &shown {
-                        d.status.set_label(stage_text(stage));
+                        d.set_note(stage_text(stage));
                     }
                 }
                 Event::Done(json) => {
@@ -287,9 +284,9 @@ impl Browser {
     }
 }
 
-fn close(d: &Option<QrDialog>) {
+fn close(d: &Option<dialogs::Open>) {
     if let Some(d) = d {
-        d.dialog.dialog().force_close();
+        d.close();
     }
 }
 
@@ -362,110 +359,22 @@ fn message_for_page(f: &Failure) -> &'static str {
     }
 }
 
-/// The dialog with the code.
-struct QrDialog {
-    dialog: ndl::AlertDialog,
-    status: gtk::Label,
+/// The dialog with the code a phone reads.
+fn qr_dialog(host: &str, kind: Kind, matrix: &QrMatrix) -> Dialog {
+    let (heading, body) = match kind {
+        Kind::Create => (
+            "Crear una llave de acceso",
+            format!("{host} quiere guardar una llave de acceso en tu teléfono. Escanea el código con su cámara. El teléfono tiene que estar cerca y con el Bluetooth encendido."),
+        ),
+        Kind::Get => (
+            "Entrar con una llave de acceso",
+            format!("Entra en {host} con la llave de acceso de tu teléfono. Escanea el código con su cámara. El teléfono tiene que estar cerca y con el Bluetooth encendido."),
+        ),
+    };
+    let cancel = vec![Button::new("Cancelar", Tone::Plain)];
+    let view = Dialog::new(heading, &body, cancel, 0, 0);
+    dialogs::with_code(view, matrix, stage_text(Stage::Waiting))
 }
-
-impl QrDialog {
-    fn new(host: &str, kind: Kind, matrix: QrMatrix) -> Self {
-        let (heading, body) = match kind {
-            Kind::Create => (
-                "Crear una llave de acceso",
-                format!("{host} quiere guardar una llave de acceso en tu teléfono. Escanea el código con su cámara. El teléfono tiene que estar cerca y con el Bluetooth encendido."),
-            ),
-            Kind::Get => (
-                "Entrar con una llave de acceso",
-                format!("Entra en {host} con la llave de acceso de tu teléfono. Escanea el código con su cámara. El teléfono tiene que estar cerca y con el Bluetooth encendido."),
-            ),
-        };
-        let dialog = ndl::AlertDialog::new(Some(heading), Some(&body));
-        let code = gtk::DrawingArea::builder()
-            .content_width(QR_PX)
-            .content_height(QR_PX)
-            .halign(gtk::Align::Center)
-            .margin_top(8)
-            .build();
-        code.set_draw_func(move |_, cr, w, h| paint(&matrix, cr, w, h));
-        let status = gtk::Label::builder()
-            .label(stage_text(Stage::Waiting))
-            .wrap(true)
-            .justify(gtk::Justification::Center)
-            .css_classes(["dim-label"])
-            .margin_top(12)
-            .build();
-        let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        column.append(&code);
-        column.append(&status);
-        dialog.set_extra_child(Some(&column));
-        dialog.add_response("cancel", "Cancelar");
-        dialog.set_default_response(Some("cancel"));
-        dialog.set_close_response("cancel");
-        Self { dialog, status }
-    }
-}
-
-/// The code on a white card, whatever the theme: a phone reads dark squares on light.
-pub(super) fn paint(matrix: &QrMatrix, cr: &gtk::cairo::Context, width: i32, height: i32) {
-    let side = width.min(height) as f64;
-    let (x0, y0) = ((width as f64 - side) / 2.0, (height as f64 - side) / 2.0);
-    let radius = 12.0;
-    cr.new_sub_path();
-    cr.arc(
-        x0 + side - radius,
-        y0 + radius,
-        radius,
-        -std::f64::consts::FRAC_PI_2,
-        0.0,
-    );
-    cr.arc(
-        x0 + side - radius,
-        y0 + side - radius,
-        radius,
-        0.0,
-        std::f64::consts::FRAC_PI_2,
-    );
-    cr.arc(
-        x0 + radius,
-        y0 + side - radius,
-        radius,
-        std::f64::consts::FRAC_PI_2,
-        std::f64::consts::PI,
-    );
-    cr.arc(
-        x0 + radius,
-        y0 + radius,
-        radius,
-        std::f64::consts::PI,
-        3.0 * std::f64::consts::FRAC_PI_2,
-    );
-    cr.close_path();
-    cr.set_source_rgb(1.0, 1.0, 1.0);
-    let _ = cr.fill_preserve();
-    // A hairline, so the white card shows on a light dialog too.
-    cr.set_source_rgba(0.0, 0.0, 0.0, 0.14);
-    cr.set_line_width(1.0);
-    let _ = cr.stroke();
-    // Whole pixels for each square keeps the edges sharp, which a scanner likes.
-    let squares = (matrix.size() + 2 * QUIET) as f64;
-    let cell = (side / squares).floor().max(1.0);
-    let used = cell * squares;
-    let (ox, oy) = (
-        x0 + (side - used) / 2.0 + cell * QUIET as f64,
-        y0 + (side - used) / 2.0 + cell * QUIET as f64,
-    );
-    cr.set_source_rgb(0.07, 0.07, 0.07);
-    for y in 0..matrix.size() {
-        for x in 0..matrix.size() {
-            if matrix.is_dark(x, y) {
-                cr.rectangle(ox + x as f64 * cell, oy + y as f64 * cell, cell, cell);
-            }
-        }
-    }
-    let _ = cr.fill();
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

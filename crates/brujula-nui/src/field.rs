@@ -65,11 +65,16 @@ pub const EDITS: [(Edit, &str); 4] = [
 
 /// Cut, copy, paste and select all on `field`. Says which was chosen.
 pub(crate) fn menu(field: &Response) -> Option<Edit> {
+    menu_of(field, 0)
+}
+
+/// The menu without the first `left_out` of its commands.
+pub(crate) fn menu_of(field: &Response, left_out: usize) -> Option<Edit> {
     let mut chosen = None;
     // Escape on the menu takes egui's keyboard focus with it: the field has it back.
     let escaped = field.context_menu_opened() && field.ctx.input(|i| i.key_pressed(Key::Escape));
     field.context_menu(|ui: &mut Ui| {
-        for (edit, name) in EDITS {
+        for (edit, name) in EDITS.into_iter().skip(left_out) {
             if ui.button(name).clicked() {
                 chosen = Some(edit);
                 ui.close();
@@ -94,10 +99,26 @@ pub(crate) struct Boxed<'a> {
 
 impl Boxed<'_> {
     pub(crate) fn show(self, ui: &mut Ui, look: &Look, at: Rect, text: &mut String) -> Response {
+        self.show_as(ui, look, at, text, false, 0.0)
+    }
+
+    /// The same field, with what is in it `hidden` as a password is, and `tail` points at its
+    /// end left free for a button inside it.
+    pub(crate) fn show_as(
+        self,
+        ui: &mut Ui,
+        look: &Look,
+        at: Rect,
+        text: &mut String,
+        hidden: bool,
+        tail: f32,
+    ) -> Response {
         let radius = CornerRadius::same(10);
         ui.painter().rect_filled(at, radius, look.sunken);
-        let inner = at.shrink2(vec2(10.0, 0.0));
+        let mut inner = at.shrink2(vec2(10.0, 0.0));
+        inner.max.x -= tail;
         let edit = TextEdit::singleline(text)
+            .password(hidden)
             .id(self.id)
             .frame(Frame::NONE)
             .font(look.regular(13.5))
@@ -112,7 +133,13 @@ impl Boxed<'_> {
             .align(Align2::LEFT_CENTER)
             .min_size(inner.size());
         let response = keeping_selection(ui, self.id, |ui| ui.put(inner, edit));
-        response.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, self.name));
+        // What names it must not call a hidden field a plain one.
+        let role = if hidden {
+            Role::PasswordInput
+        } else {
+            Role::TextInput
+        };
+        response.widget_info(|| WidgetInfo::labeled(role, true, self.name));
         if response.has_focus() {
             ui.painter().rect_stroke(
                 at,
