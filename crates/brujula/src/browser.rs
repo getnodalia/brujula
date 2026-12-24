@@ -1824,7 +1824,10 @@ impl Browser {
             let Some(original) = original else {
                 return b.load_failed(v, uri, error);
             };
-            if error.matches(webkit6::NetworkError::Cancelled) {
+            // Stopped, or turned into a download: the secure address answered.
+            if error.matches(webkit6::NetworkError::Cancelled)
+                || error.matches(webkit6::PolicyError::FrameLoadInterruptedByPolicyChange)
+            {
                 return false;
             }
             if let Some(host) = https::host_of(&original) {
@@ -1882,6 +1885,9 @@ impl Browser {
         // brujula:// addresses are the new-tab page talking to the browser. They never load.
         let this = Rc::downgrade(self);
         view.connect_decide_policy(move |v, decision, kind| {
+            if crate::save_download::unshown(decision, kind) {
+                return true;
+            }
             if kind != PolicyDecisionType::NavigationAction {
                 return false;
             }
