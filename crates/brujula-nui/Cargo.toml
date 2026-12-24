@@ -1,0 +1,15 @@
+[package]
+name = "brujula-nui"
+description = "Brújula's own interface on Nodalia UI: the look and the views, without any toolkit around them."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license.workspace = true
+
+[dependencies]
+brujula-core = { path = "../brujula-core" }
+egui = "0.37"
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "c5d6fa758d99dd209a10d31271021f1053bb43d5", features = ["egui"] }
+
+[dev-dependencies]
+egui_kittest = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
