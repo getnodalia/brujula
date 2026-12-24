@@ -46,10 +46,12 @@ msgstr "Интернет браузър"
 msgid "Browse the web"
 msgstr "Сърфиране в Интернет"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
-msgstr "уеб;браузър;интернет;страница;епифани;сайт;web;browser;internet;epiphany;"
+msgstr ""
+"уеб;браузър;интернет;страница;епифани;сайт;web;browser;internet;epiphany;"
 
 #: data/org.gnome.Epiphany.desktop.in.in:20
 msgid "New Window"
@@ -578,10 +580,11 @@ msgid ""
 "performance on embedded devices, but increases memory usage requirements and "
 "could expose severe hardware-specific graphics driver bugs."
 msgstr ""
-"Дали да се включи хардуерното ускорение. Възможните стойности са: „always“ "
-"(винаги) и „never“ (никога). Хардуерното ускорение може да е задължително за "
-"постигането на задоволителна производителност при вградените системи, но "
-"увеличава нужната памет и може да задейства грешки в графичните драйвери."
+"Дали да се включи хардуерното ускорение. Възможните стойности са: "
+"„always“ (винаги) и „never“ (никога). Хардуерното ускорение може да е "
+"задължително за постигането на задоволителна производителност при вградените "
+"системи, но увеличава нужната памет и може да задейства грешки в графичните "
+"драйвери."
 
 #: data/org.gnome.epiphany.gschema.xml:272
 msgid "Always ask for download directory"
@@ -1341,12 +1344,13 @@ msgstr "Изпращане на е-писмо до „%s“"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1656,7 +1660,6 @@ msgstr "Западно (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Английско (_US-ASCII)"
@@ -1679,7 +1682,6 @@ msgstr "Уникод (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1890,7 +1892,8 @@ msgstr "Точната грешка е: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1873 embed/ephy-web-view.c:1926
 #: embed/ephy-web-view.c:1962 embed/ephy-web-view.c:1998
@@ -1916,7 +1919,8 @@ msgstr "Възможно е да е възникнал проблем"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Страницата „%s“ може да е причинила забиване в програмата."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1917
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1984,7 +1988,8 @@ msgstr ""
 "Това не изглежда да е истинският „%s“. Възможно е атакуващ да се опитва да "
 "прочете или промени данните, които обменяте със сайта."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2047 embed/ephy-web-view.c:2097
 msgid "Go Back"
@@ -1997,12 +2002,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "З"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2053
 msgid "Accept Risk and Proceed"
 msgstr "Приемане на риска и продължаване"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2057
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2177,7 +2184,8 @@ msgstr ""
 "Беше получен празен JSON отговор, начален възел, който не е масив, или "
 "начален възел-масив с 0 или 1 възела"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2191,61 +2199,56 @@ msgstr "Предложенията в JSON от %s не могат да бъда
 msgid "%s’s GNOME Web on %s"
 msgstr "Уеб на GNOME за %s на „%s“"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Днес, %I∶%M %p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Днес, %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Вчера, %I∶%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Вчера, %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a, %I∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a, %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d %b %I∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d %b %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%d %b %Y"
@@ -2320,7 +2323,10 @@ msgstr "Парола за потребител „%s“ във формуляр 
 msgid "Password in a form in %s"
 msgstr "Парола във формуляр на страница „%s“"
 
-# От кода и обикновенно гледане на програмата не намирам как да вида този текст и точно дали предлага да се инсталира glib-networking или уведомяват че е нужна зависимост и трябва да се провери и инсталира ръчно от потребителя, затова го превеждам като „трябва“ на този етап.
+# От кода и обикновенно гледане на програмата не намирам как да вида този
+# текст и точно дали предлага да се инсталира glib-networking или уведомяват
+# че е нужна зависимост и трябва да се провери и инсталира ръчно от
+# потребителя, затова го превеждам като „трябва“ на този етап.
 #: lib/sync/ephy-sync-service.c:724
 msgid "Response body is empty, do you need to install glib-networking?"
 msgstr "Тялото на заявката е празно, трябва ли да инсталирате glib-networking?"
@@ -2642,7 +2648,6 @@ msgstr "Стартиране…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2854,42 +2859,50 @@ msgstr "Забраняване"
 msgid "Ask"
 msgstr "Питане"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Реклами"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Известия"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Запазване на пароли"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Местоположение"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Достъп до микрофона"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Достъп до камерата"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Достъп до екран"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Автоматично изпълнение на медия"
@@ -3092,7 +3105,6 @@ msgstr "Отваряне на връзката в поверителен реж�
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2346
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3114,7 +3126,8 @@ msgstr "Винаги позволяване"
 msgid "Search Engine Available"
 msgstr "Налична е търсачка"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2643
 #, c-format
 msgid "Add “%s”"
@@ -3492,8 +3505,8 @@ msgstr "Адресът не може да съдържа търсената фр
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
 "Неправилен адрес. Трябва да изглежда подобно на „https://www.example.com/"
 "search?q=%s“"
@@ -4161,12 +4174,12 @@ msgstr "Разширенията трябва да се инсталират р�
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Браузърът Epiphany е съвместим с уеб разширенията за Mozilla Firefox. За да "
-"търсите и добавите разширения, посетете <a href='https://"
-"addons.mozilla.org'>addons.mozilla.org</a>"
+"търсите и добавите разширения, посетете <a href='https://addons.mozilla."
+"org'>addons.mozilla.org</a>"
 
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
@@ -4941,14 +4954,14 @@ msgstr "Epiphany Canary"
 #: src/window-commands.c:1251
 msgid "translator-credits"
 msgstr ""
-"Владимир „Kaladan“ Петков &lt;<a "
-"href='mailto:kaladan@gmail.com'>kaladan@gmail.com</a>&gt;\n"
+"Владимир „Kaladan“ Петков &lt;<a href='mailto:kaladan@gmail."
+"com'>kaladan@gmail.com</a>&gt;\n"
 "Ивайло Вълков &lt;<a href='mailto:ivaylo@e-valkov.org'>ivaylo@e-valkov.org</"
 "a>&gt;\n"
 "Александър Шопов &lt;<a href='mailto:ash@kambanaria.org'>ash@kambanaria.org</"
 "a>&gt;\n"
-"Twlvnn Kraftwerk &lt;<a "
-"href='mailto:kraft_werk@tutanota.com'>kraft_werk@tutanota.com</a>&gt;\n"
+"Twlvnn Kraftwerk &lt;<a href='mailto:kraft_werk@tutanota."
+"com'>kraft_werk@tutanota.com</a>&gt;\n"
 "\n"
 "\n"
 "Проектът за превод на GNOME има нужда от подкрепа.\n"
@@ -5044,3 +5057,130 @@ msgstr ""
 #: src/window-commands.c:3230
 msgid "_Enable"
 msgstr "_Включване"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Файлът с описание на търсачката за %s не може да се изтегли: файлът е празен"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Невалиден OpenSearch URL адрес"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Невалиден URL адрес за предложения от търсене: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Клиентският идентификатор за Firefox Sync не е настроен."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Отваряне на папката"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Синхронизиране на _разширенията"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Да се пита ли _къде да се запазват файловете преди изтегляне"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Стандартна _папка за изтегляния"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Незабавно превключване към новите _раздели"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Архивът не може да се отвори: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Грешка при разархивиране: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Данните от архива не могат да се копират: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Архивът не може да се финализира: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Включване на синхронизирането на хранилището на разширенията"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE, ако колекцията от хранилището на разширенията трябва да се "
+"синхронизира, FALSE в противен случай."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Времева отметка на синхронизирането на хранилището на разширенията"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"Времевата отметка на последното синхронизиране на хранилището на "
+"разширенията."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE, ако колекцията от хранилището на разширенията трябва да се "
+"синхронизира за първи път, FALSE в противен случай."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Записване на промените при синхронизиране на диска"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Дали подробните записи на промените при синхронизиране да се пишат в sync-"
+"changes.log в папката на профила за отстраняване на грешки."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Разглеждане и подреждане на отметките"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Уеб отметки"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "уеб;браузър;интернет;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Уеб отметки на Epiphany"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Уеб браузър Epiphany"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"

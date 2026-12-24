@@ -39,7 +39,8 @@ msgstr "Webbläsare"
 msgid "Browse the web"
 msgstr "Surfa på nätet"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "webb;webbläsare;internet;nätet;epiphany;"
@@ -127,8 +128,8 @@ msgid ""
 "“crashed” (the session is only restored if the application crashes)."
 msgstr ""
 "Definierar hur sessionen återställs vid uppstart. Tillåtna värden är "
-"”always” (programmets tidigare tillstånd återställs alltid) och ”crashed” "
-"(sessionen återställs endast om programmet kraschar)."
+"”always” (programmets tidigare tillstånd återställs alltid) och "
+"”crashed” (sessionen återställs endast om programmet kraschar)."
 
 #: data/org.gnome.epiphany.gschema.xml:68
 msgid ""
@@ -556,11 +557,11 @@ msgid ""
 "performance on embedded devices, but increases memory usage requirements and "
 "could expose severe hardware-specific graphics driver bugs."
 msgstr ""
-"Huruvida hårdvaruacceleration ska aktiveras. Möjliga värden är ”always” "
-"(alltid) och ”never” (aldrig). Hårdvaruacceleration kan vara nödvändigt för "
-"att erhålla acceptabel prestanda på inbäddade enheter, men ökar krav på "
-"minnesanvändning och kan exponera allvarliga hårdvaruspecifika fel i "
-"grafikdrivrutiner."
+"Huruvida hårdvaruacceleration ska aktiveras. Möjliga värden är "
+"”always” (alltid) och ”never” (aldrig). Hårdvaruacceleration kan vara "
+"nödvändigt för att erhålla acceptabel prestanda på inbäddade enheter, men "
+"ökar krav på minnesanvändning och kan exponera allvarliga hårdvaruspecifika "
+"fel i grafikdrivrutiner."
 
 #: data/org.gnome.epiphany.gschema.xml:272
 msgid "Always ask for download directory"
@@ -1340,12 +1341,13 @@ msgstr "Skicka ett e-postmeddelande till ”%s”"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1655,7 +1657,6 @@ msgstr "Västerländsk (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Engelsk (_US-ASCII)"
@@ -1678,7 +1679,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1890,7 +1890,8 @@ msgstr "Det exakta felet var: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1886 embed/ephy-web-view.c:1939
 #: embed/ephy-web-view.c:1975 embed/ephy-web-view.c:2011
@@ -1917,7 +1918,8 @@ msgstr "Hoppsan! Det kan ha uppstått ett problem"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Sidan %s kan ha fått Webb att oväntat stängas."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1930
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1984,7 +1986,8 @@ msgstr ""
 "Det här ser inte ut som den riktiga %s. En angripare kan försöka stjäla "
 "eller ändra information som går till eller från denna webbplats."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2060 embed/ephy-web-view.c:2110
 msgid "Go Back"
@@ -1997,12 +2000,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "G"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2066
 msgid "Accept Risk and Proceed"
 msgstr "Acceptera risk och fortsätt"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2070
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2176,7 +2181,8 @@ msgstr ""
 "Erhöll tomt JSON-svar eller rotnod som inte är array eller rotnod som är "
 "mindre än tvåelementsarray"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2190,61 +2196,56 @@ msgstr "Kunde inte tolka JSON-förslag från %s med JSON %s: "
 msgid "%s’s GNOME Web on %s"
 msgstr "GNOME Webb för %s på %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "I dag %H∶%M"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "I dag %H∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "I går %H∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "I går %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d %b %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d %b %H∶%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%d %b %Y"
@@ -2640,7 +2641,6 @@ msgstr "Startar…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2854,42 +2854,50 @@ msgstr "Neka"
 msgid "Ask"
 msgstr "Fråga"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Annonser"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Aviseringar"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Sparande av lösenord"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Platsåtkomst"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Åtkomst till mikrofon"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Åtkomst till webbkamera"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Skärmåtkomst"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Automatisk mediauppspelning"
@@ -3092,7 +3100,6 @@ msgstr "Öppna länk i inkognitofönster"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2346
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3114,7 +3121,8 @@ msgstr "Tillåt alltid"
 msgid "Search Engine Available"
 msgstr "Sökmotor tillgänglig"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2643
 #, c-format
 msgid "Add “%s”"
@@ -3488,11 +3496,11 @@ msgstr "Adressen får inte innehålla söktermen flera gånger"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"Adressen är inte en giltig URL. Adressen ska se ut som https://"
-"www.example.com/search?q=%s"
+"Adressen är inte en giltig URL. Adressen ska se ut som https://www.example."
+"com/search?q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4154,8 +4162,8 @@ msgstr "Tillägg måste installeras manuellt från sina filer"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany är kompatibelt med webbtillägg för Mozilla Firefox. Besök <a "
 "href=\"https://addons.mozilla.org\">addons.mozilla.org</a> för att söka och "
@@ -4927,7 +4935,8 @@ msgstr "Lyckades exportera lösenord!"
 msgid "passwords.csv"
 msgstr "lösenord.csv"
 
-# Namn på "unstable builds of Epiphany, depending on daily builds of the WebKitGTK development version"
+# Namn på "unstable builds of Epiphany, depending on daily builds of the
+# WebKitGTK development version"
 #: src/window-commands.c:1228
 msgid "Epiphany Canary"
 msgstr "Epiphany Canary"
@@ -5028,6 +5037,129 @@ msgstr ""
 #: src/window-commands.c:3230
 msgid "_Enable"
 msgstr "_Aktivera"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "Kunde inte hämta sökmotorns beskrivningsfil för %s: filen är tom"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Ogiltig OpenSearch-URL"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Ogiltig URL för sökförslag: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Klient-ID för Firefox Sync är inte konfigurerat."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Öppna mapp"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Synkronisera _tillägg"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "_Fråga var filer ska sparas innan de laddas ner"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Standard nedladdnings_mapp"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Växla direkt till nya _flikar"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Kunde inte öppna arkivet: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Fel vid uppackning av arkiv: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Kunde inte kopiera arkivdata: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Kunde inte slutföra arkivet: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Aktivera synkronisering av tilläggslagring"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr "SANT om tilläggslagringssamlingen ska synkroniseras, annars FALSKT."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Tidsstämpel för synkronisering av tilläggslagring"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"Tidsstämpeln för när senaste synkronisering av tilläggslagring gjordes."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"SANT om tilläggslagringssamlingen måste synkroniseras första gången, annars "
+"FALSKT."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Aktivera loggning av synkroniseringsändringar till disk"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Om detaljerade ändringar av synkroniseringsposter ska loggas till sync-"
+"changes.log i profilmappen för felsökning."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Bläddra bland och ordna dina bokmärken"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Webbokmärken"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;webbläsare;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Brújula webbokmärken"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Brújula webbläsare"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Brújula"
 
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "Lösenordet för ditt Mozilla-konto verkar ha ändrats."
@@ -5275,8 +5407,8 @@ msgstr "_Aktivera"
 #, c-format
 #~ msgid "https://duckduckgo.com/?q=%s&amp;t=epiphany&kd=-1"
 #~ msgstr ""
-#~ "https://duckduckgo.com/?q=%s&amp;t=epiphany&amp;kl=se-"
-#~ "sv&amp;kad=sv_SE&kd=-1"
+#~ "https://duckduckgo.com/?q=%s&amp;t=epiphany&amp;kl=se-sv&amp;"
+#~ "kad=sv_SE&kd=-1"
 
 #~ msgid "_Manage Additional URLs"
 #~ msgstr "Hantera _ytterligare URL:er"

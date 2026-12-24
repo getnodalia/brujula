@@ -45,7 +45,8 @@ msgstr "WWW-selain"
 msgid "Browse the web"
 msgstr "Selaa verkkosivuja"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;browser;internet;epiphany;netti;selain;verkkoselain;"
@@ -98,6 +99,10 @@ msgid ""
 "the search term replaced with %s. \"bang\" is the bang (shortcut word) of "
 "the search engine."
 msgstr ""
+"Hakukoneiden luettelo. Se on taulukko muuttuvia sanakirjoja, joista kukin "
+"vastaa yhtä hakukonetta, ja tuetut avaimet ovat seuraavat: \"name\" on "
+"hakukoneen nimi. \"url\" on hakuosoite, jossa hakutermi on korvattu %s:llä. "
+"\"bang\" on hakukoneen pikanäppäin (lyhennesana)."
 
 #: data/org.gnome.epiphany.gschema.xml:50
 msgid "Enable Search Suggestions"
@@ -128,6 +133,9 @@ msgid ""
 "“always” (the previous state of the application is always restored) and "
 "“crashed” (the session is only restored if the application crashes)."
 msgstr ""
+"Määrittää, miten istunto palautetaan käynnistyksen yhteydessä. Sallitut "
+"arvot ovat ”always” (sovelluksen edellinen tila palautetaan aina) ja "
+"”crashed” (istunto palautetaan vain, jos sovellus kaatuu)."
 
 #: data/org.gnome.epiphany.gschema.xml:68
 msgid ""
@@ -154,6 +162,8 @@ msgid ""
 "List of URLs with content filtering rules in JSON format to be used by the "
 "ad blocker."
 msgstr ""
+"Luettelo URL-osoitteista, joissa on JSON-muotoisia sisällönsuodatussääntöjä "
+"mainoseston käyttöön."
 
 #: data/org.gnome.epiphany.gschema.xml:78
 msgid "Whether to ask for setting browser as default"
@@ -178,7 +188,7 @@ msgstr "Kun tämä valinta on tosi, selain käynnistyy aina incognito-tilassa"
 
 #: data/org.gnome.epiphany.gschema.xml:88
 msgid "Active clear data items."
-msgstr ""
+msgstr "Aktiiviset tyhjennettävät tietokohteet."
 
 #: data/org.gnome.epiphany.gschema.xml:89
 msgid ""
@@ -188,6 +198,11 @@ msgid ""
 "Plugins data, 128 = HSTS policies cache, 256 = Intelligent Tracking "
 "Prevention data."
 msgstr ""
+"Valinta (bittimaski), mitkä tyhjennettävät tietokohteet ovat oletuksena "
+"aktiivisia. 1 = evästeet, 2 = HTTP-levyvälimuisti, 4 = paikallisen "
+"tallennustilan tiedot, 8 = offline-web-sovellusten välimuisti, 16 = IndexDB-"
+"tietokannat, 32 = WebSQL-tietokannat, 64 = liitännäisten tiedot, 128 = HSTS-"
+"käytäntöjen välimuisti, 256 = älykkään seurannanestotoiminnon tiedot."
 
 #: data/org.gnome.epiphany.gschema.xml:95
 msgid "Expand tabs size to fill the available space on the tabs bar."
@@ -200,6 +215,8 @@ msgid ""
 "If enabled the tabs will expand to use the entire available space in the "
 "tabs bar. This setting is ignored in Pantheon desktop."
 msgstr ""
+"Jos käytössä, välilehdet laajenevat käyttämään koko välilehtipalkin vapaan "
+"tilan. Tätä asetusta ei huomioida Pantheon-työpöydällä."
 
 #: data/org.gnome.epiphany.gschema.xml:100
 msgid "Show url bar at bottom"
@@ -220,6 +237,11 @@ msgid ""
 "two or more tabs) and “never” (the tabs bar is never shown). This setting is "
 "ignored in Pantheon desktop, and “always” value is used."
 msgstr ""
+"Ohjaa, milloin välilehtipalkki näytetään. Mahdolliset arvot ovat "
+"”always” (välilehtipalkki näytetään aina), ”more-than-one” (välilehtipalkki "
+"näytetään vain, jos välilehtiä on kaksi tai enemmän) ja "
+"”never” (välilehtipalkkia ei näytetä koskaan). Tätä asetusta ei huomioida "
+"Pantheon-työpöydällä, ja käytetään arvoa ”always”."
 
 #: data/org.gnome.epiphany.gschema.xml:110
 msgid "Keep window open when closing last tab"
@@ -241,16 +263,20 @@ msgid ""
 "experimental and development WebKit features. This setting is ignored in "
 "Tech Preview, and true is always used."
 msgstr ""
+"Ohjaa, näyttääkö asetusikkuna sivun, jolta voi ottaa kokeelliset ja "
+"kehitysvaiheen WebKit-ominaisuudet käyttöön tai pois käytöstä. Tätä asetusta "
+"ei huomioida Tech Preview -versiossa, ja arvo true on aina käytössä."
 
 #: data/org.gnome.epiphany.gschema.xml:120
 msgid "Show internal WebKit features in the features preferences page."
-msgstr ""
+msgstr "Näytä sisäiset WebKit-ominaisuudet ominaisuusasetussivulla."
 
 #: data/org.gnome.epiphany.gschema.xml:121
 msgid ""
 "Controls whether the features page in the preferences window shows internal "
 "WebKit features."
 msgstr ""
+"Ohjaa, näyttääkö asetusikkunan ominaisuussivu sisäiset WebKit-ominaisuudet."
 
 #: data/org.gnome.epiphany.gschema.xml:127
 msgid "Reader mode article font style."
@@ -275,6 +301,11 @@ msgid ""
 "dark background). This setting is ignored on systems that provide a system-"
 "wide dark style preference, such as GNOME 42 and newer."
 msgstr ""
+"Valitsee lukutilassa näytettävien artikkelien värien tyylin. Mahdolliset "
+"arvot ovat ”light” (tumma teksti vaalealla taustalla) ja ”dark” (vaalea "
+"teksti tummalla taustalla). Tätä asetusta ei huomioida järjestelmissä, "
+"joissa on järjestelmänlaajuinen tumma tyyliasetus, kuten GNOME 42 ja "
+"uudemmat."
 
 #: data/org.gnome.epiphany.gschema.xml:139
 msgid "Minimum font size"
@@ -297,6 +328,8 @@ msgid ""
 "A value to be used to override sans-serif desktop font when use-gnome-fonts "
 "is set."
 msgstr ""
+"Arvo, jolla korvataan sans-serif-työpöydän fontti, kun use-gnome-fonts on "
+"asetettu."
 
 #: data/org.gnome.epiphany.gschema.xml:153
 msgid "Custom serif font"
@@ -307,6 +340,8 @@ msgid ""
 "A value to be used to override serif desktop font when use-gnome-fonts is "
 "set."
 msgstr ""
+"Arvo, jolla korvataan serif-työpöydän fontti, kun use-gnome-fonts on "
+"asetettu."
 
 #: data/org.gnome.epiphany.gschema.xml:158
 msgid "Custom monospace font"
@@ -317,6 +352,8 @@ msgid ""
 "A value to be used to override monospace desktop font when use-gnome-fonts "
 "is set."
 msgstr ""
+"Arvo, jolla korvataan monospace-työpöydän fontti, kun use-gnome-fonts on "
+"asetettu."
 
 #: data/org.gnome.epiphany.gschema.xml:163
 msgid "Use a custom CSS"
@@ -431,10 +468,13 @@ msgid ""
 "Enable quirks to make specific websites work better. You might want to "
 "disable this setting if debugging a specific issue."
 msgstr ""
+"Ota sivukohtaiset korjaukset käyttöön, jotta tietyt sivustot toimivat "
+"paremmin. Saatat haluta poistaa tämän asetuksen käytöstä, jos etsit tiettyä "
+"ongelmaa."
 
 #: data/org.gnome.epiphany.gschema.xml:223
 msgid "Enable Intelligent Tracking Prevention (ITP)"
-msgstr ""
+msgstr "Ota älykäs seurannanesto (ITP) käyttöön"
 
 #: data/org.gnome.epiphany.gschema.xml:224
 msgid "Whether to enable Intelligent Tracking Prevention."
@@ -449,6 +489,8 @@ msgid ""
 "Whether to allow websites to store cookies, local storage data, and "
 "IndexedDB databases. Disabling this will break many websites."
 msgstr ""
+"Salli sivustojen tallentaa evästeitä, paikallisen tallennustilan tietoja ja "
+"IndexedDB-tietokantoja. Tämän poistaminen käytöstä rikkoo monia sivustoja."
 
 #: data/org.gnome.epiphany.gschema.xml:233
 msgid "Default zoom level for new pages"
@@ -473,6 +515,9 @@ msgid ""
 "everything will be loaded as a URL unless a search engine is explicitly "
 "selected from the dropdown menu."
 msgstr ""
+"Hae automaattisesti verkosta, kun osoiteriville kirjoitetaan jotain, joka ei "
+"näytä URL-osoitteelta. Jos tämä asetus on pois käytöstä, kaikki ladataan URL-"
+"osoitteena, ellei hakukonetta ole valittu nimenomaisesti pudotusvalikosta."
 
 #: data/org.gnome.epiphany.gschema.xml:247
 msgid "Enable mouse gestures"
@@ -492,7 +537,7 @@ msgstr "Käytä eleitä liikkumiseen"
 
 #: data/org.gnome.epiphany.gschema.xml:253
 msgid "Whether to enable back and forward navigation gestures."
-msgstr ""
+msgstr "Ota takaisin- ja eteenpäin-navigointieleet käyttöön."
 
 #: data/org.gnome.epiphany.gschema.xml:257
 msgid "Last upload directory"
@@ -521,6 +566,10 @@ msgid ""
 "performance on embedded devices, but increases memory usage requirements and "
 "could expose severe hardware-specific graphics driver bugs."
 msgstr ""
+"Ota laitteistokiihdytys käyttöön. Mahdolliset arvot ovat ”always” ja "
+"”never”. Laitteistokiihdytys voi olla tarpeen hyvän suorituskyvyn "
+"saavuttamiseksi sulautetuissa laitteissa, mutta se lisää muistinkäyttöä ja "
+"voi paljastaa vakavia laitekohtaisia näytönohjainajurivirheitä."
 
 #: data/org.gnome.epiphany.gschema.xml:272
 msgid "Always ask for download directory"
@@ -532,7 +581,7 @@ msgstr "Esitetäänkö jokaisen latauksen yhteydessä kansiovalitsin."
 
 #: data/org.gnome.epiphany.gschema.xml:277
 msgid "Enable immediately switch to new open tab"
-msgstr ""
+msgstr "Ota käyttöön siirtyminen heti uuteen avoimeen välilehteen"
 
 #: data/org.gnome.epiphany.gschema.xml:278
 msgid "Whether to automatically switch to a new open tab."
@@ -552,7 +601,7 @@ msgstr ""
 
 #: data/org.gnome.epiphany.gschema.xml:287
 msgid "Active WebExtensions"
-msgstr ""
+msgstr "Aktiiviset WebExtensionit"
 
 #: data/org.gnome.epiphany.gschema.xml:288
 msgid "Indicates which WebExtensions are set to active."
@@ -567,6 +616,8 @@ msgid ""
 "Whether to show developer context menu actions. This allows use of the Page "
 "Source and Inspect Element actions."
 msgstr ""
+"Näytä kehittäjän kontekstivalikon toiminnot. Tämä mahdollistaa Sivulähde- ja "
+"Tarkista elementti -toimintojen käytön."
 
 #: data/org.gnome.epiphany.gschema.xml:297
 msgid "Always show full URL"
@@ -584,7 +635,7 @@ msgstr "Avaa URI:t automaattisesti"
 
 #: data/org.gnome.epiphany.gschema.xml:303
 msgid "This is a permission map of security origins to URL schemes."
-msgstr ""
+msgstr "Tämä on turvallisuusalkuperien ja URL-skeemojen käyttöoikeuskartta."
 
 #: data/org.gnome.epiphany.gschema.xml:309
 msgid "Web application additional URLs"
@@ -630,6 +681,8 @@ msgid ""
 "The path of the folder where to download files to; or “Downloads” to use the "
 "default downloads folder, or “Desktop” to use the desktop folder."
 msgstr ""
+"Kansion polku, johon tiedostot ladataan, tai ”Downloads” oletuslatauskansion "
+"käyttämiseksi tai ”Desktop” työpöytäkansion käyttämiseksi."
 
 #: data/org.gnome.epiphany.gschema.xml:339
 msgid "Window position"
@@ -662,6 +715,8 @@ msgid ""
 "Whether a new window that is not restored from a previous session should be "
 "initially maximized."
 msgstr ""
+"Avataanko uusi ikkuna, jota ei palauteta edellisestä istunnosta, alun perin "
+"maksimoituna."
 
 #: data/org.gnome.epiphany.gschema.xml:365
 msgid "Disable forward and back buttons"
@@ -672,6 +727,8 @@ msgid ""
 "If set to “true”, forward and back buttons are disabled, preventing users "
 "from accessing immediate browser history"
 msgstr ""
+"Jos asetus on ”true”, eteenpäin- ja taaksepäin-painikkeet poistetaan "
+"käytöstä, jolloin käyttäjät eivät pääse selaimen välittömään historiaan"
 
 #: data/org.gnome.epiphany.gschema.xml:384
 msgid "Firefox Sync Token Server URL"
@@ -698,6 +755,8 @@ msgid ""
 "The email linked to the Mozilla account used to sync data with Mozilla’s "
 "servers."
 msgstr ""
+"Mozilla-tiliin liitetty sähköpostiosoite, jota käytetään tietojen "
+"synkronoimiseen Mozillan palvelimien kanssa."
 
 #: data/org.gnome.epiphany.gschema.xml:399
 msgid "Last sync timestamp"
@@ -729,7 +788,7 @@ msgstr "Synkronointiväli minuuteissa"
 
 #: data/org.gnome.epiphany.gschema.xml:415
 msgid "The number of minutes between two consecutive syncs."
-msgstr ""
+msgstr "Minuuttien määrä kahden peräkkäisen synkronoinnin välillä."
 
 #: data/org.gnome.epiphany.gschema.xml:419
 msgid "Sync data with Firefox"
@@ -740,6 +799,8 @@ msgid ""
 "TRUE if Ephy collections should be synced with Firefox collections, FALSE "
 "otherwise."
 msgstr ""
+"TOSI, jos Ephy-kokoelmat tulisi synkronoida Firefox-kokoelmien kanssa, "
+"muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:424
 msgid "Enable bookmarks sync"
@@ -747,7 +808,7 @@ msgstr "Käytä kirjanmerkkien synkronointia"
 
 #: data/org.gnome.epiphany.gschema.xml:425
 msgid "TRUE if bookmarks collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TOSI, jos kirjanmerkkikokoelma tulisi synkronoida, muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:429
 msgid "Bookmarks sync timestamp"
@@ -761,13 +822,15 @@ msgstr "Aikaleima milloin kirjanmerkkien viimeisin synkronointi tehtiin."
 #: data/org.gnome.epiphany.gschema.xml:449
 #: data/org.gnome.epiphany.gschema.xml:464
 msgid "Initial sync or normal sync"
-msgstr ""
+msgstr "Ensimmäinen synkronointi vai normaali synkronointi"
 
 #: data/org.gnome.epiphany.gschema.xml:435
 msgid ""
 "TRUE if bookmarks collection needs to be synced for the first time, FALSE "
 "otherwise."
 msgstr ""
+"TOSI, jos kirjanmerkkikokoelma tarvitsee synkronoinnin ensimmäistä kertaa, "
+"muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:439
 msgid "Enable passwords sync"
@@ -775,7 +838,7 @@ msgstr "Käytä salasanojen synkronointia"
 
 #: data/org.gnome.epiphany.gschema.xml:440
 msgid "TRUE if passwords collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TOSI, jos salasanakokoelma tulisi synkronoida, muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:444
 msgid "Passwords sync timestamp"
@@ -790,6 +853,8 @@ msgid ""
 "TRUE if passwords collection needs to be synced for the first time, FALSE "
 "otherwise."
 msgstr ""
+"TOSI, jos salasanakokoelma tarvitsee synkronoinnin ensimmäistä kertaa, "
+"muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:454
 msgid "Enable history sync"
@@ -797,7 +862,7 @@ msgstr "Käytä historian synkronointia"
 
 #: data/org.gnome.epiphany.gschema.xml:455
 msgid "TRUE if history collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TOSI, jos historiakokoelma tulisi synkronoida, muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:459
 msgid "History sync timestamp"
@@ -812,6 +877,8 @@ msgid ""
 "TRUE if history collection needs to be synced for the first time, FALSE "
 "otherwise."
 msgstr ""
+"TOSI, jos historiakokoelma tarvitsee synkronoinnin ensimmäistä kertaa, "
+"muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:469
 msgid "Enable open tabs sync"
@@ -820,6 +887,7 @@ msgstr "Käytä avoimien välilehtien synkronointia"
 #: data/org.gnome.epiphany.gschema.xml:470
 msgid "TRUE if open tabs collection should be synced, FALSE otherwise."
 msgstr ""
+"TOSI, jos avoimien välilehtien kokoelma tulisi synkronoida, muuten EPÄTOSI."
 
 #: data/org.gnome.epiphany.gschema.xml:474
 msgid "Open tabs sync timestamp"
@@ -832,6 +900,8 @@ msgstr "Aikaleima milloin avoimien välilehtien viimeisin synkronointi tehtiin."
 #: data/org.gnome.epiphany.gschema.xml:486
 msgid "Decision to apply when microphone permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään mikrofonin "
+"käyttöoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:487
 msgid ""
@@ -840,11 +910,17 @@ msgid ""
 "needs to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus käyttää "
+"käyttäjän mikrofonia. Oletusarvo ”undecided” tarkoittaa, että selaimen on "
+"kysyttävä käyttäjältä lupaa, kun taas ”allow” ja ”deny” saavat sen tekemään "
+"päätöksen automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:491
 msgid ""
 "Decision to apply when geolocation permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään sijaintitietojen "
+"käyttöoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:492
 msgid ""
@@ -853,11 +929,17 @@ msgid ""
 "needs to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus käyttää "
+"käyttäjän sijaintia. Oletusarvo ”undecided” tarkoittaa, että selaimen on "
+"kysyttävä käyttäjältä lupaa, kun taas ”allow” ja ”deny” saavat sen tekemään "
+"päätöksen automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:496
 msgid ""
 "Decision to apply when notification permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään ilmoitusten "
+"näyttöoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:497
 msgid ""
@@ -866,11 +948,17 @@ msgid ""
 "ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus näyttää "
+"ilmoituksia. Oletusarvo ”undecided” tarkoittaa, että selaimen on kysyttävä "
+"käyttäjältä lupaa, kun taas ”allow” ja ”deny” saavat sen tekemään päätöksen "
+"automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:501
 msgid ""
 "Decision to apply when save password permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään salasanojen "
+"tallennusoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:502
 msgid ""
@@ -879,10 +967,16 @@ msgid ""
 "the user for permission, while “allow” and “deny” tell it to automatically "
 "make the decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus tallentaa "
+"salasanoja. Oletusarvo ”undecided” tarkoittaa, että selaimen on kysyttävä "
+"käyttäjältä lupaa, kun taas ”allow” ja ”deny” saavat sen tekemään päätöksen "
+"automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:506
 msgid "Decision to apply when webcam permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään verkkokameran "
+"käyttöoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:507
 msgid ""
@@ -891,10 +985,15 @@ msgid ""
 "to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus käyttää "
+"käyttäjän verkkokameraa. Oletusarvo ”undecided” tarkoittaa, että selaimen on "
+"kysyttävä käyttäjältä lupaa, kun taas ”allow” ja ”deny” saavat sen tekemään "
+"päätöksen automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:511
 msgid "Decision to apply when display permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään näytön käyttöoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:512
 msgid ""
@@ -903,11 +1002,17 @@ msgid ""
 "needs to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus käyttää "
+"käyttäjän näyttöä. Oletusarvo ”undecided” tarkoittaa, että selaimen on "
+"kysyttävä käyttäjältä lupaa, kun taas ”allow” ja ”deny” saavat sen tekemään "
+"päätöksen automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:516
 msgid ""
 "Decision to apply when advertisement permission is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään mainosten "
+"käyttöoikeutta"
 
 #: data/org.gnome.epiphany.gschema.xml:517
 msgid ""
@@ -916,10 +1021,16 @@ msgid ""
 "setting is used, while “allow” and “deny” tell it to automatically make the "
 "decision upon request."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus sallia "
+"mainokset. Oletusarvo ”undecided” tarkoittaa, että käytetään selaimen "
+"yleistä asetusta, kun taas ”allow” ja ”deny” saavat sen tekemään päätöksen "
+"automaattisesti pyynnön tullessa."
 
 #: data/org.gnome.epiphany.gschema.xml:521
 msgid "Decision to apply when an autoplay policy is requested for this host"
 msgstr ""
+"Päätös, joka sovelletaan, kun tältä isännältä pyydetään automaattisen "
+"toiston käytäntöä"
 
 #: data/org.gnome.epiphany.gschema.xml:522
 msgid ""
@@ -928,6 +1039,10 @@ msgid ""
 "while “allow” and “deny” tell it to allow / deny all requests to autoplay "
 "media respectively."
 msgstr ""
+"Tämä asetus tallentaa, onko tietylle isännälle myönnetty oikeus "
+"automaattiseen toistoon. Oletusarvo ”undecided” tarkoittaa mykistetyn median "
+"automaattisen toiston sallimista, kun taas ”allow” ja ”deny” sallivat tai "
+"estävät kaikki automaattisen median toiston pyynnöt vastaavasti."
 
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:9
 msgid ""
@@ -1094,10 +1209,9 @@ msgid "_Login"
 msgstr "_Kirjaudu"
 
 #: embed/ephy-client-certificate-manager.c:334
-#, fuzzy
 #| msgid "PNG"
 msgid "PIN"
-msgstr "PNG"
+msgstr "PIN"
 
 #: embed/ephy-client-certificate-manager.c:430
 msgid "Select certificate"
@@ -1229,12 +1343,13 @@ msgstr "Lähetä sähköposti osoitteeseen ”%s”"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1544,7 +1659,6 @@ msgstr "Läntinen (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Englantilainen (_US-ASCII)"
@@ -1567,7 +1681,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1776,7 +1889,8 @@ msgstr "Tarkka virhe: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1873 embed/ephy-web-view.c:1926
 #: embed/ephy-web-view.c:1962 embed/ephy-web-view.c:1998
@@ -1802,7 +1916,8 @@ msgstr "Hups! Mahdollinen ongelma"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Sivu %s saattoi aiheuttaa verkkoselaimen odottamattoman sulkeutumisen."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1917
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1869,7 +1984,8 @@ msgstr ""
 "Tämä ei vaikuta olevan oikea %s. Hyökkääjät saattavat yrittää varastaa tai "
 "muuttaa tälle sivustolle menevää tai sivustolta tulevaa liikennettä."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2047 embed/ephy-web-view.c:2097
 msgid "Go Back"
@@ -1882,12 +1998,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "T"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2053
 msgid "Accept Risk and Proceed"
 msgstr "Hyväksy riski ja jatka"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2057
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -1986,23 +2104,27 @@ msgstr "Virhe poistaessa kansiota %s: %s"
 #: lib/ephy-opensearch-engine.c:112
 #, c-format
 msgid "The %s search engine template URL can't be valid."
-msgstr ""
+msgstr "Hakukoneen %s mallin URL-osoite ei voi olla kelvollinen."
 
 #: lib/ephy-opensearch-engine.c:210
 #, c-format
 msgid ""
 "Found unclosed URL template parameter curly bracket at pos %d of URL %s."
 msgstr ""
+"URL-mallin parametrin sulkematon aaltosulje löytyi kohdasta %d URL-"
+"osoitteessa %s."
 
 #: lib/ephy-opensearch-engine.c:220
 #, c-format
 msgid "Found URL template parameter at %d in URL %s, but without any name."
 msgstr ""
+"URL-mallin parametri löytyi kohdasta %d URL-osoitteessa %s, mutta ilman "
+"nimeä."
 
 #: lib/ephy-opensearch-engine.c:243
 #, c-format
 msgid "Found unknown URL template parameter %s in URL %s."
-msgstr ""
+msgstr "Tuntematon URL-mallin parametri %s löytyi URL-osoitteesta %s."
 
 #: lib/ephy-opensearch-engine.c:262
 #, c-format
@@ -2010,11 +2132,14 @@ msgid ""
 "Parsing of URL template %s succeeded, but no search terms were found so it's "
 "not useful as a search engine."
 msgstr ""
+"URL-mallin %s jäsentäminen onnistui, mutta hakutermejä ei löytynyt, joten "
+"sitä ei voi käyttää hakukoneena."
 
 #: lib/ephy-opensearch-engine.c:339
 #, c-format
 msgid "Skipping <Param> tag as it has no name or value attribute"
 msgstr ""
+"Ohitetaan <Param>-tagi, koska siinä ei ole nimi- eikä arvo-attribuuttia"
 
 #. TRANSLATORS: The %s is the name of the search engine.
 #: lib/ephy-opensearch-engine.c:447
@@ -2038,12 +2163,12 @@ msgstr "Hakukoneen %s kuvaustiedostoa ei voitu ladata: "
 #: lib/ephy-search-engine.c:492
 #, c-format
 msgid "Couldn't load search engine suggestions from %s: "
-msgstr ""
+msgstr "Hakukoneen ehdotuksia ei voitu ladata osoitteesta %s:"
 
 #: lib/ephy-search-engine.c:501
 #, c-format
 msgid "No content provided, length %ld"
-msgstr ""
+msgstr "Sisältöä ei annettu, pituus %ld"
 
 #: lib/ephy-search-engine.c:520
 #, c-format
@@ -2051,12 +2176,15 @@ msgid ""
 "Got empty JSON response or non-array root node or smaller than 2 elements "
 "array root node"
 msgstr ""
+"Saatiin tyhjä JSON-vastaus, juurisolmu ei ollut taulukko tai juurisolmun "
+"taulukossa oli alle kaksi alkiota"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
-msgstr ""
+msgstr "JSON-ehdotuksia ei voitu jäsentää osoitteesta %s JSON-sisällöllä %s:"
 
 #. Translators: First %s is the name of the user currently logged in on the
 #. * machine. The second %s is the machine's name. You can use the variables
@@ -2066,61 +2194,56 @@ msgstr ""
 msgid "%s’s GNOME Web on %s"
 msgstr "Käyttäjän %s Gnomen verkkoselain tietokoneella %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Tänään %I∶%M %p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Tänään %H.%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Eilen %I∶%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Eilen %H.%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %H.%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H.%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%e. %Bta %H.%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%e. %Bta %H.%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%e. %Bta %Y"
@@ -2133,7 +2256,7 @@ msgstr "Tuntematon"
 #: lib/ephy-web-app-utils.c:372
 #, c-format
 msgid "Failed to get desktop filename for webapp id %s"
-msgstr ""
+msgstr "Työpöytätiedoston nimeä ei saatu web-sovelluksen tunnukselle %s"
 
 #: lib/ephy-web-app-utils.c:396
 #, c-format
@@ -2197,7 +2320,7 @@ msgstr ""
 
 #: lib/sync/ephy-sync-service.c:782
 msgid "Failed to obtain storage credentials."
-msgstr ""
+msgstr "Tallennustunnusten hankkiminen epäonnistui."
 
 #: lib/sync/ephy-sync-service.c:783 lib/sync/ephy-sync-service.c:1543
 msgid "Please visit Firefox Sync and sign in again to continue syncing."
@@ -2230,6 +2353,8 @@ msgid ""
 "Failed to store sync secrets (is the secret service or secrets portal "
 "broken?): "
 msgstr ""
+"Synkronoinnin salaisuuksien tallentaminen epäonnistui (onko salaisuuspalvelu "
+"tai salaisuusportaali rikki?):"
 
 #. Translators: %s is the email of the user.
 #: lib/sync/ephy-sync-service.c:1694
@@ -2238,10 +2363,9 @@ msgid "The sync secrets of %s"
 msgstr "Käyttäjän %s synkronointisalaisuudet"
 
 #: lib/sync/ephy-sync-service.c:1724
-#, fuzzy
 #| msgid "Failed to upload crypto/keys record."
 msgid "Failed to upload client record."
-msgstr "Tietueen crypto/keys lähettäminen epäonnistui."
+msgstr "Asiakastietueen lähettäminen epäonnistui."
 
 #: lib/sync/ephy-sync-service.c:1924
 msgid "Failed to upload crypto/keys record."
@@ -2515,7 +2639,6 @@ msgstr "Käynnistetään…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2732,42 +2855,50 @@ msgstr "Kiellä"
 msgid "Ask"
 msgstr "Kysy"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Mainokset"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Ilmoitukset"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Salasanan tallennus"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Sijainnin käyttö"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Mikrofonin käyttö"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Web-kameran käyttö"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Näytön käyttö"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Median automaattinen toisto"
@@ -2970,7 +3101,6 @@ msgstr "Avaa linkki incognito-ikkunassa"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2346
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -2992,7 +3122,8 @@ msgstr "Salli aina"
 msgid "Search Engine Available"
 msgstr "Hakukone saatavilla"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2643
 #, c-format
 msgid "Add “%s”"
@@ -3370,8 +3501,8 @@ msgstr "Osoitteen ei tule sisältää hakuehtoa useaan kertaan"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
 "Osoite ei ole kelvollinen URL-osoite. Osoitteen tulee näyttää "
 "seuraavanlaiselta https://www.example.com/search?q=%s"
@@ -3431,7 +3562,7 @@ msgstr "Poista osoite"
 
 #: src/profile-migrator/ephy-profile-migrator.c:366
 msgid "Executes only the n-th migration step"
-msgstr ""
+msgstr "Suorittaa vain n:nnen siirtymävaiheen"
 
 #: src/profile-migrator/ephy-profile-migrator.c:370
 msgid "Specifies the required version for the migrator"
@@ -3439,7 +3570,7 @@ msgstr "Määrittää vaaditun version muuttajalle"
 
 #: src/profile-migrator/ephy-profile-migrator.c:374
 msgid "Specifies the profile where the migrator should run"
-msgstr ""
+msgstr "Määrittää profiilin, jossa siirtotyökalun tulisi toimia"
 
 #: src/profile-migrator/ephy-profile-migrator.c:396
 msgid "Web profile migrator"
@@ -4036,12 +4167,12 @@ msgstr "Laajennukset tulee asentaa manuaalisesti niiden tiedostoista"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany on yhteensopiva Mozilla Firefox -laajennusten kanssa. Löydät "
-"laajennuksia osoitteesta <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"laajennuksia osoitteesta <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
@@ -4188,8 +4319,8 @@ msgid ""
 "Allow websites to store cookies, databases, and local storage data. "
 "Disabling website data storage will break many websites."
 msgstr ""
-"Salli verkkosivustojen tallettaa evästeitä, tietokantoja ja local storage "
-"-tietoa.Verkkosivustojen datan tallennustilan poistaminen käytöstä rikkoo "
+"Salli verkkosivustojen tallettaa evästeitä, tietokantoja ja local storage -"
+"tietoa.Verkkosivustojen datan tallennustilan poistaminen käytöstä rikkoo "
 "monet sivustot."
 
 #: src/resources/gtk/prefs-privacy-page.blp:21
@@ -4674,7 +4805,7 @@ msgstr "Paikalliset välilehdet"
 
 #: src/webapp-provider/ephy-webapp-provider.c:120
 msgid "The install_token is required for the Install() method"
-msgstr ""
+msgstr "install_token vaaditaan Install()-metodille"
 
 #: src/webapp-provider/ephy-webapp-provider.c:126
 #, c-format
@@ -4693,7 +4824,7 @@ msgstr "Verkkosovelluksen ‘%s’ (%s) asentaminen epäonnistui: %s"
 #: src/webapp-provider/ephy-webapp-provider.c:176
 #, c-format
 msgid "The desktop file ID passed ‘%s’ was not valid"
-msgstr ""
+msgstr "Välitetty työpöytätiedoston tunnus ‘%s’ ei ollut kelvollinen"
 
 #: src/webapp-provider/ephy-webapp-provider.c:185
 #, c-format
@@ -4730,7 +4861,7 @@ msgstr "manifest.json virheellinen"
 #: src/webextension/ephy-web-extension-manager.c:297
 #, c-format
 msgid "Failed to determine initiating URI"
-msgstr ""
+msgstr "Alkuperäistä URI-osoitetta ei voitu määrittää"
 
 #: src/window-commands.c:132
 msgid "HTML File"
@@ -4812,7 +4943,7 @@ msgstr "salasanat.csv"
 
 #: src/window-commands.c:1228
 msgid "Epiphany Canary"
-msgstr ""
+msgstr "Epiphany Canary"
 
 #: src/window-commands.c:1251
 msgid "translator-credits"
@@ -4909,6 +5040,132 @@ msgstr ""
 msgid "_Enable"
 msgstr "_Käytä"
 
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "Hakukoneen %s kuvaustiedostoa ei voitu ladata: tiedosto on tyhjä"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Virheellinen OpenSearch-URL-osoite"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Virheellinen hakuehdotusten URL-osoite: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Firefox Sync -asiakastunnusta ei ole määritetty."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Avaa kansio"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Synkronoi _laajennukset"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Kysy, _minne tiedostot tallennetaan ennen lataamista"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "_Oletuslatauskansio"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Vaihda heti uusiin _välilehtiin"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Arkistoa ei voitu avata: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Virhe arkiston purkamisessa: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Arkiston tietoja ei voitu kopioida: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Arkistoa ei voitu viimeistellä: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Ota laajennusten tallennustilan synkronointi käyttöön"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TOSI, jos laajennusten tallennustilakokoelma tulisi synkronoida, muuten "
+"EPÄTOSI."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Laajennusten tallennustilan synkronoinnin aikaleima"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"Ajankohta, jolloin laajennusten tallennustilan viimeisin synkronointi "
+"tehtiin."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TOSI, jos laajennusten tallennustilakokoelma tarvitsee synkronoinnin "
+"ensimmäistä kertaa, muuten EPÄTOSI."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Ota synkronointimuutosten kirjaaminen levylle käyttöön"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Kirjataanko yksityiskohtaiset synkronointimuutokset profiilihakemiston "
+"tiedostoon sync-changes.log vianetsintää varten."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Selaa ja järjestä kirjanmerkkejäsi"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Web-kirjanmerkit"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;selain;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany Web -kirjanmerkit"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Epiphany Web -selain"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
+
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "Mozilla-tilisi salasana vaikuttaa olevan muuttunut."
 
@@ -4937,7 +5194,6 @@ msgstr "_Käytä"
 #~ msgstr "Puuttuva nimi tai versio"
 
 #, c-format
-#~| msgid "A_dd Search Engine"
 #~ msgid "Add “%s” as Search Engine"
 #~ msgstr "Lisää “%s” hakukoneeksi"
 
@@ -5550,42 +5806,34 @@ msgstr "_Käytä"
 #~ msgstr "_Valitse tiedosto…"
 
 #, fuzzy
-#~| msgid "The position of the tabs bar."
 #~ msgid "The description of the 'Clear all' action"
 #~ msgstr "Välilehtipalkin sijainti."
 
 #, fuzzy
-#~| msgid "Description"
 #~ msgid "'Search' description"
 #~ msgstr "Kuvaus"
 
 #, fuzzy
-#~| msgid "The position of the tabs bar."
 #~ msgid "The description of the 'Search' action"
 #~ msgstr "Välilehtipalkin sijainti."
 
 #, fuzzy
-#~| msgid "Description"
 #~ msgid "'Empty' description"
 #~ msgstr "Kuvaus"
 
 #, fuzzy
-#~| msgid "The position of the tabs bar."
 #~ msgid "The description of the 'Empty' state page"
 #~ msgstr "Välilehtipalkin sijainti."
 
 #, fuzzy
-#~| msgid "Search the Web"
 #~ msgid "Search text"
 #~ msgstr "Etsi internetistä"
 
 #, fuzzy
-#~| msgid "Find next occurrence of the search string"
 #~ msgid "The text of the search entry"
 #~ msgstr "Etsi haettavan merkkijonon seuraava esiintymä"
 
 #, fuzzy
-#~| msgid "Loading…"
 #~ msgid "Is loading"
 #~ msgstr "Ladataan…"
 
@@ -5669,9 +5917,6 @@ msgstr "_Käytä"
 
 #~ msgid "_Enable spell checking"
 #~ msgstr "_Ota oikoluku käyttöön"
-
-#~ msgid "org.gnome.Epiphany"
-#~ msgstr "org.gnome.Epiphany"
 
 #~ msgid "Others"
 #~ msgstr "Muut"
@@ -5858,7 +6103,6 @@ msgstr "_Käytä"
 #~ msgid "400%"
 #~ msgstr "400 %"
 
-#~| msgid "Failed to create directory “%s”."
 #~ msgid "Failed to register device."
 #~ msgstr "Laitteen rekisteröinti epäonnistui."
 
@@ -5953,9 +6197,6 @@ msgstr "_Käytä"
 
 #~ msgid "_Tell websites I do not want to be tracked"
 #~ msgstr "_Pyydä sivustoja olemaan seuraamatta minua"
-
-#~ msgid "Epiphany Web Browser"
-#~ msgstr "Epiphany-selain"
 
 #~ msgid "'https://duckduckgo.com/?q=%s&amp;t=epiphany'"
 #~ msgstr ""
@@ -6359,7 +6600,6 @@ msgstr "_Käytä"
 #~ "Salasanat aiemmasta versiosta on lukittu pääsalasanalla. Jos tahdot tuoda "
 #~ "ne, syötä tähän pääsalasanasi."
 
-#~| msgid "Try again"
 #~ msgid "Try Again"
 #~ msgstr "Yritä uudelleen"
 

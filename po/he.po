@@ -21,12 +21,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n>10 && n%10==0 ? "
 "2 : 3);\n"
-"X-Generator: Poedit 3.9\n"
-"X-DL-Lang: he\n"
-"X-DL-Module: epiphany\n"
 "X-DL-Branch: main\n"
 "X-DL-Domain: po\n"
+"X-DL-Lang: he\n"
+"X-DL-Module: epiphany\n"
 "X-DL-State: None\n"
+"X-Generator: Poedit 3.9\n"
 
 #: data/org.gnome.Epiphany.desktop.in.in:2
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:6 embed/ephy-about-handler.c:206
@@ -44,7 +44,8 @@ msgstr "דפדפן אינטרנט"
 msgid "Browse the web"
 msgstr "גלישה ברשת"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "דפדפן;רשת;אינטרנט;מרשתת;אפיפיני;epiphany;קפןפישמט;"
@@ -1317,12 +1318,13 @@ msgstr "שליחת הודעת דוא״ל אל „%s”"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1632,7 +1634,6 @@ msgstr "מערבי (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "אנגלית (_US-ASCII)"
@@ -1655,7 +1656,6 @@ msgstr "יוניקוד (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1857,7 +1857,8 @@ msgstr "השגיאה המדויקת היתה: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
 #: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
@@ -1883,7 +1884,8 @@ msgstr "אופס! כנראה שיש בעיה"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "האתר %s כנראה גרם לדפדפן להיסגר באופן בלתי צפוי."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1944
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1946,7 +1948,8 @@ msgstr ""
 "‏אתר זה לא נראה כמו האתר %s האמתי. תוקף עשוי לנסות לגנוב או לשנות מידע העובר "
 "מאתר זה או אליו."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
 msgid "Go Back"
@@ -1959,12 +1962,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "ח"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2080
 msgid "Accept Risk and Proceed"
 msgstr "לקחת סיכון ולהתקדם"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2084
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2133,7 +2138,8 @@ msgstr ""
 "התקבלה תגובת JSON ריקה או מפרק בסיס שאינו מערך או מפרק בסיס עם פחות משני "
 "רכיבים"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2147,61 +2153,56 @@ msgstr "לא ניתן לפענח הצעות JSON מ־%s עם ה־JSON‏ %s: "
 msgid "%s’s GNOME Web on %s"
 msgstr "דפדפן GNOME של %s על %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "היום, ‎%H∶%M ‏%p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "היום, ‎%H∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "אתמול, ‎%H∶%M ‏%p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "אתמול, ‎%H∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "‏%a, ‎%H∶%M ‏%p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "‏%a, ‎%H∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d ב%b, ‎%I∶%M ‏%p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d ב%b, ‎%H∶%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%d ב%b %Y"
@@ -2593,7 +2594,6 @@ msgstr "הפעלה…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2629,7 +2629,6 @@ msgstr "בחירה בה_כול"
 msgid "Link copied"
 msgstr "הקישור הועתק"
 
-#
 #: src/ephy-history-dialog.c:531
 msgid "Remove the selected pages from history"
 msgstr "מחיקת הדפים הנבחרים מההיסטוריה"
@@ -2806,42 +2805,50 @@ msgstr "דחייה"
 msgid "Ask"
 msgstr "לשאול"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "פרסומות"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "התראות"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "שמירת ססמאות"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "גישה למיקום"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "גישה למיקרופון"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "גישה למצלמת רשת"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "גישה לתצוגה"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "הפעלה אוטומטית של מדיה"
@@ -3044,7 +3051,6 @@ msgstr "פתיחת הקישור בחלון גלישת סתר חדש"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2336
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3066,7 +3072,8 @@ msgstr "לאפשר תמיד"
 msgid "Search Engine Available"
 msgstr "מנוע חיפוש זמין"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2633
 #, c-format
 msgid "Add “%s”"
@@ -3444,8 +3451,8 @@ msgstr "כתובת לא צריכה להכיל את ביטוח החיפוש מס�
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
 "הכתובת אינה תקפה. הכתובת צריכה להראות כמו https://www.example.com/search?q=%s"
 
@@ -4108,12 +4115,12 @@ msgstr "יש להתקין הרחבות באופן ידני מהקבצים שלה
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "ל־‏Epiphany יש תאימות להרחבות הרשת של Mozilla Firefox. כדי למצוא ולהוסיף "
-"הרחבות רשת, יש להיכנס לכתובת <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"הרחבות רשת, יש להיכנס לכתובת <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
@@ -4992,6 +4999,126 @@ msgstr ""
 msgid "_Enable"
 msgstr "ה_פעלה"
 
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "לא ניתן להוריד את קובץ תיאור מנוע החיפוש עבור %s: הקובץ ריק"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "כתובת OpenSearch לא תקינה"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "כתובת הצעות החיפוש אינה תקינה: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "מזהה הלקוח של Firefox Sync אינו מוגדר."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "פתח _תיקייה"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "סנכרן _תוספות"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "שאל _היכן לשמור קבצים לפני ההורדה"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "תיקיית _הורדות ברירת מחדל"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "עבור מיד ללשוניות _חדשות"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "לא ניתן לפתוח את הארכיון: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "שגיאה בחילוץ הארכיון: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "לא ניתן להעתיק את נתוני הארכיון: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "לא ניתן להשלים את הארכיון: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "הפעל סנכרון אחסון תוספות"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr "TRUE אם יש לסנכרן את אוסף אחסון התוספות, אחרת FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "חותמת זמן של סנכרון אחסון התוספות"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "חותמת הזמן שבה בוצע סנכרון אחסון התוספות האחרון."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr "TRUE אם אוסף אחסון התוספות צריך להסתנכרן בפעם הראשונה, אחרת FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "הפעל רישום שינויי סנכרון לדיסק"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"האם לרשום פרטים על שינויי הסנכרון ל-sync-changes.log בתיקיית הפרופיל, לצורך "
+"איתור באגים."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "עיין בסימניות שלך וארגן אותן"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "סימניות אינטרנט"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;browser;internet;דפדפן;אינטרנט;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "סימניות האינטרנט של Epiphany"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "דפדפן האינטרנט Epiphany"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
+
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "כפי הנראה ססמתך לחשבון Mozilla ‏שלך שונתה."
 
@@ -5197,7 +5324,6 @@ msgstr "ה_פעלה"
 #~ msgid "URL"
 #~ msgstr "כתובת"
 
-#
 #~ msgid "Remove Selected URLs"
 #~ msgstr "מחיקת הכתובות הנבחרות"
 
@@ -5702,7 +5828,6 @@ msgstr "ה_פעלה"
 #~ msgid "_Never accept"
 #~ msgstr "לעולם _לא לקבל"
 
-#~| msgid "User agent"
 #~ msgid "Mobile user agent"
 #~ msgstr "Mobile user agent"
 
@@ -5719,9 +5844,6 @@ msgstr "ה_פעלה"
 
 #~ msgid "Ch_oose File…"
 #~ msgstr "_בחירת קובץ…"
-
-#~ msgid "org.gnome.Epiphany"
-#~ msgstr "org.gnome.Epiphany"
 
 #~ msgid "'https://duckduckgo.com/?q=%s&t=epiphany'"
 #~ msgstr ""
@@ -5999,8 +6121,8 @@ msgstr "ה_פעלה"
 #~ "Web 3.6 deprecated this directory and tried migrating this configuration "
 #~ "to ~/.config/epiphany"
 #~ msgstr ""
-#~ "ב־Web 3.6 הופסק השימוש בתיקייה זאת והתבצע ניסיון לייבא תצורה זו אל "
-#~ "‎~/.config/epiphany"
+#~ "ב־Web 3.6 הופסק השימוש בתיקייה זאת והתבצע ניסיון לייבא תצורה זו אל ‎~/."
+#~ "config/epiphany"
 
 #~ msgid "C_lear"
 #~ msgstr "_ניקוי"
@@ -6339,9 +6461,6 @@ msgstr "ה_פעלה"
 
 #~ msgid "Save _As…"
 #~ msgstr "שמירה _בשם…"
-
-#~ msgid "Epiphany Web Browser"
-#~ msgstr "דפדפן האינטרנט Epiphany"
 
 #~ msgid "&#60;b&#62;Recent encodings&#60;/b&#62;"
 #~ msgstr "&#60;b&#62;קידודים אחרונים&#60;/b&#62;"
@@ -6845,9 +6964,6 @@ msgstr "ה_פעלה"
 
 #~ msgid "Update Bookmark?"
 #~ msgstr "האם לעדכן את הסימנייה?"
-
-#~ msgid "Epiphany Web Bookmarks"
-#~ msgstr "סימניות הרשת של Epiphany"
 
 #~ msgid "Certificate _Fields"
 #~ msgstr "שדות האישור"
@@ -7507,13 +7623,13 @@ msgstr "ה_פעלה"
 #~ "western\" (languages written in latin script), \"x-tamil\" (tamil) and "
 #~ "\"x-devanagari\" (devanagari)."
 #~ msgstr ""
-#~ "השפה של הגופן שנבחר כעת. הערכים האפשריים הם \"ar\" (ערבית), \"x-baltic\" "
-#~ "(שפות באלטיות), \"x-central-euro\" (שפות מרכז אירופאיות), \"x-cyrillic\" "
-#~ "(שפות שנכתבות באותיות קיריליות), \"el\" (יוונית), \"he\" (עברית), \"ja\" "
-#~ "(יפנית), \"ko\" (קוריאנית), \"zh-CN\" (סינית מפושטת), \"th\" (תאילנדית), "
-#~ "\"zh-TW\" (סינית מסורתית), \"tr\" (טורקית), \"x-unicode\" (שפות אחרות), "
-#~ "\"x-western\" (שפות שנכתבות בכתיב לטיני), \"x-tamil\" (טאמיל) ו\"x-"
-#~ "devanagari\" (הינדית)."
+#~ "השפה של הגופן שנבחר כעת. הערכים האפשריים הם \"ar\" (ערבית), \"x-"
+#~ "baltic\" (שפות באלטיות), \"x-central-euro\" (שפות מרכז אירופאיות), \"x-"
+#~ "cyrillic\" (שפות שנכתבות באותיות קיריליות), \"el\" (יוונית), "
+#~ "\"he\" (עברית), \"ja\" (יפנית), \"ko\" (קוריאנית), \"zh-CN\" (סינית "
+#~ "מפושטת), \"th\" (תאילנדית), \"zh-TW\" (סינית מסורתית), \"tr\" (טורקית), "
+#~ "\"x-unicode\" (שפות אחרות), \"x-western\" (שפות שנכתבות בכתיב לטיני), \"x-"
+#~ "tamil\" (טאמיל) ו\"x-devanagari\" (הינדית)."
 
 #~ msgid "The page information shown in the history view"
 #~ msgstr "המידע על הדף המוצג בהיסטוריה"
@@ -7648,18 +7764,18 @@ msgstr "ה_פעלה"
 #~ "The encoding autodetector. Valid entries are \"\" (autodetectors off), "
 #~ "\"cjk_parallel_state_machine\" (autodetect east asian encodings), "
 #~ "\"ja_parallel_state_machine\" (autodetect japanese encodings), "
-#~ "\"ko_parallel_state_machine\" (autodetect korean encodings), \"ruprob\" "
-#~ "(autodetect russian encodings), \"ukprob\" (autodetect ukrainian "
-#~ "encodings), \"zh_parallel_state_machine\" (autodetect chinese encodings), "
-#~ "\"zhcn_parallel_state_machine\" (autodetect simplified chinese "
-#~ "encodings), \"zhtw_parallel_state_machine\" (autodetect traditional "
-#~ "chinese encodings) and \"universal_charset_detector\" (autodetect most "
-#~ "encodings)."
+#~ "\"ko_parallel_state_machine\" (autodetect korean encodings), "
+#~ "\"ruprob\" (autodetect russian encodings), \"ukprob\" (autodetect "
+#~ "ukrainian encodings), \"zh_parallel_state_machine\" (autodetect chinese "
+#~ "encodings), \"zhcn_parallel_state_machine\" (autodetect simplified "
+#~ "chinese encodings), \"zhtw_parallel_state_machine\" (autodetect "
+#~ "traditional chinese encodings) and "
+#~ "\"universal_charset_detector\" (autodetect most encodings)."
 #~ msgstr ""
 #~ "מזהה הקידוד האוטומטי. הכניסות האפשריות הן \"\" (המזהים האוטומטיים "
-#~ "כבויים), \"cjk_parallel_state_machine\" (זהה אוטומטית קידודים מזרח-"
-#~ "אסיאתיים), \"ja_parallel_state_machine\" (זהה אוטומטית קידודים יפניים), "
-#~ "\"ko_parallel_state_machine\" (זהה אוטומטית קידודים קוריאניים), "
+#~ "כבויים), \"cjk_parallel_state_machine\" (זהה אוטומטית קידודים "
+#~ "מזרח-אסיאתיים), \"ja_parallel_state_machine\" (זהה אוטומטית קידודים "
+#~ "יפניים), \"ko_parallel_state_machine\" (זהה אוטומטית קידודים קוריאניים), "
 #~ "\"ruprob\" (זהה אוטומטית קידודים רוסיים), \"ukprob\" (זהה אוטומטית "
 #~ "קידודים אוקראינים), \"zh_parallel_state_machine\" (זהה אוטומטית קידודים "
 #~ "סיניים), \"zhcn_parallel_state_machine\" (זהה אוטומטית קידודים של סינית "

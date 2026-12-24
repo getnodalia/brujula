@@ -18,8 +18,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<"
-"=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Lokalize 25.12.1\n"
 "X-Project-Style: gnome\n"
 
@@ -39,7 +39,8 @@ msgstr "Навігатор тенет"
 msgid "Browse the web"
 msgstr "Перегляд інтернету"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr ""
@@ -232,10 +233,10 @@ msgid ""
 "two or more tabs) and “never” (the tabs bar is never shown). This setting is "
 "ignored in Pantheon desktop, and “always” value is used."
 msgstr ""
-"Вказує, коли показується панель вкладок. Допустимі значення — «always» "
-"(завжди показувати панель вкладок), «more-than-one» (вкладки показуються "
-"тільки тоді, коли їх є дві або більше) і «never» (панель вкладок ніколи не "
-"показується). Налаштування ігнорується для стільниці Pantheon, де "
+"Вказує, коли показується панель вкладок. Допустимі значення — "
+"«always» (завжди показувати панель вкладок), «more-than-one» (вкладки "
+"показуються тільки тоді, коли їх є дві або більше) і «never» (панель вкладок "
+"ніколи не показується). Налаштування ігнорується для стільниці Pantheon, де "
 "використовується «always»."
 
 #: data/org.gnome.epiphany.gschema.xml:110
@@ -890,8 +891,7 @@ msgid "The timestamp at which last open tabs sync was made."
 msgstr "Часова мітка, що позначає останню синхронізацію відкритих вкладок."
 
 #: data/org.gnome.epiphany.gschema.xml:486
-msgid ""
-"Decision to apply when microphone permission is requested for this host"
+msgid "Decision to apply when microphone permission is requested for this host"
 msgstr "Що робити, коли вимагаються права на мікрофон для цього вузла"
 
 #: data/org.gnome.epiphany.gschema.xml:487
@@ -943,8 +943,7 @@ msgstr ""
 #: data/org.gnome.epiphany.gschema.xml:501
 msgid ""
 "Decision to apply when save password permission is requested for this host"
-msgstr ""
-"Що робити, коли вимагаються права на збереження паролю для цього вузла"
+msgstr "Що робити, коли вимагаються права на збереження паролю для цього вузла"
 
 #: data/org.gnome.epiphany.gschema.xml:502
 msgid ""
@@ -1169,8 +1168,7 @@ msgstr "Потрібен PIN-код"
 #: embed/ephy-client-certificate-manager.c:313
 #, c-format
 msgid "Please enter PIN for %s, to authenticate at %s:%d."
-msgstr ""
-"Будь ласка, введіть PIN-код для %s, щоб пройти розпізнавання на %s:%d."
+msgstr "Будь ласка, введіть PIN-код для %s, щоб пройти розпізнавання на %s:%d."
 
 #: embed/ephy-client-certificate-manager.c:321
 #: embed/ephy-client-certificate-manager.c:445 embed/ephy-download.c:765
@@ -1325,12 +1323,13 @@ msgstr "Надіслати лист за адресою «%s»"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1640,7 +1639,6 @@ msgstr "Східна (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Англійська (_US-ASCII)"
@@ -1663,7 +1661,6 @@ msgstr "Унікод (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1797,8 +1794,7 @@ msgstr ""
 
 #. Possible error message when a site presents a bad certificate.
 #: embed/ephy-web-view.c:1788
-msgid ""
-"This website’s identification was not issued by a trusted organization."
+msgid "This website’s identification was not issued by a trusted organization."
 msgstr "Ототожнення цього сайта не було видано довіреною організацією."
 
 #. Possible error message when a site presents a bad certificate.
@@ -1872,7 +1868,8 @@ msgstr "Подробиці помилки: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
 #: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
@@ -1898,7 +1895,8 @@ msgstr "Отакої! Можливо, трапилась проблема"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Сторінка %s може спричинити несподіване закриття Тенет."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1944
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1966,7 +1964,8 @@ msgstr ""
 "Не схоже, що це справжня %s. Зловмисники можуть намагатися вкрасти або "
 "змінити інформацію, якою ви обмінюєтесь з цим сайтом."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
 msgid "Go Back"
@@ -1979,12 +1978,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "Н"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2080
 msgid "Accept Risk and Proceed"
 msgstr "Ризикнути та продовжити"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2084
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2160,7 +2161,8 @@ msgstr ""
 "Отримано порожню відповідь у форматі JSON, або кореневий вузол, який не є "
 "масивом, або менший за 2 елементи масив кореневого вузла"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2174,61 +2176,56 @@ msgstr "Не вдалося обробити пропозиції у форма�
 msgid "%s’s GNOME Web on %s"
 msgstr "Тенета GNOME %s на %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Сьогодні %H:%M"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Сьогодні %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Вчора %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Вчора %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d %b %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d %b %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%b %d %Y"
@@ -2633,7 +2630,6 @@ msgstr "Запускається…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2850,42 +2846,50 @@ msgstr "Відмовити"
 msgid "Ask"
 msgstr "Питати"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Реклама"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Сповіщення"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Збереження пароля"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Доступ до даних щодо місця перебування"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Доступ до мікрофонів"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Доступ до камери"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Доступ до дисплея"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Автоматичне відтворення мультимедійних даних"
@@ -3088,7 +3092,6 @@ msgstr "Відкрити посилання у конфіденційному в
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2336
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3110,7 +3113,8 @@ msgstr "Завжди дозволяти"
 msgid "Search Engine Available"
 msgstr "Доступні рушії пошуку"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2633
 #, c-format
 msgid "Add “%s”"
@@ -3288,10 +3292,8 @@ msgid "Save Password?"
 msgstr "Зберегти пароль?"
 
 #: src/ephy-window.c:4208
-msgid ""
-"Passwords are saved only on your device and can be removed at any time."
-msgstr ""
-"Паролі збережено лише на вашому пристрої. Їх можна будь-коли вилучити."
+msgid "Passwords are saved only on your device and can be removed at any time."
+msgstr "Паролі збережено лише на вашому пристрої. Їх можна будь-коли вилучити."
 
 #: src/ephy-window.c:4210
 msgid "Not Now"
@@ -3493,11 +3495,11 @@ msgstr "У адресі має бути лише один запис крите�
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"Вказано некоректну адресу. Запис адреси має виглядати так: https://"
-"www.example.com/search?q=%s"
+"Вказано некоректну адресу. Запис адреси має виглядати так: https://www."
+"example.com/search?q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4159,12 +4161,12 @@ msgstr "Розширення має бути встановлено вручну
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany сумісна із веброзширеннями для Mozilla Firefox. Для пошуку і "
-"додавання веброзширень відвідайте <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"додавання веброзширень відвідайте <a href=\"https://addons.mozilla."
+"org\">addons.mozilla.org</a>"
 
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
@@ -5027,6 +5029,129 @@ msgstr ""
 msgid "_Enable"
 msgstr "_Увімкнути"
 
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Не вдалося завантажити файл опису пошукової системи для %s: файл порожній"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Недійсна URL-адреса OpenSearch"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Недійсна URL-адреса пошукових підказок: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Ідентифікатор клієнта Firefox Sync не налаштовано."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Відкрити теку"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Синхронізувати _розширення"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "_Запитувати, куди зберігати файли перед завантаженням"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Типова тека _завантажень"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Одразу перемикатися на нові _вкладки"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Не вдалося відкрити архів: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Помилка видобування архіву: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Не вдалося скопіювати дані архіву: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Не вдалося завершити архів: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Увімкнути синхронізацію сховища розширень"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr "ТАК, якщо колекцію сховища розширень слід синхронізувати, інакше НІ."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Позначка часу синхронізації сховища розширень"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "Позначка часу останньої синхронізації сховища розширень."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"ТАК, якщо колекцію сховища розширень потрібно синхронізувати вперше, інакше "
+"НІ."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Увімкнути журналювання змін синхронізації на диск"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Чи записувати детальні зміни записів синхронізації до sync-changes.log у "
+"теці профілю для налагодження."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Переглядайте та впорядковуйте свої закладки"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Веб-закладки"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;браузер;інтернет;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Веб-закладки Brújula"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Веб-браузер Brújula"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Brújula"
+
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "Пароль вашого облікового запису Mozilla, здається, змінено."
 
@@ -5058,7 +5183,6 @@ msgstr "_Увімкнути"
 #~ msgstr "Адреса не є коректною"
 
 #, c-format
-#~| msgid "A_dd Search Engine"
 #~ msgid "Add “%s” as Search Engine"
 #~ msgstr "Додати «%s» як рушій пошуку"
 
@@ -5211,7 +5335,6 @@ msgstr "_Увімкнути"
 #~ msgid "Remove Selected URLs"
 #~ msgstr "Вилучити позначені URL-адреси"
 
-#~| msgid "Bookmarks"
 #~ msgid "Bookmarks order"
 #~ msgstr "Порядок закладок"
 
@@ -5226,12 +5349,9 @@ msgstr "_Увімкнути"
 #~ msgid "The order of bookmarks in the tag detail view of each tag."
 #~ msgstr "Порядок закладок на панелі подробиць мітки кожної мітки."
 
-#~| msgctxt "shortcut window"
-#~| msgid "Select All"
 #~ msgid "_Select All"
 #~ msgstr "Позна_чити все"
 
-#~| msgid "Bookmark Properties"
 #~ msgid "Properties"
 #~ msgstr "Властивості"
 
@@ -5239,7 +5359,6 @@ msgstr "_Увімкнути"
 #~ msgstr "_Очистити все"
 
 #, c-format
-#~| msgid "https://duckduckgo.com/?q=%s&amp;t=epiphany"
 #~ msgid "https://duckduckgo.com/?q=%s&amp;t=epiphany&kd=-1"
 #~ msgstr "https://duckduckgo.com/?q=%s&amp;t=epiphany&kd=-1"
 
@@ -5461,7 +5580,6 @@ msgstr "_Увімкнути"
 #~ msgid "_OK"
 #~ msgstr "_Гаразд"
 
-#~| msgid "View open pages"
 #~ msgid "Open Pages"
 #~ msgstr "Відкриті сторінки"
 
@@ -5477,7 +5595,6 @@ msgstr "_Увімкнути"
 #~ msgid "View downloads"
 #~ msgstr "Переглянути завантаження"
 
-#~| msgid "Active WebExtensions"
 #~ msgid "View extension actions"
 #~ msgstr "Переглянути дії розширення"
 
@@ -5611,9 +5728,9 @@ msgstr "_Увімкнути"
 #~ "default), “bottom”, “left” (vertical tabs with bar on the left) and "
 #~ "“right” (vertical tabs with bar on the right)."
 #~ msgstr ""
-#~ "Вказує, де панель вкладок показується. Допустимі значення — «top» "
-#~ "(зверху, типове), «bottom» (знизу), «left» (вертикальні вкладки з панеллю "
-#~ "зліва) і «right» (вертикальні вкладки з панеллю справа)."
+#~ "Вказує, де панель вкладок показується. Допустимі значення — "
+#~ "«top» (зверху, типове), «bottom» (знизу), «left» (вертикальні вкладки з "
+#~ "панеллю зліва) і «right» (вертикальні вкладки з панеллю справа)."
 
 #~ msgid "Enable smooth scrolling"
 #~ msgstr "Увімкнути плавне гортання"

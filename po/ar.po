@@ -86,7 +86,8 @@ msgid "Browse with caret"
 msgstr "تصفح بالمؤشّر"
 
 #. DuckDuckGo is the default search engine. Must exactly match the URL used
-#. in the preferences dialog, except this string is surrounded by single quotes
+#. in the preferences dialog, except this string is surrounded by single
+#. quotes
 #. and uses &amp; instead of simply &. If the match is not otherwise exact,
 #. there will be a spurious, ugly entry in the preferences combo, so please
 #. test this. Should ideally also match the default smart bookmark link in
@@ -158,7 +159,7 @@ msgstr ""
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:24
 msgid "Whether to automatically restore the last session"
-msgstr ""
+msgstr "ما إذا كانت الجلسة الأخيرة تُستعاد تلقائيًا"
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:25
 msgid ""
@@ -173,12 +174,15 @@ msgid ""
 "Whether to delay loading of tabs that are not immediately visible on session "
 "restore"
 msgstr ""
+"ما إذا كان يجب تأجيل تحميل علامات التبويب غير الظاهرة فورًا عند استعادة الجلسة"
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:27
 msgid ""
 "When this option is set to true, tabs will not start loading until the user "
 "switches to them, upon session restore."
 msgstr ""
+"عند ضبط هذا الخيار على «صحيح»، لن تبدأ علامات التبويب بالتحميل حتى ينتقل "
+"المستخدم إليها عند استعادة الجلسة."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:28
 msgid "Process model"
@@ -227,7 +231,7 @@ msgstr ""
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:36
 msgid "Expand tabs size to fill the available space on the tabs bar."
-msgstr ""
+msgstr "توسيع علامات التبويب لملء المساحة المتاحة في شريط علامات التبويب."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:37
 msgid ""
@@ -248,7 +252,7 @@ msgstr ""
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:40
 msgid "The visibility policy for the tabs bar."
-msgstr ""
+msgstr "سياسة ظهور شريط علامات التبويب."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:41
 msgid ""
@@ -278,6 +282,8 @@ msgid ""
 "A value to be used to override sans-serif desktop font when use-gnome-fonts "
 "is set."
 msgstr ""
+"قيمة تُستخدم لتجاوز خط سطح المكتب بدون زوائد (sans-serif) عند ضبط use-gnome-"
+"fonts."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:47
 msgid "Custom serif font"
@@ -288,6 +294,7 @@ msgid ""
 "A value to be used to override serif desktop font when use-gnome-fonts is "
 "set."
 msgstr ""
+"قيمة تُستخدم لتجاوز خط سطح المكتب ذي الزوائد (serif) عند ضبط use-gnome-fonts."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:49
 msgid "Custom monospace font"
@@ -298,6 +305,8 @@ msgid ""
 "A value to be used to override monospace desktop font when use-gnome-fonts "
 "is set."
 msgstr ""
+"قيمة تُستخدم لتجاوز خط سطح المكتب بعرض ثابت (monospace) عند ضبط use-gnome-"
+"fonts."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:51
 msgid "Use own colors"
@@ -317,11 +326,11 @@ msgstr "استخدم خطوطك الخاصة عوضا عن الخطوط التي
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:55
 msgid "Use a custom CSS"
-msgstr ""
+msgstr "استخدام CSS مخصص"
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:56
 msgid "Use a custom CSS file to modify websites own CSS."
-msgstr ""
+msgstr "استخدام ملف CSS مخصص لتعديل ملفات CSS الخاصة بالمواقع."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:57
 msgid "Enable spell checking"
@@ -329,7 +338,7 @@ msgstr "فعّل التدقيق الإملائي"
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:58
 msgid "Spell check any text typed in editable areas."
-msgstr ""
+msgstr "التدقيق الإملائي لأي نص يُكتب في المناطق القابلة للتحرير."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:59
 msgid "Default encoding"
@@ -426,6 +435,7 @@ msgid ""
 "Whether to block the embedded advertisements that web pages might want to "
 "show."
 msgstr ""
+"ما إذا كان ينبغي حظر الإعلانات المضمّنة التي قد ترغب صفحات الويب في عرضها."
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:79
 msgid "The downloads folder"
@@ -887,7 +897,6 @@ msgstr "غربي (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: ../embed/ephy-encodings.c:135
 msgid "English (_US-ASCII)"
 msgstr "إنجليزي (_US-ASCII)"
@@ -910,7 +919,6 @@ msgstr "يونيكود (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: ../embed/ephy-encodings.c:218
 #, c-format
 msgid "Unknown (%s)"
@@ -946,7 +954,6 @@ msgstr "ا_حفظ"
 
 #. Translators: The %s the hostname where this is happening.
 #. * Example: mail.google.com.
-#.
 #: ../embed/ephy-web-view.c:507
 #, c-format
 msgid "Do you want to save your password for “%s”?"
@@ -1187,7 +1194,6 @@ msgstr "فشل إنشاء الدليل ”%s“."
 #. Translators: The first %s is the username and the second one is the
 #. * hostname where this is happening. Example: gnome@gmail.com and
 #. * mail.google.com.
-#.
 #: ../lib/ephy-form-auth-data.c:138
 #, c-format
 msgid "Password for %s in a form in %s"
@@ -1195,7 +1201,6 @@ msgstr "كلمة سر %s في استمارة على %s"
 
 #. Translators: The first %s is the hostname where this is happening.
 #. * Example: mail.google.com.
-#.
 #: ../lib/ephy-form-auth-data.c:144
 #, c-format
 msgid "Password in a form in %s"
@@ -1259,15 +1264,15 @@ msgstr "أبطل إبيفني 3.6 هذا المجلد، وحاول نقل الإ
 
 #: ../lib/ephy-profile-migrator.c:1063
 msgid "Executes only the n-th migration step"
-msgstr ""
+msgstr "ينفّذ خطوة الترحيل رقم n فقط"
 
 #: ../lib/ephy-profile-migrator.c:1065
 msgid "Specifies the required version for the migrator"
-msgstr ""
+msgstr "يحدد الإصدار المطلوب للمرحِّل"
 
 #: ../lib/ephy-profile-migrator.c:1067
 msgid "Specifies the profile where the migrator should run"
-msgstr ""
+msgstr "يحدد الملف الشخصي الذي ينبغي أن يعمل فيه المرحِّل"
 
 #: ../lib/ephy-profile-migrator.c:1085
 msgid "Web profile migrator"
@@ -1277,35 +1282,32 @@ msgstr "ناقل إعدادات الوب"
 msgid "Web profile migrator options"
 msgstr "خيارات ناقل إعدادات الوب"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12:34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12:34 am"
 #: ../lib/ephy-time-helpers.c:226
 msgid "Today %I:%M %p"
 msgstr "اليوم %OI:%OM %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:239
 msgid "Yesterday %I:%M %p"
 msgstr "الأمس %OI:%OM %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:255
 msgid "%a %I:%M %p"
 msgstr "%A %OI:%OM %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:267
 msgid "%b %d %I:%M %p"
 msgstr "%Od %B %OI:%OM %p"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: ../lib/ephy-time-helpers.c:272
 msgid "%b %d %Y"
 msgstr "%Od %B %Y"
@@ -1529,7 +1531,6 @@ msgstr "كل الملفات"
 #. Translators: the mnemonic shouldn't conflict with any of the
 #. * standard items in the GtkEntry context menu (Cut, Copy, Paste, Delete,
 #. * Select All, Input Methods and Insert Unicode control character.)
-#.
 #: ../lib/widgets/ephy-location-entry.c:628 ../src/ephy-history-window.c:252
 msgid "Cl_ear"
 msgstr "ا_مسح"
@@ -1551,7 +1552,8 @@ msgstr "أ_عد"
 msgid "Drag and drop this icon to create a link to this page"
 msgstr "انقر و انقل هذه الأيقونة لإنشاء وصلة إلى هذه الصفحة"
 
-#. Label when clicking the lock icon on a secure page. %s is the website's hostname.
+#. Label when clicking the lock icon on a secure page. %s is the website's
+#. hostname.
 #: ../lib/widgets/ephy-security-popover.c:74
 #, c-format
 msgid "You are connected to %s"
@@ -2777,7 +2779,6 @@ msgstr "احفظ الوسائط ك‍"
 #. Translators: the first %s is the language name, and the
 #. * second %s is the locale name. Example:
 #. * "French (France)"
-#.
 #: ../src/prefs-dialog.c:454 ../src/prefs-dialog.c:458
 #, c-format
 msgctxt "language"
@@ -2786,7 +2787,6 @@ msgstr "‏%s ‏(%s)"
 
 #. Translators: this refers to a user-define language code
 #. * (one which isn't in our built-in list).
-#.
 #: ../src/prefs-dialog.c:465
 #, c-format
 msgctxt "language"
@@ -2918,7 +2918,6 @@ msgstr ""
 #. * You should also include other translators who have contributed to
 #. * this translation; in that case, please write each of them on a separate
 #. * line seperated by newlines (\n).
-#.
 #: ../src/window-commands.c:1466
 msgid "translator-credits"
 msgstr ""
@@ -2949,6 +2948,3560 @@ msgstr ""
 #: ../src/window-commands.c:1636
 msgid "_Enable"
 msgstr "_فعّل"
+
+#: embed/ephy-client-certificate-manager.c:491
+msgid "Never"
+msgstr "أبدًا"
+
+#: lib/ephy-file-helpers.c:186
+msgid "Home"
+msgstr "الرئيسية"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:665
+#: src/resources/gtk/bookmark-row.blp:7 src/resources/gtk/lang-row.blp:7
+msgid "Move Up"
+msgstr "نقل لأعلى"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:666
+#: src/resources/gtk/bookmark-row.blp:12 src/resources/gtk/lang-row.blp:12
+msgid "Move Down"
+msgstr "نقل لأسفل"
+
+#: src/bookmarks/ephy-bookmarks-manager.h:34
+msgid "Favorites"
+msgstr "المفضلة"
+
+#: src/bookmarks/ephy-bookmarks-manager.h:35
+msgid "Mobile"
+msgstr "جهاز الهاتف"
+
+#: src/ephy-certificate-dialog.c:182
+msgid "Show More"
+msgstr "عرض المزيد"
+
+#: src/ephy-passwords-view.c:261 src/ephy-window.c:4372
+msgid "Username"
+msgstr "اسم المستخدم"
+
+#: src/ephy-security-dialog.c:513
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: src/ephy-window.c:1579
+msgid "Open Link"
+msgstr "افتح الوصلة"
+
+#: src/ephy-window.c:5540
+msgid "Switch"
+msgstr "تبديل"
+
+#: src/preferences/prefs-appearance-page.c:111
+msgid "Light"
+msgstr "فاتح"
+
+#: src/preferences/prefs-appearance-page.c:113
+msgid "Dark"
+msgstr "داكن"
+
+#: src/preferences/prefs-extensions-page.c:106
+msgid "Install"
+msgstr "نصِّب"
+
+#: src/resources/gtk/autofill-view.blp:51
+msgid "Phone"
+msgstr "الهاتف"
+
+#: src/resources/gtk/autofill-view.blp:89
+msgid "Type"
+msgstr "النوع"
+
+#: src/resources/gtk/autofill-view.blp:93
+msgid "Owner"
+msgstr "المالك"
+
+#: src/resources/gtk/autofill-view.blp:97
+msgid "Number"
+msgstr "رقم"
+
+#: src/resources/gtk/bookmark-properties.blp:60
+#: src/resources/gtk/bookmark-properties.blp:86
+msgid "Tags"
+msgstr "الوسوم"
+
+#: src/resources/gtk/bookmark-properties.blp:73
+#: src/resources/gtk/bookmark-row.blp:44
+msgid "Remove"
+msgstr "أزِل"
+
+#: src/resources/gtk/bookmarks-dialog.blp:18
+#: src/resources/gtk/search-engine-row.blp:9
+msgid "Edit"
+msgstr "تعديل"
+
+#: src/resources/gtk/bookmarks-dialog.blp:26
+msgid "Done"
+msgstr "انتهاء"
+
+#: src/resources/gtk/bookmarks-dialog.blp:33
+msgid "Close"
+msgstr "أغلِق"
+
+#: src/resources/gtk/bookmarks-dialog.blp:40 src/resources/gtk/data-view.blp:18
+msgid "Options"
+msgstr "الخيارات"
+
+#: src/resources/gtk/data-view.blp:64 src/resources/gtk/history-dialog.blp:130
+msgid "No Results Found"
+msgstr "لا توجد نتائج"
+
+#: src/resources/gtk/extension-view.blp:29
+msgid "Author"
+msgstr "المؤلف"
+
+#: src/resources/gtk/extension-view.blp:40
+msgid "Version"
+msgstr "الإصدار"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:96
+msgid "Frequency"
+msgstr "التردد"
+
+#: src/resources/gtk/page-menu-button.blp:7
+msgid "Main Menu"
+msgstr "القائمة الرئيسة"
+
+#: src/resources/gtk/page-menu-button.blp:84
+msgid "_Keyboard Shortcuts"
+msgstr "ا_ختصارات لوحة المفاتيح"
+
+#: src/resources/gtk/prefs-appearance-page.blp:6
+msgid "Appearance"
+msgstr "المظهر"
+
+#: src/resources/gtk/prefs-features-page.blp:6
+msgid "Features"
+msgstr "الميزات"
+
+#: src/resources/gtk/prefs-features-page.blp:10
+msgid "Reset All"
+msgstr "إعادة تعيين الكل"
+
+#: src/resources/gtk/privacy-report.blp:83
+msgid "Details"
+msgstr "التفاصيل"
+
+#: src/resources/gtk/shortcuts-dialog.blp:65
+msgid "Navigation"
+msgstr "التنقل"
+
+#: src/window-commands.c:2639
+msgid "Undo"
+msgstr "تراجع"
+
+#: src/window-commands.c:2984
+msgid "Show"
+msgstr "إظهار"
+
+#: data/org.gnome.Epiphany.desktop.in.in:21
+msgid "New Window"
+msgstr "نافذة جديدة"
+
+#: src/resources/gtk/autofill-view.blp:67
+msgid "Postal Code"
+msgstr "الرمز البريدي"
+
+#: src/resources/gtk/autofill-view.blp:71
+msgid "State"
+msgstr "الولاية / المنطقة"
+
+#: src/resources/gtk/autofill-view.blp:75
+msgid "City"
+msgstr "المدينة"
+
+#: src/resources/gtk/autofill-view.blp:79
+msgid "Country"
+msgstr "البلد"
+
+#: src/resources/gtk/autofill-view.blp:86
+msgid "Credit Card"
+msgstr "بطاقة ائتمان"
+
+#: src/resources/gtk/bookmark-properties.blp:109
+msgid "Add Tag"
+msgstr "إضافة وسم"
+
+#: src/resources/gtk/bookmark-properties.blp:121
+msgid "Add new tag"
+msgstr "إضافة وسم جديد"
+
+#: src/resources/gtk/bookmarks-dialog.blp:70
+msgid "Search bookmarks"
+msgstr "البحث في الإشارات المرجعية"
+
+#: src/resources/gtk/bookmarks-dialog.blp:163
+msgid "No Bookmarks"
+msgstr "لا توجد إشارات مرجعية"
+
+#: src/resources/gtk/bookmarks-dialog.blp:164
+msgid "Bookmarked pages will appear here"
+msgstr "ستظهر الصفحات المحفوظة هنا"
+
+#: src/resources/gtk/bookmarks-dialog.blp:183
+msgid "I_mport…"
+msgstr "ا_ستيراد…"
+
+#: src/resources/gtk/bookmarks-dialog.blp:188
+msgid "E_xport…"
+msgstr "ت_صدير…"
+
+#: src/resources/gtk/clear-data-view.blp:5
+msgid "Website Data"
+msgstr "بيانات المواقع"
+
+#: src/resources/gtk/clear-data-view.blp:6
+msgid "_Clear Data"
+msgstr "_مسح البيانات"
+
+#: src/resources/gtk/clear-data-view.blp:7
+msgid "Remove selected website data"
+msgstr "إزالة بيانات الموقع المحددة"
+
+#: src/resources/gtk/clear-data-view.blp:8
+msgid "Search website data"
+msgstr "البحث في بيانات المواقع"
+
+#: src/resources/gtk/clear-data-view.blp:9
+msgid "No Website Data Found"
+msgstr "لم يُعثر على بيانات مواقع"
+
+#: src/resources/gtk/clear-data-view.blp:10
+msgid "Website data will be listed here"
+msgstr "ستُدرج بيانات المواقع هنا"
+
+#: src/resources/gtk/clear-data-view.blp:32
+msgid "Clear selected website data:"
+msgstr "مسح بيانات المواقع المحددة:"
+
+#: src/resources/gtk/data-view.blp:65 src/resources/gtk/history-dialog.blp:131
+msgid "Try a different search"
+msgstr "جرّب بحثًا مختلفًا"
+
+#: src/resources/gtk/encoding-dialog.blp:28
+msgid "Use Encoding Specified by Document"
+msgstr "استخدام الترميز المحدد في المستند"
+
+#: src/resources/gtk/encoding-dialog.blp:57
+msgid "Recent Encodings"
+msgstr "الترميزات الأخيرة"
+
+#: src/resources/gtk/encoding-dialog.blp:80
+msgid "Related Encodings"
+msgstr "الترميزات ذات الصلة"
+
+#: src/resources/gtk/encoding-dialog.blp:100
+msgid "Show All…"
+msgstr "عرض الكل…"
+
+#: src/resources/gtk/extension-view.blp:7
+msgid "Open _Inspector"
+msgstr "فتح _أداة الفحص"
+
+#: src/resources/gtk/extension-view.blp:70
+msgid "Remove Extension…"
+msgstr "إزالة الإضافة…"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:9
+msgid "Firefox Sync"
+msgstr "Firefox Sync"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:17
+msgid "Sync _Now"
+msgstr "مزامنة _الآن"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:28
+msgid ""
+"Sign in with your Mozilla account to sync your data with GNOME Web and "
+"Firefox on other computers. GNOME Web is not Firefox and is not produced or "
+"endorsed by Mozilla."
+msgstr ""
+"سجّل الدخول بحساب Mozilla الخاص بك لمزامنة بياناتك مع GNOME Web وFirefox على "
+"أجهزة الكمبيوتر الأخرى. GNOME Web ليس Firefox، ولا تنتجه Mozilla أو تُقرّه."
+
+#: src/resources/gtk/firefox-sync-dialog.blp:43
+msgid "Mozilla Account"
+msgstr "حساب Mozilla"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:46
+msgid "Logged in"
+msgstr "تم تسجيل الدخول"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:51
+msgid "Sign _Out"
+msgstr "تسجيل ال_خروج"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:60
+msgid "Sync Options"
+msgstr "خيارات المزامنة"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:63
+msgid "Sync _Bookmarks"
+msgstr "مزامنة _الإشارات المرجعية"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:69
+msgid "Sync _Passwords"
+msgstr "مزامنة كلمات _المرور"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:74
+msgid "Sync _History"
+msgstr "مزامنة ال_سجل"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "مزامنة _الإضافات"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:84
+msgid "Sync Open _Tabs"
+msgstr "مزامنة علامات التبويب _المفتوحة"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:88
+msgid "S_ynced Tabs"
+msgstr "علامات التبويب ال_متزامنة"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:102
+msgid "Device name"
+msgstr "اسم الجهاز"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:122
+msgid "_Change"
+msgstr "_تغيير"
+
+#: src/resources/gtk/history-dialog.blp:18
+msgid "_Clear"
+msgstr "_مسح"
+
+#: src/resources/gtk/history-dialog.blp:30
+msgid "Select Items"
+msgstr "تحديد العناصر"
+
+#: src/resources/gtk/history-dialog.blp:124
+msgid "No History Found"
+msgstr "لم يُعثر على سجل"
+
+#: src/resources/gtk/history-dialog.blp:125
+msgid "Visited pages will be listed here"
+msgstr "ستُدرج الصفحات التي زرتها هنا"
+
+#: src/resources/gtk/lang-row.blp:47
+msgid "Delete Language"
+msgstr "حذف اللغة"
+
+#: src/resources/gtk/notebook-context-menu.blp:6
+msgid "R_eload"
+msgstr "إعادة _التحميل"
+
+#: src/resources/gtk/notebook-context-menu.blp:11
+msgid "Reload _All Tabs"
+msgstr "إعادة تحميل _جميع علامات التبويب"
+
+#: src/resources/gtk/notebook-context-menu.blp:16
+msgid "_Duplicate"
+msgstr "_تكرار"
+
+#: src/resources/gtk/notebook-context-menu.blp:23
+msgid "P_in Tab"
+msgstr "_تثبيت علامة التبويب"
+
+#: src/resources/gtk/notebook-context-menu.blp:29
+msgid "Unp_in Tab"
+msgstr "إلغاء ت_ثبيت علامة التبويب"
+
+#: src/resources/gtk/notebook-context-menu.blp:35
+#: src/resources/gtk/site-menu-button.blp:30
+msgid "_Mute Tab"
+msgstr "_كتم علامة التبويب"
+
+#: src/resources/gtk/notebook-context-menu.blp:42
+msgid "Close Tabs to the _Left"
+msgstr "إغلاق علامات التبويب إلى ال_يسار"
+
+#: src/resources/gtk/notebook-context-menu.blp:47
+msgid "Close Tabs to the _Right"
+msgstr "إغلاق علامات التبويب إلى ال_يمين"
+
+#: src/resources/gtk/notebook-context-menu.blp:52
+msgid "Close _Other Tabs"
+msgstr "إغلاق _علامات التبويب الأخرى"
+
+#. Translators: 'Run in Background' item is a toggle, not an action
+#: src/resources/gtk/page-menu-button.blp:15
+msgid "_Run in Background"
+msgstr "_تشغيل في الخلفية"
+
+#: src/resources/gtk/page-menu-button.blp:45
+msgid "Histo_ry"
+msgstr "ال_سجل"
+
+#: src/resources/gtk/page-menu-button.blp:50
+msgid "_Web Apps"
+msgstr "تطبيقات ال_ويب"
+
+#: src/resources/gtk/page-menu-button.blp:55
+msgid "Install as _Web App…"
+msgstr "التثبيت كـ _تطبيق ويب…"
+
+#: src/resources/gtk/page-menu-button.blp:60
+msgid "Manag_e Web Apps"
+msgstr "إدارة ت_طبيقات الويب"
+
+#: src/resources/gtk/page-menu-button.blp:67
+msgid "Pri_vacy Report"
+msgstr "تقرير _الخصوصية"
+
+#: src/resources/gtk/page-menu-button.blp:72
+msgid "Passw_ords"
+msgstr "كلمات _المرور"
+
+#: src/resources/gtk/page-menu-button.blp:94
+msgid "_About Web"
+msgstr "_حول Web"
+
+#: src/resources/gtk/page-menu-button.blp:101
+msgid "_Uninstall Web App"
+msgstr "إلغاء تثبيت _تطبيق الويب"
+
+#: src/resources/gtk/passwords-view.blp:12
+msgid "Remove All Passwords"
+msgstr "إزالة جميع كلمات المرور"
+
+#: src/resources/gtk/passwords-view.blp:14
+msgid "No Passwords Found"
+msgstr "لم يُعثر على كلمات مرور"
+
+#: src/resources/gtk/passwords-view.blp:15
+msgid "Saved passwords will be listed here"
+msgstr "ستُدرج كلمات المرور المحفوظة هنا"
+
+#: src/resources/gtk/passwords-view.blp:67
+msgid "_Import…"
+msgstr "_استيراد…"
+
+#: src/resources/gtk/passwords-view.blp:72
+msgid "_Export…"
+msgstr "_تصدير…"
+
+#: src/resources/gtk/prefs-appearance-page.blp:13
+msgid "Use Custom Fonts"
+msgstr "استخدام خطوط مخصصة"
+
+#: src/resources/gtk/prefs-appearance-page.blp:17
+msgid "Sans Serif Font"
+msgstr "خط Sans Serif"
+
+#: src/resources/gtk/prefs-appearance-page.blp:26
+msgid "Serif Font"
+msgstr "خط Serif"
+
+#: src/resources/gtk/prefs-appearance-page.blp:35
+msgid "Monospace Font"
+msgstr "خط Monospace"
+
+#: src/resources/gtk/prefs-appearance-page.blp:45
+msgid "Reader Mode"
+msgstr "وضع القارئ"
+
+#: src/resources/gtk/prefs-appearance-page.blp:48
+msgid "Font Style"
+msgstr "نمط الخط"
+
+#: src/resources/gtk/prefs-appearance-page.blp:57
+msgid "Color Scheme"
+msgstr "نظام الألوان"
+
+#: src/resources/gtk/prefs-appearance-page.blp:70
+msgid "Use Custom Stylesheet"
+msgstr "استخدام ورقة أنماط مخصصة"
+
+#: src/resources/gtk/prefs-appearance-page.blp:83
+msgid "Use Custom JavaScript"
+msgstr "استخدام JavaScript مخصص"
+
+#: src/resources/gtk/prefs-appearance-page.blp:96
+msgid "Default Zoom Level"
+msgstr "مستوى التكبير الافتراضي"
+
+#: src/resources/gtk/prefs-extensions-page.blp:11
+msgid "Add New Extension"
+msgstr "إضافة إضافة جديدة"
+
+#: src/resources/gtk/prefs-extensions-page.blp:12
+msgid "Extensions must be installed manually from their files"
+msgstr "يجب تثبيت الإضافات يدويًا من ملفاتها"
+
+#: src/resources/gtk/prefs-extensions-page.blp:26
+msgid ""
+"Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
+msgstr ""
+"Epiphany متوافق مع إضافات الويب الخاصة بـ Mozilla Firefox. للعثور على إضافات "
+"الويب وإضافتها، زُر <a href=\"https://addons.mozilla.org\">addons.mozilla."
+"org</a>"
+
+#: src/resources/gtk/prefs-extensions-page.blp:55
+msgid "No Extensions Installed"
+msgstr "لم يتم تثبيت أي إضافات"
+
+#: src/resources/gtk/prefs-general-page.blp:10
+msgid "Web App"
+msgstr "تطبيق ويب"
+
+#: src/resources/gtk/prefs-general-page.blp:14
+msgid "_Icon"
+msgstr "_أيقونة"
+
+#: src/resources/gtk/prefs-general-page.blp:24
+msgid "_Homepage"
+msgstr "_الصفحة الرئيسية"
+
+#: src/resources/gtk/prefs-general-page.blp:37
+msgid "Additional _Domains"
+msgstr "ال_نطاقات الإضافية"
+
+#: src/resources/gtk/prefs-general-page.blp:51
+msgid "Block _Advertisements"
+msgstr "حظر _الإعلانات"
+
+#: src/resources/gtk/prefs-general-page.blp:56
+msgid "Block _Popup Windows"
+msgstr "حظر النوافذ _المنبثقة"
+
+#: src/resources/gtk/prefs-general-page.blp:61
+msgid "Block C_ookie Banners"
+msgstr "حظر _بانرات ملفات تعريف الارتباط"
+
+#: src/resources/gtk/prefs-general-page.blp:71
+msgid "Most _Visited Pages"
+msgstr "الصفحات الأكثر _زيارة"
+
+#: src/resources/gtk/prefs-general-page.blp:82
+msgid "_Blank Page"
+msgstr "صفحة _فارغة"
+
+#: src/resources/gtk/prefs-general-page.blp:94
+msgid "_Custom"
+msgstr "_مخصص"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "اسأل _أين تُحفظ الملفات قبل التنزيل"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "_مجلد التنزيل الافتراضي"
+
+#: src/resources/gtk/prefs-general-page.blp:161
+msgid "Search Engine"
+msgstr "محرك البحث"
+
+#: src/resources/gtk/prefs-general-page.blp:165
+msgid "Incognito Search Engine"
+msgstr "محرك البحث في وضع التصفح المتخفّي"
+
+#: src/resources/gtk/prefs-general-page.blp:177
+msgid "Start in _Incognito Mode"
+msgstr "البدء في وضع ال_تصفح المتخفّي"
+
+#: src/resources/gtk/prefs-general-page.blp:182
+msgid "_Restore Tabs on Startup"
+msgstr "_استعادة علامات التبويب عند البدء"
+
+#: src/resources/gtk/prefs-general-page.blp:188
+msgid "Browsing"
+msgstr "التصفح"
+
+#: src/resources/gtk/prefs-general-page.blp:191
+msgid "Mouse _Gestures"
+msgstr "_إيماءات الفأرة"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "التبديل فورًا إلى _علامات التبويب الجديدة"
+
+#: src/resources/gtk/prefs-general-page.blp:201
+msgid "Touch _Navigation Gestures"
+msgstr "_إيماءات التنقل باللمس"
+
+#: src/resources/gtk/prefs-general-page.blp:220
+msgid "_Spell Checking"
+msgstr "_التدقيق الإملائي"
+
+#: src/resources/gtk/prefs-general-page.blp:226
+msgid "Developer"
+msgstr "المطوّر"
+
+#: src/resources/gtk/prefs-general-page.blp:229
+msgid "Show D_eveloper Actions"
+msgstr "إظهار إجراءات الم_طوّر"
+
+#: src/resources/gtk/prefs-general-page.blp:234
+msgid "Always Show Full _URL"
+msgstr "إظهار عنوان URL _الكامل دائمًا"
+
+#: src/resources/gtk/prefs-lang-dialog.blp:43
+msgid "Choose a language"
+msgstr "اختيار لغة"
+
+#: src/resources/gtk/prefs-privacy-page.blp:10
+msgid "Web Tracking"
+msgstr "تتبّع الويب"
+
+#: src/resources/gtk/prefs-privacy-page.blp:13
+msgid "Intelligent _Tracking Prevention"
+msgstr "ال_حماية الذكية من التتبع"
+
+#: src/resources/gtk/prefs-privacy-page.blp:19
+msgid ""
+"Allow websites to store cookies, databases, and local storage data. "
+"Disabling website data storage will break many websites."
+msgstr ""
+"السماح للمواقع بتخزين ملفات تعريف الارتباط وقواعد البيانات وبيانات التخزين "
+"المحلي. سيؤدي تعطيل تخزين بيانات المواقع إلى تعطّل كثير من المواقع."
+
+#: src/resources/gtk/prefs-privacy-page.blp:21
+msgid "_Website Data Storage"
+msgstr "_تخزين بيانات المواقع"
+
+#: src/resources/gtk/prefs-privacy-page.blp:27
+msgid "Search Suggestions"
+msgstr "اقتراحات البحث"
+
+#: src/resources/gtk/prefs-privacy-page.blp:30
+msgid "Enable search suggestions in the URL entry"
+msgstr "تفعيل اقتراحات البحث في حقل عنوان URL"
+
+#: src/resources/gtk/prefs-privacy-page.blp:31
+msgid "Search Su_ggestions"
+msgstr "اقتراحات ال_بحث"
+
+#: src/resources/gtk/prefs-privacy-page.blp:37
+msgid "Personal Data"
+msgstr "البيانات الشخصية"
+
+#: src/resources/gtk/prefs-privacy-page.blp:40
+msgid "Website _Data"
+msgstr "_بيانات المواقع"
+
+#: src/resources/gtk/prefs-privacy-page.blp:53
+msgid "Forms and Autofill"
+msgstr "النماذج والملء التلقائي"
+
+#: src/resources/gtk/prefs-privacy-page.blp:56
+msgid "_Autofill Forms"
+msgstr "_ملء النماذج تلقائيًا"
+
+#: src/resources/gtk/prefs-privacy-page.blp:62
+msgid "Autofill _Data"
+msgstr "ملء _البيانات تلقائيًا"
+
+#: src/resources/gtk/prefs-search-engine-page.blp:21
+msgid "More Information"
+msgstr "معلومات إضافية"
+
+#: src/resources/gtk/prefs-search-engine-page.blp:27
+#, c-format
+msgid ""
+"To determine the search address, perform a search using the search engine "
+"that you want to add and replace the search term with %s"
+msgstr ""
+"لتحديد عنوان البحث، نفّذ بحثًا باستخدام محرك البحث الذي تريد إضافته، ثم استبدل "
+"مصطلح البحث بـ %s"
+
+#: src/resources/gtk/privacy-report.blp:10
+msgid "Privacy Report"
+msgstr "تقرير الخصوصية"
+
+#: src/resources/gtk/privacy-report.blp:29
+msgid "_Websites"
+msgstr "_المواقع"
+
+#: src/resources/gtk/privacy-report.blp:49
+msgid "_Trackers"
+msgstr "_المتتبّعات"
+
+#: src/resources/gtk/privacy-report.blp:74
+msgid "No Trackers Blocked"
+msgstr "لم يُحظر أي متتبّع"
+
+#: src/resources/gtk/privacy-report.blp:75
+msgid ""
+"Trackers that tried to collect personal information across websites will "
+"appear here"
+msgstr "ستظهر هنا المتتبّعات التي حاولت جمع معلومات شخصية عبر المواقع"
+
+#: src/resources/gtk/security-dialog.blp:20
+msgid "_Security"
+msgstr "_الأمان"
+
+#: src/resources/gtk/security-dialog.blp:40
+msgid "_Permissions"
+msgstr "_الأذونات"
+
+#: src/resources/gtk/shortcuts-dialog.blp:6
+msgctxt "shortcuts dialog"
+msgid "General"
+msgstr "عام"
+
+#: src/resources/gtk/shortcuts-dialog.blp:9
+msgctxt "shortcuts dialog"
+msgid "New Window"
+msgstr "نافذة جديدة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:14
+msgctxt "shortcuts dialog"
+msgid "New Incognito Window"
+msgstr "نافذة تصفح متخفٍّ جديدة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:19
+msgctxt "shortcuts dialog"
+msgid "Open File"
+msgstr "فتح ملف"
+
+#: src/resources/gtk/shortcuts-dialog.blp:24
+msgctxt "shortcuts dialog"
+msgid "Save Page"
+msgstr "حفظ الصفحة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:29
+msgctxt "shortcuts dialog"
+msgid "Take Screenshot"
+msgstr "أخذ لقطة شاشة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:34
+msgctxt "shortcuts dialog"
+msgid "Print Page"
+msgstr "طباعة الصفحة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:39
+msgctxt "shortcuts dialog"
+msgid "Quit"
+msgstr "إنهاء"
+
+#: src/resources/gtk/shortcuts-dialog.blp:44
+msgctxt "shortcuts dialog"
+msgid "Keyboard Shortcuts"
+msgstr "اختصارات لوحة المفاتيح"
+
+#: src/resources/gtk/shortcuts-dialog.blp:49
+msgctxt "shortcuts dialog"
+msgid "Help"
+msgstr "مساعدة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:54
+msgctxt "shortcuts dialog"
+msgid "Open Menu"
+msgstr "فتح القائمة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:59
+msgctxt "shortcuts dialog"
+msgid "Show Downloads List"
+msgstr "إظهار قائمة التنزيلات"
+
+#: src/resources/gtk/shortcuts-dialog.blp:68
+msgctxt "shortcuts dialog"
+msgid "Go to Homepage"
+msgstr "الانتقال إلى الصفحة الرئيسية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:73
+msgctxt "shortcuts dialog"
+msgid "Reload Current Page"
+msgstr "إعادة تحميل الصفحة الحالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:78
+msgctxt "shortcuts dialog"
+msgid "Reload Bypassing Cache"
+msgstr "إعادة التحميل متجاوزًا الذاكرة المؤقتة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:83
+msgctxt "shortcuts dialog"
+msgid "Stop Loading Current Page"
+msgstr "إيقاف تحميل الصفحة الحالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:88
+#: src/resources/gtk/shortcuts-dialog.blp:94
+msgctxt "shortcuts dialog"
+msgid "Go Back to Previous Page"
+msgstr "الرجوع إلى الصفحة السابقة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:100
+#: src/resources/gtk/shortcuts-dialog.blp:106
+msgctxt "shortcuts dialog"
+msgid "Go Forward to Next Page"
+msgstr "التقدّم إلى الصفحة التالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:113
+msgctxt "shortcuts dialog"
+msgid "Tabs"
+msgstr "علامات التبويب"
+
+#: src/resources/gtk/shortcuts-dialog.blp:116
+msgctxt "shortcuts dialog"
+msgid "New Tab"
+msgstr "علامة تبويب جديدة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:121
+msgctxt "shortcuts dialog"
+msgid "Close Current Tab"
+msgstr "إغلاق علامة التبويب الحالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:126
+msgctxt "shortcuts dialog"
+msgid "Reopen Closed Tab"
+msgstr "إعادة فتح علامة تبويب مغلقة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:131
+msgctxt "shortcuts dialog"
+msgid "Go to Next Tab"
+msgstr "الانتقال إلى علامة التبويب التالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:136
+msgctxt "shortcuts dialog"
+msgid "Go to Previous Tab"
+msgstr "الانتقال إلى علامة التبويب السابقة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:141
+msgctxt "shortcuts dialog"
+msgid "Move Current Tab to the Left"
+msgstr "نقل علامة التبويب الحالية إلى اليسار"
+
+#: src/resources/gtk/shortcuts-dialog.blp:146
+msgctxt "shortcuts dialog"
+msgid "Move Current Tab to the Right"
+msgstr "نقل علامة التبويب الحالية إلى اليمين"
+
+#: src/resources/gtk/shortcuts-dialog.blp:151
+msgctxt "shortcuts dialog"
+msgid "Duplicate Current Tab"
+msgstr "تكرار علامة التبويب الحالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:156
+msgctxt "shortcuts dialog"
+msgid "View Open Tabs"
+msgstr "عرض علامات التبويب المفتوحة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:162
+msgctxt "shortcuts dialog"
+msgid "Miscellaneous"
+msgstr "متنوعات"
+
+#: src/resources/gtk/shortcuts-dialog.blp:165
+msgctxt "shortcuts dialog"
+msgid "History"
+msgstr "السجل"
+
+#: src/resources/gtk/shortcuts-dialog.blp:170
+msgctxt "shortcuts dialog"
+msgid "Clear Website Data"
+msgstr "مسح بيانات المواقع"
+
+#: src/resources/gtk/shortcuts-dialog.blp:175
+msgctxt "shortcuts dialog"
+msgid "Preferences"
+msgstr "التفضيلات"
+
+#: src/resources/gtk/shortcuts-dialog.blp:180
+msgctxt "shortcuts dialog"
+msgid "Bookmark Current Page"
+msgstr "إضافة الصفحة الحالية إلى الإشارات المرجعية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:185
+msgctxt "shortcuts dialog"
+msgid "Show Bookmarks List"
+msgstr "إظهار قائمة الإشارات المرجعية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:190
+msgctxt "shortcuts dialog"
+msgid "Import Bookmarks"
+msgstr "استيراد الإشارات المرجعية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:195
+msgctxt "shortcuts dialog"
+msgid "Export Bookmarks"
+msgstr "تصدير الإشارات المرجعية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:200
+msgctxt "shortcuts dialog"
+msgid "Toggle Caret Browsing"
+msgstr "تبديل تصفح المؤشر"
+
+#: src/resources/gtk/shortcuts-dialog.blp:206
+msgctxt "shortcuts dialog"
+msgid "View"
+msgstr "عرض"
+
+#: src/resources/gtk/shortcuts-dialog.blp:209
+msgctxt "shortcuts dialog"
+msgid "Zoom In"
+msgstr "تكبير"
+
+#: src/resources/gtk/shortcuts-dialog.blp:214
+msgctxt "shortcuts dialog"
+msgid "Zoom Out"
+msgstr "تصغير"
+
+#: src/resources/gtk/shortcuts-dialog.blp:219
+msgctxt "shortcuts dialog"
+msgid "Reset Zoom"
+msgstr "إعادة ضبط التكبير"
+
+#: src/resources/gtk/shortcuts-dialog.blp:224
+msgctxt "shortcuts dialog"
+msgid "Fullscreen"
+msgstr "ملء الشاشة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:229
+msgctxt "shortcuts dialog"
+msgid "View Page Source"
+msgstr "عرض مصدر الصفحة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:234
+msgctxt "shortcuts dialog"
+msgid "Toggle Inspector"
+msgstr "تبديل أداة الفحص"
+
+#: src/resources/gtk/shortcuts-dialog.blp:239
+msgctxt "shortcuts dialog"
+msgid "Toggle Reader Mode"
+msgstr "تبديل وضع القارئ"
+
+#: src/resources/gtk/shortcuts-dialog.blp:245
+msgctxt "shortcuts dialog"
+msgid "Editing"
+msgstr "التحرير"
+
+#: src/resources/gtk/shortcuts-dialog.blp:248
+msgctxt "shortcuts dialog"
+msgid "Cut"
+msgstr "قص"
+
+#: src/resources/gtk/shortcuts-dialog.blp:253
+msgctxt "shortcuts dialog"
+msgid "Copy"
+msgstr "نسخ"
+
+#: src/resources/gtk/shortcuts-dialog.blp:258
+msgctxt "shortcuts dialog"
+msgid "Paste"
+msgstr "لصق"
+
+#: src/resources/gtk/shortcuts-dialog.blp:263
+msgctxt "shortcuts dialog"
+msgid "Undo"
+msgstr "تراجع"
+
+#: src/resources/gtk/shortcuts-dialog.blp:268
+msgctxt "shortcuts dialog"
+msgid "Redo"
+msgstr "إعادة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:273
+msgctxt "shortcuts dialog"
+msgid "Select All"
+msgstr "تحديد الكل"
+
+#: src/resources/gtk/shortcuts-dialog.blp:278
+msgctxt "shortcuts dialog"
+msgid "Select Page URL"
+msgstr "تحديد عنوان URL للصفحة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:283
+msgctxt "shortcuts dialog"
+msgid "Copy Page URL"
+msgstr "نسخ عنوان URL للصفحة"
+
+#: src/resources/gtk/shortcuts-dialog.blp:288
+msgctxt "shortcuts dialog"
+msgid "Search With Default Search Engine"
+msgstr "البحث باستخدام محرك البحث الافتراضي"
+
+#: src/resources/gtk/shortcuts-dialog.blp:293
+msgctxt "shortcuts dialog"
+msgid "Find"
+msgstr "بحث"
+
+#: src/resources/gtk/shortcuts-dialog.blp:298
+msgctxt "shortcuts dialog"
+msgid "Next Find Result"
+msgstr "نتيجة البحث التالية"
+
+#: src/resources/gtk/shortcuts-dialog.blp:303
+msgctxt "shortcuts dialog"
+msgid "Previous Find Result"
+msgstr "نتيجة البحث السابقة"
+
+#: src/resources/gtk/site-menu-button.blp:12
+msgid "_Reader Mode"
+msgstr "_وضع القارئ"
+
+#: src/resources/gtk/site-menu-button.blp:41
+msgid "Add Search _Engine…"
+msgstr "إضافة _محرك بحث…"
+
+#: src/resources/gtk/site-menu-button.blp:47
+msgid "Text Enco_ding…"
+msgstr "_ترميز النص…"
+
+#: src/resources/gtk/site-menu-button.blp:52
+msgid "_Security & Permissions"
+msgstr "_الأمان والأذونات"
+
+#: src/resources/gtk/site-menu-button.blp:71
+msgctxt "tooltip"
+msgid "Zoom Out"
+msgstr "تصغير"
+
+#: src/resources/gtk/site-menu-button.blp:77
+msgid "Restore Zoom"
+msgstr "استعادة التكبير"
+
+#: src/resources/gtk/site-menu-button.blp:86
+msgctxt "tooltip"
+msgid "Zoom In"
+msgstr "تكبير"
+
+#: src/resources/gtk/site-menu-button.blp:94
+msgid "Site Menu"
+msgstr "قائمة الموقع"
+
+#: src/resources/gtk/synced-tabs-dialog.blp:9
+msgid "Synced Tabs"
+msgstr "علامات التبويب المتزامنة"
+
+#: src/resources/gtk/synced-tabs-dialog.blp:27
+msgid ""
+"Below are the synced open tabs of your other devices that use Firefox Sync "
+"with this account. Open a tab by double clicking its name (tabs under Local "
+"Tabs cannot be opened)."
+msgstr ""
+"فيما يلي علامات التبويب المفتوحة المتزامنة من أجهزتك الأخرى التي تستخدم "
+"Firefox Sync مع هذا الحساب. افتح علامة تبويب بالنقر المزدوج على اسمها (لا "
+"يمكن فتح علامات التبويب ضمن علامات التبويب المحلية)."
+
+#: src/resources/gtk/tab-overview-menu.blp:23
+msgid "Close _All Tabs"
+msgstr "إغلاق _جميع علامات التبويب"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:5
+msgid "Additional URLs"
+msgstr "عناوين URL إضافية"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:12
+msgid ""
+"URLs that start with the same base domain (example.com) will be opened by "
+"this web app"
+msgstr ""
+"ستفتح هذه التطبيقات عناوين URL التي تبدأ بالنطاق الأساسي نفسه (example.com)"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:16
+msgid "Base Domain"
+msgstr "النطاق الأساسي"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:24
+msgid "Add URL"
+msgstr "إضافة عنوان URL"
+
+#: src/search-provider/ephy-search-provider.c:217
+#, c-format
+msgid "Search the web for “%s”"
+msgstr "البحث في الويب عن “%s”"
+
+#: src/search-provider/ephy-search-provider.c:227
+#, c-format
+msgid "Load “%s”"
+msgstr "تحميل “%s”"
+
+#: src/synced-tabs-dialog.c:136
+msgid "Local Tabs"
+msgstr "علامات التبويب المحلية"
+
+#: src/webapp-provider/ephy-webapp-provider.c:120
+msgid "The install_token is required for the Install() method"
+msgstr "الرمز install_token مطلوب لطريقة Install()"
+
+#: src/webapp-provider/ephy-webapp-provider.c:126
+#, c-format
+msgid "The url passed was not valid: ‘%s’"
+msgstr "عنوان URL المُمرَّر غير صالح: ‘%s’"
+
+#: src/webapp-provider/ephy-webapp-provider.c:132
+msgid "The name passed was not valid"
+msgstr "الاسم المُمرَّر غير صالح"
+
+#: src/webapp-provider/ephy-webapp-provider.c:144
+#, c-format
+msgid "Installing the web application ‘%s’ (%s) failed: %s"
+msgstr "فشل تثبيت تطبيق الويب ‘%s’ (%s): %s"
+
+#: src/webapp-provider/ephy-webapp-provider.c:176
+#, c-format
+msgid "The desktop file ID passed ‘%s’ was not valid"
+msgstr "معرّف ملف سطح المكتب المُمرَّر ‘%s’ غير صالح"
+
+#: src/webapp-provider/ephy-webapp-provider.c:185
+#, c-format
+msgid "The web application ‘%s’ does not exist"
+msgstr "تطبيق الويب ‘%s’ غير موجود"
+
+#: src/webapp-provider/ephy-webapp-provider.c:190
+#, c-format
+msgid "The web application ‘%s’ could not be deleted"
+msgstr "تعذّر حذف تطبيق الويب ‘%s’"
+
+#: src/webextension/api/runtime.c:161
+#, c-format
+msgid "Options for %s"
+msgstr "خيارات %s"
+
+#: src/webextension/ephy-web-extension.c:949
+#: src/webextension/ephy-web-extension.c:961
+#, c-format
+msgid "Failed to parse manifest.json: %s"
+msgstr "تعذّر تحليل manifest.json: %s"
+
+#: src/webextension/ephy-web-extension.c:955
+msgid "manifest.json not found"
+msgstr "لم يُعثر على manifest.json"
+
+#: src/webextension/ephy-web-extension.c:967
+#: src/webextension/ephy-web-extension.c:973
+msgid "manifest.json invalid"
+msgstr "manifest.json غير صالح"
+
+#: src/webextension/ephy-web-extension-manager.c:300
+msgid "Failed to determine initiating URI"
+msgstr "تعذّر تحديد عنوان URI المُطلِق"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "تعذّر فتح الأرشيف: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "خطأ في استخراج الأرشيف: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "تعذّر نسخ بيانات الأرشيف: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "تعذّر إنهاء الأرشيف: %s"
+
+#: src/window-commands.c:132
+msgid "HTML File"
+msgstr "ملف HTML"
+
+#: src/window-commands.c:134 src/window-commands.c:736
+msgid "Chrome"
+msgstr "Chrome"
+
+#: src/window-commands.c:135 src/window-commands.c:737
+msgid "Chromium"
+msgstr "Chromium"
+
+#: src/window-commands.c:177 src/window-commands.c:573
+#: src/window-commands.c:899 src/window-commands.c:939
+msgid "_Select File"
+msgstr "_اختيار ملف"
+
+#: src/window-commands.c:332 src/window-commands.c:421
+#: src/window-commands.c:465 src/window-commands.c:488
+#: src/window-commands.c:504
+msgid "Bookmarks successfully imported!"
+msgstr "تم استيراد الإشارات المرجعية بنجاح!"
+
+#: src/window-commands.c:351
+msgid "Select Profile"
+msgstr "اختيار ملف تعريف"
+
+#: src/window-commands.c:432 src/window-commands.c:694
+#: src/window-commands.c:820 src/window-commands.c:1042
+msgid "Choose File"
+msgstr "اختيار ملف"
+
+#: src/window-commands.c:587 src/window-commands.c:953
+msgid "File Type"
+msgstr "نوع الملف"
+
+#: src/window-commands.c:651
+msgid "Bookmarks successfully exported!"
+msgstr "تم تصدير الإشارات المرجعية بنجاح!"
+
+#. Translators: Only translate the part before ".html" (e.g. "bookmarks")
+#: src/window-commands.c:705
+msgid "bookmarks.html"
+msgstr "bookmarks.html"
+
+#: src/window-commands.c:735
+msgid "CSV File"
+msgstr "ملف CSV"
+
+#: src/window-commands.c:783 src/window-commands.c:809
+msgid "Passwords successfully imported!"
+msgstr "تم استيراد كلمات المرور بنجاح!"
+
+#: src/window-commands.c:925
+msgid "Import Passwords"
+msgstr "استيراد كلمات المرور"
+
+#: src/window-commands.c:1001
+msgid "Passwords successfully exported!"
+msgstr "تم تصدير كلمات المرور بنجاح!"
+
+#. Translators: Only translate the part before ".csv" (e.g. "passwords")
+#: src/window-commands.c:1052
+msgid "passwords.csv"
+msgstr "passwords.csv"
+
+#: src/window-commands.c:1228
+msgid "Epiphany Canary"
+msgstr "Epiphany Canary"
+
+#: src/window-commands.c:1398
+msgid "Reload Website?"
+msgstr "إعادة تحميل الموقع؟"
+
+#: src/window-commands.c:1946
+msgid "New Web App"
+msgstr "تطبيق ويب جديد"
+
+#: src/window-commands.c:1999
+#, c-format
+msgid "The app “%s” is ready to be used"
+msgstr "التطبيق “%s” جاهز للاستخدام"
+
+#: src/window-commands.c:2002
+#, c-format
+msgid "The app “%s” could not be created"
+msgstr "تعذّر إنشاء التطبيق “%s”"
+
+#: src/window-commands.c:2103
+msgid "Replace Existing Web App?"
+msgstr "استبدال تطبيق الويب الحالي؟"
+
+#: src/window-commands.c:2106
+#, c-format
+msgid ""
+"An application named “%s” already exists, replacing it will overwrite it"
+msgstr "يوجد بالفعل تطبيق باسم “%s”، وسيؤدي استبداله إلى الكتابة فوقه"
+
+#: src/window-commands.c:2111
+msgid "_Replace"
+msgstr "_استبدال"
+
+#: src/window-commands.c:2417
+msgid "Screenshot finished"
+msgstr "اكتملت لقطة الشاشة"
+
+#: src/window-commands.c:2539
+msgid "HTML"
+msgstr "HTML"
+
+#: src/window-commands.c:2543
+msgid "MHTML"
+msgstr "MHTML"
+
+#: src/window-commands.c:2589
+msgid "PNG"
+msgstr "PNG"
+
+#: src/window-commands.c:2637
+msgid "Item removed from overview"
+msgstr "تمت إزالة العنصر من النظرة العامة"
+
+#: src/window-commands.c:2958
+#, c-format
+msgid "Search engine “%s” added"
+msgstr "تمت إضافة محرك البحث “%s”"
+
+#: src/window-commands.c:3221
+msgid "Enable Caret Browsing Mode?"
+msgstr "تفعيل وضع تصفح المؤشر؟"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;epiphany;"
+msgstr "ويب;متصفح;إنترنت;epiphany;"
+
+#: data/org.gnome.epiphany.gschema.xml:17
+msgid "Home page"
+msgstr "الصفحة الرئيسية"
+
+#: data/org.gnome.epiphany.gschema.xml:18
+msgid "Address of the user’s home page."
+msgstr "عنوان الصفحة الرئيسية للمستخدم."
+
+#: data/org.gnome.epiphany.gschema.xml:22
+msgid "Default search engine"
+msgstr "محرك البحث الافتراضي"
+
+#: data/org.gnome.epiphany.gschema.xml:23
+msgid "Name of the search engine selected by default."
+msgstr "اسم محرك البحث المحدد افتراضيًا."
+
+#: data/org.gnome.epiphany.gschema.xml:27
+msgid "Incognito search engine"
+msgstr "محرك البحث في وضع التصفح المتخفّي"
+
+#: data/org.gnome.epiphany.gschema.xml:28
+msgid "Name of the search engine selected in incognito mode."
+msgstr "اسم محرك البحث المحدد في وضع التصفح المتخفّي."
+
+#: data/org.gnome.epiphany.gschema.xml:39
+msgid "List of the search engines."
+msgstr "قائمة محركات البحث."
+
+#: data/org.gnome.epiphany.gschema.xml:40
+msgid ""
+"List of the search engines. It is an array of vardicts with each vardict "
+"corresponding to a search engine, and with the following supported keys: "
+"\"name\" is the name of the search engine. \"url\" is the search URL with "
+"the search term replaced with %s. \"bang\" is the bang (shortcut word) of "
+"the search engine."
+msgstr ""
+"قائمة محركات البحث. وهي مصفوفة من القواميس المتغيرة، يقابل كل قاموس محرك "
+"بحث، وتُدعم المفاتيح التالية: \"name\" هو اسم محرك البحث. \"url\" هو عنوان "
+"البحث مع استبدال مصطلح البحث بـ %s. \"bang\" هو الاختصار (الكلمة المختصرة) "
+"لمحرك البحث."
+
+#: data/org.gnome.epiphany.gschema.xml:50
+msgid "Enable Search Suggestions"
+msgstr "تفعيل اقتراحات البحث"
+
+#: data/org.gnome.epiphany.gschema.xml:51
+msgid "Whether to show Search Suggestion in url entry popdown."
+msgstr "ما إذا كانت اقتراحات البحث تظهر في القائمة المنسدلة لإدخال عنوان URL."
+
+#: data/org.gnome.epiphany.gschema.xml:64
+msgid ""
+"Defines how the session will be restored during startup. Allowed values are "
+"“always” (the previous state of the application is always restored) and "
+"“crashed” (the session is only restored if the application crashes)."
+msgstr ""
+"يحدد كيفية استعادة الجلسة عند البدء. القيم المسموحة هي “always” (تُستعاد "
+"الحالة السابقة للتطبيق دائمًا) و“crashed” (تُستعاد الجلسة فقط إذا تعطّل "
+"التطبيق)."
+
+#: data/org.gnome.epiphany.gschema.xml:73
+msgid "List of adblock filters"
+msgstr "قائمة مرشّحات الحظر"
+
+#: data/org.gnome.epiphany.gschema.xml:74
+msgid ""
+"List of URLs with content filtering rules in JSON format to be used by the "
+"ad blocker."
+msgstr ""
+"قائمة عناوين URL التي تحتوي على قواعد تصفية المحتوى بصيغة JSON ليستخدمها "
+"حاجب الإعلانات."
+
+#: data/org.gnome.epiphany.gschema.xml:78
+msgid "Whether to ask for setting browser as default"
+msgstr "ما إذا كان سيُطلب تعيين المتصفح كالمتصفح الافتراضي"
+
+#: data/org.gnome.epiphany.gschema.xml:79
+msgid ""
+"When this option is set to true, browser will ask for being default if it is "
+"not already set."
+msgstr ""
+"عند ضبط هذا الخيار على «صحيح»، سيطلب المتصفح أن يصبح افتراضيًا إذا لم يكن "
+"كذلك بالفعل."
+
+#: data/org.gnome.epiphany.gschema.xml:83
+msgid "Start in incognito mode"
+msgstr "البدء في وضع التصفح المتخفّي"
+
+#: data/org.gnome.epiphany.gschema.xml:84
+msgid ""
+"When this option is set to true, browser will always start in incognito mode"
+msgstr ""
+"عند ضبط هذا الخيار على «صحيح»، سيبدأ المتصفح دائمًا في وضع التصفح المتخفّي."
+
+#: data/org.gnome.epiphany.gschema.xml:88
+msgid "Active clear data items."
+msgstr "عناصر مسح البيانات النشطة."
+
+#: data/org.gnome.epiphany.gschema.xml:89
+msgid ""
+"Selection (bitmask) which clear data items should be active by default. 1 = "
+"Cookies, 2 = HTTP disk cache, 4 = Local storage data, 8 = Offline web "
+"application cache, 16 = IndexDB databases, 32 = WebSQL databases, 64 = "
+"Plugins data, 128 = HSTS policies cache, 256 = Intelligent Tracking "
+"Prevention data."
+msgstr ""
+"تحديد (قناع بت) لعناصر مسح البيانات التي ينبغي أن تكون نشطة افتراضيًا. 1 = "
+"ملفات تعريف الارتباط، 2 = ذاكرة التخزين المؤقت لقرص HTTP، 4 = بيانات التخزين "
+"المحلي، 8 = ذاكرة التخزين المؤقت لتطبيقات الويب دون اتصال، 16 = قواعد بيانات "
+"IndexDB، 32 = قواعد بيانات WebSQL، 64 = بيانات الإضافات، 128 = ذاكرة التخزين "
+"المؤقت لسياسات HSTS، 256 = بيانات الحماية الذكية من التتبع."
+
+#: data/org.gnome.epiphany.gschema.xml:96
+msgid ""
+"If enabled the tabs will expand to use the entire available space in the "
+"tabs bar. This setting is ignored in Pantheon desktop."
+msgstr ""
+"عند التفعيل، تتوسّع علامات التبويب لاستخدام المساحة المتاحة كاملةً في شريط "
+"علامات التبويب. يُتجاهل هذا الإعداد في سطح مكتب Pantheon."
+
+#: data/org.gnome.epiphany.gschema.xml:100
+msgid "Show url bar at bottom"
+msgstr "إظهار شريط عنوان URL في الأسفل"
+
+#: data/org.gnome.epiphany.gschema.xml:101
+msgid "Whether to show url bar on bottom."
+msgstr "ما إذا كان شريط عنوان URL يظهر في الأسفل."
+
+#: data/org.gnome.epiphany.gschema.xml:106
+msgid ""
+"Controls when the tabs bar is shown. Possible values are “always” (the tabs "
+"bar is always shown), “more-than-one” (the tabs bar is only shown if there’s "
+"two or more tabs) and “never” (the tabs bar is never shown). This setting is "
+"ignored in Pantheon desktop, and “always” value is used."
+msgstr ""
+"يتحكم في وقت ظهور شريط علامات التبويب. القيم الممكنة هي “always” (يظهر شريط "
+"علامات التبويب دائمًا)، و“more-than-one” (يظهر فقط إذا كان هناك علامتا تبويب "
+"أو أكثر)، و“never” (لا يظهر أبدًا). يُتجاهل هذا الإعداد في سطح مكتب Pantheon، "
+"ويُستخدم القيمة “always”."
+
+#: data/org.gnome.epiphany.gschema.xml:110
+msgid "Keep window open when closing last tab"
+msgstr "إبقاء النافذة مفتوحة عند إغلاق آخر علامة تبويب"
+
+#: data/org.gnome.epiphany.gschema.xml:111
+msgid "If enabled application window is kept open when closing the last tab."
+msgstr "عند التفعيل، تبقى نافذة التطبيق مفتوحة عند إغلاق آخر علامة تبويب."
+
+#: data/org.gnome.epiphany.gschema.xml:115
+msgid "Show the WebKit features preferences page."
+msgstr "إظهار صفحة تفضيلات ميزات WebKit."
+
+#: data/org.gnome.epiphany.gschema.xml:116
+msgid ""
+"Controls whether the preferences window shows the page which allows toggling "
+"experimental and development WebKit features. This setting is ignored in "
+"Tech Preview, and true is always used."
+msgstr ""
+"يتحكم فيما إذا كانت نافذة التفضيلات تعرض الصفحة التي تتيح تفعيل ميزات WebKit "
+"التجريبية والتطويرية أو تعطيلها. يُتجاهل هذا الإعداد في Tech Preview، ويُستخدم "
+"دائمًا القيمة «صحيح»."
+
+#: data/org.gnome.epiphany.gschema.xml:120
+msgid "Show internal WebKit features in the features preferences page."
+msgstr "إظهار ميزات WebKit الداخلية في صفحة تفضيلات الميزات."
+
+#: data/org.gnome.epiphany.gschema.xml:121
+msgid ""
+"Controls whether the features page in the preferences window shows internal "
+"WebKit features."
+msgstr ""
+"يتحكم فيما إذا كانت صفحة الميزات في نافذة التفضيلات تعرض ميزات WebKit "
+"الداخلية."
+
+#: data/org.gnome.epiphany.gschema.xml:127
+msgid "Reader mode article font style."
+msgstr "نمط الخط لمقالات وضع القارئ."
+
+#: data/org.gnome.epiphany.gschema.xml:128
+msgid ""
+"Chooses the style of the main body text for articles in reader mode. "
+"Possible values are “sans” and “serif”."
+msgstr ""
+"يختار نمط النص الأساسي للمقالات في وضع القارئ. القيم الممكنة هي “sans” "
+"و“serif”."
+
+#: data/org.gnome.epiphany.gschema.xml:132
+msgid "Reader mode color scheme."
+msgstr "نظام ألوان وضع القارئ."
+
+#: data/org.gnome.epiphany.gschema.xml:133
+msgid ""
+"Selects the style of colors for articles displayed in reader mode. Possible "
+"values are “light” (dark text on light background) and “dark” (light text on "
+"dark background). This setting is ignored on systems that provide a system-"
+"wide dark style preference, such as GNOME 42 and newer."
+msgstr ""
+"يختار نمط الألوان للمقالات المعروضة في وضع القارئ. القيم الممكنة هي "
+"“light” (نص داكن على خلفية فاتحة) و“dark” (نص فاتح على خلفية داكنة). يُتجاهل "
+"هذا الإعداد في الأنظمة التي توفّر تفضيل نمط داكن على مستوى النظام، مثل GNOME "
+"42 والإصدارات الأحدث."
+
+#: data/org.gnome.epiphany.gschema.xml:168
+msgid "Use a custom JS"
+msgstr "استخدام JS مخصص"
+
+#: data/org.gnome.epiphany.gschema.xml:169
+msgid "Use a custom JS file to modify websites."
+msgstr "استخدام ملف JS مخصص لتعديل المواقع."
+
+#: data/org.gnome.epiphany.gschema.xml:179
+msgid ""
+"Default encoding. Accepted values are the ones WebKitGTK can understand."
+msgstr "الترميز الافتراضي. القيم المقبولة هي تلك التي يفهمها WebKitGTK."
+
+#: data/org.gnome.epiphany.gschema.xml:184
+msgid ""
+"Preferred languages. Array of locale codes or “system” to use current locale."
+msgstr ""
+"اللغات المفضلة. مصفوفة من رموز المواقع أو “system” لاستخدام الموقع الحالي."
+
+#: embed/ephy-about-handler.c:208 src/window-commands.c:1231
+msgid "Epiphany Technology Preview"
+msgstr "Epiphany ‏النسخة التجريبية للتقنية"
+
+#: embed/ephy-about-handler.c:275 embed/ephy-about-handler.c:278
+#: embed/ephy-about-handler.c:346 embed/ephy-about-handler.c:372
+msgid "Apps"
+msgstr "التطبيقات"
+
+#: embed/ephy-about-handler.c:279
+msgid "List of installed web apps"
+msgstr "قائمة تطبيقات الويب المثبّتة"
+
+#: embed/ephy-about-handler.c:372
+msgid ""
+"You can add your favorite website by clicking <b>Install as Web App…</b> "
+"within the page menu."
+msgstr ""
+"يمكنك إضافة موقعك المفضّل بالنقر على <b>تثبيت كتطبيق ويب…</b> من قائمة الصفحة."
+
+#: embed/ephy-about-handler.c:524
+msgid "Unpin from overview"
+msgstr "إلغاء التثبيت من النظرة العامة"
+
+#: embed/ephy-about-handler.c:524
+msgid "Pin to overview"
+msgstr "تثبيت في النظرة العامة"
+
+#: embed/ephy-about-handler.c:614
+msgid ""
+"You are currently browsing incognito. Pages viewed in this mode will not "
+"show up in your browsing history and all stored information will be cleared "
+"when you close the window. Files you download will be kept."
+msgstr ""
+"أنت تتصفّح حاليًا في وضع التصفح المتخفّي. لن تظهر الصفحات التي تزورها في هذا "
+"الوضع في سجل التصفح، وستُمسح جميع المعلومات المخزّنة عند إغلاق النافذة. ستبقى "
+"الملفات التي تنزّلها."
+
+#: embed/ephy-client-certificate-manager.c:310
+msgid "PIN required"
+msgstr "مطلوب رمز PIN"
+
+#: embed/ephy-client-certificate-manager.c:313
+#, c-format
+msgid "Please enter PIN for %s, to authenticate at %s:%d."
+msgstr "يُرجى إدخال رمز PIN لـ %s للمصادقة على %s:%d."
+
+#: embed/ephy-client-certificate-manager.c:322
+msgid "_Login"
+msgstr "_تسجيل الدخول"
+
+#: embed/ephy-client-certificate-manager.c:334
+msgid "PIN"
+msgstr "PIN"
+
+#: embed/ephy-client-certificate-manager.c:430
+msgid "Select certificate"
+msgstr "اختيار الشهادة"
+
+#: embed/ephy-client-certificate-manager.c:434
+#, c-format
+msgid ""
+"The website %s:%d requests that you provide a certificate for authentication "
+"for %s."
+msgstr "يطلب الموقع %s:%d أن تقدّم شهادة للمصادقة لـ %s."
+
+#: embed/ephy-client-certificate-manager.c:439
+#, c-format
+msgid ""
+"The website %s:%d requests that you provide a certificate for authentication."
+msgstr "يطلب الموقع %s:%d أن تقدّم شهادة للمصادقة."
+
+#: embed/ephy-client-certificate-manager.c:446 src/window-commands.c:368
+msgid "_Select"
+msgstr "_اختيار"
+
+#: embed/ephy-client-certificate-manager.c:488
+msgid "Remember Decision"
+msgstr "تذكّر القرار"
+
+#: embed/ephy-client-certificate-manager.c:492
+msgid "For Session"
+msgstr "للجلسة"
+
+#: embed/ephy-client-certificate-manager.c:493
+msgid "Permanently"
+msgstr "بشكل دائم"
+
+#: embed/ephy-download.c:736
+msgid "Select the Destination"
+msgstr "اختيار الوجهة"
+
+#: embed/ephy-download.c:778
+msgid "Download Requested"
+msgstr "طلب تنزيل"
+
+#: embed/ephy-download.c:781
+msgid "_Download"
+msgstr "_تنزيل"
+
+#: embed/ephy-download.c:809
+#, c-format
+msgid "Type: %s (%s)"
+msgstr "النوع: %s (%s)"
+
+#: embed/ephy-download.c:815
+#, c-format
+msgid "Source: %s"
+msgstr "المصدر: %s"
+
+#: embed/ephy-download.c:821
+msgid "Where do you want to save the file?"
+msgstr "أين تريد حفظ الملف؟"
+
+#. Translators: a desktop notification when a download finishes.
+#: embed/ephy-download.c:981
+#, c-format
+msgid "Finished downloading %s"
+msgstr "اكتمل تنزيل %s"
+
+#. Translators: the title of the notification.
+#: embed/ephy-download.c:983 src/ephy-window.c:4267
+msgid "Download finished"
+msgstr "اكتمل التنزيل"
+
+#. Translators: this means WebDriver control.
+#: embed/ephy-embed.c:828
+msgid "Web is being controlled by automation"
+msgstr "الويب يخضع للتحكّم بواسطة الأتمتة"
+
+#: embed/ephy-embed-autofill.c:119
+msgid "Autofill All Fields"
+msgstr "ملء جميع الحقول تلقائيًا"
+
+#: embed/ephy-embed-autofill.c:129
+msgid "Autofill Personal Fields"
+msgstr "ملء الحقول الشخصية تلقائيًا"
+
+#: embed/ephy-embed-autofill.c:138
+msgid "Fill This Field"
+msgstr "ملء هذا الحقل"
+
+#: embed/ephy-embed-autofill.c:147
+msgid "Do Not Autofill"
+msgstr "عدم الملء التلقائي"
+
+#: embed/ephy-embed-shell.c:722
+#, c-format
+msgid "URI %s not authorized to access Epiphany resource %s"
+msgstr "لا يُسمح للعنوان %s بالوصول إلى مورد Epiphany %s"
+
+#: embed/ephy-embed-utils.c:86
+#, c-format
+msgid ", “%s”"
+msgstr "، “%s”"
+
+#: embed/ephy-embed-utils.h:33 src/resources/gtk/action-bar-start.blp:104
+msgid "New Tab"
+msgstr "علامة تبويب جديدة"
+
+#: embed/ephy-find-toolbar.c:319
+msgid "_Case Sensitive"
+msgstr "_حساسية حالة الأحرف"
+
+#: embed/ephy-find-toolbar.c:320
+msgid "Match Whole _Word Only"
+msgstr "مطابقة الكلمة _الكاملة فقط"
+
+#: embed/ephy-find-toolbar.c:323
+msgid "Search Options"
+msgstr "خيارات البحث"
+
+#: embed/ephy-reader-handler.c:316 embed/ephy-view-source-handler.c:261
+#, c-format
+msgid "%s is not a valid URI"
+msgstr "%s ليس عنوان URI صالحًا"
+
+#. Translators: Message appears when insecure password form is focused.
+#: embed/ephy-web-view.c:603
+msgid "This form is not secure ‒ passwords will not be kept private"
+msgstr "هذا النموذج غير آمن ‒ لن تُحفظ كلمات المرور بسرية"
+
+#: embed/ephy-web-view.c:604 embed/ephy-web-view.c:3607
+msgid "_Dismiss"
+msgstr "_تجاهل"
+
+#: embed/ephy-web-view.c:779
+msgid "Web process crashed"
+msgstr "تعطّلت عملية الويب"
+
+#: embed/ephy-web-view.c:782
+msgid "Web process terminated due to exceeding memory limit"
+msgstr "أُنهيت عملية الويب لتجاوزها حد الذاكرة"
+
+#: embed/ephy-web-view.c:785
+msgid "Web process terminated by API request"
+msgstr "أُنهيت عملية الويب بطلب من واجهة البرمجة"
+
+#: embed/ephy-web-view.c:830
+msgid "Page Unresponsive"
+msgstr "الصفحة لا تستجيب"
+
+#: embed/ephy-web-view.c:833
+#, c-format
+msgid "The current page “%s” is not responding"
+msgstr "الصفحة الحالية “%s” لا تستجيب"
+
+#: embed/ephy-web-view.c:837
+msgid "_Wait"
+msgstr "_انتظار"
+
+#: embed/ephy-web-view.c:838
+msgid "Force _Stop"
+msgstr "فرض _الإيقاف"
+
+#: embed/ephy-web-view.c:1340
+msgid "Delete Web App?"
+msgstr "حذف تطبيق الويب؟"
+
+#: embed/ephy-web-view.c:1343
+#, c-format
+msgid ""
+"“%s” will be removed. You will have to re-install the website as an app from "
+"the menu to use it again."
+msgstr ""
+"سيُحذف “%s”. ستحتاج إلى إعادة تثبيت الموقع كتطبيق من القائمة لاستخدامه مرة "
+"أخرى."
+
+#: embed/ephy-web-view.c:1875
+msgid "Unable to display this website"
+msgstr "تعذّر عرض هذا الموقع"
+
+#: embed/ephy-web-view.c:1880
+#, c-format
+msgid "The site at %s seems to be unavailable."
+msgstr "يبدو أن الموقع على %s غير متاح."
+
+#: embed/ephy-web-view.c:1884
+msgid ""
+"It may be temporarily inaccessible or moved to a new address. You may wish "
+"to verify that your internet connection is working correctly."
+msgstr ""
+"قد يكون غير متاح مؤقتًا أو نُقل إلى عنوان جديد. تحقّق من أن اتصالك بالإنترنت "
+"يعمل بشكل صحيح."
+
+#: embed/ephy-web-view.c:1895
+#, c-format
+msgid "The precise error was: %s"
+msgstr "الخطأ الدقيق كان: %s"
+
+#: embed/ephy-web-view.c:1937
+#, c-format
+msgid "The page %s may have caused Web to close unexpectedly."
+msgstr "ربما تسبّبت الصفحة %s في إغلاق الويب بشكل غير متوقع."
+
+#: embed/ephy-web-view.c:1944
+#, c-format
+msgid "If this happens again, please report the problem to the %s developers."
+msgstr "إذا تكرّر ذلك، يُرجى الإبلاغ عن المشكلة إلى مطوّري %s."
+
+#: embed/ephy-web-view.c:1984
+msgid ""
+"Something went wrong while displaying this page. Please reload or visit a "
+"different page to continue."
+msgstr ""
+"حدث خطأ أثناء عرض هذه الصفحة. يُرجى إعادة التحميل أو زيارة صفحة أخرى للمتابعة."
+
+#: embed/ephy-web-view.c:2014
+msgid "Unresponsive Page"
+msgstr "صفحة لا تستجيب"
+
+#: embed/ephy-web-view.c:2017
+msgid "Uh-oh!"
+msgstr "يا للخطأ!"
+
+#: embed/ephy-web-view.c:2020
+msgid ""
+"This page has been unresponsive for too long. Please reload or visit a "
+"different page to continue."
+msgstr ""
+"توقّفت هذه الصفحة عن الاستجابة لفترة طويلة. يُرجى إعادة التحميل أو زيارة صفحة "
+"أخرى للمتابعة."
+
+#: embed/ephy-web-view.c:2064
+#, c-format
+msgid ""
+"This does not look like the real %s. Attackers might be trying to steal or "
+"alter information going to or from this site."
+msgstr ""
+"لا يبدو هذا الموقع هو %s الحقيقي. قد يحاول المهاجمون سرقة المعلومات المرسلة "
+"من هذا الموقع إليه أو منه أو تعديلها."
+
+#: embed/ephy-web-view.c:2107 embed/ephy-web-view.c:2110
+msgid "File not found"
+msgstr "الملف غير موجود"
+
+#: embed/ephy-web-view.c:2115
+#, c-format
+msgid "%s could not be found."
+msgstr "تعذّر العثور على %s."
+
+#: embed/ephy-web-view.c:2117
+msgid ""
+"Please check the file name for capitalization or other typing errors. Also "
+"check if it has been moved, renamed, or deleted."
+msgstr ""
+"يُرجى التحقق من اسم الملف من حيث الأحرف الكبيرة والصغيرة أو أخطاء الكتابة "
+"الأخرى. وتحقّق أيضًا مما إذا كان قد نُقل أو أُعيدت تسميته أو حُذف."
+
+#: embed/ephy-web-view.c:2294
+msgid "Technical information"
+msgstr "معلومات تقنية"
+
+#: embed/web-process-extension/resources/js/ephy.js:182
+msgid "Use and Save Suggested Password"
+msgstr "استخدام كلمة المرور المقترحة وحفظها"
+
+#: embed/web-process-extension/resources/js/ephy.js:196
+msgid "Generate new password"
+msgstr "إنشاء كلمة مرور جديدة"
+
+#: lib/contrib/gnome-languages.c:719
+msgid "Unspecified"
+msgstr "غير محدد"
+
+#: lib/ephy-file-helpers.c:730
+#, c-format
+msgid "Error removing file %s: %s"
+msgstr "خطأ في إزالة الملف %s: %s"
+
+#: lib/ephy-file-helpers.c:748
+#, c-format
+msgid "Error removing directory %s: %s"
+msgstr "خطأ في إزالة المجلد %s: %s"
+
+#: lib/ephy-opensearch-engine.c:99 lib/ephy-opensearch-engine.c:118
+#, c-format
+msgid "The %s search engine template URL can't be valid."
+msgstr "لا يمكن أن يكون عنوان URL لقالب محرك البحث %s صالحًا."
+
+#: lib/ephy-opensearch-engine.c:216
+#, c-format
+msgid ""
+"Found unclosed URL template parameter curly bracket at pos %d of URL %s."
+msgstr ""
+"عُثر على قوس معقوف غير مغلق لمعامل قالب عنوان URL في الموضع %d من العنوان %s."
+
+#: lib/ephy-opensearch-engine.c:226
+#, c-format
+msgid "Found URL template parameter at %d in URL %s, but without any name."
+msgstr ""
+"عُثر على معامل قالب عنوان URL في الموضع %d من العنوان %s، لكنه بدون اسم."
+
+#: lib/ephy-opensearch-engine.c:249
+#, c-format
+msgid "Found unknown URL template parameter %s in URL %s."
+msgstr "عُثر على معامل قالب عنوان URL غير معروف %s في العنوان %s."
+
+#: lib/ephy-opensearch-engine.c:268
+#, c-format
+msgid ""
+"Parsing of URL template %s succeeded, but no search terms were found so it's "
+"not useful as a search engine."
+msgstr ""
+"تم تحليل قالب عنوان URL %s بنجاح، لكن لم يُعثر على أي كلمات بحث، لذا فهو غير "
+"مفيد كمحرك بحث."
+
+#: lib/ephy-opensearch-engine.c:345
+msgid "Skipping <Param> tag as it has no name or value attribute"
+msgstr "تم تخطّي وسم <Param> لأنه لا يحتوي على سمة الاسم أو القيمة"
+
+#: lib/ephy-opensearch-engine.c:453
+#, c-format
+msgid "Couldn't parse search engine description file for %s: "
+msgstr "تعذّر تحليل ملف وصف محرك البحث لـ %s:"
+
+#: lib/ephy-opensearch-engine.c:465
+msgid ""
+"Couldn't create search engine as it did not provide sufficient information!"
+msgstr "تعذّر إنشاء محرك البحث لأنه لم يوفّر معلومات كافية!"
+
+#: lib/ephy-opensearch-engine.c:523
+#, c-format
+msgid "Couldn't download search engine description file for %s: "
+msgstr "تعذّر تنزيل ملف وصف محرك البحث لـ %s:"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "تعذّر تنزيل ملف وصف محرك البحث لـ %s: الملف فارغ"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "عنوان OpenSearch غير صالح"
+
+#: lib/ephy-search-engine.c:492
+#, c-format
+msgid "Couldn't load search engine suggestions from %s: "
+msgstr "تعذّر تحميل اقتراحات محرك البحث من %s:"
+
+#: lib/ephy-search-engine.c:501
+#, c-format
+msgid "No content provided, length %ld"
+msgstr "لم يُقدَّم أي محتوى، الطول %ld"
+
+#: lib/ephy-search-engine.c:520
+msgid ""
+"Got empty JSON response or non-array root node or smaller than 2 elements "
+"array root node"
+msgstr ""
+"الاستجابة JSON فارغة، أو العقدة الجذرية ليست مصفوفة، أو المصفوفة الجذرية أقل "
+"من عنصرين"
+
+#: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
+#, c-format
+msgid "Could not parse JSON suggestions from %s with JSON %s: "
+msgstr "تعذّر تحليل اقتراحات JSON من %s باستخدام JSON %s:"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "عنوان اقتراحات البحث غير صالح: %s"
+
+#. Translators: First %s is the name of the user currently logged in on the
+#. * machine. The second %s is the machine's name. You can use the variables
+#. * in a different order by changing them to %2$s and %1$s.
+#: lib/ephy-sync-utils.c:336
+#, c-format
+msgid "%s’s GNOME Web on %s"
+msgstr "%s ‑ GNOME Web على %s"
+
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
+#: lib/ephy-time-helpers.c:238
+msgid "Today %I∶%M %p"
+msgstr "اليوم %I∶%M %p"
+
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
+#: lib/ephy-time-helpers.c:241
+msgid "Today %H∶%M"
+msgstr "اليوم %H∶%M"
+
+#. Translators: "friendly time" string for the previous day,
+#. * strftime format. e.g. "Yesterday 12∶34 am"
+#: lib/ephy-time-helpers.c:256
+msgid "Yesterday %I∶%M %p"
+msgstr "أمس %I∶%M %p"
+
+#. Translators: "friendly time" string for the previous day,
+#. * strftime format. e.g. "Yesterday 15∶34"
+#: lib/ephy-time-helpers.c:261
+msgid "Yesterday %H∶%M"
+msgstr "أمس %H∶%M"
+
+#. Translators: "friendly time" string for a day in the current week,
+#. * strftime format. e.g. "Wed 12∶34 am"
+#: lib/ephy-time-helpers.c:279
+msgid "%a %I∶%M %p"
+msgstr "%a %I∶%M %p"
+
+#. Translators: "friendly time" string for a day in the current week,
+#. * strftime format. e.g. "Wed 15∶34"
+#: lib/ephy-time-helpers.c:284
+msgid "%a %H∶%M"
+msgstr "%a %H∶%M"
+
+#. Translators: "friendly time" string for a day in the current year,
+#. * strftime format. e.g. "Feb 12 12∶34 am"
+#: lib/ephy-time-helpers.c:298
+msgid "%b %d %I∶%M %p"
+msgstr "%b %d %I∶%M %p"
+
+#. Translators: "friendly time" string for a day in the current year,
+#. * strftime format. e.g. "Feb 12 15∶34"
+#: lib/ephy-time-helpers.c:303
+msgid "%b %d %H∶%M"
+msgstr "%b %d %H∶%M"
+
+#: lib/ephy-web-app-utils.c:372
+#, c-format
+msgid "Failed to get desktop filename for webapp id %s"
+msgstr "تعذّر الحصول على اسم ملف سطح المكتب لمعرّف تطبيق الويب %s"
+
+#: lib/ephy-web-app-utils.c:396
+#, c-format
+msgid "Failed to install desktop file %s: "
+msgstr "تعذّر تثبيت ملف سطح المكتب %s:"
+
+#: lib/ephy-web-app-utils.c:435
+#, c-format
+msgid "Profile directory %s already exists"
+msgstr "مجلد الملف الشخصي %s موجود بالفعل"
+
+#: lib/ephy-web-app-utils.c:442
+#, c-format
+msgid "Failed to create directory %s"
+msgstr "تعذّر إنشاء المجلد %s"
+
+#: lib/ephy-web-app-utils.c:454
+#, c-format
+msgid "Failed to create .app file: %s"
+msgstr "تعذّر إنشاء ملف .app: %s"
+
+#: lib/sync/ephy-password-export.c:123
+msgid "Error in exporting passwords to a CSV file"
+msgstr "خطأ في تصدير كلمات المرور إلى ملف CSV"
+
+#: lib/sync/ephy-password-import.c:133
+msgid "Cannot create SQLite connection. Close browser and try again."
+msgstr "تعذّر إنشاء اتصال SQLite. أغلق المتصفح وحاول مرة أخرى."
+
+#: lib/sync/ephy-password-import.c:142 lib/sync/ephy-password-import.c:152
+msgid ""
+"Browser password database could not be opened. Close browser and try again."
+msgstr "تعذّر فتح قاعدة بيانات كلمات مرور المتصفح. أغلق المتصفح وحاول مرة أخرى."
+
+#: lib/sync/ephy-password-import.c:361
+msgid "Error in reading CSV file"
+msgstr "خطأ في قراءة ملف CSV"
+
+#: lib/sync/ephy-sync-service.c:729 lib/sync/ephy-sync-service.c:735
+msgid "Response body is empty, do you need to install glib-networking?"
+msgstr "نص الاستجابة فارغ، هل تحتاج إلى تثبيت glib-networking؟"
+
+#: lib/sync/ephy-sync-service.c:818
+msgid "Failed to obtain storage credentials."
+msgstr "تعذّر الحصول على بيانات اعتماد التخزين."
+
+#: lib/sync/ephy-sync-service.c:819 lib/sync/ephy-sync-service.c:1623
+msgid "Please visit Firefox Sync and sign in again to continue syncing."
+msgstr "يُرجى زيارة Firefox Sync وتسجيل الدخول مرة أخرى للمتابعة في المزامنة."
+
+#: lib/sync/ephy-sync-service.c:1648
+#, c-format
+msgid "The sync secrets for the current sync user are invalid: %s"
+msgstr "أسرار المزامنة لمستخدم المزامنة الحالي غير صالحة: %s"
+
+#: lib/sync/ephy-sync-service.c:1655
+#, c-format
+msgid "The sync secrets for the current sync user are not valid JSON: %s"
+msgstr "أسرار المزامنة لمستخدم المزامنة الحالي ليست بتنسيق JSON صالح: %s"
+
+#: lib/sync/ephy-sync-service.c:1682
+#, c-format
+msgid "Could not find the sync secrets for the current sync user: %s"
+msgstr "تعذّر العثور على أسرار المزامنة لمستخدم المزامنة الحالي: %s"
+
+#: lib/sync/ephy-sync-service.c:1688
+msgid "Could not find the sync secrets for the current sync user."
+msgstr "تعذّر العثور على أسرار المزامنة لمستخدم المزامنة الحالي."
+
+#: lib/sync/ephy-sync-service.c:1732
+msgid ""
+"Failed to store sync secrets (is the secret service or secrets portal "
+"broken?): "
+msgstr "تعذّر تخزين أسرار المزامنة (هل خدمة الأسرار أو بوابة الأسرار معطّلة؟):"
+
+#. Translators: %s is the email of the user.
+#: lib/sync/ephy-sync-service.c:1774
+#, c-format
+msgid "The sync secrets of %s"
+msgstr "أسرار المزامنة الخاصة بـ %s"
+
+#: lib/sync/ephy-sync-service.c:1805
+msgid "Failed to upload client record."
+msgstr "تعذّر رفع سجل العميل."
+
+#: lib/sync/ephy-sync-service.c:2006
+msgid "Failed to upload crypto/keys record."
+msgstr "تعذّر رفع سجل التشفير والمفاتيح."
+
+#: lib/sync/ephy-sync-service.c:2147
+msgid "Failed to retrieve crypto keys."
+msgstr "تعذّر استرجاع مفاتيح التشفير."
+
+#: lib/sync/ephy-sync-service.c:2202
+msgid "Failed to upload meta/global record."
+msgstr "تعذّر رفع سجل meta/global."
+
+#. Translators: the %d is the storage version, the \n is a newline character.
+#: lib/sync/ephy-sync-service.c:2325
+#, c-format
+msgid ""
+"Your Mozilla account uses storage version %d. Web only supports version %d."
+msgstr ""
+"يستخدم حساب Mozilla الخاص بك إصدار التخزين %d. ويدعم Web الإصدار %d فقط."
+
+#: lib/sync/ephy-sync-service.c:2336
+msgid "Failed to verify storage version."
+msgstr "تعذّر التحقق من إصدار التخزين."
+
+#: src/bookmarks/ephy-bookmark-properties.c:148
+msgid "Select current tag"
+msgstr "تحديد الوسم الحالي"
+
+#: src/bookmarks/ephy-bookmark-properties.c:165
+msgid "Remove current tag"
+msgstr "إزالة الوسم الحالي"
+
+#: src/bookmarks/ephy-bookmark-properties.c:355
+#: src/preferences/prefs-search-engine-page.c:91
+msgid "This field is required"
+msgstr "هذا الحقل مطلوب"
+
+#: src/bookmarks/ephy-bookmark-properties.c:357
+#: src/preferences/prefs-search-engine-page.c:96
+msgid "Address must start with either http:// or https://"
+msgstr "يجب أن يبدأ العنوان بـ http:// أو https://"
+
+#: src/bookmarks/ephy-bookmark-properties.c:359
+#: src/preferences/prefs-search-engine-page.c:117
+msgid "Address is not a valid URL"
+msgstr "العنوان ليس عنوان URL صالحًا"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:660
+#: src/resources/gtk/bookmark-row.blp:67 src/resources/gtk/lang-row.blp:34
+msgid "Move Controls"
+msgstr "عناصر التحكم في النقل"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:851
+msgid "Bookmark removed"
+msgstr "تمت إزالة الإشارة المرجعية"
+
+#: src/bookmarks/ephy-bookmarks-import.c:128
+msgid "File is not a valid Epiphany bookmarks file: missing tags table"
+msgstr "الملف ليس ملف إشارات مرجعية صالحًا لـ Epiphany: جدول الوسوم مفقود"
+
+#: src/bookmarks/ephy-bookmarks-import.c:162
+msgid "File is not a valid Epiphany bookmarks file: missing bookmarks table"
+msgstr ""
+"الملف ليس ملف إشارات مرجعية صالحًا لـ Epiphany: جدول الإشارات المرجعية مفقود"
+
+#: src/bookmarks/ephy-bookmarks-import.c:322
+msgid ""
+"Firefox bookmarks database could not be opened. Close Firefox and try again."
+msgstr ""
+"تعذّر فتح قاعدة بيانات إشارات Firefox المرجعية. أغلق Firefox وحاول مرة أخرى."
+
+#: src/bookmarks/ephy-bookmarks-import.c:336
+#: src/bookmarks/ephy-bookmarks-import.c:372
+msgid "Firefox bookmarks could not be retrieved!"
+msgstr "تعذّر استرجاع إشارات Firefox المرجعية!"
+
+#: src/bookmarks/ephy-bookmarks-import.c:574
+#, c-format
+msgid "HTML bookmarks database could not be opened: %s"
+msgstr "تعذّر فتح قاعدة بيانات الإشارات المرجعية بصيغة HTML: %s"
+
+#: src/bookmarks/ephy-bookmarks-import.c:585
+msgid "HTML bookmarks database could not be read."
+msgstr "تعذّرت قراءة قاعدة بيانات الإشارات المرجعية بصيغة HTML."
+
+#: src/bookmarks/ephy-bookmarks-import.c:607
+#, c-format
+msgid "HTML bookmarks database could not be parsed: %s"
+msgstr "تعذّر تحليل قاعدة بيانات الإشارات المرجعية بصيغة HTML: %s"
+
+#: src/bookmarks/ephy-bookmarks-import.c:778
+msgid "Bookmarks file could not be parsed:"
+msgstr "تعذّر تحليل ملف الإشارات المرجعية:"
+
+#: src/ephy-download-widget.c:216
+msgid "Moved or deleted"
+msgstr "نُقل أو حُذف"
+
+#. Translators: the %s refers to the time at which the last sync was made.
+#. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
+#: src/ephy-firefox-sync-dialog.c:154
+#, c-format
+msgid "Last synchronized: %s"
+msgstr "آخر مزامنة: %s"
+
+#: src/ephy-firefox-sync-dialog.c:584 src/ephy-firefox-sync-dialog.c:761
+msgid "Something went wrong, please try again later."
+msgstr "حدث خطأ ما، يُرجى المحاولة لاحقًا."
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "لم يُضبط معرّف عميل Firefox Sync."
+
+#: src/ephy-firefox-sync-dialog.c:1079
+#, c-format
+msgid "%u min"
+msgid_plural "%u mins"
+msgstr[0] "%u دقيقة"
+msgstr[1] "%u دقيقة"
+msgstr[2] "%u دقيقتان"
+msgstr[3] "%u دقائق"
+msgstr[4] "%u دقيقة"
+msgstr[5] "%u دقيقة"
+
+#: src/ephy-header-bar.c:200
+msgid "Exit Fullscreen"
+msgstr "الخروج من ملء الشاشة"
+
+#: src/ephy-history-dialog.c:271
+msgid "Select _None"
+msgstr "تحديد _لا شيء"
+
+#: src/ephy-history-dialog.c:487
+msgid "Link copied"
+msgstr "تم نسخ الرابط"
+
+#: src/ephy-history-dialog.c:583
+msgid "Copy URL"
+msgstr "نسخ عنوان URL"
+
+#: src/ephy-history-dialog.c:897
+msgid "Clear Browsing History?"
+msgstr "مسح سجل التصفح؟"
+
+#: src/ephy-history-dialog.c:898
+msgid "All visible links will be permanently deleted"
+msgstr "ستُحذف جميع الروابط المرئية نهائيًا"
+
+#: src/ephy-history-dialog.c:1117
+msgid "Unavailable in Incognito Mode"
+msgstr "غير متاح في وضع التصفح المتخفّي"
+
+#: src/ephy-history-dialog.c:1120
+msgid "Clear History"
+msgstr "مسح السجل"
+
+#: src/ephy-location-entry.c:354 src/resources/gtk/location-entry.blp:77
+msgid "Search for websites, bookmarks, and open tabs"
+msgstr "ابحث عن مواقع الويب والإشارات المرجعية وعلامات التبويب المفتوحة"
+
+#: src/ephy-location-entry.c:378
+msgid "Not Secure — "
+msgstr "غير آمن —"
+
+#: src/ephy-location-entry.c:1336
+msgid "Secure Site"
+msgstr "موقع آمن"
+
+#: src/ephy-location-entry.c:1338
+msgid "Insecure Site"
+msgstr "موقع غير آمن"
+
+#: src/ephy-main.c:114
+msgid "Open a new browser window instead of a new tab"
+msgstr "فتح نافذة متصفح جديدة بدلًا من علامة تبويب جديدة"
+
+#: src/ephy-main.c:118
+msgid "Load the given session state file"
+msgstr "تحميل ملف حالة الجلسة المحدّد"
+
+#: src/ephy-main.c:122
+msgid "Start an instance with user data read-only"
+msgstr "بدء مثيل بقراءة بيانات المستخدم فقط"
+
+#: src/ephy-main.c:126
+msgid "Start a private instance with separate user data"
+msgstr "بدء مثيل خاص ببيانات مستخدم منفصلة"
+
+#: src/ephy-main.c:131
+msgid "Start a private instance in web application mode"
+msgstr "بدء مثيل خاص في وضع تطبيق الويب"
+
+#: src/ephy-main.c:135
+msgid "Start a private instance for WebDriver control"
+msgstr "بدء مثيل خاص للتحكّم عبر WebDriver"
+
+#: src/ephy-main.c:139
+msgid "Custom profile directory for private instance"
+msgstr "مجلد ملف شخصي مخصص للمثيل الخاص"
+
+#: src/ephy-passwords-view.c:105
+msgid "Password copied"
+msgstr "تم نسخ كلمة المرور"
+
+#: src/ephy-passwords-view.c:152
+msgid "Delete All Passwords?"
+msgstr "حذف جميع كلمات المرور؟"
+
+#: src/ephy-passwords-view.c:153
+msgid "This will clear all locally stored passwords, and can not be undone."
+msgstr ""
+"سيؤدي هذا إلى مسح جميع كلمات المرور المخزّنة محليًا، ولا يمكن التراجع عن ذلك."
+
+#: src/ephy-passwords-view.c:254
+msgid "Copy password"
+msgstr "نسخ كلمة المرور"
+
+#: src/ephy-passwords-view.c:272
+msgid "Copy username"
+msgstr "نسخ اسم المستخدم"
+
+#: src/ephy-passwords-view.c:292
+msgid "Remove Password"
+msgstr "إزالة كلمة المرور"
+
+#: src/ephy-privacy-report.c:66
+msgid "Blocked trackers on this site"
+msgstr "المتتبّعات المحظورة في هذا الموقع"
+
+#: src/ephy-privacy-report.c:86
+msgid "Sites this tracker was found on"
+msgstr "المواقع التي وُجد فيها هذا المتتبّع"
+
+#: src/ephy-privacy-report.c:256
+#, c-format
+msgid "GNOME Web prevented %u tracker from following you across websites"
+msgid_plural ""
+"GNOME Web prevented %u trackers from following you across websites"
+msgstr[0] "منعت GNOME Web %u متتبّعًا من تتبعك عبر المواقع"
+msgstr[1] "منعت GNOME Web %u متتبّعًا من تتبعك عبر المواقع"
+msgstr[2] "منعت GNOME Web متتبّعين من تتبعك عبر المواقع"
+msgstr[3] "منعت GNOME Web %u متتبّعات من تتبعك عبر المواقع"
+msgstr[4] "منعت GNOME Web %u متتبّعًا من تتبعك عبر المواقع"
+msgstr[5] "منعت GNOME Web %u متتبّعًا من تتبعك عبر المواقع"
+
+#: src/ephy-security-dialog.c:185
+#, c-format
+msgid ""
+"This web site’s digital identification is not trusted. You may have "
+"connected to an attacker pretending to be %s"
+msgstr "الهوية الرقمية لهذا الموقع غير موثوقة. ربما اتصلت بمهاجم ينتحل صفة %s"
+
+#: src/ephy-security-dialog.c:192
+msgid ""
+"This site has no security. An attacker could see any information you send, "
+"or control the content that you see"
+msgstr ""
+"لا يتمتع هذا الموقع بأي أمان. يمكن للمهاجم رؤية أي معلومات ترسلها، أو التحكّم "
+"في المحتوى الذي تراه"
+
+#: src/ephy-security-dialog.c:199
+msgid "Your connection seems to be secure"
+msgstr "يبدو أن اتصالك آمن"
+
+#: src/ephy-security-dialog.c:488
+msgid "Ask"
+msgstr "اسأل"
+
+#: src/ephy-security-dialog.c:511
+msgid "Advertisements"
+msgstr "الإعلانات"
+
+#: src/ephy-security-dialog.c:515
+msgid "Password Saving"
+msgstr "حفظ كلمات المرور"
+
+#: src/ephy-security-dialog.c:517
+msgid "Location Access"
+msgstr "الوصول إلى الموقع"
+
+#: src/ephy-security-dialog.c:519
+msgid "Microphone Access"
+msgstr "الوصول إلى الميكروفون"
+
+#: src/ephy-security-dialog.c:521
+msgid "Webcam Access"
+msgstr "الوصول إلى كاميرا الويب"
+
+#: src/ephy-security-dialog.c:523
+msgid "Display Access"
+msgstr "الوصول إلى العرض"
+
+#: src/ephy-security-dialog.c:525
+msgid "Media Autoplay"
+msgstr "التشغيل التلقائي للوسائط"
+
+#: src/ephy-security-dialog.c:525
+msgid "Without Sound"
+msgstr "بدون صوت"
+
+#: src/ephy-shell.c:416
+msgid "Uninstall Web App?"
+msgstr "إلغاء تثبيت تطبيق الويب؟"
+
+#: src/ephy-shell.c:416
+msgid "This web appʼs data will be permanently deleted"
+msgstr "ستُحذف بيانات تطبيق الويب هذا نهائيًا"
+
+#: src/ephy-shell.c:420
+msgid "_Uninstall"
+msgstr "_إلغاء التثبيت"
+
+#: src/ephy-site-menu-button.c:279 src/resources/gtk/site-menu-button.blp:36
+msgid "Edit _Bookmark…"
+msgstr "تحرير ال_إشارة المرجعية…"
+
+#: src/ephy-site-menu-button.c:281
+msgid "Add _Bookmark…"
+msgstr "إضافة _إشارة مرجعية…"
+
+#: src/ephy-suggestion-model.c:670
+#, c-format
+msgid "Could not load search engines suggestions: %s"
+msgstr "تعذّر تحميل اقتراحات محركات البحث: %s"
+
+#. Translators: tooltip for the new tab button
+#: src/ephy-tab-view.c:658
+msgid "Open a new tab"
+msgstr "فتح علامة تبويب جديدة"
+
+#: src/ephy-window.c:356 src/ephy-window.c:3585 src/ephy-window.c:5296
+msgid "Leave Website?"
+msgstr "مغادرة الموقع؟"
+
+#: src/ephy-window.c:357 src/ephy-window.c:3586 src/ephy-window.c:5297
+#: src/window-commands.c:1399
+msgid "A form was modified and has not been submitted"
+msgstr "تم تعديل نموذج ولم يُرسل"
+
+#: src/ephy-window.c:358 src/ephy-window.c:3587 src/ephy-window.c:5298
+#: src/window-commands.c:1403
+msgid "_Discard Form"
+msgstr "_تجاهل النموذج"
+
+#: src/ephy-window.c:1120
+msgid "_Paste Text Only"
+msgstr "لصق النص _فقط"
+
+#: src/ephy-window.c:1122
+msgid "Generate _Password"
+msgstr "إنشاء _كلمة مرور"
+
+#: src/ephy-window.c:1125
+msgid "Add _Link to Bookmarks"
+msgstr "إضافة _رابط إلى الإشارات المرجعية"
+
+#: src/ephy-window.c:1128
+msgid "_Back"
+msgstr "_رجوع"
+
+#: src/ephy-window.c:1129
+msgid "_Forward"
+msgstr "_تقدّم"
+
+#: src/ephy-window.c:1168
+msgid "Save Pa_ge As…"
+msgstr "حفظ ال_صفحة باسم…"
+
+#: src/ephy-window.c:1169
+msgid "_Take Screenshot…"
+msgstr "أخذ _لقطة شاشة…"
+
+#: src/ephy-window.c:1550
+#, c-format
+msgid "Search the Web for “%s”"
+msgstr "البحث في الويب عن “%s”"
+
+#: src/ephy-window.c:1581
+msgid "Open Link In New Tab"
+msgstr "فتح الرابط في علامة تبويب جديدة"
+
+#: src/ephy-window.c:1583
+msgid "Open Link In New Window"
+msgstr "فتح الرابط في نافذة جديدة"
+
+#: src/ephy-window.c:1585
+msgid "Open Link In Incognito Window"
+msgstr "فتح الرابط في نافذة تصفح متخفٍّ"
+
+#: src/ephy-window.c:2445
+#, c-format
+msgid "Allow “%s” to open the “%s” link in an external app"
+msgstr "السماح لـ “%s” بفتح الرابط “%s” في تطبيق خارجي"
+
+#: src/ephy-window.c:2446
+msgid "Open in External App?"
+msgstr "فتح في تطبيق خارجي؟"
+
+#: src/ephy-window.c:2448
+msgid "_Open Link"
+msgstr "_فتح الرابط"
+
+#: src/ephy-window.c:2454
+msgid "Always Allow"
+msgstr "السماح دائمًا"
+
+#: src/ephy-window.c:2736
+msgid "Search Engine Available"
+msgstr "محرك بحث متاح"
+
+#: src/ephy-window.c:2742
+#, c-format
+msgid "Add “%s”"
+msgstr "إضافة “%s”"
+
+#: src/ephy-window.c:2746 src/ephy-window.c:2754
+#: src/preferences/prefs-search-engine-page.c:307
+#: src/preferences/prefs-search-engine-page.c:309
+msgid "Add Search Engine"
+msgstr "إضافة محرك بحث"
+
+#: src/ephy-window.c:3195
+msgid "Reader Mode Available"
+msgstr "وضع القارئ متاح"
+
+#. Translators: Notification policy for a specific site.
+#: src/ephy-window.c:3294
+msgid "Notification Request"
+msgstr "طلب إشعارات"
+
+#. Translators: Notification policy for a specific site.
+#: src/ephy-window.c:3296
+#, c-format
+msgid "The page at “%s” would like to send you notifications"
+msgstr "تودّ الصفحة الموجودة في “%s” إرسال إشعارات إليك"
+
+#. Translators: Geolocation policy for a specific site.
+#: src/ephy-window.c:3301
+msgid "Location Access Request"
+msgstr "طلب الوصول إلى الموقع"
+
+#. Translators: Geolocation policy for a specific site.
+#: src/ephy-window.c:3303
+#, c-format
+msgid "The page at “%s” would like to know your location"
+msgstr "تودّ الصفحة الموجودة في “%s” معرفة موقعك"
+
+#. Translators: Microphone policy for a specific site.
+#: src/ephy-window.c:3308
+msgid "Microphone Access Request"
+msgstr "طلب الوصول إلى الميكروفون"
+
+#. Translators: Microphone policy for a specific site.
+#: src/ephy-window.c:3310
+#, c-format
+msgid "The page at “%s” would like to use your microphone"
+msgstr "تودّ الصفحة الموجودة في “%s” استخدام الميكروفون لديك"
+
+#. Translators: Webcam policy for a specific site.
+#: src/ephy-window.c:3315
+msgid "Webcam Access Request"
+msgstr "طلب الوصول إلى كاميرا الويب"
+
+#. Translators: Webcam policy for a specific site.
+#: src/ephy-window.c:3317
+#, c-format
+msgid "The page at “%s” would like to use your webcam"
+msgstr "تودّ الصفحة الموجودة في “%s” استخدام كاميرا الويب لديك"
+
+#. Translators: Webcam and microphone policy for a specific site.
+#: src/ephy-window.c:3322
+msgid "Webcam and Microphone Access Request"
+msgstr "طلب الوصول إلى كاميرا الويب والميكروفون"
+
+#. Translators: Webcam and microphone policy for a specific site.
+#: src/ephy-window.c:3324
+#, c-format
+msgid "The page at “%s” would like to use your webcam and microphone"
+msgstr "تودّ الصفحة الموجودة في “%s” استخدام كاميرا الويب والميكروفون لديك"
+
+#. Translators: Storage access policy for a specific site.
+#: src/ephy-window.c:3338
+msgid "Website Data Access Request"
+msgstr "طلب الوصول إلى بيانات الموقع"
+
+#. Translators: Storage access policy for a specific site.
+#: src/ephy-window.c:3340
+#, c-format
+msgid ""
+"The page at “%s” would like to access its own data (including cookies) while "
+"browsing “%s”. This will allow “%s” to track your activity on “%s”."
+msgstr ""
+"تودّ الصفحة الموجودة في “%s” الوصول إلى بياناتها الخاصة (بما في ذلك ملفات "
+"تعريف الارتباط) أثناء تصفح “%s”. وسيتيح ذلك لـ “%s” تتبّع نشاطك على “%s”."
+
+#. Translators: Clipboard policy for a specific site.
+#: src/ephy-window.c:3345
+msgid "Clipboard Access Request"
+msgstr "طلب الوصول إلى الحافظة"
+
+#. Translators: Clipboard policy for a specific site.
+#: src/ephy-window.c:3347
+#, c-format
+msgid "The page at “%s” would like to access your clipboard"
+msgstr "تودّ الصفحة الموجودة في “%s” الوصول إلى الحافظة لديك"
+
+#: src/ephy-window.c:3375
+msgid "_Ask Later"
+msgstr "_اسأل لاحقًا"
+
+#: src/ephy-window.c:3376
+msgid "_Deny"
+msgstr "_رفض"
+
+#: src/ephy-window.c:3377
+msgid "_Allow"
+msgstr "_سماح"
+
+#: src/ephy-window.c:3608
+msgid "Download operation"
+msgstr "عملية التنزيل"
+
+#: src/ephy-window.c:3610
+msgid "Show details"
+msgstr "عرض التفاصيل"
+
+#: src/ephy-window.c:3612
+#, c-format
+msgid "%d download operation active"
+msgid_plural "%d download operations active"
+msgstr[0] "%d عملية تنزيل نشطة"
+msgstr[1] "%d عملية تنزيل نشطة"
+msgstr[2] "%d عمليتان نشطتان"
+msgstr[3] "%d عمليات تنزيل نشطة"
+msgstr[4] "%d عملية تنزيل نشطة"
+msgstr[5] "%d عملية تنزيل نشطة"
+
+#: src/ephy-window.c:3890
+msgid "Set as Default Browser?"
+msgstr "تعيين كمتصفح افتراضي؟"
+
+#: src/ephy-window.c:3892
+msgid "Use Web as your default web browser and for opening external links"
+msgstr "استخدام Web كمتصفح الويب الافتراضي وفتح الروابط الخارجية به"
+
+#: src/ephy-window.c:3894
+msgid ""
+"Use Epiphany Technology Preview as your default web browser and for opening "
+"external links"
+msgstr ""
+"استخدام Epiphany Technology Preview كمتصفح الويب الافتراضي وفتح الروابط "
+"الخارجية به"
+
+#: src/ephy-window.c:3898
+msgid "_Ask Again Later"
+msgstr "_اسأل مرة أخرى لاحقًا"
+
+#: src/ephy-window.c:3899
+msgid "_No"
+msgstr "_لا"
+
+#: src/ephy-window.c:3900
+msgid "_Yes"
+msgstr "_نعم"
+
+#: src/ephy-window.c:4230
+msgid "Download started"
+msgstr "بدأ التنزيل"
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_فتح المجلد"
+
+#: src/ephy-window.c:4353
+msgid "Save Password?"
+msgstr "حفظ كلمة المرور؟"
+
+#: src/ephy-window.c:4354
+msgid "Passwords are saved only on your device and can be removed at any time."
+msgstr "تُحفظ كلمات المرور على جهازك فقط ويمكن إزالتها في أي وقت."
+
+#: src/ephy-window.c:4356
+msgid "Not Now"
+msgstr "ليس الآن"
+
+#: src/ephy-window.c:4357
+msgid "Never Save"
+msgstr "عدم الحفظ أبدًا"
+
+#: src/ephy-window.c:4559
+msgctxt "shortcuts dialog"
+msgid "Web App"
+msgstr "تطبيق الويب"
+
+#: src/ephy-window.c:4562
+msgctxt "shortcuts dialog"
+msgid "Install Site as Web App"
+msgstr "تثبيت الموقع كتطبيق ويب"
+
+#: src/ephy-window.c:5088
+msgid "Page URL copied"
+msgstr "تم نسخ عنوان URL للصفحة"
+
+#: src/ephy-window.c:5411
+msgid "Close Multiple Tabs?"
+msgstr "إغلاق علامات تبويب متعددة؟"
+
+#: src/ephy-window.c:5412
+msgid "If this window is closed, all open tabs will be lost"
+msgstr "إذا أُغلقت هذه النافذة، فستُفقد جميع علامات التبويب المفتوحة"
+
+#: src/ephy-window.c:5413
+msgid "C_lose Tabs"
+msgstr "إغلاق _علامات التبويب"
+
+#: src/ephy-window.c:5536
+msgid "New tab opened"
+msgstr "تم فتح علامة تبويب جديدة"
+
+#: src/preferences/autofill-view.c:361
+msgid "Delete All Entries?"
+msgstr "حذف جميع المدخلات؟"
+
+#: src/preferences/autofill-view.c:362
+msgid "This will clear all locally stored entries, and can not be undone."
+msgstr ""
+"سيؤدي هذا إلى مسح جميع المدخلات المخزّنة محليًا، ولا يمكن التراجع عن ذلك."
+
+#: src/preferences/clear-data-view.c:82
+msgid "HTTP disk cache"
+msgstr "ذاكرة التخزين المؤقت لقرص HTTP"
+
+#: src/preferences/clear-data-view.c:83
+msgid "Local storage data"
+msgstr "بيانات التخزين المحلي"
+
+#: src/preferences/clear-data-view.c:84
+msgid "Offline web application cache"
+msgstr "ذاكرة التخزين المؤقت لتطبيقات الويب دون اتصال"
+
+#: src/preferences/clear-data-view.c:85
+msgid "IndexedDB databases"
+msgstr "قواعد بيانات IndexedDB"
+
+#: src/preferences/clear-data-view.c:86
+msgid "HSTS policies cache"
+msgstr "ذاكرة التخزين المؤقت لسياسات HSTS"
+
+#: src/preferences/clear-data-view.c:87
+msgid "Intelligent Tracking Prevention data"
+msgstr "بيانات الحماية الذكية من التتبع"
+
+#: src/preferences/clear-data-view.c:88
+msgid "MediaDevices device IDs"
+msgstr "معرّفات أجهزة MediaDevices"
+
+#: src/preferences/clear-data-view.c:89
+msgid "ServiceWorker registrations"
+msgstr "تسجيلات ServiceWorker"
+
+#: src/preferences/clear-data-view.c:90
+msgid "CacheStorage data"
+msgstr "بيانات CacheStorage"
+
+#: src/preferences/clear-data-view.c:240
+msgid "Data cleared"
+msgstr "تم مسح البيانات"
+
+#: src/preferences/ephy-prefs-dialog.c:100
+msgid "New search engine"
+msgstr "محرك بحث جديد"
+
+#: src/preferences/ephy-search-engine-listbox.c:86
+msgid "A_dd Search Engine"
+msgstr "إ_ضافة محرك بحث"
+
+#: src/preferences/ephy-search-engine-row.c:127
+msgid "No search suggestions"
+msgstr "لا توجد اقتراحات للبحث"
+
+#: src/preferences/extension-view.c:111
+msgid "Remove Extension"
+msgstr "إزالة الإضافة"
+
+#: src/preferences/extension-view.c:112
+msgid "Do you really want to remove this extension?"
+msgstr "هل تريد حقًا إزالة هذه الإضافة؟"
+
+#: src/preferences/prefs-appearance-page.c:67
+msgid "Sans"
+msgstr "بلا زخارف"
+
+#: src/preferences/prefs-appearance-page.c:69
+msgid "Serif"
+msgstr "بزخارف"
+
+#: src/preferences/prefs-extensions-page.c:101
+msgid "Install WebExtension?"
+msgstr "تثبيت إضافة WebExtension؟"
+
+#: src/preferences/prefs-extensions-page.c:103
+#, c-format
+msgid "Do you want to install `%s`?"
+msgstr "هل تريد تثبيت `%s`؟"
+
+#. Translators: this is the title of a file chooser dialog.
+#: src/preferences/prefs-extensions-page.c:147
+msgid "Open File (manifest.json/xpi)"
+msgstr "فتح ملف (manifest.json/xpi)"
+
+#: src/preferences/prefs-features-page.c:274
+msgid "All values reset"
+msgstr "أُعيد ضبط جميع القيم"
+
+#: src/preferences/prefs-features-page.c:328
+msgid "Reset to default"
+msgstr "إعادة الضبط إلى الافتراضي"
+
+#: src/preferences/prefs-general-page.c:767
+msgid "Supported Image Files"
+msgstr "ملفات الصور المدعومة"
+
+#: src/preferences/prefs-search-engine-page.c:108
+#, c-format
+msgid "Address must contain the search term represented by %s"
+msgstr "يجب أن يحتوي العنوان على مصطلح البحث الممثَّل بـ %s"
+
+#: src/preferences/prefs-search-engine-page.c:111
+msgid "Address should not contain the search term several times"
+msgstr "لا ينبغي أن يحتوي العنوان على مصطلح البحث أكثر من مرة"
+
+#: src/preferences/prefs-search-engine-page.c:122
+#, c-format
+msgid ""
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
+msgstr ""
+"العنوان ليس عنوان URL صالحًا. يجب أن يبدو العنوان هكذا: https://www.example."
+"com/search?q=%s"
+
+#: src/preferences/prefs-search-engine-page.c:147
+msgid "A name is required"
+msgstr "الاسم مطلوب"
+
+#: src/preferences/prefs-search-engine-page.c:149
+msgid "This search engine already exists"
+msgstr "محرك البحث هذا موجود بالفعل"
+
+#: src/preferences/prefs-search-engine-page.c:193
+#, c-format
+msgid "Address (with search term as %s)"
+msgstr "العنوان (مع مصطلح البحث بصيغة %s)"
+
+#: src/preferences/prefs-search-engine-page.c:206
+msgid "This shortcut is already used."
+msgstr "هذا الاختصار مستخدم بالفعل."
+
+#: src/preferences/prefs-search-engine-page.c:208
+msgid "Search shortcuts must not contain any space."
+msgstr "يجب ألا تحتوي اختصارات البحث على أي مسافة."
+
+#: src/preferences/prefs-search-engine-page.c:216
+msgid "Search shortcuts should start with a symbol such as !, # or @."
+msgstr "يجب أن تبدأ اختصارات البحث برمز مثل ! أو # أو @."
+
+#: src/preferences/prefs-search-engine-page.c:226
+msgid "Shortcut (for example !ddg)"
+msgstr "الاختصار (مثلًا !ddg)"
+
+#: src/preferences/prefs-search-engine-page.c:226
+#: src/resources/gtk/prefs-search-engine-page.blp:49
+msgid "Shortcut"
+msgstr "الاختصار"
+
+#: src/preferences/prefs-search-engine-page.c:312
+msgid "Edit Search Engine"
+msgstr "تحرير محرك البحث"
+
+#: src/preferences/prefs-search-engine-page.c:314
+msgid "Remove Search Engine"
+msgstr "إزالة محرك البحث"
+
+#: src/preferences/webapp-additional-urls-dialog.c:73
+msgid "Remove URL"
+msgstr "إزالة عنوان URL"
+
+#: src/resources/gtk/action-bar-end.blp:25
+#: src/resources/gtk/prefs-extensions-page.blp:6
+msgid "Extensions"
+msgstr "الإضافات"
+
+#: src/resources/gtk/action-bar-end.blp:93
+msgid "View Open Tabs"
+msgstr "عرض علامات التبويب المفتوحة"
+
+#: src/resources/gtk/action-bar-start.blp:88
+#: src/resources/gtk/extension-view.blp:52
+#: src/resources/gtk/prefs-general-page.blp:67
+msgid "Homepage"
+msgstr "الصفحة الرئيسية"
+
+#: src/resources/gtk/autofill-view.blp:5
+msgid "Autofill Data"
+msgstr "بيانات الملء التلقائي"
+
+#: src/resources/gtk/autofill-view.blp:24
+msgid "Personal"
+msgstr "شخصي"
+
+#: src/resources/gtk/autofill-view.blp:27
+msgid "First Name"
+msgstr "الاسم الأول"
+
+#: src/resources/gtk/autofill-view.blp:31
+msgid "Last Name"
+msgstr "اسم العائلة"
+
+#: src/resources/gtk/autofill-view.blp:35
+msgid "Full Name"
+msgstr "الاسم الكامل"
+
+#: src/resources/gtk/autofill-view.blp:40
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#: src/resources/gtk/autofill-view.blp:47
+msgid "E-Mail"
+msgstr "البريد الإلكتروني"
+
+#: src/resources/gtk/autofill-view.blp:59
+msgid "Street"
+msgstr "الشارع"
+
+#: src/resources/gtk/autofill-view.blp:63
+msgid "Organization"
+msgstr "المؤسسة"
+
+#: data/org.gnome.epiphany.gschema.xml:193
+msgid "Hide cookie banner"
+msgstr "إخفاء بانر ملفات تعريف الارتباط"
+
+#: data/org.gnome.epiphany.gschema.xml:194
+msgid "Hide cookie banners."
+msgstr "إخفاء بانرات ملفات تعريف الارتباط."
+
+#: data/org.gnome.epiphany.gschema.xml:203
+msgid "Enable adblock"
+msgstr "تفعيل حاجب الإعلانات"
+
+#: data/org.gnome.epiphany.gschema.xml:213
+msgid "Autofill form data"
+msgstr "ملء بيانات النماذج تلقائيًا"
+
+#: data/org.gnome.epiphany.gschema.xml:214
+msgid "Whether to auto fill form data in websites."
+msgstr "ما إذا كان ينبغي ملء بيانات النماذج تلقائيًا في مواقع الويب."
+
+#: data/org.gnome.epiphany.gschema.xml:218
+msgid "Enable site-specific quirks"
+msgstr "تفعيل المعالجات الخاصة بالمواقع"
+
+#: data/org.gnome.epiphany.gschema.xml:219
+msgid ""
+"Enable quirks to make specific websites work better. You might want to "
+"disable this setting if debugging a specific issue."
+msgstr ""
+"تفعيل المعالجات التي تجعل مواقع محددة تعمل بشكل أفضل. قد ترغب في تعطيل هذا "
+"الإعداد عند تصحيح مشكلة محددة."
+
+#: data/org.gnome.epiphany.gschema.xml:223
+msgid "Enable Intelligent Tracking Prevention (ITP)"
+msgstr "تفعيل الحماية الذكية من التتبع (ITP)"
+
+#: data/org.gnome.epiphany.gschema.xml:224
+msgid "Whether to enable Intelligent Tracking Prevention."
+msgstr "ما إذا كان ينبغي تفعيل الحماية الذكية من التتبع."
+
+#: data/org.gnome.epiphany.gschema.xml:228
+msgid "Allow websites to store local website data"
+msgstr "السماح لمواقع الويب بتخزين بيانات محلية"
+
+#: data/org.gnome.epiphany.gschema.xml:229
+msgid ""
+"Whether to allow websites to store cookies, local storage data, and "
+"IndexedDB databases. Disabling this will break many websites."
+msgstr ""
+"ما إذا كان يُسمح لمواقع الويب بتخزين ملفات تعريف الارتباط وبيانات التخزين "
+"المحلي وقواعد بيانات IndexedDB. سيؤدي تعطيل ذلك إلى تعطّل كثير من مواقع الويب."
+
+#: data/org.gnome.epiphany.gschema.xml:233
+msgid "Default zoom level for new pages"
+msgstr "مستوى التكبير الافتراضي للصفحات الجديدة"
+
+#: data/org.gnome.epiphany.gschema.xml:237
+msgid "Default reader mode zoom level."
+msgstr "مستوى التكبير الافتراضي لوضع القارئ."
+
+#: data/org.gnome.epiphany.gschema.xml:238
+msgid "Sets the zoom level for reader mode pages."
+msgstr "يضبط مستوى التكبير لصفحات وضع القارئ."
+
+#: data/org.gnome.epiphany.gschema.xml:242
+msgid "Enable autosearch"
+msgstr "تفعيل البحث التلقائي"
+
+#: data/org.gnome.epiphany.gschema.xml:243
+msgid ""
+"Whether to automatically search the web when something that does not look "
+"like a URL is entered in the address bar. If this setting is disabled, "
+"everything will be loaded as a URL unless a search engine is explicitly "
+"selected from the dropdown menu."
+msgstr ""
+"ما إذا كان ينبغي البحث في الويب تلقائيًا عند إدخال شيء لا يبدو كعنوان URL في "
+"شريط العنوان. إذا عُطّل هذا الإعداد، فسيُحمَّل كل شيء بوصفه عنوان URL ما لم يُحدَّد "
+"محرك بحث صراحةً من القائمة المنسدلة."
+
+#: data/org.gnome.epiphany.gschema.xml:247
+msgid "Enable mouse gestures"
+msgstr "تفعيل إيماءات الفأرة"
+
+#: data/org.gnome.epiphany.gschema.xml:248
+msgid ""
+"Whether to enable mouse gestures. Mouse gestures are based on Opera’s "
+"behaviour and are activated using the middle mouse button + gesture."
+msgstr ""
+"ما إذا كان ينبغي تفعيل إيماءات الفأرة. تعتمد إيماءات الفأرة على سلوك Opera "
+"وتُفعَّل باستخدام زر الفأرة الأوسط مع الإيماءة."
+
+#: data/org.gnome.epiphany.gschema.xml:252
+msgid "Enable navigation gestures"
+msgstr "تفعيل إيماءات التنقل"
+
+#: data/org.gnome.epiphany.gschema.xml:253
+msgid "Whether to enable back and forward navigation gestures."
+msgstr "ما إذا كان ينبغي تفعيل إيماءات الرجوع والتقدّم للتنقل."
+
+#: data/org.gnome.epiphany.gschema.xml:257
+msgid "Last upload directory"
+msgstr "آخر مجلد للرفع"
+
+#: data/org.gnome.epiphany.gschema.xml:258
+msgid "Keep track of last upload directory"
+msgstr "تتبّع آخر مجلد للرفع"
+
+#: data/org.gnome.epiphany.gschema.xml:262
+msgid "Last download directory"
+msgstr "آخر مجلد للتنزيل"
+
+#: data/org.gnome.epiphany.gschema.xml:263
+msgid "Keep track of last download directory"
+msgstr "تتبّع آخر مجلد للتنزيل"
+
+#: data/org.gnome.epiphany.gschema.xml:267
+msgid "Hardware acceleration policy"
+msgstr "سياسة تسريع العتاد"
+
+#: data/org.gnome.epiphany.gschema.xml:268
+msgid ""
+"Whether to enable hardware acceleration. Possible values are “always” and "
+"“never”. Hardware acceleration may be required to achieve acceptable "
+"performance on embedded devices, but increases memory usage requirements and "
+"could expose severe hardware-specific graphics driver bugs."
+msgstr ""
+"ما إذا كان ينبغي تفعيل تسريع العتاد. القيم الممكنة هي “always” و“never”. قد "
+"يكون تسريع العتاد ضروريًا لتحقيق أداء مقبول على الأجهزة المدمجة، لكنه يزيد من "
+"متطلبات استخدام الذاكرة، وقد يكشف عن أخطاء خطيرة في برامج تشغيل الرسوميات "
+"الخاصة بالعتاد."
+
+#: data/org.gnome.epiphany.gschema.xml:272
+msgid "Always ask for download directory"
+msgstr "السؤال دائمًا عن مجلد التنزيل"
+
+#: data/org.gnome.epiphany.gschema.xml:273
+msgid "Whether to present a directory chooser dialog for every download."
+msgstr "ما إذا كان ينبغي عرض نافذة لاختيار المجلد لكل عملية تنزيل."
+
+#: data/org.gnome.epiphany.gschema.xml:277
+msgid "Enable immediately switch to new open tab"
+msgstr "تفعيل التبديل فورًا إلى علامة التبويب الجديدة المفتوحة"
+
+#: data/org.gnome.epiphany.gschema.xml:278
+msgid "Whether to automatically switch to a new open tab."
+msgstr "ما إذا كان ينبغي التبديل تلقائيًا إلى علامة تبويب جديدة مفتوحة."
+
+#: data/org.gnome.epiphany.gschema.xml:282
+msgid "Enable WebExtensions"
+msgstr "تفعيل إضافات الويب"
+
+#: data/org.gnome.epiphany.gschema.xml:283
+msgid ""
+"Whether to enable WebExtensions. WebExtensions is a cross-browser system for "
+"extensions."
+msgstr ""
+"ما إذا كان ينبغي تفعيل إضافات الويب. إضافات الويب نظام متعدد المتصفحات "
+"للإضافات."
+
+#: data/org.gnome.epiphany.gschema.xml:287
+msgid "Active WebExtensions"
+msgstr "إضافات الويب النشطة"
+
+#: data/org.gnome.epiphany.gschema.xml:288
+msgid "Indicates which WebExtensions are set to active."
+msgstr "يحدد إضافات الويب المضبوطة على النشطة."
+
+#: data/org.gnome.epiphany.gschema.xml:292
+msgid "Show developer actions"
+msgstr "إظهار إجراءات المطوّر"
+
+#: data/org.gnome.epiphany.gschema.xml:293
+msgid ""
+"Whether to show developer context menu actions. This allows use of the Page "
+"Source and Inspect Element actions."
+msgstr ""
+"ما إذا كان ينبغي إظهار إجراءات المطوّر في قائمة السياق. يتيح ذلك استخدام "
+"إجراءات «عرض مصدر الصفحة» و«فحص العنصر»."
+
+#: data/org.gnome.epiphany.gschema.xml:297
+msgid "Always show full URL"
+msgstr "إظهار عنوان URL الكامل دائمًا"
+
+#: data/org.gnome.epiphany.gschema.xml:298
+msgid "Whether to show the full URL in the address bar even when unfocused."
+msgstr ""
+"ما إذا كان ينبغي إظهار عنوان URL الكامل في شريط العنوان حتى عندما لا يكون "
+"محددًا."
+
+#: data/org.gnome.epiphany.gschema.xml:302
+msgid "Automatically open URIs"
+msgstr "فتح عناوين URI تلقائيًا"
+
+#: data/org.gnome.epiphany.gschema.xml:303
+msgid "This is a permission map of security origins to URL schemes."
+msgstr "هذه خريطة أذونات تربط أصول الأمان بمخططات عناوين URL."
+
+#: data/org.gnome.epiphany.gschema.xml:309
+msgid "Web application additional URLs"
+msgstr "عناوين URL إضافية لتطبيق الويب"
+
+#: data/org.gnome.epiphany.gschema.xml:310
+msgid "The list of URLs that should be opened by the web application"
+msgstr "قائمة عناوين URL التي ينبغي أن يفتحها تطبيق الويب"
+
+#: data/org.gnome.epiphany.gschema.xml:314
+msgid "Show navigation buttons in WebApp"
+msgstr "إظهار أزرار التنقل في تطبيق الويب"
+
+#: data/org.gnome.epiphany.gschema.xml:315
+msgid "Whether to show buttons for navigation in WebApp."
+msgstr "ما إذا كان ينبغي إظهار أزرار التنقل في تطبيق الويب."
+
+#: data/org.gnome.epiphany.gschema.xml:319
+msgid "Run in background"
+msgstr "التشغيل في الخلفية"
+
+#: data/org.gnome.epiphany.gschema.xml:320
+msgid ""
+"If enabled, application continues running in the background after closing "
+"the window."
+msgstr "عند التفعيل، يستمر التطبيق في العمل في الخلفية بعد إغلاق النافذة."
+
+#: data/org.gnome.epiphany.gschema.xml:324
+msgid "WebApp is system-wide"
+msgstr "تطبيق الويب على مستوى النظام"
+
+#: data/org.gnome.epiphany.gschema.xml:325
+msgid "If enabled, application cannot be edited or removed."
+msgstr "عند التفعيل، لا يمكن تحرير التطبيق أو إزالته."
+
+#: data/org.gnome.epiphany.gschema.xml:332
+msgid ""
+"The path of the folder where to download files to; or “Downloads” to use the "
+"default downloads folder, or “Desktop” to use the desktop folder."
+msgstr ""
+"مسار المجلد الذي تُنزَّل إليه الملفات، أو “Downloads” لاستخدام مجلد التنزيلات "
+"الافتراضي، أو “Desktop” لاستخدام مجلد سطح المكتب."
+
+#: data/org.gnome.epiphany.gschema.xml:339
+msgid "Window position"
+msgstr "موضع النافذة"
+
+#: data/org.gnome.epiphany.gschema.xml:340
+msgid ""
+"The position to use for a new window that is not restored from a previous "
+"session."
+msgstr "الموضع الذي يُستخدم لنافذة جديدة لا تُستعاد من جلسة سابقة."
+
+#: data/org.gnome.epiphany.gschema.xml:344
+msgid "Window size"
+msgstr "حجم النافذة"
+
+#: data/org.gnome.epiphany.gschema.xml:345
+msgid ""
+"The size to use for a new window that is not restored from a previous "
+"session."
+msgstr "الحجم الذي يُستخدم لنافذة جديدة لا تُستعاد من جلسة سابقة."
+
+#: data/org.gnome.epiphany.gschema.xml:349
+msgid "Is maximized"
+msgstr "مُكبَّرة"
+
+#: data/org.gnome.epiphany.gschema.xml:350
+msgid ""
+"Whether a new window that is not restored from a previous session should be "
+"initially maximized."
+msgstr ""
+"ما إذا كانت النافذة الجديدة التي لا تُستعاد من جلسة سابقة ينبغي أن تُكبَّر عند "
+"فتحها."
+
+#: data/org.gnome.epiphany.gschema.xml:365
+msgid "Disable forward and back buttons"
+msgstr "تعطيل أزرار الرجوع والتقدّم"
+
+#: data/org.gnome.epiphany.gschema.xml:366
+msgid ""
+"If set to “true”, forward and back buttons are disabled, preventing users "
+"from accessing immediate browser history"
+msgstr ""
+"إذا ضُبط على “true”، فستُعطَّل أزرار الرجوع والتقدّم، فلا يتمكن المستخدمون من "
+"الوصول إلى سجل المتصفح الفوري."
+
+#: data/org.gnome.epiphany.gschema.xml:384
+msgid "Firefox Sync Token Server URL"
+msgstr "عنوان URL لخادم رموز Firefox Sync"
+
+#: data/org.gnome.epiphany.gschema.xml:385
+msgid "URL to a custom Firefox Sync token server."
+msgstr "عنوان URL لخادم رموز Firefox Sync مخصص."
+
+#: data/org.gnome.epiphany.gschema.xml:389
+msgid "Firefox Sync Accounts Server URL"
+msgstr "عنوان URL لخادم حسابات Firefox Sync"
+
+#: data/org.gnome.epiphany.gschema.xml:390
+msgid "URL to a custom Firefox Sync accounts server."
+msgstr "عنوان URL لخادم حسابات Firefox Sync مخصص."
+
+#: data/org.gnome.epiphany.gschema.xml:394
+msgid "Currently signed in sync user"
+msgstr "مستخدم المزامنة الذي سُجّل دخوله حاليًا"
+
+#: data/org.gnome.epiphany.gschema.xml:395
+msgid ""
+"The email linked to the Mozilla account used to sync data with Mozilla’s "
+"servers."
+msgstr ""
+"البريد الإلكتروني المرتبط بحساب Mozilla المستخدم لمزامنة البيانات مع خوادم "
+"Mozilla."
+
+#: data/org.gnome.epiphany.gschema.xml:399
+msgid "Last sync timestamp"
+msgstr "الطابع الزمني لآخر مزامنة"
+
+#: data/org.gnome.epiphany.gschema.xml:400
+msgid "The UNIX time at which last sync was made in seconds."
+msgstr "وقت UNIX بالثواني الذي تمّت فيه آخر مزامنة."
+
+#: data/org.gnome.epiphany.gschema.xml:404
+msgid "Sync device ID"
+msgstr "معرّف جهاز المزامنة"
+
+#: data/org.gnome.epiphany.gschema.xml:405
+msgid "The sync device ID of the current device."
+msgstr "معرّف جهاز المزامنة للجهاز الحالي."
+
+#: data/org.gnome.epiphany.gschema.xml:409
+msgid "Sync device name"
+msgstr "اسم جهاز المزامنة"
+
+#: data/org.gnome.epiphany.gschema.xml:410
+msgid "The sync device name of the current device."
+msgstr "اسم جهاز المزامنة للجهاز الحالي."
+
+#: data/org.gnome.epiphany.gschema.xml:414
+msgid "The sync frequency in minutes"
+msgstr "تردد المزامنة بالدقائق"
+
+#: data/org.gnome.epiphany.gschema.xml:415
+msgid "The number of minutes between two consecutive syncs."
+msgstr "عدد الدقائق بين مزامنتين متتاليتين."
+
+#: data/org.gnome.epiphany.gschema.xml:419
+msgid "Sync data with Firefox"
+msgstr "مزامنة البيانات مع Firefox"
+
+#: data/org.gnome.epiphany.gschema.xml:420
+msgid ""
+"TRUE if Ephy collections should be synced with Firefox collections, FALSE "
+"otherwise."
+msgstr ""
+"«صحيح» إذا كان ينبغي مزامنة مجموعات Ephy مع مجموعات Firefox، و«خطأ» بخلاف "
+"ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:424
+msgid "Enable bookmarks sync"
+msgstr "تفعيل مزامنة الإشارات المرجعية"
+
+#: data/org.gnome.epiphany.gschema.xml:425
+msgid "TRUE if bookmarks collection should be synced, FALSE otherwise."
+msgstr ""
+"«صحيح» إذا كان ينبغي مزامنة مجموعة الإشارات المرجعية، و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:429
+msgid "Bookmarks sync timestamp"
+msgstr "الطابع الزمني لمزامنة الإشارات المرجعية"
+
+#: data/org.gnome.epiphany.gschema.xml:430
+msgid "The timestamp at which last bookmarks sync was made."
+msgstr "الطابع الزمني لآخر مزامنة للإشارات المرجعية."
+
+#: data/org.gnome.epiphany.gschema.xml:434
+#: data/org.gnome.epiphany.gschema.xml:449
+#: data/org.gnome.epiphany.gschema.xml:464
+#: data/org.gnome.epiphany.gschema.xml:479
+msgid "Initial sync or normal sync"
+msgstr "المزامنة الأولية أو المزامنة العادية"
+
+#: data/org.gnome.epiphany.gschema.xml:435
+msgid ""
+"TRUE if bookmarks collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr ""
+"«صحيح» إذا كانت مجموعة الإشارات المرجعية تحتاج إلى المزامنة للمرة الأولى، "
+"و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:439
+msgid "Enable passwords sync"
+msgstr "تفعيل مزامنة كلمات المرور"
+
+#: data/org.gnome.epiphany.gschema.xml:440
+msgid "TRUE if passwords collection should be synced, FALSE otherwise."
+msgstr "«صحيح» إذا كان ينبغي مزامنة مجموعة كلمات المرور، و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:444
+msgid "Passwords sync timestamp"
+msgstr "الطابع الزمني لمزامنة كلمات المرور"
+
+#: data/org.gnome.epiphany.gschema.xml:445
+msgid "The timestamp at which last passwords sync was made."
+msgstr "الطابع الزمني لآخر مزامنة لكلمات المرور."
+
+#: data/org.gnome.epiphany.gschema.xml:450
+msgid ""
+"TRUE if passwords collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr ""
+"«صحيح» إذا كانت مجموعة كلمات المرور تحتاج إلى المزامنة للمرة الأولى، و«خطأ» "
+"بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:454
+msgid "Enable history sync"
+msgstr "تفعيل مزامنة السجل"
+
+#: data/org.gnome.epiphany.gschema.xml:455
+msgid "TRUE if history collection should be synced, FALSE otherwise."
+msgstr "«صحيح» إذا كان ينبغي مزامنة مجموعة السجل، و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:459
+msgid "History sync timestamp"
+msgstr "الطابع الزمني لمزامنة السجل"
+
+#: data/org.gnome.epiphany.gschema.xml:460
+msgid "The timestamp at which last history sync was made."
+msgstr "الطابع الزمني لآخر مزامنة للسجل."
+
+#: data/org.gnome.epiphany.gschema.xml:465
+msgid ""
+"TRUE if history collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr ""
+"«صحيح» إذا كانت مجموعة السجل تحتاج إلى المزامنة للمرة الأولى، و«خطأ» بخلاف "
+"ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "تفعيل مزامنة تخزين الإضافات"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr "«صحيح» إذا كان ينبغي مزامنة مجموعة تخزين الإضافات، و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "الطابع الزمني لمزامنة تخزين الإضافات"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "الطابع الزمني لآخر مزامنة لتخزين الإضافات."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"«صحيح» إذا كانت مجموعة تخزين الإضافات تحتاج إلى المزامنة للمرة الأولى، "
+"و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:484
+msgid "Enable open tabs sync"
+msgstr "تفعيل مزامنة علامات التبويب المفتوحة"
+
+#: data/org.gnome.epiphany.gschema.xml:485
+msgid "TRUE if open tabs collection should be synced, FALSE otherwise."
+msgstr ""
+"«صحيح» إذا كان ينبغي مزامنة مجموعة علامات التبويب المفتوحة، و«خطأ» بخلاف ذلك."
+
+#: data/org.gnome.epiphany.gschema.xml:489
+msgid "Open tabs sync timestamp"
+msgstr "الطابع الزمني لمزامنة علامات التبويب المفتوحة"
+
+#: data/org.gnome.epiphany.gschema.xml:490
+msgid "The timestamp at which last open tabs sync was made."
+msgstr "الطابع الزمني لآخر مزامنة لعلامات التبويب المفتوحة."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "تفعيل تسجيل تغييرات المزامنة على القرص"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"ما إذا كان ينبغي تسجيل تغييرات سجلات المزامنة التفصيلية في sync-changes.log "
+"في مجلد الملف الشخصي لأغراض التصحيح."
+
+#: data/org.gnome.epiphany.gschema.xml:506
+msgid "Decision to apply when microphone permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن الميكروفون لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:507
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s microphone. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بالوصول إلى ميكروفون "
+"المستخدم. القيمة الافتراضية «undecided» تعني أن المتصفح يحتاج إلى سؤال "
+"المستخدم عن الإذن، بينما تأمر «allow» و«deny» بالبت في الطلب تلقائيًا عند "
+"ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:511
+msgid ""
+"Decision to apply when geolocation permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن الموقع الجغرافي لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:512
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s location. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بالوصول إلى موقع المستخدم. "
+"القيمة الافتراضية «undecided» تعني أن المتصفح يحتاج إلى سؤال المستخدم عن "
+"الإذن، بينما تأمر «allow» و«deny» بالبت في الطلب تلقائيًا عند ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:516
+msgid ""
+"Decision to apply when notification permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن الإشعارات لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:517
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to show notifications. The “undecided” default means the browser needs to "
+"ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بعرض الإشعارات. القيمة "
+"الافتراضية «undecided» تعني أن المتصفح يحتاج إلى سؤال المستخدم عن الإذن، "
+"بينما تأمر «allow» و«deny» بالبت في الطلب تلقائيًا عند ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:521
+msgid ""
+"Decision to apply when save password permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن حفظ كلمات المرور لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:522
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to save passwords. The “undecided” default means the browser needs to ask "
+"the user for permission, while “allow” and “deny” tell it to automatically "
+"make the decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بحفظ كلمات المرور. القيمة "
+"الافتراضية «undecided» تعني أن المتصفح يحتاج إلى سؤال المستخدم عن الإذن، "
+"بينما تأمر «allow» و«deny» بالبت في الطلب تلقائيًا عند ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:526
+msgid "Decision to apply when webcam permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن كاميرا الويب لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:527
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s webcam. The “undecided” default means the browser needs "
+"to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بالوصول إلى كاميرا الويب "
+"لدى المستخدم. القيمة الافتراضية «undecided» تعني أن المتصفح يحتاج إلى سؤال "
+"المستخدم عن الإذن، بينما تأمر «allow» و«deny» بالبت في الطلب تلقائيًا عند "
+"ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:531
+msgid "Decision to apply when display permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن العرض لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:532
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s display. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بالوصول إلى شاشة المستخدم. "
+"القيمة الافتراضية «undecided» تعني أن المتصفح يحتاج إلى سؤال المستخدم عن "
+"الإذن، بينما تأمر «allow» و«deny» بالبت في الطلب تلقائيًا عند ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:536
+msgid ""
+"Decision to apply when advertisement permission is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب إذن الإعلانات لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:537
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to allow advertisements. The “undecided” default means the browser global "
+"setting is used, while “allow” and “deny” tell it to automatically make the "
+"decision upon request."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بالسماح بالإعلانات. القيمة "
+"الافتراضية «undecided» تعني استخدام الإعداد العام للمتصفح، بينما تأمر "
+"«allow» و«deny» بالبت في الطلب تلقائيًا عند ورودّه."
+
+#: data/org.gnome.epiphany.gschema.xml:541
+msgid "Decision to apply when an autoplay policy is requested for this host"
+msgstr "القرار الذي يُطبَّق عند طلب سياسة التشغيل التلقائي لهذا النطاق"
+
+#: data/org.gnome.epiphany.gschema.xml:542
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to autoplay. The “undecided” default means to allow autoplay of muted media, "
+"while “allow” and “deny” tell it to allow / deny all requests to autoplay "
+"media respectively."
+msgstr ""
+"يُستخدم هذا الخيار لحفظ ما إذا مُنح نطاق معيّن إذنًا بالتشغيل التلقائي. القيمة "
+"الافتراضية «undecided» تعني السماح بالتشغيل التلقائي للوسائط المكتومة، بينما "
+"تعني «allow» و«deny» السماح بجميع طلبات تشغيل الوسائط تلقائيًا أو رفضها على "
+"التوالي."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "تصفّح الإشارات المرجعية وتنظيمها"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "الإشارات المرجعية للويب"
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:15
+msgid "Web is often referred to by its code name, Epiphany."
+msgstr "يُشار إلى Web غالبًا باسمه الرمزي Epiphany."
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:21
+msgid "A browser window"
+msgstr "نافذة متصفح"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "إشارات Epiphany المرجعية للويب"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
 
 #~ msgid "Search the web"
 #~ msgstr "ابحث في الوِب"
@@ -2998,9 +6551,6 @@ msgstr "_فعّل"
 #~ msgid "Show in folder"
 #~ msgstr "أظهر في المجلد"
 
-#~ msgid "Remove"
-#~ msgstr "أزِل"
-
 #~ msgid "_Automatic"
 #~ msgstr "آ_لي"
 
@@ -3019,20 +6569,17 @@ msgstr "_فعّل"
 #~ msgid "_Downloads Bar"
 #~ msgstr "_شريط التنزيلات"
 
-#~ msgid "Epiphany"
-#~ msgstr "إبِفَني"
-
 #~ msgid "Toolbar style"
 #~ msgstr "نسق شريط الأدوات"
 
 #~ msgid ""
-#~ "Toolbar style. Allowed values are \"\" (use GNOME default style), \"both"
-#~ "\" (text and icons), \"both-horiz\" (text besides icons), \"icons\", and "
-#~ "\"text\"."
+#~ "Toolbar style. Allowed values are \"\" (use GNOME default style), "
+#~ "\"both\" (text and icons), \"both-horiz\" (text besides icons), "
+#~ "\"icons\", and \"text\"."
 #~ msgstr ""
-#~ "نسق شريط الأدوات. القيم المسموحة هي \"\" (استعمل نسق جنوم المبدئي), \"both"
-#~ "\" (أيقونة و كتابة), \"both-horiz\" (الكتابة بجانب الأيقونة), \"icons\", "
-#~ "و \"text\"."
+#~ "نسق شريط الأدوات. القيم المسموحة هي \"\" (استعمل نسق جنوم المبدئي), "
+#~ "\"both\" (أيقونة و كتابة), \"both-horiz\" (الكتابة بجانب الأيقونة), "
+#~ "\"icons\", و \"text\"."
 
 #~ msgid "Show toolbars by default"
 #~ msgstr "أظهر أشرطة الأدوات مبدئيا"
@@ -3198,12 +6745,6 @@ msgstr "_فعّل"
 
 #~ msgid "<b>_Automatic</b>"
 #~ msgstr "<b>ت_لقائي</b>"
-
-#~ msgid "Personal Data"
-#~ msgstr "البيانات الشخصية"
-
-#~ msgid "_Open Link"
-#~ msgstr "ا_فتح الوصلة"
 
 #~ msgid "_Download Link"
 #~ msgstr "_نزّل الوصلة"
@@ -3429,20 +6970,11 @@ msgstr "_فعّل"
 #~ "يمَكّنُك من عرض صفحات الوِب و إيجاد المعلومات على الإنترنت.\n"
 #~ "يستعمل وِب‌كِت %d.%d.%d"
 
-#~ msgid "Browse and organize your bookmarks"
-#~ msgstr "تصفّح و نَظّم علاماتك"
-
-#~ msgid "Epiphany Web Bookmarks"
-#~ msgstr "علامات وِب إبِفَني"
-
 #~ msgid "Certificate _Hierarchy"
 #~ msgstr "ت_درج الشهادات"
 
 #~ msgid "Common Name:"
 #~ msgstr "الاسم العمومي:"
-
-#~ msgid "Details"
-#~ msgstr "التفاصيل"
 
 #~ msgid "Expires On:"
 #~ msgstr "ينقضي عند:"
@@ -3492,9 +7024,6 @@ msgstr "_فعّل"
 
 #~ msgid "_Certificate:"
 #~ msgstr "_شهادة:"
-
-#~ msgid "Home page"
-#~ msgstr "الصفحة الرئيسية"
 
 #~ msgid "Set to Current _Page"
 #~ msgstr "اضبط لل_صفحة الحالية"
@@ -3649,9 +7178,6 @@ msgstr "_فعّل"
 
 #~ msgid "Go to the home page"
 #~ msgstr "اذهب للصفحة الرئيسية"
-
-#~ msgid "Open a new tab"
-#~ msgstr "افتح لسان جديد"
 
 #~ msgid "Open a new window"
 #~ msgstr "افتح نافذة جديدة"
@@ -3899,7 +7425,6 @@ msgstr "_فعّل"
 #~ msgstr "أيقونة"
 
 #, fuzzy
-#~| msgid "_Delete"
 #~ msgid "Delete?"
 #~ msgstr "ا_حذف"
 
