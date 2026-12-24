@@ -113,7 +113,7 @@ pub(super) fn hint(area: &gtk::GLArea, tip: &Rc<RefCell<Option<view::Tip>>>) {
 
 /// An area of the layout: as big as it is asked to be, with its graphics kept only while it is
 /// on screen.
-fn place(popup: &Rc<Popup>, into: &gtk::Box) {
+pub(super) fn place(popup: &Rc<Popup>, into: &gtk::Box) {
     popup.surface.area.set_hexpand(false);
     popup.surface.area.set_vexpand(false);
     into.append(&popup.surface.root);

@@ -45,7 +45,6 @@ use crate::paths;
 use crate::spotlight::{Item, Spotlight};
 
 mod ai;
-mod ai_pane;
 mod ai_panel;
 mod archive;
 mod boosts;
@@ -2426,6 +2425,7 @@ impl Browser {
         self.floatbar.set_look(self.side_list.look());
         self.find.set_look(self.side_list.look());
         self.tabbar.set_look(&self.side_list.drawn_look());
+        self.ai.ui.set_look(self.side_list.drawn_look());
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");

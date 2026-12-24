@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod assistant;
 pub mod bottom;
 pub mod downloads;
 pub mod extensions;
