@@ -2541,7 +2541,8 @@ impl Browser {
             settings.set_gtk_application_prefer_dark_theme(dark);
         }
         self.spotlight.set_look(dark, &a.accent);
-        self.side_list.set_look(dark, &a.accent);
+        self.side_list
+            .set_look(dark, appearance::dark_frame(&a), &a.accent);
         self.hist.set_look(dark, &a.accent);
         self.dl.set_look(dark, &a.accent);
         self.floatbar.set_look(self.side_list.look());

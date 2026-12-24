@@ -26,7 +26,11 @@ pub(super) struct SideList {
 
 struct State {
     view: RefCell<view::Sidebar>,
+    /// What the sidebar and the tab bar are drawn with: the frame's light or dark, where the
+    /// frame has a colour of its own.
     look: RefCell<Look>,
+    /// What popovers are drawn with: always the window's.
+    window_look: RefCell<Look>,
     browser: RefCell<std::rc::Weak<Browser>>,
     pictures: RefCell<Pictures>,
     /// The app icons of the icon theme, by name.
@@ -42,6 +46,7 @@ impl SideList {
         let state = Rc::new(State {
             view: RefCell::new(view::Sidebar::new()),
             look: RefCell::new(Look::new(false, "", false)),
+            window_look: RefCell::new(Look::new(false, "", false)),
             browser: RefCell::new(std::rc::Weak::new()),
             pictures: RefCell::new(Pictures::default()),
             apps: RefCell::new(HashMap::new()),
@@ -89,10 +94,12 @@ impl SideList {
         &self.surface
     }
 
-    /// Takes the window's light or dark and the person's accent.
-    pub fn set_look(&self, dark: bool, accent: &str) {
+    /// Takes the window's light or dark, the frame's where it has a colour of its own, and the
+    /// person's accent.
+    pub fn set_look(&self, dark: bool, frame: Option<bool>, accent: &str) {
         let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
-        let look = Look::new(dark, accent, still);
+        *self.state.window_look.borrow_mut() = Look::new(dark, accent, still);
+        let look = Look::new(frame.unwrap_or(dark), accent, still);
         look.apply(&self.surface.context());
         *self.state.look.borrow_mut() = look;
         self.redraw();
@@ -106,9 +113,9 @@ impl SideList {
         self.redraw();
     }
 
-    /// What the views draw with now.
+    /// What popovers and the bar over the page draw with now.
     pub fn look(&self) -> Look {
-        self.state.look.borrow().clone()
+        self.state.window_look.borrow().clone()
     }
 
     /// Does what the menu of a field of the sidebar asked for.
