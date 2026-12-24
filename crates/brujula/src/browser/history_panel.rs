@@ -41,7 +41,8 @@ const SECTIONS: [(Section, &str, &str); 4] = [
 
 /// The widgets of the history list.
 pub(super) struct HistoryUi {
-    /// Sidebar: the button at the bottom, which slides the history in.
+    /// Whether the sidebar shows the history. Its button is drawn by the sidebar's view; this
+    /// one holds the state and is not put in the window.
     pub side_button: gtk::ToggleButton,
     /// Tabs on top: the button of the bar, which drops the history as a list.
     pub top_button: gtk::MenuButton,
@@ -177,11 +178,7 @@ impl HistoryUi {
         pane.append(&scroller);
         stack.add_named(&pane, Some("history"));
 
-        let side_button = gtk::ToggleButton::builder()
-            .icon_name(history_icon())
-            .tooltip_text("Biblioteca (Ctrl+H)")
-            .css_classes(["flat", "brujula-newfolder"])
-            .build();
+        let side_button = gtk::ToggleButton::new();
         let popover = gtk::Popover::new();
         popover.add_css_class("brujula-history-pop");
         let top_button = gtk::MenuButton::builder()
@@ -224,8 +221,7 @@ impl Browser {
             } else {
                 "tabs"
             });
-            let essentials = b.essentials.borrow().items().len();
-            b.side_list.hide_list(button.is_active(), essentials);
+            b.side_list.hide_list(button.is_active());
             if button.is_active() {
                 b.refill_history();
                 b.hist.search.grab_focus();
@@ -291,7 +287,6 @@ impl Browser {
     /// popover of the bar.
     pub(super) fn place_history(&self, horizontal: bool) {
         let ui = &self.hist;
-        ui.side_button.set_visible(!horizontal);
         ui.top_button.set_visible(horizontal);
         let in_stack = ui.pane.parent().as_ref() == Some(ui.stack.upcast_ref());
         if horizontal && in_stack {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The sidebar: the bar and the address at its top, the essentials, the button of a new tab,
-//! and the tabs with their folders. This is only the view: the browser says what there is each frame and carries out
+//! the tabs with their folders, and the spaces at the bottom. This is only the view: the browser says what there is each frame and carries out
 //! what the person did.
 
 use std::collections::HashMap;
@@ -13,6 +13,7 @@ use egui::{
 };
 use nodalia_theme::icons::{self, Style};
 
+use crate::bottom::{self, Bottom, Places};
 use crate::look::Look;
 use crate::top::{self, Top};
 
@@ -100,6 +101,7 @@ pub enum Entry {
 #[derive(Default)]
 pub struct Model {
     pub top: Top,
+    pub bottom: Bottom,
     pub essentials: Vec<Essential>,
     pub entries: Vec<Entry>,
     /// The history takes the place of the list.
@@ -155,6 +157,16 @@ pub enum Outcome {
     TitleDoubleClick,
     TitleMiddleClick,
     TitleRightClick,
+    Space(u32),
+    /// Rename a space, pick its icon or remove it, under this button.
+    SpaceMenu(u32, Rect),
+    NewSpace,
+    /// The notes of the space, to open on this button.
+    Notes(Rect),
+    Library,
+    Assistant,
+    /// The list of downloads, to open on this button.
+    Downloads(Rect),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -175,6 +187,7 @@ pub struct Sidebar {
     height: f32,
     /// Where each folder was drawn in the last frame, to open a popover on it.
     folders: HashMap<u32, Rect>,
+    places: Places,
 }
 
 /// The height of what is above the list, with `essentials` of them.
@@ -199,6 +212,16 @@ impl Sidebar {
     /// Where the row of a folder was drawn, if it was on screen.
     pub fn folder_rect(&self, id: u32) -> Option<Rect> {
         self.folders.get(&id).copied()
+    }
+
+    /// Where the button of a space was drawn.
+    pub fn space_rect(&self, id: u32) -> Option<Rect> {
+        self.places.space(id)
+    }
+
+    /// Where the button of the downloads was drawn.
+    pub fn downloads_rect(&self) -> Option<Rect> {
+        self.places.downloads
     }
 
     /// Draws over the whole of `ui` and says what the person did.
@@ -234,10 +257,15 @@ impl Sidebar {
         let row = Rect::from_min_size(pos2(grid.left(), grid.bottom()), vec2(grid.width(), ROW));
         outcome = new_tab_row(ui, look, row).or(outcome);
 
+        let end = area.bottom() - bottom::height(area.width(), &model.bottom);
         if !model.hide_list {
-            let list = Rect::from_min_max(pos2(area.left(), row.bottom() + 1.0), area.max);
+            let list = Rect::from_min_max(
+                pos2(area.left(), row.bottom() + 1.0),
+                pos2(area.right(), end.max(row.bottom() + 1.0)),
+            );
             outcome = self.list(ui, look, list, model).or(outcome);
         }
+        outcome = bottom::ui(ui, look, area, &model.bottom, &mut self.places).or(outcome);
 
         outcome = self.dragging(ui, look, model).or(outcome);
         self.drawn = true;
