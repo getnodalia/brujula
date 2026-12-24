@@ -11,6 +11,7 @@ mod memory;
 mod notify;
 mod nui;
 mod paths;
+mod popup;
 mod profiles;
 mod save_download;
 mod spotlight;

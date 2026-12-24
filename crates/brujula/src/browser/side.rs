@@ -55,6 +55,13 @@ impl SideList {
             }
         });
         state.look.borrow().apply(&surface.context());
+        let weak = Rc::downgrade(&state);
+        surface.on_renewed(move |ctx| {
+            if let Some(state) = weak.upgrade() {
+                state.look.borrow().apply(ctx);
+                state.pictures.borrow_mut().clear();
+            }
+        });
         Self { surface, state }
     }
 
@@ -107,6 +114,16 @@ impl SideList {
         self.surface.forget();
         self.surface.focus();
         self.redraw();
+    }
+
+    /// What the views draw with now.
+    pub fn look(&self) -> Look {
+        self.state.look.borrow().clone()
+    }
+
+    /// Does what the menu of a field of the sidebar asked for.
+    pub fn edit(&self, edit: brujula_nui::field::Edit) {
+        self.surface.edit(edit);
     }
 
     /// Whether the keyboard is here.

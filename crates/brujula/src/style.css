@@ -60,10 +60,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-topbar headerbar button, .brujula-topbar headerbar menubutton > button { min-width: 32px; padding-left: 4px; padding-right: 4px; }
 .brujula-topbar headerbar button.brujula-urlbutton { padding-left: 12px; padding-right: 12px; }
 
-/* The icon grid of the space editor */
-.brujula-icon-choice { min-width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }
-.brujula-icon-current { background: var(--ndl-color-accent-subtle); }
-
 .brujula-newfolder { min-width: 20px; min-height: 28px; padding: 0 var(--ndl-space-xs); margin-right: var(--ndl-space-xs); }
 
 /* The mark of a private window: it keeps nothing. */
@@ -309,19 +305,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 }
 .brujula-side.brujula-sweep { animation: brujula-sweep 650ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-enter { animation: brujula-page-in 150ms ease-out; }
-
-/* The colours of the space editor. */
-.brujula-swatch { min-width: 22px; min-height: 22px; padding: 0; transition: transform 120ms ease; }
-.brujula-swatch:hover { transform: scale(1.12); }
-.brujula-swatch-0c9a58 { background: #0c9a58; }
-.brujula-swatch-2f6fed { background: #2f6fed; }
-.brujula-swatch-7a5af8 { background: #7a5af8; }
-.brujula-swatch-d6409f { background: #d6409f; }
-.brujula-swatch-e5484d { background: #e5484d; }
-.brujula-swatch-f08a24 { background: #f08a24; }
-.brujula-swatch-d4a017 { background: #d4a017; }
-.brujula-swatch-12a5a5 { background: #12a5a5; }
-.brujula-swatch-current { box-shadow: 0 0 0 2px var(--ndl-color-surface-panel), 0 0 0 4px var(--ndl-color-accent-default); }
 
 /* The tab that is shown is a raised card, the brightest thing in the sidebar; the accent is kept
    for what the person can press. */

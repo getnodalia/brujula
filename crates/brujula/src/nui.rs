@@ -11,12 +11,16 @@ use std::os::raw::c_void;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use brujula_nui::field::Edit;
 use egui::accesskit::{Action, ActionRequest, TreeId, TreeUpdate};
 use egui::{pos2, vec2, Event, Modifiers, Pos2};
 use egui_glow::glow;
 use nodalia_gtk::gtk::{self, gdk, glib, prelude::*};
 
 use crate::a11y::{self, Mirror};
+
+/// What has to be done again on a new context.
+type Renewed = Box<dyn Fn(&egui::Context)>;
 
 /// Builds the frame: the view, and what the person did in it.
 type Draw = Box<dyn FnMut(&mut egui::Ui)>;
@@ -26,9 +30,11 @@ pub struct Surface {
     /// The area, with what a screen reader reads over it. It is what goes in the window.
     pub root: gtk::Overlay,
     mirror: RefCell<Option<Mirror>>,
-    /// Made anew when the graphics memory is given back, so everything is uploaded again.
+    /// Made anew when the graphics context goes, so everything is uploaded again.
     ctx: RefCell<egui::Context>,
     fonts: egui::FontDefinitions,
+    /// Told of each new context: the look and the pictures of the old one are gone.
+    renewed: RefCell<Option<Renewed>>,
     painter: RefCell<Option<egui_glow::Painter>>,
     events: RefCell<Vec<Event>>,
     modifiers: Cell<Modifiers>,
@@ -65,6 +71,7 @@ impl Surface {
             mirror: RefCell::new(None),
             ctx: RefCell::new(context(&fonts)),
             fonts,
+            renewed: RefCell::new(None),
             painter: RefCell::new(None),
             events: RefCell::new(Vec::new()),
             modifiers: Cell::new(Modifiers::NONE),
@@ -83,9 +90,14 @@ impl Surface {
         this
     }
 
-    /// The context in use; after `release` it is another one, without the look.
+    /// The context in use. It is another one once the area has been taken out of the window.
     pub fn context(&self) -> egui::Context {
         self.ctx.borrow().clone()
+    }
+
+    /// Calls `then` with every context that replaces the one in use.
+    pub fn on_renewed(&self, then: impl Fn(&egui::Context) + 'static) {
+        *self.renewed.borrow_mut() = Some(Box::new(then));
     }
 
     /// Draws again on the next frame.
@@ -103,8 +115,6 @@ impl Surface {
             timer.remove();
         }
         self.area.unrealize();
-        // A new context sends the glyphs and the pictures again to the next painter.
-        self.ctx.replace(context(&self.fonts));
     }
 
     /// Drops the input still waiting, which belongs to what was on screen before.
@@ -134,6 +144,24 @@ impl Surface {
         self.area.grab_focus();
     }
 
+    /// Does what the menu of a text field asked for, in the field that has the keyboard.
+    pub fn edit(self: &Rc<Self>, edit: Edit) {
+        match edit {
+            Edit::Cut => self.push(Event::Cut),
+            Edit::Copy => self.push(Event::Copy),
+            Edit::Paste => self.paste(),
+            Edit::SelectAll => {
+                let ctrl = Modifiers {
+                    ctrl: true,
+                    command: true,
+                    ..Modifiers::NONE
+                };
+                self.push(key_event(egui::Key::A, true, ctrl));
+                self.push(key_event(egui::Key::A, false, ctrl));
+            }
+        }
+    }
+
     fn push(&self, event: Event) {
         self.events.borrow_mut().push(event);
         self.redraw();
@@ -160,6 +188,13 @@ impl Surface {
             let painter = s.painter.borrow_mut().take();
             if let Some(mut painter) = painter {
                 painter.destroy();
+                // The context believes its glyphs and pictures are on the card. A new one
+                // sends them again to the next painter.
+                let fresh = context(&s.fonts);
+                s.ctx.replace(fresh.clone());
+                if let Some(renewed) = s.renewed.borrow().as_ref() {
+                    renewed(&fresh);
+                }
             }
         });
         // Not auto-rendered, so showing it has to ask for the first frame.

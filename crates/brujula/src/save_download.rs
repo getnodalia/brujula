@@ -4,6 +4,7 @@
 //! has arrived (see `brujula_core::scan`; the check does not slow the download down) and only
 //! then given its name.
 
+use std::cell::Cell;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -174,11 +175,19 @@ fn save(
     report(Decision::Saving(path.clone()));
 
     let part = quarantine.clone();
+    // WebKit says "finished" after "failed" too: a cancelled or broken download has nothing to
+    // check, and must keep saying what happened to it.
+    let broken = Rc::new(Cell::new(false));
+    let failed = broken.clone();
     download.connect_failed(move |_, _| {
+        failed.set(true);
         let _ = std::fs::remove_file(&part);
     });
     let (parent, name) = (parent.clone(), name.to_owned());
     download.connect_finished(move |_| {
+        if broken.get() {
+            return;
+        }
         report(Decision::Scanning);
         let (parent, name, path, quarantine, report) = (
             parent.clone(),
