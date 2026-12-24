@@ -252,7 +252,7 @@ fn item(id: NodeId, node: &Node) -> Option<Item> {
         selected: (role == Role::ListBoxOption).then(|| node.toggled() == Some(Toggled::True)),
         pressed: node
             .toggled()
-            .filter(|_| role == Role::Button)
+            .filter(|_| matches!(role, Role::Button | Role::CheckBox))
             .map(|t| t == Toggled::True),
         enabled: !node.is_disabled(),
         at: (
@@ -314,5 +314,21 @@ mod tests {
         assert!(read[1].pressable && read[1].option);
         assert_eq!(read[1].selected, Some(true));
         assert_eq!(read[1].at, (1, 2, 10, 20));
+    }
+
+    #[test]
+    fn a_tick_says_whether_it_is_on() {
+        let mut root = node(Role::Window, "");
+        root.set_children(vec![NodeId(1)]);
+        let mut tick = node(Role::CheckBox, "Barra lateral");
+        tick.set_toggled(Toggled::True);
+        let read = items(&TreeUpdate {
+            nodes: vec![(NodeId(0), root), (NodeId(1), tick)],
+            tree: Some(TreeInfo::new(NodeId(0))),
+            tree_id: TreeId::ROOT,
+            focus: NodeId(0),
+        });
+        assert!(read[0].pressable);
+        assert_eq!(read[0].pressed, Some(true));
     }
 }

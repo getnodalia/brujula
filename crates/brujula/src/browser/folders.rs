@@ -123,15 +123,9 @@ impl Browser {
         self.folders_changed();
     }
 
-    pub(super) fn show_folder_menu(self: &Rc<Self>, id: u32, x: f64, y: f64) {
-        let pop = gtk::Popover::new();
-        pop.set_parent(self.side_list.area());
-        pop.set_has_arrow(false);
-        pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let entry = |label: &str, f: Handler| {
-            append_popover_entry(self, &pop, &col, label, f);
-        };
+    pub(super) fn show_folder_menu(self: &Rc<Self>, id: u32, at: egui::Pos2) {
+        let mut menu = menus::Menu::default();
+        let mut entry = |label: &str, f: Handler| menu.item(label, f);
         entry(
             "Editar carpeta…",
             Box::new(move |b| b.edit_folder_later(id)),
@@ -184,10 +178,7 @@ impl Browser {
             }),
         );
         entry("Eliminar carpeta", Box::new(move |b| b.delete_folder(id)));
-        pop.set_child(Some(&col));
-        let pop2 = pop.clone();
-        pop.connect_closed(move |_| pop2.unparent());
-        pop.popup();
+        self.open_menu_at(menu, self.side_list.area(), at);
     }
 
     /// The popover that makes a folder (`id` is `None`) or edits one: a name and, optionally, a
