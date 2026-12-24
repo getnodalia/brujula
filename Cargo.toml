@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/brujula-core", "crates/brujula-passkeys", "crates/brujula"]
+members = ["crates/brujula-core", "crates/brujula-passkeys", "crates/brujula-nui", "crates/brujula"]
 
 [workspace.package]
 version = "0.13.0"
@@ -13,3 +13,14 @@ repository = "https://github.com/getnodalia/brujula"
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# Nodalia UI 0.4.0, the framework of the Nodalia suite: its engine keeps egui's crate names,
+# so every egui-family crate comes from the same commit of one release.
+[patch.crates-io]
+ecolor = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+egui = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+egui_glow = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+egui_system_font_provider = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+emath = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+epaint = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+epaint_default_fonts = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }

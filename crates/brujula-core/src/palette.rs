@@ -4,23 +4,23 @@
 //! is the person's choice (`settings::Appearance::accent`).
 
 /// One set of neutrals, `#rrggbb` each.
-struct Neutrals {
+pub struct Neutrals {
     /// Around the page.
-    window: &'static str,
+    pub window: &'static str,
     /// The sidebar and the page's own cards.
-    panel: &'static str,
+    pub panel: &'static str,
     /// Menus, dialogs and the current tab.
-    raised: &'static str,
+    pub raised: &'static str,
     /// Fields and wells.
-    sunken: &'static str,
+    pub sunken: &'static str,
     /// A control under the pointer, and pressed.
-    hover: &'static str,
-    pressed: &'static str,
-    line: &'static str,
-    edge: &'static str,
-    ink: &'static str,
-    ink2: &'static str,
-    ink3: &'static str,
+    pub hover: &'static str,
+    pub pressed: &'static str,
+    pub line: &'static str,
+    pub edge: &'static str,
+    pub ink: &'static str,
+    pub ink2: &'static str,
+    pub ink3: &'static str,
 }
 
 const LIGHT: Neutrals = Neutrals {
@@ -51,9 +51,18 @@ const DARK: Neutrals = Neutrals {
     ink3: "#8d9a94",
 };
 
+/// The neutrals of the light or the dark look, for what draws itself (Nodalia UI).
+pub fn neutrals(dark: bool) -> &'static Neutrals {
+    if dark {
+        &DARK
+    } else {
+        &LIGHT
+    }
+}
+
 /// The tokens of the window, over the ones Nodalia Design brings.
 pub fn window_css(dark: bool) -> String {
-    let n = if dark { &DARK } else { &LIGHT };
+    let n = neutrals(dark);
     let mut root = String::new();
     for (names, value) in [
         (&["window"][..], n.window),
