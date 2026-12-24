@@ -56,8 +56,6 @@ enum Item {
 
 /// The library: what it shows, and the popover it drops from the bar.
 pub(super) struct HistoryUi {
-    /// Tabs on top: the button of the bar, which drops the library.
-    pub top_button: gtk::MenuButton,
     popover: gtk::Popover,
     /// What the popover draws the library with. In the sidebar, the sidebar draws it.
     popup: Rc<Popup>,
@@ -72,14 +70,6 @@ pub(super) struct HistoryUi {
     items: RefCell<Vec<Item>>,
     /// The previews of the screenshots already read, by file and date.
     previews: RefCell<HashMap<(PathBuf, u64), Option<gdk::Texture>>>,
-}
-
-fn history_icon() -> &'static str {
-    if nodalia_gtk::has_icon("ndl-history-symbolic") {
-        "ndl-history-symbolic"
-    } else {
-        "document-open-recent-symbolic"
-    }
 }
 
 /// «Hoy», «Ayer» or the date, for the heading over the pages of a day.
@@ -135,15 +125,7 @@ impl HistoryUi {
         let popup = library_popup(view.clone(), pictures, browser.clone());
         popup.set_size(egui::vec2(340.0, 420.0));
         popover.set_child(Some(&popup.surface.root));
-        let top_button = gtk::MenuButton::builder()
-            .icon_name(history_icon())
-            .tooltip_text("Biblioteca (Ctrl+H)")
-            .css_classes(["flat", "brujula-newfolder"])
-            .popover(&popover)
-            .visible(false)
-            .build();
         Self {
-            top_button,
             popover,
             popup,
             view,
@@ -269,9 +251,8 @@ impl Browser {
         self.place_history(self.horizontal());
     }
 
-    /// The button of the bar is there with the tabs on top; the sidebar has its own.
+    /// With the tabs on top the library is a popover; the sidebar shows it in its place.
     pub(super) fn place_history(&self, horizontal: bool) {
-        self.hist.top_button.set_visible(horizontal);
         if horizontal {
             self.hist.open.set(false);
             self.hist.forget_rows();
@@ -299,14 +280,20 @@ impl Browser {
         }
     }
 
+    /// The library of the layout on top, under its button, or closed again.
+    pub(super) fn toggle_library_popover(&self) {
+        let pop = &self.hist.popover;
+        if pop.is_visible() {
+            pop.popdown();
+        } else if let (Some((root, button)), None) = (self.tabbar.library_anchor(), pop.parent()) {
+            side::open_under(&root, pop, button);
+        }
+    }
+
     /// Ctrl+H: shows the library or goes back to the tabs.
     pub(super) fn toggle_history(self: &Rc<Self>) {
         if self.horizontal() {
-            if self.hist.popover.is_visible() {
-                self.hist.popover.popdown();
-            } else {
-                self.hist.top_button.popup();
-            }
+            self.toggle_library_popover();
         } else {
             self.set_library(!self.hist.open.get());
         }

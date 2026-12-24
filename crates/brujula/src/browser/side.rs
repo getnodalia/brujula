@@ -22,11 +22,17 @@ const APP_ICON: i32 = 28;
 pub(super) struct SideList {
     surface: Rc<Surface>,
     state: Rc<State>,
+    /// Other areas that show what the sidebar does, drawn again along with it.
+    also: RefCell<Vec<Rc<Surface>>>,
 }
 
 struct State {
     view: RefCell<view::Sidebar>,
+    /// What the sidebar and the tab bar are drawn with: the frame's light or dark, where the
+    /// frame has a colour of its own.
     look: RefCell<Look>,
+    /// What popovers are drawn with: always the window's.
+    window_look: RefCell<Look>,
     browser: RefCell<std::rc::Weak<Browser>>,
     pictures: RefCell<Pictures>,
     /// The app icons of the icon theme, by name.
@@ -42,6 +48,7 @@ impl SideList {
         let state = Rc::new(State {
             view: RefCell::new(view::Sidebar::new()),
             look: RefCell::new(Look::new(false, "", false)),
+            window_look: RefCell::new(Look::new(false, "", false)),
             browser: RefCell::new(std::rc::Weak::new()),
             pictures: RefCell::new(Pictures::default()),
             apps: RefCell::new(HashMap::new()),
@@ -62,7 +69,28 @@ impl SideList {
                 state.pictures.borrow_mut().clear();
             }
         });
-        Self { surface, state }
+        Self {
+            surface,
+            state,
+            also: RefCell::new(Vec::new()),
+        }
+    }
+
+    /// Draws `surface` again whenever the sidebar is.
+    pub fn redraw_with(&self, surface: &Rc<Surface>) {
+        self.also.borrow_mut().push(surface.clone());
+    }
+
+    /// The essentials as their tiles show them; `shown` puts a picture on the card of the view
+    /// that asks. `None` in the middle of a change.
+    pub fn essentials(
+        &self,
+        browser: &Browser,
+        shown: &mut dyn FnMut(gdk::Texture) -> egui::TextureHandle,
+    ) -> Option<Vec<view::Essential>> {
+        let tabs = browser.model.try_borrow().ok()?;
+        let list = browser.essentials.try_borrow().ok()?;
+        Some(self.state.essentials(&tabs, &list, shown))
     }
 
     /// The widget, for the sidebar's column.
@@ -82,17 +110,17 @@ impl SideList {
     /// Draws again: something it shows has changed.
     pub fn redraw(&self) {
         self.surface.redraw();
+        for other in self.also.borrow().iter() {
+            other.redraw();
+        }
     }
 
-    /// The area itself, which moving the window takes the press from.
-    pub fn surface(&self) -> &Rc<Surface> {
-        &self.surface
-    }
-
-    /// Takes the window's light or dark and the person's accent.
-    pub fn set_look(&self, dark: bool, accent: &str) {
+    /// Takes the window's light or dark, the frame's where it has a colour of its own, and the
+    /// person's accent.
+    pub fn set_look(&self, dark: bool, frame: Option<bool>, accent: &str) {
         let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
-        let look = Look::new(dark, accent, still);
+        *self.state.window_look.borrow_mut() = Look::new(dark, accent, still);
+        let look = Look::new(frame.unwrap_or(dark), accent, still);
         look.apply(&self.surface.context());
         *self.state.look.borrow_mut() = look;
         self.redraw();
@@ -106,9 +134,14 @@ impl SideList {
         self.redraw();
     }
 
-    /// What the views draw with now.
-    pub fn look(&self) -> Look {
+    /// What the sidebar and the tab bar are drawn with now.
+    pub fn drawn_look(&self) -> Look {
         self.state.look.borrow().clone()
+    }
+
+    /// What popovers and the bar over the page draw with now.
+    pub fn look(&self) -> Look {
+        self.state.window_look.borrow().clone()
     }
 
     /// Does what the menu of a field of the sidebar asked for.
@@ -175,7 +208,7 @@ impl State {
                 return;
             };
             if let Some(outcome) = outcome {
-                browser.side_did(outcome);
+                browser.side_did(outcome, &browser.side_list.surface);
             }
             if let Some((id, at)) = edit {
                 browser.show_folder_editor(Some(id), at);
@@ -207,25 +240,8 @@ impl State {
             .map(|t| (t, folder_of(t)))
             .collect();
         let mut tab_entry = |t: &brujula_core::tabs::Tab, folder: Option<u32>| {
-            let muted = views.get(&t.id).is_some_and(|v| v.is_muted());
-            let sound = match (muted, t.audible) {
-                (true, _) => view::Sound::Muted,
-                (false, true) => view::Sound::Playing,
-                (false, false) => view::Sound::None,
-            };
-            view::Entry::Tab(view::Tab {
-                id: t.id.0,
-                title: tab_title(t),
-                icon: brujula_nui::spotlight::icon_name(own_page_icon(&t.url)).to_owned(),
-                favicon: browser.icon_of(t.id).map(&mut shown),
-                loading: t.loading,
-                current: current == Some(t.id),
-                pinned: t.pinned,
-                away: browser.can_return_home(t.id),
-                sound,
-                split: pair.is_some_and(|(a, b)| a == t.id || b == t.id),
-                depth: folder.map_or(0, |f| folders.depth(f) + 1),
-            })
+            let depth = folder.map_or(0, |f| folders.depth(f) + 1);
+            view::Entry::Tab(tab_of(browser, &views, t, current, pair, depth, &mut shown))
         };
 
         // The pinned tabs that are in no folder, then each folder with its tabs under it, then
@@ -269,37 +285,11 @@ impl State {
             }
         }
 
-        let front = current
-            .and_then(|id| tabs.get(id))
-            .and_then(|t| t.essential);
         let essentials = if horizontal {
             // They are in the column beside the page.
             Vec::new()
         } else {
-            essentials
-                .items()
-                .iter()
-                .map(|e| {
-                    let app = essentials::theme_icon(e).and_then(|name| self.app_icon(name));
-                    let face = if let Some(texture) = app {
-                        view::Face::App(shown(texture))
-                    } else if let Some(texture) = favicons::lookup(&e.url) {
-                        view::Face::Site(shown(texture))
-                    } else {
-                        view::Face::Letter(
-                            e.initial(),
-                            egui::Color32::from_hex(e.color()).unwrap_or(egui::Color32::DARK_GRAY),
-                        )
-                    };
-                    view::Essential {
-                        id: e.id,
-                        name: e.name.clone(),
-                        face,
-                        current: front == Some(e.id),
-                        open: tabs.essential_tab(e.id).is_some(),
-                    }
-                })
-                .collect()
+            self.essentials(&tabs, &essentials, &mut shown)
         };
         let every_row = crate::a11y::screen_reader();
         let library = browser
@@ -316,6 +306,42 @@ impl State {
             library,
             every_row,
         })
+    }
+
+    /// The essentials as their tiles show them.
+    fn essentials(
+        &self,
+        tabs: &brujula_core::tabs::TabModel,
+        list: &brujula_core::essentials::Essentials,
+        shown: &mut dyn FnMut(gdk::Texture) -> egui::TextureHandle,
+    ) -> Vec<view::Essential> {
+        let front = tabs
+            .selected()
+            .and_then(|id| tabs.get(id))
+            .and_then(|t| t.essential);
+        list.items()
+            .iter()
+            .map(|e| {
+                let app = essentials::theme_icon(e).and_then(|name| self.app_icon(name));
+                let face = if let Some(texture) = app {
+                    view::Face::App(shown(texture))
+                } else if let Some(texture) = favicons::lookup(&e.url) {
+                    view::Face::Site(shown(texture))
+                } else {
+                    view::Face::Letter(
+                        e.initial(),
+                        egui::Color32::from_hex(e.color()).unwrap_or(egui::Color32::DARK_GRAY),
+                    )
+                };
+                view::Essential {
+                    id: e.id,
+                    name: e.name.clone(),
+                    face,
+                    current: front == Some(e.id),
+                    open: tabs.essential_tab(e.id).is_some(),
+                }
+            })
+            .collect()
     }
 
     /// The icon the icon theme draws for an app, read once.
@@ -343,6 +369,37 @@ impl State {
                 }
             })
             .clone()
+    }
+}
+
+/// A tab as its row or its chip shows it, `depth` folders deep.
+pub(super) fn tab_of(
+    browser: &Browser,
+    views: &HashMap<TabId, WebView>,
+    tab: &brujula_core::tabs::Tab,
+    current: Option<TabId>,
+    pair: Option<(TabId, TabId)>,
+    depth: usize,
+    shown: &mut dyn FnMut(gdk::Texture) -> egui::TextureHandle,
+) -> view::Tab {
+    let muted = views.get(&tab.id).is_some_and(|v| v.is_muted());
+    let sound = match (muted, tab.audible) {
+        (true, _) => view::Sound::Muted,
+        (false, true) => view::Sound::Playing,
+        (false, false) => view::Sound::None,
+    };
+    view::Tab {
+        id: tab.id.0,
+        title: tab_title(tab),
+        icon: brujula_nui::spotlight::icon_name(own_page_icon(&tab.url)).to_owned(),
+        favicon: browser.icon_of(tab.id).map(shown),
+        loading: tab.loading,
+        current: current == Some(tab.id),
+        pinned: tab.pinned,
+        away: browser.can_return_home(tab.id),
+        sound,
+        split: pair.is_some_and(|(a, b)| a == tab.id || b == tab.id),
+        depth,
     }
 }
 
@@ -383,13 +440,6 @@ pub(super) fn tab_title(tab: &brujula_core::tabs::Tab) -> String {
         "Nueva pestaña".to_owned()
     } else {
         host_of(&tab.url)
-    }
-}
-
-/// Takes a popover that was opened under a drawn button off its anchor.
-pub(super) fn detach(pop: &gtk::Popover) {
-    if let Some(anchor) = pop.parent().and_downcast::<gtk::MenuButton>() {
-        anchor.set_popover(None::<&gtk::Popover>);
     }
 }
 
@@ -438,10 +488,8 @@ fn spot(at: egui::Pos2) -> (f64, f64) {
 
 impl Browser {
     /// What the top of the sidebar shows: what its buttons hold and what the actions say.
-    fn side_top(&self) -> top::Top {
-        let Some(chrome) = self.chromes.first() else {
-            return top::Top::default();
-        };
+    pub(super) fn side_top(&self) -> top::Top {
+        let chrome = &self.chrome;
         let action = |name: &str| self.window.lookup_action(name);
         let enabled = |name: &str| action(name).is_some_and(|a| a.is_enabled());
         let on = |name: &str| {
@@ -512,26 +560,26 @@ impl Browser {
 
     /// The list of downloads, under its button.
     pub(super) fn show_downloads(&self) {
-        if self.horizontal() {
-            self.dl.button.popup();
-            return;
-        }
-        let root = self.side_list.widget();
         let pop = &self.dl.popover;
-        // Already open, or the sidebar is away.
-        if pop.parent().is_some() || !root.is_mapped() {
-            return;
-        }
-        if let Some(button) = self.side_list.downloads_button() {
-            open_under(root, pop, button);
+        let anchor = if self.horizontal() {
+            self.tabbar.downloads_anchor()
+        } else {
+            let root = self.side_list.widget();
+            // Not while the sidebar is away.
+            root.is_mapped()
+                .then(|| self.side_list.downloads_button())
+                .flatten()
+                .map(|button| (root.clone(), button))
+        };
+        // Already open.
+        if let (Some((root, button)), None) = (anchor, pop.parent()) {
+            open_under(&root, pop, button);
         }
     }
 
     /// Draws the sidebar again when something its top shows changes.
     pub(super) fn watch_side_top(self: &Rc<Self>) {
-        let Some(chrome) = self.chromes.first() else {
-            return;
-        };
+        let chrome = &self.chrome;
         let widgets: [&gtk::Widget; 7] = [
             chrome.url_label.upcast_ref(),
             chrome.url_icon.upcast_ref(),
@@ -630,10 +678,11 @@ impl Browser {
         }
     }
 
-    /// Carries out what the person did in the list.
-    fn side_did(self: &Rc<Self>, outcome: view::Outcome) {
+    /// Carries out what the person did in `from`: the sidebar, or a part of the layout with the
+    /// tabs on top.
+    pub(super) fn side_did(self: &Rc<Self>, outcome: view::Outcome, from: &Rc<Surface>) {
         use view::Outcome;
-        let area = self.side_list.area().clone();
+        let area = from.area.clone();
         match outcome {
             Outcome::Select(id) => {
                 let changes = self.model.borrow_mut().select(TabId(id));
@@ -698,12 +747,12 @@ impl Browser {
             }
             Outcome::Menu(button) => {
                 let pop = gtk::PopoverMenu::from_model(Some(&main_menu()));
-                open_under(self.side_list.widget(), pop.upcast_ref(), button);
+                open_under(&from.root, pop.upcast_ref(), button);
             }
             Outcome::Extensions(button) => {
                 let pop = gtk::Popover::new();
                 self.fill_ext_popover(&pop);
-                open_under(self.side_list.widget(), &pop, button);
+                open_under(&from.root, &pop, button);
             }
             Outcome::ToggleSidebar => self.side_action("win.toggle-sidebar"),
             Outcome::Address => self.side_action("win.open-spotlight"),
@@ -716,15 +765,15 @@ impl Browser {
                 self.side_action("win.toggle-bookmark");
                 self.focus_page();
             }
-            Outcome::MoveWindow => self.move_window(self.side_list.surface()),
+            Outcome::MoveWindow => self.move_window(from),
             Outcome::TitleDoubleClick => {
-                self.title_click("gtk-titlebar-double-click", self.side_list.surface());
+                self.title_click("gtk-titlebar-double-click", from);
             }
             Outcome::TitleMiddleClick => {
-                self.title_click("gtk-titlebar-middle-click", self.side_list.surface());
+                self.title_click("gtk-titlebar-middle-click", from);
             }
             Outcome::TitleRightClick => {
-                self.title_click("gtk-titlebar-right-click", self.side_list.surface());
+                self.title_click("gtk-titlebar-right-click", from);
             }
             Outcome::Space(id) => {
                 self.switch_space(id);

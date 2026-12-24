@@ -14,4 +14,5 @@ pub mod notes;
 pub mod sidebar;
 pub mod space_editor;
 pub mod spotlight;
+pub mod tabbar;
 pub mod top;

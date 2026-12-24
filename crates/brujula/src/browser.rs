@@ -83,6 +83,7 @@ mod sleep;
 mod split;
 mod system_theme;
 mod tab_drag;
+mod tabbar;
 mod toast;
 mod updates;
 mod webapps;
@@ -233,19 +234,14 @@ thread_local! {
     static BROWSER: RefCell<Option<Rc<Browser>>> = const { RefCell::new(None) };
 }
 
-/// The buttons that sit above the page. Built for the bar of the horizontal tabs, and once more
-/// for the sidebar and the floating bar, which draw them themselves and only read what they hold.
-/// They share actions, so they stay in step.
+/// What the bars above the page show: the sidebar, the bar of the tabs on top and the floating
+/// bar draw it themselves and only read these, which are never on screen.
 struct Chrome {
-    back: gtk::Button,
-    forward: gtk::Button,
     reload: gtk::Button,
     shield: gtk::ToggleButton,
     /// Opens the list of extensions; shown once there is one.
     ext: gtk::MenuButton,
     star: gtk::ToggleButton,
-    menu: gtk::MenuButton,
-    url_button: gtk::Button,
     url_icon: gtk::Image,
     url_label: gtk::Label,
     /// What the page in front allows: add an extension, install a web app. Hidden otherwise.
@@ -261,17 +257,6 @@ fn build_chrome() -> Chrome {
         .hexpand(true)
         .ellipsize(gtk::pango::EllipsizeMode::End)
         .build();
-    let url_content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    url_content.append(&url_icon);
-    url_content.append(&url_label);
-    let url_button = gtk::Button::builder()
-        .child(&url_content)
-        .action_name("win.open-spotlight")
-        .css_classes(["flat", "brujula-urlbutton"])
-        .hexpand(true)
-        .build();
-    url_button.set_tooltip_text(Some("Buscar o escribir una dirección (Ctrl+L)"));
-
     let shield = gtk::ToggleButton::builder()
         .icon_name("ndl-shield-check-symbolic")
         .action_name("win.toggle-site-adblock")
@@ -291,24 +276,11 @@ fn build_chrome() -> Chrome {
         .css_classes(["flat"])
         .build();
     star.set_tooltip_text(Some("Añadir a marcadores (Ctrl+D)"));
-    let menu = gtk::MenuButton::builder()
-        .icon_name("ndl-menu-symbolic")
-        .menu_model(&main_menu())
-        .css_classes(["flat"])
-        .build();
     Chrome {
-        back: icon_button("ndl-arrow-left-symbolic", "Atrás (Alt+←)", "win.back"),
-        forward: icon_button(
-            "ndl-arrow-right-symbolic",
-            "Adelante (Alt+→)",
-            "win.forward",
-        ),
         reload: icon_button("ndl-refresh-symbolic", "Recargar (Ctrl+R)", "win.reload"),
         shield,
         ext,
         star,
-        menu,
-        url_button,
         url_icon,
         url_label,
         page_action: page_action::build_button(),
@@ -339,9 +311,8 @@ pub struct Browser {
     side: gtk::Box,
     /// The strip along the sidebar's right edge that is dragged to change its width.
     side_grip: gtk::Box,
-    /// Tab bar and navigation row of the horizontal layout.
-    topbar: gtk::Box,
-    strip: gtk::Box,
+    /// The bar and the column of the layout with the tabs on top.
+    tabbar: tabbar::TopBar,
     /// The space switcher at the foot of the sidebar.
     /// What the spaces scroll in, the row they get when the buttons leave them no room, and the
     /// row of the buttons.
@@ -423,8 +394,6 @@ pub struct Browser {
     https_tried: RefCell<HashMap<String, String>>,
     /// Whether the desktop prefers a dark look (see `system_theme`).
     system_dark: Cell<bool>,
-    /// What the tab chips of the horizontal layout last showed.
-    strip_key: RefCell<String>,
     /// Sites that did not answer on HTTPS; they open as asked until the browser is closed.
     http_only: RefCell<std::collections::HashSet<String>>,
     /// The tabs that show why their page did not load.
@@ -439,7 +408,7 @@ pub struct Browser {
     side_list: side::SideList,
     stack: gtk::Stack,
     progress: gtk::ProgressBar,
-    chromes: Vec<Chrome>,
+    chrome: Chrome,
     spotlight: Rc<Spotlight>,
     /// The blank tab a new-tab Spotlight opened, until the user has chosen something in it.
     fresh_tab: Cell<Option<TabId>>,
@@ -535,7 +504,6 @@ impl Browser {
 
         let ai = ai::AiState::new(private);
         let side_chrome = build_chrome();
-        let top_chrome = build_chrome();
 
         // The sidebar's view draws everything in it, top to bottom: navigation and address,
         // essentials, new tab, tabs, spaces and the window's buttons. The top row takes what it
@@ -600,68 +568,17 @@ impl Browser {
         let find = find::FindBar::new();
         page.add_overlay(&find.root);
 
-        // The tab bar for the horizontal layout: the tabs and the window controls on one row, the
-        // navigation and the address on the next. Hidden while the tabs are in the sidebar.
-        let strip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        strip.add_css_class("brujula-strip");
-        let strip_scroll = gtk::ScrolledWindow::builder()
-            .child(&strip)
-            .hexpand(true)
-            .hscrollbar_policy(gtk::PolicyType::External)
-            .vscrollbar_policy(gtk::PolicyType::Never)
-            .build();
-        // The address row is on top, with the window controls; the tabs are under it.
-        let top_nav = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-        top_nav.set_hexpand(true);
-        top_nav.append(&top_chrome.back);
-        top_nav.append(&top_chrome.forward);
-        top_nav.append(&top_chrome.reload);
-        top_chrome.url_button.set_hexpand(true);
-        top_chrome.url_button.set_margin_start(8);
-        top_chrome.url_button.set_margin_end(8);
-        top_nav.append(&top_chrome.url_button);
-        top_nav.append(&top_chrome.page_action);
-        top_nav.append(&top_chrome.star);
-        top_nav.append(&top_chrome.ext);
-        top_nav.append(&top_chrome.shield);
-        top_nav.append(&dl.slot_top);
-        top_nav.append(&ai.ui.top_button);
-        top_nav.append(&hist.top_button);
-        top_nav.append(&top_chrome.menu);
-        let top_header = ndl::HeaderBar::new();
-        top_header.set_show_start_title_buttons(false);
-        top_header.set_show_end_title_buttons(false);
-        // The row is the whole bar, with the window's controls in it: packed beside it they kept
-        // the address from passing the middle.
-        let controls = gtk::WindowControls::new(gtk::PackType::End);
-        controls.set_valign(gtk::Align::Center);
-        controls.set_margin_start(8);
-        top_nav.append(&controls);
-        top_header.set_title_widget(Some(&top_nav));
-        let tabs_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        tabs_row.set_margin_start(8);
-        tabs_row.set_margin_end(8);
-        tabs_row.set_margin_bottom(6);
-        tabs_row.append(&strip_scroll);
-        tabs_row.append(&icon_button(
-            "ndl-plus-symbolic",
-            "Nueva pestaña (Ctrl+T)",
-            "win.new-tab",
-        ));
-        let topbar = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        topbar.add_css_class("brujula-topbar");
-        topbar.append(&top_header);
-        topbar.append(&tabs_row);
-        topbar.set_visible(false);
+        // With the tabs on top: their bar over the page, drawn once the browser is there.
+        let tabbar = tabbar::TopBar::new();
         // With the tabs on top the essentials sit in a slim column left of the page.
         let body = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        body.append(&ess.rail);
+        body.append(&tabbar.rail);
         body.append(&page);
         body.append(&ai.ui.panel);
         page.set_hexpand(true);
         page.set_vexpand(true);
         let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        column.append(&topbar);
+        column.append(&tabbar.root);
         column.append(&body);
         body.set_vexpand(true);
 
@@ -784,8 +701,7 @@ impl Browser {
             left_hot,
             side,
             side_grip,
-            topbar,
-            strip,
+            tabbar,
             bookmarks: RefCell::new(
                 std::fs::read_to_string(paths::bookmarks_file())
                     .map(|t| Bookmarks::from_json(&t))
@@ -840,7 +756,6 @@ impl Browser {
             pending_scroll: Cell::new(None),
             lazy: RefCell::new(HashMap::new()),
             https_tried: RefCell::new(HashMap::new()),
-            strip_key: RefCell::new(String::new()),
             system_dark: Cell::new(gtk::Settings::default().is_some_and(|s| {
                 s.gtk_interface_color_scheme() == gtk::InterfaceColorScheme::Dark
             })),
@@ -853,7 +768,7 @@ impl Browser {
             side_list,
             stack,
             progress,
-            chromes: vec![side_chrome, top_chrome],
+            chrome: side_chrome,
             spotlight,
             fresh_tab: Cell::new(None),
             session,
@@ -900,6 +815,7 @@ impl Browser {
         this.wire();
         this.watch_side_top();
         this.wire_downloads();
+        this.wire_tabbar();
         this.wire_floatbar();
         this.wire_history_panel();
         this.wire_ai();
@@ -909,20 +825,6 @@ impl Browser {
 
     fn wire(self: &Rc<Self>) {
         let w = self.window.upcast_ref::<gtk::ApplicationWindow>().clone();
-        for c in &self.chromes {
-            let this = Rc::downgrade(self);
-            c.ext.set_create_popup_func(move |mb| {
-                if let (Some(b), Some(p)) = (this.upgrade(), mb.popover()) {
-                    b.fill_ext_popover(&p);
-                }
-            });
-            let this = Rc::downgrade(self);
-            c.page_action.connect_clicked(move |_| {
-                if let Some(b) = this.upgrade() {
-                    b.run_page_action();
-                }
-            });
-        }
         self.wire_peek();
         self.apply_boosts();
         self.wire_page_tools();
@@ -2150,9 +2052,6 @@ impl Browser {
             return;
         }
         self.schedule_save();
-        if self.horizontal() {
-            self.rebuild_strip();
-        }
         self.schedule_essentials();
     }
 
@@ -2250,7 +2149,8 @@ impl Browser {
         let web = tab.url.starts_with("http://") || tab.url.starts_with("https://");
         drop(model);
         self.window.set_title(Some(&title));
-        for c in &self.chromes {
+        {
+            let c = &self.chrome;
             c.url_label.set_label(&label);
             c.url_label.set_tooltip_text(Some(&label));
             c.url_icon.set_icon_name(Some(icon));
@@ -2328,9 +2228,7 @@ impl Browser {
                 self.filters.rule_count()
             )
         };
-        for c in &self.chromes {
-            c.shield.set_tooltip_text(Some(&text));
-        }
+        self.chrome.shield.set_tooltip_text(Some(&text));
     }
 
     /// Reloads a page; the browser's own pages are drawn again instead.
@@ -2541,10 +2439,12 @@ impl Browser {
             settings.set_gtk_application_prefer_dark_theme(dark);
         }
         self.spotlight.set_look(dark, &a.accent);
-        self.side_list.set_look(dark, &a.accent);
+        self.side_list
+            .set_look(dark, appearance::dark_frame(&a), &a.accent);
         self.hist.set_look(dark, &a.accent);
         self.dl.set_look(dark, &a.accent);
         self.floatbar.set_look(self.side_list.look());
+        self.tabbar.set_look(&self.side_list.drawn_look());
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
@@ -2566,8 +2466,8 @@ impl Browser {
             self.top_hot.set_visible(false);
             self.bar_revealer.set_reveal_child(false);
             self.bar_revealer.set_visible(false);
-            self.topbar.set_visible(false);
-            self.ess.rail.set_visible(false);
+            self.tabbar.root.set_visible(false);
+            self.tabbar.rail.set_visible(false);
         } else {
             self.window.remove_css_class("brujula-fullscreen");
             self.bar_revealer.set_visible(true);
@@ -2656,7 +2556,7 @@ impl Browser {
         self.left_hot
             .set_visible(!pinned && !horizontal && s.edge_reveal);
         self.top_hot.set_visible(!horizontal);
-        self.topbar.set_visible(horizontal);
+        self.tabbar.root.set_visible(horizontal);
         if horizontal {
             self.bar_revealer.set_reveal_child(false);
             self.split.add_css_class("brujula-horizontal");
@@ -2667,10 +2567,9 @@ impl Browser {
         }
         drop(s);
         self.set_action_enabled("toggle-sidebar", !horizontal);
-        self.dl.place(horizontal);
         self.place_history(horizontal);
         let has_essentials = !self.essentials.borrow().is_empty();
-        self.ess.rail.set_visible(has_essentials && horizontal);
+        self.tabbar.rail.set_visible(has_essentials && horizontal);
     }
 
     /// The blocker was switched, or its lists or sites changed: rules are compiled again. Open

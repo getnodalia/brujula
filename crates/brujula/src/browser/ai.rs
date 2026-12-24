@@ -195,7 +195,6 @@ impl Browser {
             }
         }
         self.side_list.redraw();
-        ui.top_button.set_visible(on);
         if !on {
             self.ai_reset();
             ui.panel.set_visible(false);

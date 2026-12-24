@@ -25,9 +25,6 @@ type LinkHandler = Rc<RefCell<Option<Box<dyn Fn(&str)>>>>;
 pub(super) struct AiUi {
     /// The whole column; hidden until the assistant is opened.
     pub panel: gtk::Box,
-    /// Opens the assistant from the bar of the horizontal layout; hidden while the assistant is
-    /// off. The sidebar draws its own.
-    pub top_button: gtk::Button,
     pub entry: gtk::Entry,
     pub send: gtk::Button,
     pub new_chat: gtk::Button,
@@ -63,14 +60,6 @@ fn flat_button(icon: &str, tip: &str) -> gtk::Button {
 
 impl AiUi {
     pub fn new() -> Self {
-        let top_button = gtk::Button::builder()
-            .icon_name(icon())
-            .css_classes(["flat"])
-            .tooltip_text("Asistente de IA (Ctrl+Mayús+A)")
-            .action_name("win.toggle-assistant")
-            .visible(false)
-            .build();
-
         let mark = gtk::Image::from_icon_name(icon());
         mark.set_pixel_size(18);
         mark.set_hexpand(true);
@@ -274,7 +263,6 @@ impl AiUi {
 
         Self {
             panel,
-            top_button,
             entry,
             send,
             new_chat,
