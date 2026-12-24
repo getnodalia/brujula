@@ -264,6 +264,9 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
     {
         let home = app.url.clone();
         view.connect_decide_policy(move |v, decision, kind| {
+            if crate::save_download::unshown(decision, kind) {
+                return true;
+            }
             if kind != PolicyDecisionType::NavigationAction
                 && kind != PolicyDecisionType::NewWindowAction
             {

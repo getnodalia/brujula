@@ -12,9 +12,39 @@ use brujula_core::downloads;
 use brujula_core::scan::{self, Finding};
 use nodalia_gtk::gtk::prelude::*;
 use nodalia_gtk::gtk::{self, gio, glib};
-use webkit6::Download;
+use webkit6::prelude::*;
+use webkit6::{Download, PolicyDecision, PolicyDecisionType, ResponsePolicyDecision};
 
 use crate::dialogs::{self, Choice};
+
+/// Downloads the page at an address when WebKit cannot show it, and says whether it did.
+/// WebKit downloads by itself only what the site marks as an attachment; the rest it cannot
+/// show it throws away, so a plain link to a `.zip` did nothing. Call it from a view's
+/// `decide-policy`.
+pub fn unshown(decision: &PolicyDecision, kind: PolicyDecisionType) -> bool {
+    if kind != PolicyDecisionType::Response {
+        return false;
+    }
+    let Some(response) = decision.downcast_ref::<ResponsePolicyDecision>() else {
+        return false;
+    };
+    let status = response.response().map_or(0, |r| r.status_code());
+    if !wants_download(
+        response.is_main_frame_main_resource(),
+        response.is_mime_type_supported(),
+        status,
+    ) {
+        return false;
+    }
+    decision.download();
+    true
+}
+
+/// Only the page itself: a frame inside it cannot start a download this way. "No content" and
+/// "reset content" answers bring nothing to save.
+fn wants_download(main_frame: bool, shown: bool, status: u32) -> bool {
+    main_frame && !shown && !matches!(status, 204 | 205)
+}
 
 /// What happens to a download, as it happens.
 pub enum Decision {
@@ -239,4 +269,20 @@ pub fn decide(
             report(Decision::Refused(name.clone()));
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wants_download;
+
+    #[test]
+    fn only_a_page_that_cannot_be_shown_is_downloaded() {
+        assert!(wants_download(true, false, 200));
+        // Not a web answer: a `data:` or `blob:` address.
+        assert!(wants_download(true, false, 0));
+        assert!(!wants_download(true, true, 200));
+        assert!(!wants_download(false, false, 200));
+        assert!(!wants_download(true, false, 204));
+        assert!(!wants_download(true, false, 205));
+    }
 }
