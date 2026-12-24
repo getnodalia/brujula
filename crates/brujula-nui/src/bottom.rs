@@ -136,9 +136,7 @@ pub(crate) fn ui(
     let own_row = two_rows(area.width(), bottom);
     let mut outcome = None;
     let mut buttons = Vec::with_capacity(actions.len());
-    let spaces;
-    let badge;
-    if own_row {
+    let (badge, spaces) = if own_row {
         // The buttons share the row between them.
         let count = actions.len() + usize::from(bottom.private);
         let cell = (right - left - GAP * (count as f32 - 1.0)) / count as f32;
@@ -146,13 +144,14 @@ pub(crate) fn ui(
             let x = left + i as f32 * (cell + GAP) + cell / 2.0;
             Rect::from_center_size(pos2(x, y), vec2(cell, 28.0))
         };
-        badge = bottom.private.then(|| at(0));
+        let badge = bottom.private.then(|| at(0));
         let first = usize::from(bottom.private);
         buttons.extend((0..actions.len()).map(|i| at(first + i)));
-        spaces = Rect::from_center_size(
+        let spaces = Rect::from_center_size(
             pos2(area.center().x, area.bottom() - 56.0),
             vec2(right - left, SPACE.y),
         );
+        (badge, spaces)
     } else {
         // The buttons at the end, the spaces in what is left.
         let mut end = right;
@@ -162,12 +161,13 @@ pub(crate) fn ui(
             end = at.left() - GAP;
         }
         buttons.reverse();
-        badge = bottom
+        let badge = bottom
             .private
             .then(|| Rect::from_min_size(pos2(left, y - 14.0), vec2(BADGE, 28.0)));
         let start = badge.map_or(left, |b| b.right() + GAP);
-        spaces = Rect::from_min_max(pos2(start, y - 15.0), pos2(end.max(start), y + 15.0));
-    }
+        let spaces = Rect::from_min_max(pos2(start, y - 15.0), pos2(end.max(start), y + 15.0));
+        (badge, spaces)
+    };
     if let Some(at) = badge {
         private_badge(ui, look, at);
     }
