@@ -10,6 +10,7 @@ pub mod field;
 pub mod floating;
 pub mod library;
 pub mod look;
+pub mod menu;
 pub mod notes;
 pub mod sidebar;
 pub mod space_editor;

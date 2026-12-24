@@ -67,6 +67,7 @@ mod folders;
 mod history;
 mod history_panel;
 mod import;
+mod menus;
 mod mini;
 mod notes;
 mod page_action;
@@ -90,31 +91,6 @@ mod webapps;
 mod welcome;
 
 type Handler = Box<dyn Fn(&Rc<Browser>)>;
-
-fn append_popover_entry(
-    browser: &Rc<Browser>,
-    popover: &gtk::Popover,
-    column: &gtk::Box,
-    label: &str,
-    handler: Handler,
-) {
-    let button = gtk::Button::builder()
-        .label(label)
-        .css_classes(["flat"])
-        .build();
-    if let Some(label) = button.child().and_downcast::<gtk::Label>() {
-        label.set_xalign(0.0);
-    }
-    let browser = Rc::downgrade(browser);
-    let popover = popover.clone();
-    button.connect_clicked(move |_| {
-        popover.popdown();
-        if let Some(browser) = browser.upgrade() {
-            handler(&browser);
-        }
-    });
-    column.append(&button);
-}
 
 const CSS: &str = include_str!("style.css");
 
@@ -2873,16 +2849,10 @@ impl Browser {
         }
     }
 
-    fn show_tab_menu(self: &Rc<Self>, id: TabId, row: &impl IsA<gtk::Widget>, x: f64, y: f64) {
+    fn show_tab_menu(self: &Rc<Self>, id: TabId, over: &impl IsA<gtk::Widget>, at: egui::Pos2) {
         let pinned = self.model.borrow().get(id).is_some_and(|t| t.pinned);
-        let pop = gtk::Popover::new();
-        pop.set_parent(row);
-        pop.set_has_arrow(false);
-        pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let add = |label: &str, f: Handler| {
-            append_popover_entry(self, &pop, &col, label, f);
-        };
+        let mut menu = menus::Menu::default();
+        let mut add = |label: &str, f: Handler| menu.item(label, f);
         add(
             if pinned {
                 "Desanclar pestaña"
@@ -3047,10 +3017,7 @@ impl Browser {
                 Box::new(move |b| b.move_tab_to_space(id, space)),
             );
         }
-        pop.set_child(Some(&col));
-        let pop2 = pop.clone();
-        pop.connect_closed(move |_| pop2.unparent());
-        pop.popup();
+        self.open_menu_at(menu, over, at);
     }
 }
 
@@ -3244,88 +3211,95 @@ fn own_page_icon(url: &str) -> &'static str {
     }
 }
 
-/// A menu out of its entries: the label and the action of each.
-fn menu_of(entries: &[(&str, &str)]) -> gio::Menu {
-    let menu = gio::Menu::new();
-    for (label, action) in entries {
-        menu.append(Some(label), Some(action));
-    }
-    menu
-}
-
 /// The menu of the browser. What is used every day is at hand; the rest is one level down, by
 /// what it acts on.
-fn main_menu() -> gio::Menu {
-    let m = gio::Menu::new();
-    m.append_section(
-        None,
-        &menu_of(&[
+fn main_menu(window: &ndl::ApplicationWindow) -> menus::Menu {
+    let mut m = menus::Menu::default();
+    let rows = |m: &mut menus::Menu, rows: &[(&str, &'static str)]| {
+        for (label, action) in rows {
+            m.action(window, label, action);
+        }
+    };
+    rows(
+        &mut m,
+        &[
             ("Nueva pestaña", "win.new-tab"),
             ("Nueva ventana privada", "app.new-private-window"),
             ("Reabrir pestaña cerrada", "win.reopen-tab"),
-        ]),
+        ],
     );
-    let page = gio::Menu::new();
-    page.append_section(
-        None,
-        &menu_of(&[
-            ("Copiar el enlace", "win.copy-link"),
-            ("Código QR de la página", "win.page-qr"),
-            ("Capturar la página", "win.screenshot"),
-            ("Guardar la página…", "win.save-page"),
-            ("Imprimir…", "win.print"),
-        ]),
-    );
-    page.append_section(
-        None,
-        &menu_of(&[
-            ("Modo lectura", "win.reader"),
-            ("Ocultar un elemento de la página", "win.zap"),
-            ("Silenciar o dar sonido", "win.toggle-mute"),
-            ("Inspeccionar", "win.inspector"),
-        ]),
-    );
-    let view = gio::Menu::new();
-    view.append_section(
-        None,
-        &menu_of(&[
-            ("Acercar", "win.zoom-in"),
-            ("Alejar", "win.zoom-out"),
-            ("Zoom normal", "win.zoom-reset"),
-        ]),
-    );
-    view.append_section(
-        None,
-        &menu_of(&[
-            ("Barra lateral", "win.toggle-sidebar"),
-            ("Pantalla completa", "win.fullscreen"),
-        ]),
-    );
-    let tab = menu_of(&[
-        ("Añadir a esenciales", "win.add-essential"),
-        ("Volver a la página anclada", "win.return-home"),
-        ("Limpiar pestañas sin anclar", "win.clear-tabs"),
-    ]);
-    let tools = menu_of(&[
-        ("Bloqueador de anuncios", "win.toggle-adblock"),
-        ("Extensiones", "win.open-extensions"),
-        ("Asistente de IA", "win.toggle-assistant"),
-        ("Cambiar buscador", "win.change-engine"),
-        ("Instalar como aplicación web…", "win.install-webapp"),
-    ]);
-    let more = menu_of(&[("Buscar en la página", "win.find")]);
-    more.append_submenu(Some("Página"), &page);
-    more.append_submenu(Some("Ver"), &view);
-    more.append_submenu(Some("Pestañas"), &tab);
-    more.append_submenu(Some("Herramientas"), &tools);
-    m.append_section(None, &more);
-    m.append_section(
-        None,
-        &menu_of(&[
+    m.rule();
+    rows(&mut m, &[("Buscar en la página", "win.find")]);
+    m.submenu("Página", |m| {
+        rows(
+            m,
+            &[
+                ("Copiar el enlace", "win.copy-link"),
+                ("Código QR de la página", "win.page-qr"),
+                ("Capturar la página", "win.screenshot"),
+                ("Guardar la página…", "win.save-page"),
+                ("Imprimir…", "win.print"),
+            ],
+        );
+        m.rule();
+        rows(
+            m,
+            &[
+                ("Modo lectura", "win.reader"),
+                ("Ocultar un elemento de la página", "win.zap"),
+                ("Silenciar o dar sonido", "win.toggle-mute"),
+                ("Inspeccionar", "win.inspector"),
+            ],
+        );
+    });
+    m.submenu("Ver", |m| {
+        rows(
+            m,
+            &[
+                ("Acercar", "win.zoom-in"),
+                ("Alejar", "win.zoom-out"),
+                ("Zoom normal", "win.zoom-reset"),
+            ],
+        );
+        m.rule();
+        rows(
+            m,
+            &[
+                ("Barra lateral", "win.toggle-sidebar"),
+                ("Pantalla completa", "win.fullscreen"),
+            ],
+        );
+    });
+    m.submenu("Pestañas", |m| {
+        rows(
+            m,
+            &[
+                ("Añadir a esenciales", "win.add-essential"),
+                ("Volver a la página anclada", "win.return-home"),
+                ("Limpiar pestañas sin anclar", "win.clear-tabs"),
+            ],
+        );
+    });
+    m.submenu("Herramientas", |m| {
+        rows(
+            m,
+            &[
+                ("Bloqueador de anuncios", "win.toggle-adblock"),
+                ("Extensiones", "win.open-extensions"),
+                ("Asistente de IA", "win.toggle-assistant"),
+                ("Cambiar buscador", "win.change-engine"),
+                ("Instalar como aplicación web…", "win.install-webapp"),
+            ],
+        );
+    });
+    m.rule();
+    rows(
+        &mut m,
+        &[
             ("Preferencias", "win.open-settings"),
             ("Atajos de teclado", "win.shortcuts"),
             ("Acerca de Brújula", "win.about"),
-        ]),
+        ],
     );
     m
 }

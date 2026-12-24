@@ -289,18 +289,11 @@ impl Browser {
     pub(super) fn show_essential_menu(
         self: &Rc<Self>,
         id: u32,
-        anchor: &impl IsA<gtk::Widget>,
-        x: f64,
-        y: f64,
+        over: &impl IsA<gtk::Widget>,
+        at: egui::Pos2,
     ) {
-        let pop = gtk::Popover::new();
-        pop.set_parent(anchor);
-        pop.set_has_arrow(false);
-        pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let entry = |label: &str, f: Handler| {
-            append_popover_entry(self, &pop, &col, label, f);
-        };
+        let mut menu = menus::Menu::default();
+        let mut entry = |label: &str, f: Handler| menu.item(label, f);
         entry(
             "Abrir en una pestaña nueva",
             Box::new(move |b| {
@@ -335,9 +328,6 @@ impl Browser {
             "Quitar de esenciales",
             Box::new(move |b| b.change_essential("remove", &id.to_string())),
         );
-        pop.set_child(Some(&col));
-        let pop2 = pop.clone();
-        pop.connect_closed(move |_| pop2.unparent());
-        pop.popup();
+        self.open_menu_at(menu, over, at);
     }
 }

@@ -481,11 +481,6 @@ pub(super) fn open_under(root: &gtk::Overlay, pop: &gtk::Popover, button: egui::
     glib::idle_add_local_once(move || anchor.popup());
 }
 
-/// Where a menu opens: the point the person pressed.
-fn spot(at: egui::Pos2) -> (f64, f64) {
-    (f64::from(at.x), f64::from(at.y))
-}
-
 impl Browser {
     /// What the top of the sidebar shows: what its buttons hold and what the actions say.
     pub(super) fn side_top(&self) -> top::Top {
@@ -626,7 +621,7 @@ impl Browser {
     }
 
     /// What the title bar does on a double, middle or right click, as the desktop is set up.
-    pub(super) fn title_click(&self, setting: &str, from: &Rc<Surface>) {
+    pub(super) fn title_click(self: &Rc<Self>, setting: &str, from: &Rc<Surface>) {
         let does = gtk::Settings::default()
             .and_then(|s| s.property::<Option<String>>(setting))
             .unwrap_or_default();
@@ -649,15 +644,15 @@ impl Browser {
                 if let (Some(t), Some(event)) = (toplevel, from.press()) {
                     if !t.show_window_menu(event) {
                         // The window manager has none: the same few things, as GTK offers.
-                        let menu = menu_of(&[
+                        let mut menu = menus::Menu::default();
+                        for (label, action) in [
                             ("Minimizar", "window.minimize"),
                             ("Maximizar o restaurar", "window.toggle-maximized"),
                             ("Cerrar", "window.close"),
-                        ]);
-                        let pop = gtk::PopoverMenu::from_model(Some(&menu));
-                        let at = from.pointer();
-                        let point = egui::Rect::from_min_size(at, egui::vec2(1.0, 1.0));
-                        open_under(&from.root, pop.upcast_ref(), point);
+                        ] {
+                            menu.action(&self.window, label, action);
+                        }
+                        self.open_menu_at(menu, &from.root, from.pointer());
                     }
                 }
             }
@@ -701,10 +696,7 @@ impl Browser {
                 self.return_to_pinned(TabId(id));
                 self.focus_page();
             }
-            Outcome::TabMenu(id, at) => {
-                let (x, y) = spot(at);
-                self.show_tab_menu(TabId(id), &area, x, y);
-            }
+            Outcome::TabMenu(id, at) => self.show_tab_menu(TabId(id), &area, at),
             Outcome::Move { tab, onto, after } => {
                 self.drop_tab(TabId(tab), TabId(onto), after);
                 self.focus_page();
@@ -713,20 +705,14 @@ impl Browser {
                 self.toggle_folder(id);
                 self.focus_page();
             }
-            Outcome::FolderMenu(id, at) => {
-                let (x, y) = spot(at);
-                self.show_folder_menu(id, x, y);
-            }
+            Outcome::FolderMenu(id, at) => self.show_folder_menu(id, at),
             Outcome::NewTab => {
                 // The action, so it does exactly what Ctrl+T does.
                 let _ = gtk::prelude::WidgetExt::activate_action(&self.window, "win.new-tab", None);
             }
             Outcome::NewFolder(at) => self.show_folder_editor(None, Some(at)),
             Outcome::OpenEssential(id) => self.open_essential(id),
-            Outcome::EssentialMenu(id, at) => {
-                let (x, y) = spot(at);
-                self.show_essential_menu(id, &area, x, y);
-            }
+            Outcome::EssentialMenu(id, at) => self.show_essential_menu(id, &area, at),
             Outcome::MoveEssential { id, onto, after } => {
                 self.essentials.borrow_mut().move_next_to(id, onto, after);
                 self.save_essentials();
@@ -746,8 +732,7 @@ impl Browser {
                 self.focus_page();
             }
             Outcome::Menu(button) => {
-                let pop = gtk::PopoverMenu::from_model(Some(&main_menu()));
-                open_under(&from.root, pop.upcast_ref(), button);
+                self.open_menu_under(main_menu(&self.window), &from.root, button);
             }
             Outcome::Extensions(button) => {
                 let pop = gtk::Popover::new();
