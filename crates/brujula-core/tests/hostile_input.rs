@@ -99,7 +99,7 @@ fn parsers_never_panic_on_hostile_text() {
     let messages = messages::Messages::default();
     for _ in 0..20_000 {
         let t = text(&mut rng);
-        let _ = markup::pango(&t);
+        let _ = markup::spans(&t);
         let _ = bookmark_import::from_html(&t);
         let _ = bookmark_import::from_chromium_json(&t);
         let _ = bookmark_import::from_mozilla_json(&t);
