@@ -46,7 +46,8 @@ msgstr "Prohlížeč WWW"
 msgid "Browse the web"
 msgstr "Prohlížejte si webové stránky"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;www;prohlížeč;internet;epiphany;"
@@ -235,11 +236,11 @@ msgid ""
 "two or more tabs) and “never” (the tabs bar is never shown). This setting is "
 "ignored in Pantheon desktop, and “always” value is used."
 msgstr ""
-"Určuje, kdy je lišta s oušky karet zobrazena. Možné hodnoty jsou „always“ "
-"(lišta je zobrazena vždy), „more-than-one“ (lišta je zobrazena, pouze jsou-"
-"li otevřeny alespoň dvě karty) a „never“ (lišta karet není zobrazena nikdy). "
-"Toto nastavení je ignorováno v uživatelském prostředí Pantheon a použije se "
-"hodnota „always“."
+"Určuje, kdy je lišta s oušky karet zobrazena. Možné hodnoty jsou "
+"„always“ (lišta je zobrazena vždy), „more-than-one“ (lišta je zobrazena, "
+"pouze jsou-li otevřeny alespoň dvě karty) a „never“ (lišta karet není "
+"zobrazena nikdy). Toto nastavení je ignorováno v uživatelském prostředí "
+"Pantheon a použije se hodnota „always“."
 
 #: data/org.gnome.epiphany.gschema.xml:110
 msgid "Keep window open when closing last tab"
@@ -944,9 +945,9 @@ msgid ""
 msgstr ""
 "Tato volba se použije k uložení toho, jestli daný server dostal souhlas s "
 "přístupem k informacím o uživatelově poloze. Výchozí hodnota „undecided“ "
-"znamená, že prohlížeč se musí na oprávnění zeptat uživatele, zatímco „allow“ "
-"(povolit) a „deny“ (zamítnout) říká, že se má rozhodnout automaticky na "
-"vyžádání."
+"znamená, že prohlížeč se musí na oprávnění zeptat uživatele, zatímco "
+"„allow“ (povolit) a „deny“ (zamítnout) říká, že se má rozhodnout automaticky "
+"na vyžádání."
 
 #: data/org.gnome.epiphany.gschema.xml:496
 msgid ""
@@ -964,8 +965,8 @@ msgid ""
 msgstr ""
 "Tato volba se použije k uložení toho, jestli daný server dostal souhlas "
 "zobrazovat upozornění. Výchozí hodnota „undecided“ znamená, že prohlížeč se "
-"musí na oprávnění zeptat uživatele, zatímco „allow“ (povolit) a „deny“ "
-"(zamítnout) říká, že se má rozhodnout automaticky na vyžádání."
+"musí na oprávnění zeptat uživatele, zatímco „allow“ (povolit) a "
+"„deny“ (zamítnout) říká, že se má rozhodnout automaticky na vyžádání."
 
 #: data/org.gnome.epiphany.gschema.xml:501
 msgid ""
@@ -1055,9 +1056,9 @@ msgid ""
 msgstr ""
 "Tato volba se používá k uložení informace, zda daný server dostal souhlas s "
 "automatickým přehráváním. Výchozí hodnota „undecided“ (nerozhodnuto) znamená "
-"dovolené automatické přehrávání multimédií bez zvuku, zatímco „allow“ "
-"(povolit) a „deny“ (zamítnout) znamená dovolit/zamítnout požadavky na "
-"automatické přehrávání multimédií."
+"dovolené automatické přehrávání multimédií bez zvuku, zatímco "
+"„allow“ (povolit) a „deny“ (zamítnout) znamená dovolit/zamítnout požadavky "
+"na automatické přehrávání multimédií."
 
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:9
 msgid ""
@@ -1359,12 +1360,13 @@ msgstr "Odeslat e-mail na adresu „%s“"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1674,7 +1676,6 @@ msgstr "Západní (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Anglické (_US-ASCII)"
@@ -1697,7 +1698,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1908,7 +1908,8 @@ msgstr "Přesné znění chyby: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
 #: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
@@ -1934,7 +1935,8 @@ msgstr "Vyskytl se problém"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Webová stránka %s možná způsobila nechtěné zavření aplikace Web."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1944
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -2002,7 +2004,8 @@ msgstr ""
 "Nevypadá to, že jde o skutečnou %s. Možná nějaký útoční zkouší ukrást nebo "
 "změnit informace putující do nebo z tohoto webu."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
 msgid "Go Back"
@@ -2015,12 +2018,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "Z"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2080
 msgid "Accept Risk and Proceed"
 msgstr "Přijmout riziko a pokračovat"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2084
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2193,7 +2198,8 @@ msgstr ""
 "Prázdná odpověď JSON nebo kořenový uzel mimo pole nebo kořenový uzel pole "
 "menší než 2 prvky"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2207,61 +2213,56 @@ msgstr "Nelze zpracovat návrhy JSON z %s s JSON %s: "
 msgid "%s’s GNOME Web on %s"
 msgstr "Web GNOME uživatele %s na počítači %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Dnes, %l∶%M %p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Dnes, %k∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Včera, %l∶%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Včera, %k∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a, %l∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a, %k∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%e. %B, %l∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%e. %B, %k∶%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%e. %B %Y"
@@ -2670,7 +2671,6 @@ msgstr "Spouští se…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2888,42 +2888,50 @@ msgstr "Zakázat"
 msgid "Ask"
 msgstr "Zeptat se"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Zobrazování reklam"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Zobrazování upozornění"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Ukládání hesel"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Přístup k informacím o poloze"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Přístup k mikrofonu"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Přístup k webové kameře"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Přístup k displeji"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Automatické přehrávání multimédií"
@@ -3126,7 +3134,6 @@ msgstr "Otevřít odkaz v anonymním okně"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2336
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3148,7 +3155,8 @@ msgstr "Vždy povolit"
 msgid "Search Engine Available"
 msgstr "Vyhledávač je dostupný"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2633
 #, c-format
 msgid "Add “%s”"
@@ -3527,8 +3535,8 @@ msgstr "Adresa nesmí obsahovat hledaný výraz vícekrát"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
 "Adresa není platné URL. Měla by vypadat nějak jako ttps://www.example.com/"
 "search?q=%s"
@@ -4192,8 +4200,8 @@ msgstr "Rozšíření je třeba instalovat z jejích souborů."
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Aplikace Web je kompatibilní s webovými rozšířeními pro Mozilla Firefox. "
 "Když chcete vyhledat a nainstalovat webové rozšíření, navštivte <a "
@@ -5070,6 +5078,129 @@ msgstr ""
 msgid "_Enable"
 msgstr "_Povolit"
 
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "Soubor s popisem vyhledávače pro %s nelze stáhnout: soubor je prázdný"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Neplatná adresa OpenSearch"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Neplatná adresa návrhů vyhledávání: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Identifikátor klienta Firefox Sync není nastaven."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Otevřít složku"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Synchronizovat _rozšíření"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "_Ptát se, kam uložit soubory před stažením"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Výchozí _složka pro stahování"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Okamžitě přepnout na nové _karty"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Archiv nelze otevřít: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Chyba při rozbalování archivu: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Data archivu nelze zkopírovat: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Archiv nelze dokončit: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Povolit synchronizaci úložiště rozšíření"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE, pokud má být kolekce úložiště rozšíření synchronizována, jinak FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Časové razítko synchronizace úložiště rozšíření"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "Čas, kdy proběhla poslední synchronizace úložiště rozšíření."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE, pokud má být kolekce úložiště rozšíření synchronizována poprvé, jinak "
+"FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Zapisovat změny synchronizace na disk"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Zda podrobné záznamy změn synchronizace zapisovat do souboru sync-changes."
+"log v adresáři profilu pro ladění."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Procházejte a organizujte své záložky"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Webové záložky"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;prohlížeč;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Webové záložky Epiphany"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Webový prohlížeč Epiphany"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
+
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "Zdá se, že se změnilo heslo k vašemu účtu Mozilla."
 
@@ -5267,7 +5398,6 @@ msgstr "_Povolit"
 #~ msgstr "Vy_mazat vše"
 
 #, c-format
-#~| msgid "https://duckduckgo.com/?q=%s&amp;t=epiphany"
 #~ msgid "https://duckduckgo.com/?q=%s&amp;t=epiphany&kd=-1"
 #~ msgstr "https://duckduckgo.com/?q=%s&amp;t=epiphany&kd=-1"
 

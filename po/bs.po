@@ -16,8 +16,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%"
-"10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Poedit 1.7.4\n"
 "X-Launchpad-Export-Date: 2015-02-15 06:17+0000\n"
 
@@ -35,7 +35,6 @@ msgstr "Traži na webu"
 #. version of duckduckgo that will render results tailored for
 #. Finland, the string would bje:
 #. https://duckduckgo.com/?t=epiphany&amp;kl=fi-fi&amp;kad=fi_FI
-#.
 #: ../data/default-bookmarks.rdf.in.h:13
 msgid "https://duckduckgo.com/?t=epiphany"
 msgstr "https://duckduckgo.com/?t=epiphany"
@@ -100,7 +99,8 @@ msgid "Browse with caret"
 msgstr "Pregled sa kursorom"
 
 #. DuckDuckGo is the default search engine. Must exactly match the URL used
-#. in the preferences dialog, except this string is surrounded by single quotes
+#. in the preferences dialog, except this string is surrounded by single
+#. quotes
 #. and uses &amp; instead of simply &. If the match is not otherwise exact,
 #. there will bje a spurious, ugly entry in the preferences combo, so please
 #. test this. Should ideally also match the default smart bookmark link in
@@ -227,9 +227,9 @@ msgstr "Stil trake s alatima"
 
 #: ../data/org.gnome.epiphany.gschema.xml.h:31
 msgid ""
-"Toolbar style. Allowed values are \"\" (use GNOME default style), \"both"
-"\" (text and icons), \"both-horiz\" (text besides icons), \"icons\", and "
-"\"text\"."
+"Toolbar style. Allowed values are \"\" (use GNOME default style), "
+"\"both\" (text and icons), \"both-horiz\" (text besides icons), \"icons\", "
+"and \"text\"."
 msgstr ""
 "Stil alatki. Dopuštene vrijednosti su „“ (koristi podrazumijevani stil u "
 "Gnomu), „both“ (tekst i ikone), „both-horiz“ (tekst pored ikona), „icons“, i "
@@ -901,7 +901,6 @@ msgstr "Zapadni (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings mijenu with them, so we
 #. * set the language group to 0 here.
-#.
 #: ../embed/ephy-encodings.c:132
 msgid "English (_US-ASCII)"
 msgstr "Engleski (_US-ASCII)"
@@ -924,7 +923,6 @@ msgstr "Unikod (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * bje displayed as.
-#.
 #: ../embed/ephy-encodings.c:218
 #, c-format
 msgid "Unknown (%s)"
@@ -960,7 +958,6 @@ msgstr "_Ne snimaj"
 
 #. Translators: The %s the hostname where this is happening.
 #. * Example: mail.google.com.
-#.
 #: ../embed/ephy-web-view.c:504
 #, c-format
 msgid "Do you want to save your password for “%s”?"
@@ -1049,7 +1046,8 @@ msgstr ""
 "Iskaznica ove web stranice je valjana samo buduće datume. Provjerite daum na "
 "kalendaru višeg računara."
 
-#. Message when a site's TLS certificate is invalid. %s is the site's hostname.
+#. Message when a site's TLS certificate is invalid. %s is the site's
+#. hostname.
 #: ../embed/ephy-web-view.c:1809
 #, c-format
 msgid "This might not be the real %s."
@@ -1077,7 +1075,8 @@ msgstr ""
 "samo ukoliko postoji dobar razlog zbog kojeg ova web stranice ne koristi "
 "iskaznicu od povjerenja."
 
-#. Good advice from Firefox; displays when a site's TLS certificate is invalid.
+#. Good advice from Firefox; displays when a site's TLS certificate is
+#. invalid.
 #: ../embed/ephy-web-view.c:1824
 msgid ""
 "Legitimate banks, stores, and other public sites will not ask you to do this."
@@ -1108,9 +1107,10 @@ msgid ""
 "new address. You may wish to verify that your internet connection is working "
 "correctly.</p>"
 msgstr ""
-"<p>Izgleda da je stranica “%s” nedostupna. Tačnije, greška je:</p><p><code>%"
-"s</code></p><p>Možda je trenutno nedostupna ili je prebačena na novu adresu. "
-"Možda možete provjeriti da li vaša internetska veza radi ispravno.</p>"
+"<p>Izgleda da je stranica “%s” nedostupna. Tačnije, greška je:</"
+"p><p><code>%s</code></p><p>Možda je trenutno nedostupna ili je prebačena na "
+"novu adresu. Možda možete provjeriti da li vaša internetska veza radi "
+"ispravno.</p>"
 
 #: ../embed/ephy-web-view.c:1889
 msgid "Try again"
@@ -1222,7 +1222,6 @@ msgstr "Ne može da se napravi direktorijum „%s“."
 #. Translators: The first %s is the username and the second one is the
 #. * hostname where this is happening. Example: gnome@gmail.com and
 #. * mail.google.com.
-#.
 #: ../lib/ephy-form-auth-data.c:139
 #, c-format
 msgid "Password for %s in a form in %s"
@@ -1230,7 +1229,6 @@ msgstr "Lozinka za %s u formi u %s"
 
 #. Translators: The first %s is the hostname where this is happening.
 #. * Example: mail.google.com.
-#.
 #: ../lib/ephy-form-auth-data.c:145
 #, c-format
 msgid "Password in a form in %s"
@@ -1313,35 +1311,32 @@ msgstr "Prebacivač Web profila"
 msgid "Web profile migrator options"
 msgstr "Opije prebacivača Web profila"
 
-#. Translators: "friendly time" string for the current day, strftime format. liki "Today 12:34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. liki "Today 12:34 am"
 #: ../lib/ephy-time-helpers.c:223
 msgid "Today %I:%M %p"
 msgstr "Danas %I:%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:236
 msgid "Yesterday %I:%M %p"
 msgstr "Juče %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:252
 msgid "%a %I:%M %p"
 msgstr "%a %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:264
 msgid "%b %d %I:%M %p"
 msgstr "%b %d %I:%M %p"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: ../lib/ephy-time-helpers.c:269
 msgid "%b %d %Y"
 msgstr "%b %d %Y"
@@ -1431,7 +1426,8 @@ msgstr "Identitet ove stranice je valjan."
 msgid "The identity of this website has not been verified."
 msgstr "Identitet ove stranice nije valjan."
 
-#. Label when clicking the lock icon on a secure page. %s is the website's hostname.
+#. Label when clicking the lock icon on a secure page. %s is the website's
+#. hostname.
 #: ../lib/widgets/ephy-certificate-popover.c:71
 #, c-format
 msgid "You are connected to %s"
@@ -1544,7 +1540,6 @@ msgstr "Započinje…"
 #. Translators: the mnemonic shouldn't conflict with any of the
 #. * standard items in the GtkEntry context mijenu (Cut, Copy, Paste, Delete,
 #. * Select All, Input Methods and Insert Unicode control character.)
-#.
 #: ../lib/widgets/ephy-location-entry.c:606 ../src/ephy-history-window.c:263
 msgid "Cl_ear"
 msgstr "Oči_sti"
@@ -2020,8 +2015,7 @@ msgstr ""
 "Nemožete vratiti ovu radnju. Podaci koji su odabrani za brisanje, biće "
 "zauvijek izbrisani."
 
-#: ../src/resources/cookies-dialog.ui.h:1
-#: ../src/resources/prefs-dialog.ui.h:21
+#: ../src/resources/cookies-dialog.ui.h:1 ../src/resources/prefs-dialog.ui.h:21
 msgid "Cookies"
 msgstr "Kolačići"
 
@@ -2725,7 +2719,6 @@ msgstr "Snimi medij kao"
 #. Translators: the first %s is the language nami, and the
 #. * second %s is the locale nami. Example:
 #. * "French (Franci)"
-#.
 #: ../src/prefs-dialog.c:553 ../src/prefs-dialog.c:559
 #, c-format
 msgctxt "language"
@@ -2734,7 +2727,6 @@ msgstr "%s (%s)"
 
 #. Translators: this refers to a user-define language code
 #. * (one which isn't in our built-in list).
-#.
 #: ../src/prefs-dialog.c:568
 #, c-format
 msgctxt "language"
@@ -2861,7 +2853,6 @@ msgstr ""
 #. * You should also include other translators who have contributed to
 #. * this translation; in that case, please write each of them on a separate
 #. * linije seperated by newlines (\n).
-#.
 #: ../src/window-commands.c:1535
 msgid "translator-credits"
 msgstr ""
@@ -2891,3 +2882,3695 @@ msgstr ""
 #: ../src/window-commands.c:1683
 msgid "_Enable"
 msgstr "_Omogući"
+
+#: embed/ephy-about-handler.c:331
+msgid "Delete"
+msgstr "Obriši"
+
+#: embed/ephy-client-certificate-manager.c:491
+msgid "Never"
+msgstr "Nikad"
+
+#: embed/ephy-find-toolbar.c:323
+msgid "Search Options"
+msgstr "Opcije pretrage"
+
+#. Translators: tooltip for the refresh button
+#: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
+#: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
+#: src/ephy-action-bar-start.c:37 src/ephy-location-entry.c:1602
+msgid "Reload"
+msgstr "Ponovo učitaj"
+
+#: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
+msgid "Go Back"
+msgstr "Idi nazad"
+
+#: lib/ephy-file-helpers.c:186
+msgid "Home"
+msgstr "Početna"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:665
+#: src/resources/gtk/bookmark-row.blp:7 src/resources/gtk/lang-row.blp:7
+msgid "Move Up"
+msgstr "Pomakni gore"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:666
+#: src/resources/gtk/bookmark-row.blp:12 src/resources/gtk/lang-row.blp:12
+msgid "Move Down"
+msgstr "Pomakni dolje"
+
+#: src/bookmarks/ephy-bookmarks-manager.h:34
+msgid "Favorites"
+msgstr "Omiljeno"
+
+#: src/bookmarks/ephy-bookmarks-manager.h:35
+msgid "Mobile"
+msgstr "Mobilno"
+
+#: src/ephy-passwords-view.c:261 src/ephy-window.c:4372
+msgid "Username"
+msgstr "Korisničko ime"
+
+#: src/ephy-security-dialog.c:513
+msgid "Notifications"
+msgstr "Obavještenja"
+
+#: src/ephy-window.c:5540
+msgid "Switch"
+msgstr "Prekidač"
+
+#: src/preferences/prefs-appearance-page.c:69
+msgid "Serif"
+msgstr "Serifni"
+
+#: src/preferences/prefs-appearance-page.c:111
+msgid "Light"
+msgstr "Svijetla"
+
+#: src/preferences/prefs-appearance-page.c:113
+msgid "Dark"
+msgstr "Tamna"
+
+#: src/preferences/prefs-extensions-page.c:106
+msgid "Install"
+msgstr "Instaliraj"
+
+#: src/preferences/prefs-search-engine-page.c:226
+#: src/resources/gtk/prefs-search-engine-page.blp:49
+msgid "Shortcut"
+msgstr "Prečica"
+
+#: src/resources/gtk/autofill-view.blp:51
+msgid "Phone"
+msgstr "Telefon"
+
+#: src/resources/gtk/autofill-view.blp:89
+msgid "Type"
+msgstr "Vrsta"
+
+#: src/resources/gtk/autofill-view.blp:93
+msgid "Owner"
+msgstr "Vlasnik"
+
+#: src/resources/gtk/autofill-view.blp:97
+msgid "Number"
+msgstr "Broj"
+
+#: src/resources/gtk/bookmark-properties.blp:60
+#: src/resources/gtk/bookmark-properties.blp:86
+msgid "Tags"
+msgstr "Oznake"
+
+#: src/resources/gtk/bookmarks-dialog.blp:18
+#: src/resources/gtk/search-engine-row.blp:9
+msgid "Edit"
+msgstr "Uredi"
+
+#: src/resources/gtk/bookmarks-dialog.blp:26
+msgid "Done"
+msgstr "Gotovo"
+
+#: src/resources/gtk/bookmarks-dialog.blp:33
+msgid "Close"
+msgstr "Zatvori"
+
+#: src/resources/gtk/bookmarks-dialog.blp:40 src/resources/gtk/data-view.blp:18
+msgid "Options"
+msgstr "Opcije"
+
+#: src/resources/gtk/extension-view.blp:29
+msgid "Author"
+msgstr "Autor"
+
+#: src/resources/gtk/extension-view.blp:40
+msgid "Version"
+msgstr "Verzija"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:96
+msgid "Frequency"
+msgstr "Frekvencija"
+
+#: src/resources/gtk/page-menu-button.blp:7
+msgid "Main Menu"
+msgstr "Glavni meni"
+
+#: src/resources/gtk/page-menu-button.blp:84
+msgid "_Keyboard Shortcuts"
+msgstr "_Prečice na tastaturi"
+
+#: src/resources/gtk/prefs-appearance-page.blp:6
+msgid "Appearance"
+msgstr "Izgled"
+
+#: src/resources/gtk/prefs-appearance-page.blp:48
+msgid "Font Style"
+msgstr "Stil fonta"
+
+#: src/resources/gtk/prefs-features-page.blp:6
+msgid "Features"
+msgstr "Karakteristike"
+
+#: src/resources/gtk/prefs-features-page.blp:10
+msgid "Reset All"
+msgstr "Vrati sve"
+
+#: src/resources/gtk/privacy-report.blp:83
+msgid "Details"
+msgstr "Detalji"
+
+#: src/resources/gtk/shortcuts-dialog.blp:65
+msgid "Navigation"
+msgstr "Navigacija"
+
+#: src/window-commands.c:2639
+msgid "Undo"
+msgstr "Poništi"
+
+#: src/window-commands.c:2984
+msgid "Show"
+msgstr "Prikaži"
+
+#: data/org.gnome.Epiphany.desktop.in.in:21
+msgid "New Window"
+msgstr "Novi prozor"
+
+#: embed/ephy-about-handler.c:208 src/window-commands.c:1231
+msgid "Epiphany Technology Preview"
+msgstr "Epiphany Technology Preview"
+
+#: embed/ephy-about-handler.c:275 embed/ephy-about-handler.c:278
+#: embed/ephy-about-handler.c:346 embed/ephy-about-handler.c:372
+msgid "Apps"
+msgstr "Aplikacije"
+
+#: embed/ephy-about-handler.c:279
+msgid "List of installed web apps"
+msgstr "Popis instaliranih web aplikacija"
+
+#: embed/ephy-about-handler.c:372
+msgid ""
+"You can add your favorite website by clicking <b>Install as Web App…</b> "
+"within the page menu."
+msgstr ""
+"Omiljenu web stranicu možete dodati klikom na <b>Instaliraj kao web "
+"aplikaciju…</b> u meniju stranice."
+
+#: embed/ephy-about-handler.c:487
+msgid "Welcome to Web"
+msgstr "Dobro došli u Web"
+
+#: embed/ephy-about-handler.c:487
+msgid "Start browsing and your most-visited sites will appear here."
+msgstr ""
+"Počnite pregledati, a vaše najposjećenije stranice pojavit će se ovdje."
+
+#: embed/ephy-about-handler.c:524
+msgid "Unpin from overview"
+msgstr "Otkači s pregleda"
+
+#: embed/ephy-about-handler.c:524
+msgid "Pin to overview"
+msgstr "Zakači na pregled"
+
+#: embed/ephy-about-handler.c:614
+msgid ""
+"You are currently browsing incognito. Pages viewed in this mode will not "
+"show up in your browsing history and all stored information will be cleared "
+"when you close the window. Files you download will be kept."
+msgstr ""
+"Trenutno pregledate u anonimnom režimu. Stranice pregledane u ovom režimu "
+"neće se pojaviti u historiji pregledanja, a sve sačuvane informacije bit će "
+"obrisane kada zatvorite prozor. Preuzete datoteke bit će sačuvane."
+
+#: embed/ephy-client-certificate-manager.c:310
+msgid "PIN required"
+msgstr "Potreban je PIN"
+
+#: embed/ephy-client-certificate-manager.c:313
+#, c-format
+msgid "Please enter PIN for %s, to authenticate at %s:%d."
+msgstr "Unesite PIN za %s da biste se autentificirali na %s:%d."
+
+#: embed/ephy-client-certificate-manager.c:322
+msgid "_Login"
+msgstr "_Prijava"
+
+#: embed/ephy-client-certificate-manager.c:334
+msgid "PIN"
+msgstr "PIN"
+
+#: embed/ephy-client-certificate-manager.c:430
+msgid "Select certificate"
+msgstr "Odaberi certifikat"
+
+#: embed/ephy-client-certificate-manager.c:434
+#, c-format
+msgid ""
+"The website %s:%d requests that you provide a certificate for authentication "
+"for %s."
+msgstr ""
+"Web stranica %s:%d traži da navedete certifikat za autentifikaciju za %s."
+
+#: embed/ephy-client-certificate-manager.c:439
+#, c-format
+msgid ""
+"The website %s:%d requests that you provide a certificate for authentication."
+msgstr "Web stranica %s:%d traži da navedete certifikat za autentifikaciju."
+
+#: embed/ephy-client-certificate-manager.c:446 src/window-commands.c:368
+msgid "_Select"
+msgstr "_Odaberi"
+
+#: embed/ephy-client-certificate-manager.c:488
+msgid "Remember Decision"
+msgstr "Zapamti odluku"
+
+#: embed/ephy-client-certificate-manager.c:492
+msgid "For Session"
+msgstr "Za sesiju"
+
+#: embed/ephy-client-certificate-manager.c:493
+msgid "Permanently"
+msgstr "Trajno"
+
+#: embed/ephy-download.c:736
+msgid "Select the Destination"
+msgstr "Odaberite odredište"
+
+#: embed/ephy-download.c:778
+msgid "Download Requested"
+msgstr "Zatraženo preuzimanje"
+
+#: embed/ephy-download.c:781
+msgid "_Download"
+msgstr "_Preuzmi"
+
+#: embed/ephy-download.c:809
+#, c-format
+msgid "Type: %s (%s)"
+msgstr "Vrsta: %s (%s)"
+
+#: embed/ephy-download.c:815
+#, c-format
+msgid "Source: %s"
+msgstr "Izvor: %s"
+
+#: embed/ephy-download.c:821
+msgid "Where do you want to save the file?"
+msgstr "Gdje želite sačuvati datoteku?"
+
+#. Translators: a desktop notification when a download finishes.
+#: embed/ephy-download.c:981
+#, c-format
+msgid "Finished downloading %s"
+msgstr "Preuzimanje %s je završeno"
+
+#. Translators: the title of the notification.
+#: embed/ephy-download.c:983 src/ephy-window.c:4267
+msgid "Download finished"
+msgstr "Preuzimanje je završeno"
+
+#. Translators: this means WebDriver control.
+#: embed/ephy-embed.c:828
+msgid "Web is being controlled by automation"
+msgstr "Web je pod kontrolom automatizacije"
+
+#: embed/ephy-embed-autofill.c:119
+msgid "Autofill All Fields"
+msgstr "Automatski popuni sva polja"
+
+#: embed/ephy-embed-autofill.c:129
+msgid "Autofill Personal Fields"
+msgstr "Automatski popuni lična polja"
+
+#: embed/ephy-embed-autofill.c:138
+msgid "Fill This Field"
+msgstr "Popuni ovo polje"
+
+#: embed/ephy-embed-autofill.c:147
+msgid "Do Not Autofill"
+msgstr "Ne popunjavaj automatski"
+
+#: embed/ephy-embed-shell.c:722
+#, c-format
+msgid "URI %s not authorized to access Epiphany resource %s"
+msgstr "URI %s nema ovlaštenje za pristup Epiphany resursu %s"
+
+#: embed/ephy-embed-utils.c:86
+#, c-format
+msgid ", “%s”"
+msgstr ", „%s”"
+
+#: embed/ephy-embed-utils.h:33 src/resources/gtk/action-bar-start.blp:104
+msgid "New Tab"
+msgstr "Nova kartica"
+
+#: embed/ephy-find-toolbar.c:319
+msgid "_Case Sensitive"
+msgstr "_Razlikuj velika i mala slova"
+
+#: embed/ephy-find-toolbar.c:320
+msgid "Match Whole _Word Only"
+msgstr "Samo cijele _riječi"
+
+#: embed/ephy-reader-handler.c:316 embed/ephy-view-source-handler.c:261
+#, c-format
+msgid "%s is not a valid URI"
+msgstr "%s nije važeći URI"
+
+#. Translators: Message appears when insecure password form is focused.
+#: embed/ephy-web-view.c:603
+msgid "This form is not secure ‒ passwords will not be kept private"
+msgstr "Ovaj obrazac nije siguran – lozinke neće ostati privatne"
+
+#: embed/ephy-web-view.c:604 embed/ephy-web-view.c:3607
+msgid "_Dismiss"
+msgstr "_Odbaci"
+
+#: embed/ephy-web-view.c:779
+msgid "Web process crashed"
+msgstr "Web proces je pao"
+
+#: embed/ephy-web-view.c:782
+msgid "Web process terminated due to exceeding memory limit"
+msgstr "Web proces je prekinut zbog prekoračenja ograničenja memorije"
+
+#: embed/ephy-web-view.c:785
+msgid "Web process terminated by API request"
+msgstr "Web proces je prekinut zahtjevom API-ja"
+
+#: embed/ephy-web-view.c:830
+msgid "Page Unresponsive"
+msgstr "Stranica ne reaguje"
+
+#: embed/ephy-web-view.c:833
+#, c-format
+msgid "The current page “%s” is not responding"
+msgstr "Trenutna stranica „%s” ne reaguje"
+
+#: embed/ephy-web-view.c:837
+msgid "_Wait"
+msgstr "_Čekaj"
+
+#: embed/ephy-web-view.c:838
+msgid "Force _Stop"
+msgstr "Prisilno _zaustavi"
+
+#: embed/ephy-web-view.c:1340
+msgid "Delete Web App?"
+msgstr "Obrisati web aplikaciju?"
+
+#: embed/ephy-web-view.c:1343
+#, c-format
+msgid ""
+"“%s” will be removed. You will have to re-install the website as an app from "
+"the menu to use it again."
+msgstr ""
+"„%s” će biti uklonjena. Da biste je ponovo koristili, morat ćete ponovo "
+"instalirati web stranicu kao aplikaciju iz menija."
+
+#: embed/ephy-web-view.c:1872 embed/ephy-web-view.c:1929
+msgid "Problem Loading Page"
+msgstr "Problem pri učitavanju stranice"
+
+#: embed/ephy-web-view.c:1875
+msgid "Unable to display this website"
+msgstr "Nije moguće prikazati ovu web stranicu"
+
+#: embed/ephy-web-view.c:1880
+#, c-format
+msgid "The site at %s seems to be unavailable."
+msgstr "Čini se da stranica na %s nije dostupna."
+
+#: embed/ephy-web-view.c:1884
+msgid ""
+"It may be temporarily inaccessible or moved to a new address. You may wish "
+"to verify that your internet connection is working correctly."
+msgstr ""
+"Možda je privremeno nedostupna ili premještena na novu adresu. Provjerite da "
+"li vaša internet veza ispravno radi."
+
+#: embed/ephy-web-view.c:1895
+#, c-format
+msgid "The precise error was: %s"
+msgstr "Tačna greška je: %s"
+
+#: embed/ephy-web-view.c:1904 embed/ephy-web-view.c:1957
+#: embed/ephy-web-view.c:1993 embed/ephy-web-view.c:2029
+msgctxt "reload-access-key"
+msgid "R"
+msgstr "O"
+
+#: embed/ephy-web-view.c:1932
+msgid "Oops! There may be a problem"
+msgstr "Ups! Možda postoji problem"
+
+#: embed/ephy-web-view.c:1937
+#, c-format
+msgid "The page %s may have caused Web to close unexpectedly."
+msgstr "Stranica %s je možda uzrokovala neočekivano zatvaranje Weba."
+
+#: embed/ephy-web-view.c:1944
+#, c-format
+msgid "If this happens again, please report the problem to the %s developers."
+msgstr "Ako se ovo ponovi, prijavite problem programerima %s."
+
+#: embed/ephy-web-view.c:1978
+msgid "Problem Displaying Page"
+msgstr "Problem pri prikazu stranice"
+
+#: embed/ephy-web-view.c:2014
+msgid "Unresponsive Page"
+msgstr "Stranica ne reaguje"
+
+#: embed/ephy-web-view.c:2017
+msgid "Uh-oh!"
+msgstr "Ups!"
+
+#: embed/ephy-web-view.c:2020
+msgid ""
+"This page has been unresponsive for too long. Please reload or visit a "
+"different page to continue."
+msgstr ""
+"Ova stranica predugo ne reaguje. Ponovo učitajte ili posjetite drugu "
+"stranicu da nastavite."
+
+#: embed/ephy-web-view.c:2056
+msgid "Security Violation"
+msgstr "Kršenje sigurnosti"
+
+#: embed/ephy-web-view.c:2059
+msgid "This Connection is Not Secure"
+msgstr "Ova veza nije sigurna"
+
+#: embed/ephy-web-view.c:2064
+#, c-format
+msgid ""
+"This does not look like the real %s. Attackers might be trying to steal or "
+"alter information going to or from this site."
+msgstr ""
+"Ovo ne izgleda kao pravi %s. Napadači bi mogli pokušavati ukrasti ili "
+"izmijeniti informacije koje idu ka ovoj stranici ili od nje."
+
+#: embed/ephy-web-view.c:2077 embed/ephy-web-view.c:2127
+msgctxt "back-access-key"
+msgid "B"
+msgstr "N"
+
+#: embed/ephy-web-view.c:2080
+msgid "Accept Risk and Proceed"
+msgstr "Prihvati rizik i nastavi"
+
+#: embed/ephy-web-view.c:2084
+msgctxt "proceed-anyway-access-key"
+msgid "P"
+msgstr "P"
+
+#: embed/ephy-web-view.c:2107 embed/ephy-web-view.c:2110
+msgid "File not found"
+msgstr "Datoteka nije pronađena"
+
+#: embed/ephy-web-view.c:2115
+#, c-format
+msgid "%s could not be found."
+msgstr "%s nije pronađen."
+
+#: embed/ephy-web-view.c:2117
+msgid ""
+"Please check the file name for capitalization or other typing errors. Also "
+"check if it has been moved, renamed, or deleted."
+msgstr ""
+"Provjerite naziv datoteke za velika i mala slova ili druge greške pri "
+"kucanju. Provjerite i da li je premještena, preimenovana ili obrisana."
+
+#: embed/ephy-web-view.c:2294
+msgid "Technical information"
+msgstr "Tehničke informacije"
+
+#: embed/web-process-extension/resources/js/ephy.js:182
+msgid "Use and Save Suggested Password"
+msgstr "Koristi i sačuvaj predloženu lozinku"
+
+#: embed/web-process-extension/resources/js/ephy.js:196
+msgid "Generate new password"
+msgstr "Generiši novu lozinku"
+
+#: lib/contrib/gnome-languages.c:719
+msgid "Unspecified"
+msgstr "Nije navedeno"
+
+#: lib/ephy-file-helpers.c:730
+#, c-format
+msgid "Error removing file %s: %s"
+msgstr "Greška pri uklanjanju datoteke %s: %s"
+
+#: lib/ephy-file-helpers.c:748
+#, c-format
+msgid "Error removing directory %s: %s"
+msgstr "Greška pri uklanjanju fascikle %s: %s"
+
+#: lib/ephy-opensearch-engine.c:99 lib/ephy-opensearch-engine.c:118
+#, c-format
+msgid "The %s search engine template URL can't be valid."
+msgstr "URL šablon pretraživača %s ne može biti valjan."
+
+#: lib/ephy-opensearch-engine.c:216
+#, c-format
+msgid ""
+"Found unclosed URL template parameter curly bracket at pos %d of URL %s."
+msgstr ""
+"Pronađena nezatvorena vitičasta zagrada u parametru URL šablona na poziciji "
+"%d URL-a %s."
+
+#: lib/ephy-opensearch-engine.c:226
+#, c-format
+msgid "Found URL template parameter at %d in URL %s, but without any name."
+msgstr ""
+"Pronađen parametar URL šablona na poziciji %d u URL-u %s, ali bez naziva."
+
+#: lib/ephy-opensearch-engine.c:249
+#, c-format
+msgid "Found unknown URL template parameter %s in URL %s."
+msgstr "Pronađen nepoznat parametar URL šablona %s u URL-u %s."
+
+#: lib/ephy-opensearch-engine.c:268
+#, c-format
+msgid ""
+"Parsing of URL template %s succeeded, but no search terms were found so it's "
+"not useful as a search engine."
+msgstr ""
+"Raščlanjivanje URL šablona %s je uspjelo, ali nisu pronađeni pojmovi "
+"pretrage, pa nije upotrebljiv kao pretraživač."
+
+#: lib/ephy-opensearch-engine.c:345
+msgid "Skipping <Param> tag as it has no name or value attribute"
+msgstr "Preskačem oznaku <Param> jer nema atribut naziva ili vrijednosti"
+
+#: lib/ephy-opensearch-engine.c:453
+#, c-format
+msgid "Couldn't parse search engine description file for %s: "
+msgstr "Nije moguće raščlaniti datoteku opisa pretraživača za %s:"
+
+#: lib/ephy-opensearch-engine.c:465
+msgid ""
+"Couldn't create search engine as it did not provide sufficient information!"
+msgstr "Pretraživač nije moguće kreirati jer nije dao dovoljno informacija!"
+
+#: lib/ephy-opensearch-engine.c:523
+#, c-format
+msgid "Couldn't download search engine description file for %s: "
+msgstr "Nije moguće preuzeti datoteku opisa pretraživača za %s:"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Nije moguće preuzeti datoteku opisa pretraživača za %s: datoteka je prazna"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Nevažeći OpenSearch URL"
+
+#: lib/ephy-search-engine.c:492
+#, c-format
+msgid "Couldn't load search engine suggestions from %s: "
+msgstr "Nije moguće učitati prijedloge pretraživača s %s:"
+
+#: lib/ephy-search-engine.c:501
+#, c-format
+msgid "No content provided, length %ld"
+msgstr "Nije dat sadržaj, dužina %ld"
+
+#: lib/ephy-search-engine.c:520
+msgid ""
+"Got empty JSON response or non-array root node or smaller than 2 elements "
+"array root node"
+msgstr ""
+"Primljen je prazan JSON odgovor, korijenski čvor nije niz ili je korijenski "
+"niz manji od dva elementa"
+
+#: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
+#, c-format
+msgid "Could not parse JSON suggestions from %s with JSON %s: "
+msgstr "Nije moguće raščlaniti JSON prijedloge s %s uz JSON %s:"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Nevažeći URL prijedloga pretrage: %s"
+
+#. Translators: First %s is the name of the user currently logged in on the
+#. * machine. The second %s is the machine's name. You can use the variables
+#. * in a different order by changing them to %2$s and %1$s.
+#: lib/ephy-sync-utils.c:336
+#, c-format
+msgid "%s’s GNOME Web on %s"
+msgstr "GNOME Web korisnika %s na %s"
+
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
+#: lib/ephy-time-helpers.c:238
+msgid "Today %I∶%M %p"
+msgstr "Danas %I∶%M %p"
+
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
+#: lib/ephy-time-helpers.c:241
+msgid "Today %H∶%M"
+msgstr "Danas %H∶%M"
+
+#. Translators: "friendly time" string for the previous day,
+#. * strftime format. e.g. "Yesterday 12∶34 am"
+#: lib/ephy-time-helpers.c:256
+msgid "Yesterday %I∶%M %p"
+msgstr "Juče %I∶%M %p"
+
+#. Translators: "friendly time" string for the previous day,
+#. * strftime format. e.g. "Yesterday 15∶34"
+#: lib/ephy-time-helpers.c:261
+msgid "Yesterday %H∶%M"
+msgstr "Juče %H∶%M"
+
+#. Translators: "friendly time" string for a day in the current week,
+#. * strftime format. e.g. "Wed 12∶34 am"
+#: lib/ephy-time-helpers.c:279
+msgid "%a %I∶%M %p"
+msgstr "%a %I∶%M %p"
+
+#. Translators: "friendly time" string for a day in the current week,
+#. * strftime format. e.g. "Wed 15∶34"
+#: lib/ephy-time-helpers.c:284
+msgid "%a %H∶%M"
+msgstr "%a %H∶%M"
+
+#. Translators: "friendly time" string for a day in the current year,
+#. * strftime format. e.g. "Feb 12 12∶34 am"
+#: lib/ephy-time-helpers.c:298
+msgid "%b %d %I∶%M %p"
+msgstr "%b %d %I∶%M %p"
+
+#. Translators: "friendly time" string for a day in the current year,
+#. * strftime format. e.g. "Feb 12 15∶34"
+#: lib/ephy-time-helpers.c:303
+msgid "%b %d %H∶%M"
+msgstr "%b %d %H∶%M"
+
+#: lib/ephy-web-app-utils.c:372
+#, c-format
+msgid "Failed to get desktop filename for webapp id %s"
+msgstr ""
+"Nije uspjelo dobavljanje naziva desktop datoteke za ID web aplikacije %s"
+
+#: lib/ephy-web-app-utils.c:396
+#, c-format
+msgid "Failed to install desktop file %s: "
+msgstr "Nije uspjelo instaliranje desktop datoteke %s:"
+
+#: lib/ephy-web-app-utils.c:435
+#, c-format
+msgid "Profile directory %s already exists"
+msgstr "Direktorij profila %s već postoji"
+
+#: lib/ephy-web-app-utils.c:442
+#, c-format
+msgid "Failed to create directory %s"
+msgstr "Nije uspjelo kreiranje direktorija %s"
+
+#: lib/ephy-web-app-utils.c:454
+#, c-format
+msgid "Failed to create .app file: %s"
+msgstr "Nije uspjelo kreiranje .app datoteke: %s"
+
+#: lib/sync/ephy-password-export.c:123
+msgid "Error in exporting passwords to a CSV file"
+msgstr "Greška pri izvozu lozinki u CSV datoteku"
+
+#: lib/sync/ephy-password-import.c:133
+msgid "Cannot create SQLite connection. Close browser and try again."
+msgstr ""
+"Nije moguće kreirati SQLite vezu. Zatvorite preglednik i pokušajte ponovo."
+
+#: lib/sync/ephy-password-import.c:142 lib/sync/ephy-password-import.c:152
+msgid ""
+"Browser password database could not be opened. Close browser and try again."
+msgstr ""
+"Baza lozinki preglednika nije mogla biti otvorena. Zatvorite preglednik i "
+"pokušajte ponovo."
+
+#: lib/sync/ephy-password-import.c:361
+msgid "Error in reading CSV file"
+msgstr "Greška pri čitanju CSV datoteke"
+
+#: lib/sync/ephy-sync-service.c:729 lib/sync/ephy-sync-service.c:735
+msgid "Response body is empty, do you need to install glib-networking?"
+msgstr "Tijelo odgovora je prazno; trebate li instalirati glib-networking?"
+
+#: lib/sync/ephy-sync-service.c:818
+msgid "Failed to obtain storage credentials."
+msgstr "Nije uspjelo dobavljanje vjerodajnica za skladište."
+
+#: lib/sync/ephy-sync-service.c:819 lib/sync/ephy-sync-service.c:1623
+msgid "Please visit Firefox Sync and sign in again to continue syncing."
+msgstr ""
+"Posjetite Firefox Sync i ponovo se prijavite da nastavite sinhronizaciju."
+
+#: lib/sync/ephy-sync-service.c:1648
+#, c-format
+msgid "The sync secrets for the current sync user are invalid: %s"
+msgstr ""
+"Tajni podaci sinhronizacije za trenutnog korisnika sinhronizacije nisu "
+"valjani: %s"
+
+#: lib/sync/ephy-sync-service.c:1655
+#, c-format
+msgid "The sync secrets for the current sync user are not valid JSON: %s"
+msgstr ""
+"Tajni podaci sinhronizacije za trenutnog korisnika sinhronizacije nisu "
+"valjan JSON: %s"
+
+#: lib/sync/ephy-sync-service.c:1682
+#, c-format
+msgid "Could not find the sync secrets for the current sync user: %s"
+msgstr ""
+"Nije moguće pronaći tajne podatke sinhronizacije za trenutnog korisnika "
+"sinhronizacije: %s"
+
+#: lib/sync/ephy-sync-service.c:1688
+msgid "Could not find the sync secrets for the current sync user."
+msgstr ""
+"Nije moguće pronaći tajne podatke sinhronizacije za trenutnog korisnika "
+"sinhronizacije."
+
+#: lib/sync/ephy-sync-service.c:1732
+msgid ""
+"Failed to store sync secrets (is the secret service or secrets portal "
+"broken?): "
+msgstr ""
+"Nije uspjelo čuvanje tajnih podataka sinhronizacije (da li je servis tajnih "
+"podataka ili portal tajnih podataka neispravan?):"
+
+#. Translators: %s is the email of the user.
+#: lib/sync/ephy-sync-service.c:1774
+#, c-format
+msgid "The sync secrets of %s"
+msgstr "Tajni podaci sinhronizacije za %s"
+
+#: lib/sync/ephy-sync-service.c:1805
+msgid "Failed to upload client record."
+msgstr "Nije uspjelo slanje zapisa klijenta."
+
+#: lib/sync/ephy-sync-service.c:2006
+msgid "Failed to upload crypto/keys record."
+msgstr "Nije uspjelo slanje zapisa crypto/keys."
+
+#: lib/sync/ephy-sync-service.c:2147
+msgid "Failed to retrieve crypto keys."
+msgstr "Nije uspjelo dobavljanje kriptografskih ključeva."
+
+#: lib/sync/ephy-sync-service.c:2202
+msgid "Failed to upload meta/global record."
+msgstr "Nije uspjelo slanje zapisa meta/global."
+
+#. Translators: the %d is the storage version, the \n is a newline character.
+#: lib/sync/ephy-sync-service.c:2325
+#, c-format
+msgid ""
+"Your Mozilla account uses storage version %d. Web only supports version %d."
+msgstr ""
+"Vaš Mozilla račun koristi verziju skladišta %d. Web podržava samo verziju %d."
+
+#: lib/sync/ephy-sync-service.c:2336
+msgid "Failed to verify storage version."
+msgstr "Nije uspjelo provjeravanje verzije skladišta."
+
+#: src/bookmarks/ephy-bookmark-properties.c:148
+msgid "Select current tag"
+msgstr "Odaberi trenutnu oznaku"
+
+#: src/bookmarks/ephy-bookmark-properties.c:165
+msgid "Remove current tag"
+msgstr "Ukloni trenutnu oznaku"
+
+#: src/bookmarks/ephy-bookmark-properties.c:355
+#: src/preferences/prefs-search-engine-page.c:91
+msgid "This field is required"
+msgstr "Ovo polje je obavezno"
+
+#: src/bookmarks/ephy-bookmark-properties.c:357
+#: src/preferences/prefs-search-engine-page.c:96
+msgid "Address must start with either http:// or https://"
+msgstr "Adresa mora počinjati s http:// ili https://"
+
+#: src/bookmarks/ephy-bookmark-properties.c:359
+#: src/preferences/prefs-search-engine-page.c:117
+msgid "Address is not a valid URL"
+msgstr "Adresa nije važeći URL"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:660
+#: src/resources/gtk/bookmark-row.blp:67 src/resources/gtk/lang-row.blp:34
+msgid "Move Controls"
+msgstr "Pomjeri kontrole"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:851
+msgid "Bookmark removed"
+msgstr "Oznaka je uklonjena"
+
+#: src/bookmarks/ephy-bookmarks-import.c:128
+msgid "File is not a valid Epiphany bookmarks file: missing tags table"
+msgstr ""
+"Datoteka nije valjana Epiphany datoteka oznaka: nedostaje tabela oznaka "
+"(tags)"
+
+#: src/bookmarks/ephy-bookmarks-import.c:162
+msgid "File is not a valid Epiphany bookmarks file: missing bookmarks table"
+msgstr ""
+"Datoteka nije valjana Epiphany datoteka oznaka: nedostaje tabela oznaka"
+
+#: src/bookmarks/ephy-bookmarks-import.c:322
+msgid ""
+"Firefox bookmarks database could not be opened. Close Firefox and try again."
+msgstr ""
+"Baza Firefox oznaka nije mogla biti otvorena. Zatvorite Firefox i pokušajte "
+"ponovo."
+
+#: src/bookmarks/ephy-bookmarks-import.c:336
+#: src/bookmarks/ephy-bookmarks-import.c:372
+msgid "Firefox bookmarks could not be retrieved!"
+msgstr "Firefox oznake nije moguće dobaviti!"
+
+#: src/bookmarks/ephy-bookmarks-import.c:574
+#, c-format
+msgid "HTML bookmarks database could not be opened: %s"
+msgstr "HTML baza oznaka nije mogla biti otvorena: %s"
+
+#: src/bookmarks/ephy-bookmarks-import.c:585
+msgid "HTML bookmarks database could not be read."
+msgstr "HTML baza oznaka nije mogla biti pročitana."
+
+#: src/bookmarks/ephy-bookmarks-import.c:607
+#, c-format
+msgid "HTML bookmarks database could not be parsed: %s"
+msgstr "HTML baza oznaka nije mogla biti raščlanjena: %s"
+
+#: src/bookmarks/ephy-bookmarks-import.c:778
+msgid "Bookmarks file could not be parsed:"
+msgstr "Datoteka oznaka nije mogla biti raščlanjena:"
+
+#: src/ephy-certificate-dialog.c:182
+msgid "Show More"
+msgstr "Prikaži više"
+
+#: src/ephy-certificate-dialog.c:329
+msgid "No problems have been detected with your connection."
+msgstr "Nisu otkriveni problemi s vašom vezom."
+
+#: src/ephy-downloads-popover.c:214 src/resources/gtk/autofill-view.blp:13
+#: src/resources/gtk/passwords-view.blp:11
+msgid "_Clear All"
+msgstr "_Obriši sve"
+
+#: src/ephy-download-widget.c:216
+msgid "Moved or deleted"
+msgstr "Premješteno ili obrisano"
+
+#: src/ephy-download-widget.c:256
+msgid "Cancelling…"
+msgstr "Otkazivanje…"
+
+#. Translators: the %s refers to the time at which the last sync was made.
+#. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
+#: src/ephy-firefox-sync-dialog.c:154
+#, c-format
+msgid "Last synchronized: %s"
+msgstr "Posljednja sinhronizacija: %s"
+
+#: src/ephy-firefox-sync-dialog.c:584 src/ephy-firefox-sync-dialog.c:761
+msgid "Something went wrong, please try again later."
+msgstr "Nešto nije u redu, pokušajte ponovo kasnije."
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "ID klijenta Firefox Sync nije konfigurisan."
+
+#: src/ephy-firefox-sync-dialog.c:1079
+#, c-format
+msgid "%u min"
+msgid_plural "%u mins"
+msgstr[0] "%u minut"
+msgstr[1] "%u minute"
+msgstr[2] "%u minuta"
+
+#: src/ephy-header-bar.c:200
+msgid "Exit Fullscreen"
+msgstr "Izađi iz režima preko cijelog ekrana"
+
+#: src/ephy-history-dialog.c:271
+msgid "Select _None"
+msgstr "Odaberi _ništa"
+
+#: src/ephy-history-dialog.c:487
+msgid "Link copied"
+msgstr "Link je kopiran"
+
+#: src/ephy-history-dialog.c:583
+msgid "Copy URL"
+msgstr "Kopiraj URL"
+
+#: src/ephy-history-dialog.c:897
+msgid "Clear Browsing History?"
+msgstr "Obrisati historiju pregledanja?"
+
+#: src/ephy-history-dialog.c:898
+msgid "All visible links will be permanently deleted"
+msgstr "Svi vidljivi linkovi bit će trajno obrisani"
+
+#: src/ephy-history-dialog.c:1117
+msgid "Unavailable in Incognito Mode"
+msgstr "Nedostupno u anonimnom režimu"
+
+#: src/ephy-history-dialog.c:1120
+msgid "Clear History"
+msgstr "Obriši historiju"
+
+#: src/ephy-location-entry.c:354 src/resources/gtk/location-entry.blp:77
+msgid "Search for websites, bookmarks, and open tabs"
+msgstr "Pretraži web stranice, oznake i otvorene kartice"
+
+#: src/ephy-location-entry.c:378
+msgid "Not Secure — "
+msgstr "Nije sigurno —"
+
+#: src/ephy-location-entry.c:1336
+msgid "Secure Site"
+msgstr "Sigurna stranica"
+
+#: src/ephy-location-entry.c:1338
+msgid "Insecure Site"
+msgstr "Nesigurna stranica"
+
+#: src/ephy-main.c:114
+msgid "Open a new browser window instead of a new tab"
+msgstr "Otvori novi prozor preglednika umjesto nove kartice"
+
+#: src/ephy-main.c:118
+msgid "Load the given session state file"
+msgstr "Učitaj navedenu datoteku stanja sesije"
+
+#: src/ephy-main.c:122
+msgid "Start an instance with user data read-only"
+msgstr "Pokreni instancu s korisničkim podacima samo za čitanje"
+
+#: src/ephy-main.c:126
+msgid "Start a private instance with separate user data"
+msgstr "Pokreni privatnu instancu s odvojenim korisničkim podacima"
+
+#: src/ephy-main.c:131
+msgid "Start a private instance in web application mode"
+msgstr "Pokreni privatnu instancu u načinu web aplikacije"
+
+#: src/ephy-main.c:135
+msgid "Start a private instance for WebDriver control"
+msgstr "Pokreni privatnu instancu za kontrolu putem WebDrivera"
+
+#: src/ephy-main.c:139
+msgid "Custom profile directory for private instance"
+msgstr "Prilagođeni direktorij profila za privatnu instancu"
+
+#: src/ephy-passwords-view.c:105
+msgid "Password copied"
+msgstr "Lozinka je kopirana"
+
+#: src/ephy-passwords-view.c:152
+msgid "Delete All Passwords?"
+msgstr "Obrisati sve lozinke?"
+
+#: src/ephy-passwords-view.c:153
+msgid "This will clear all locally stored passwords, and can not be undone."
+msgstr "Ovo će obrisati sve lozinke sačuvane lokalno i ne može se poništiti."
+
+#: src/ephy-passwords-view.c:254
+msgid "Copy password"
+msgstr "Kopiraj lozinku"
+
+#: src/ephy-passwords-view.c:272
+msgid "Copy username"
+msgstr "Kopiraj korisničko ime"
+
+#: src/ephy-passwords-view.c:292
+msgid "Remove Password"
+msgstr "Ukloni lozinku"
+
+#: src/ephy-privacy-report.c:66
+msgid "Blocked trackers on this site"
+msgstr "Blokirani pratioci na ovoj stranici"
+
+#: src/ephy-privacy-report.c:86
+msgid "Sites this tracker was found on"
+msgstr "Stranice na kojima je pronađen ovaj pratilac"
+
+#: src/ephy-privacy-report.c:256
+#, c-format
+msgid "GNOME Web prevented %u tracker from following you across websites"
+msgid_plural ""
+"GNOME Web prevented %u trackers from following you across websites"
+msgstr[0] ""
+"GNOME Web je spriječio %u pratilac da vas prati na različitim web stranicama"
+msgstr[1] ""
+"GNOME Web je spriječio %u pratioca da vas prati na različitim web stranicama"
+msgstr[2] ""
+"GNOME Web je spriječio %u pratilaca da vas prati na različitim web stranicama"
+
+#: src/ephy-security-dialog.c:185
+#, c-format
+msgid ""
+"This web site’s digital identification is not trusted. You may have "
+"connected to an attacker pretending to be %s"
+msgstr ""
+"Digitalni identitet ove web stranice nije pouzdan. Možda ste se povezali s "
+"napadačem koji se predstavlja kao %s"
+
+#: src/ephy-security-dialog.c:192
+msgid ""
+"This site has no security. An attacker could see any information you send, "
+"or control the content that you see"
+msgstr ""
+"Ova stranica nema sigurnost. Napadač bi mogao vidjeti sve informacije koje "
+"šaljete ili kontrolisati sadržaj koji vidite"
+
+#: src/ephy-security-dialog.c:199
+msgid "Your connection seems to be secure"
+msgstr "Vaša veza izgleda sigurna"
+
+#: src/ephy-security-dialog.c:488
+msgid "Ask"
+msgstr "Pitaj"
+
+#: src/ephy-security-dialog.c:511
+msgid "Advertisements"
+msgstr "Reklame"
+
+#: src/ephy-security-dialog.c:515
+msgid "Password Saving"
+msgstr "Čuvanje lozinki"
+
+#: src/ephy-security-dialog.c:517
+msgid "Location Access"
+msgstr "Pristup lokaciji"
+
+#: src/ephy-security-dialog.c:519
+msgid "Microphone Access"
+msgstr "Pristup mikrofonu"
+
+#: src/ephy-security-dialog.c:521
+msgid "Webcam Access"
+msgstr "Pristup web kameri"
+
+#: src/ephy-security-dialog.c:523
+msgid "Display Access"
+msgstr "Pristup ekranu"
+
+#: src/ephy-security-dialog.c:525
+msgid "Media Autoplay"
+msgstr "Automatska reprodukcija medija"
+
+#: src/ephy-security-dialog.c:525
+msgid "Without Sound"
+msgstr "Bez zvuka"
+
+#: src/ephy-shell.c:416
+msgid "Uninstall Web App?"
+msgstr "Deinstalirati web aplikaciju?"
+
+#: src/ephy-shell.c:416
+msgid "This web appʼs data will be permanently deleted"
+msgstr "Podaci ove web aplikacije bit će trajno obrisani"
+
+#: src/ephy-shell.c:420
+msgid "_Uninstall"
+msgstr "_Deinstaliraj"
+
+#: src/ephy-site-menu-button.c:279 src/resources/gtk/site-menu-button.blp:36
+msgid "Edit _Bookmark…"
+msgstr "Uredi _oznaku…"
+
+#: src/ephy-site-menu-button.c:281
+msgid "Add _Bookmark…"
+msgstr "Dodaj _oznaku…"
+
+#: src/ephy-suggestion-model.c:670
+#, c-format
+msgid "Could not load search engines suggestions: %s"
+msgstr "Nije moguće učitati prijedloge pretraživača: %s"
+
+#. Translators: tooltip for the new tab button
+#: src/ephy-tab-view.c:658
+msgid "Open a new tab"
+msgstr "Otvori novu karticu"
+
+#: src/ephy-window.c:356 src/ephy-window.c:3585 src/ephy-window.c:5296
+msgid "Leave Website?"
+msgstr "Napustiti web stranicu?"
+
+#: src/ephy-window.c:357 src/ephy-window.c:3586 src/ephy-window.c:5297
+#: src/window-commands.c:1399
+msgid "A form was modified and has not been submitted"
+msgstr "Obrazac je izmijenjen i nije poslan"
+
+#: src/ephy-window.c:358 src/ephy-window.c:3587 src/ephy-window.c:5298
+#: src/window-commands.c:1403
+msgid "_Discard Form"
+msgstr "_Odbaci obrazac"
+
+#: src/ephy-window.c:1120
+msgid "_Paste Text Only"
+msgstr "_Zalijepi samo tekst"
+
+#: src/ephy-window.c:1122
+msgid "Generate _Password"
+msgstr "Generiši _lozinku"
+
+#: src/ephy-window.c:1125
+msgid "Add _Link to Bookmarks"
+msgstr "Dodaj _link u oznake"
+
+#: src/ephy-window.c:1128
+msgid "_Back"
+msgstr "_Nazad"
+
+#: src/ephy-window.c:1129
+msgid "_Forward"
+msgstr "_Naprijed"
+
+#: src/ephy-window.c:1138
+msgid "Open Link in I_ncognito Window"
+msgstr "Otvori link u _anonimnom prozoru"
+
+#: src/ephy-window.c:1168
+msgid "Save Pa_ge As…"
+msgstr "Sačuvaj stranicu _kao…"
+
+#: src/ephy-window.c:1169
+msgid "_Take Screenshot…"
+msgstr "_Napravi snimak ekrana…"
+
+#: src/ephy-window.c:1550
+#, c-format
+msgid "Search the Web for “%s”"
+msgstr "Pretraži web za „%s”"
+
+#: src/ephy-window.c:1579
+msgid "Open Link"
+msgstr "Otvori link"
+
+#: src/ephy-window.c:1581
+msgid "Open Link In New Tab"
+msgstr "Otvori link u novoj kartici"
+
+#: src/ephy-window.c:1583
+msgid "Open Link In New Window"
+msgstr "Otvori link u novom prozoru"
+
+#: src/ephy-window.c:1585
+msgid "Open Link In Incognito Window"
+msgstr "Otvori link u anonimnom prozoru"
+
+#: src/ephy-window.c:2445
+#, c-format
+msgid "Allow “%s” to open the “%s” link in an external app"
+msgstr "Dozvoli „%s” da otvori link „%s” u vanjskoj aplikaciji"
+
+#: src/ephy-window.c:2446
+msgid "Open in External App?"
+msgstr "Otvoriti u vanjskoj aplikaciji?"
+
+#: src/ephy-window.c:2448
+msgid "_Open Link"
+msgstr "_Otvori link"
+
+#: src/ephy-window.c:2454
+msgid "Always Allow"
+msgstr "Uvijek dozvoli"
+
+#: src/ephy-window.c:2736
+msgid "Search Engine Available"
+msgstr "Pretraživač je dostupan"
+
+#: src/ephy-window.c:2742
+#, c-format
+msgid "Add “%s”"
+msgstr "Dodaj „%s”"
+
+#: src/ephy-window.c:2746 src/ephy-window.c:2754
+#: src/preferences/prefs-search-engine-page.c:307
+#: src/preferences/prefs-search-engine-page.c:309
+msgid "Add Search Engine"
+msgstr "Dodaj pretraživač"
+
+#: src/ephy-window.c:3195
+msgid "Reader Mode Available"
+msgstr "Režim čitanja je dostupan"
+
+#. Translators: Notification policy for a specific site.
+#: src/ephy-window.c:3294
+msgid "Notification Request"
+msgstr "Zahtjev za obavještenja"
+
+#. Translators: Notification policy for a specific site.
+#: src/ephy-window.c:3296
+#, c-format
+msgid "The page at “%s” would like to send you notifications"
+msgstr "Stranica na „%s” želi da vam šalje obavještenja"
+
+#. Translators: Geolocation policy for a specific site.
+#: src/ephy-window.c:3301
+msgid "Location Access Request"
+msgstr "Zahtjev za pristup lokaciji"
+
+#. Translators: Geolocation policy for a specific site.
+#: src/ephy-window.c:3303
+#, c-format
+msgid "The page at “%s” would like to know your location"
+msgstr "Stranica na „%s” želi znati vašu lokaciju"
+
+#. Translators: Microphone policy for a specific site.
+#: src/ephy-window.c:3308
+msgid "Microphone Access Request"
+msgstr "Zahtjev za pristup mikrofonu"
+
+#. Translators: Microphone policy for a specific site.
+#: src/ephy-window.c:3310
+#, c-format
+msgid "The page at “%s” would like to use your microphone"
+msgstr "Stranica na „%s” želi koristiti vaš mikrofon"
+
+#. Translators: Webcam policy for a specific site.
+#: src/ephy-window.c:3315
+msgid "Webcam Access Request"
+msgstr "Zahtjev za pristup web kameri"
+
+#. Translators: Webcam policy for a specific site.
+#: src/ephy-window.c:3317
+#, c-format
+msgid "The page at “%s” would like to use your webcam"
+msgstr "Stranica na „%s” želi koristiti vašu web kameru"
+
+#. Translators: Webcam and microphone policy for a specific site.
+#: src/ephy-window.c:3322
+msgid "Webcam and Microphone Access Request"
+msgstr "Zahtjev za pristup web kameri i mikrofonu"
+
+#. Translators: Webcam and microphone policy for a specific site.
+#: src/ephy-window.c:3324
+#, c-format
+msgid "The page at “%s” would like to use your webcam and microphone"
+msgstr "Stranica na „%s” želi koristiti vašu web kameru i mikrofon"
+
+#. Translators: Storage access policy for a specific site.
+#: src/ephy-window.c:3338
+msgid "Website Data Access Request"
+msgstr "Zahtjev za pristup podacima web stranice"
+
+#. Translators: Storage access policy for a specific site.
+#: src/ephy-window.c:3340
+#, c-format
+msgid ""
+"The page at “%s” would like to access its own data (including cookies) while "
+"browsing “%s”. This will allow “%s” to track your activity on “%s”."
+msgstr ""
+"Stranica na „%s” želi pristupiti sopstvenim podacima (uključujući kolačiće) "
+"dok pregledate „%s”. Ovo će omogućiti „%s” da prati vašu aktivnost na „%s”."
+
+#. Translators: Clipboard policy for a specific site.
+#: src/ephy-window.c:3345
+msgid "Clipboard Access Request"
+msgstr "Zahtjev za pristup međuspremniku"
+
+#. Translators: Clipboard policy for a specific site.
+#: src/ephy-window.c:3347
+#, c-format
+msgid "The page at “%s” would like to access your clipboard"
+msgstr "Stranica na „%s” želi pristupiti vašem međuspremniku"
+
+#: src/ephy-window.c:3375
+msgid "_Ask Later"
+msgstr "_Pitaj kasnije"
+
+#: src/ephy-window.c:3376
+msgid "_Deny"
+msgstr "_Odbij"
+
+#: src/ephy-window.c:3377
+msgid "_Allow"
+msgstr "_Dozvoli"
+
+#: src/ephy-window.c:3608
+msgid "Download operation"
+msgstr "Operacija preuzimanja"
+
+#: src/ephy-window.c:3610
+msgid "Show details"
+msgstr "Prikaži detalje"
+
+#: src/ephy-window.c:3612
+#, c-format
+msgid "%d download operation active"
+msgid_plural "%d download operations active"
+msgstr[0] "%d aktivna operacija preuzimanja"
+msgstr[1] "%d aktivne operacije preuzimanja"
+msgstr[2] "%d aktivnih operacija preuzimanja"
+
+#: src/ephy-window.c:3890
+msgid "Set as Default Browser?"
+msgstr "Postaviti kao zadani preglednik?"
+
+#: src/ephy-window.c:3892
+msgid "Use Web as your default web browser and for opening external links"
+msgstr "Koristi Web kao zadani web preglednik i za otvaranje vanjskih linkova"
+
+#: src/ephy-window.c:3894
+msgid ""
+"Use Epiphany Technology Preview as your default web browser and for opening "
+"external links"
+msgstr ""
+"Koristi Epiphany Technology Preview kao zadani web preglednik i za otvaranje "
+"vanjskih linkova"
+
+#: src/ephy-window.c:3898
+msgid "_Ask Again Later"
+msgstr "_Pitaj ponovo kasnije"
+
+#: src/ephy-window.c:3899
+msgid "_No"
+msgstr "_Ne"
+
+#: src/ephy-window.c:3900
+msgid "_Yes"
+msgstr "_Da"
+
+#: src/ephy-window.c:4230
+msgid "Download started"
+msgstr "Preuzimanje je počelo"
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Otvori fasciklu"
+
+#: src/ephy-window.c:4353
+msgid "Save Password?"
+msgstr "Sačuvati lozinku?"
+
+#: src/ephy-window.c:4354
+msgid "Passwords are saved only on your device and can be removed at any time."
+msgstr ""
+"Lozinke se čuvaju samo na vašem uređaju i mogu se ukloniti u bilo kojem "
+"trenutku."
+
+#: src/ephy-window.c:4356
+msgid "Not Now"
+msgstr "Ne sada"
+
+#: src/ephy-window.c:4357
+msgid "Never Save"
+msgstr "Nikad ne čuvaj"
+
+#: src/ephy-window.c:4559
+msgctxt "shortcuts dialog"
+msgid "Web App"
+msgstr "Web aplikacija"
+
+#: src/ephy-window.c:4562
+msgctxt "shortcuts dialog"
+msgid "Install Site as Web App"
+msgstr "Instaliraj sajt kao web aplikaciju"
+
+#: src/ephy-window.c:5088
+msgid "Page URL copied"
+msgstr "Kopiran je URL stranice"
+
+#: src/ephy-window.c:5411
+msgid "Close Multiple Tabs?"
+msgstr "Zatvoriti više kartica?"
+
+#: src/ephy-window.c:5412
+msgid "If this window is closed, all open tabs will be lost"
+msgstr "Ako se ovaj prozor zatvori, sve otvorene kartice bit će izgubljene"
+
+#: src/ephy-window.c:5413
+msgid "C_lose Tabs"
+msgstr "_Zatvori kartice"
+
+#: src/ephy-window.c:5536
+msgid "New tab opened"
+msgstr "Otvorena je nova kartica"
+
+#: src/preferences/autofill-view.c:361
+msgid "Delete All Entries?"
+msgstr "Obrisati sve unose?"
+
+#: src/preferences/autofill-view.c:362
+msgid "This will clear all locally stored entries, and can not be undone."
+msgstr "Ovo će obrisati sve unose sačuvane lokalno i ne može se poništiti."
+
+#: src/preferences/clear-data-view.c:82
+msgid "HTTP disk cache"
+msgstr "HTTP keš na disku"
+
+#: src/preferences/clear-data-view.c:83
+msgid "Local storage data"
+msgstr "Podaci lokalnog skladišta"
+
+#: src/preferences/clear-data-view.c:84
+msgid "Offline web application cache"
+msgstr "Keš web aplikacije za rad van mreže"
+
+#: src/preferences/clear-data-view.c:85
+msgid "IndexedDB databases"
+msgstr "IndexedDB baze podataka"
+
+#: src/preferences/clear-data-view.c:86
+msgid "HSTS policies cache"
+msgstr "Keš HSTS pravila"
+
+#: src/preferences/clear-data-view.c:87
+msgid "Intelligent Tracking Prevention data"
+msgstr "Podaci Inteligentne zaštite od praćenja"
+
+#: src/preferences/clear-data-view.c:88
+msgid "MediaDevices device IDs"
+msgstr "ID-jevi uređaja MediaDevices"
+
+#: src/preferences/clear-data-view.c:89
+msgid "ServiceWorker registrations"
+msgstr "ServiceWorker registracije"
+
+#: src/preferences/clear-data-view.c:90
+msgid "CacheStorage data"
+msgstr "Podaci CacheStorage"
+
+#: src/preferences/clear-data-view.c:240
+msgid "Data cleared"
+msgstr "Podaci su obrisani"
+
+#: src/preferences/ephy-prefs-dialog.c:100
+msgid "New search engine"
+msgstr "Novi pretraživač"
+
+#: src/preferences/ephy-search-engine-listbox.c:86
+msgid "A_dd Search Engine"
+msgstr "Do_daj pretraživač"
+
+#: src/preferences/ephy-search-engine-row.c:127
+msgid "No search suggestions"
+msgstr "Nema prijedloga pretrage"
+
+#: src/preferences/extension-view.c:111
+msgid "Remove Extension"
+msgstr "Ukloni proširenje"
+
+#: src/preferences/extension-view.c:112
+msgid "Do you really want to remove this extension?"
+msgstr "Zaista želite ukloniti ovo proširenje?"
+
+#: src/preferences/prefs-appearance-page.c:67
+msgid "Sans"
+msgstr "Sans"
+
+#: src/preferences/prefs-extensions-page.c:101
+msgid "Install WebExtension?"
+msgstr "Instalirati WebExtension?"
+
+#: src/preferences/prefs-extensions-page.c:103
+#, c-format
+msgid "Do you want to install `%s`?"
+msgstr "Želite li instalirati „%s”?"
+
+#. Translators: this is the title of a file chooser dialog.
+#: src/preferences/prefs-extensions-page.c:147
+msgid "Open File (manifest.json/xpi)"
+msgstr "Otvori datoteku (manifest.json/xpi)"
+
+#: src/preferences/prefs-features-page.c:274
+msgid "All values reset"
+msgstr "Sve vrijednosti su vraćene"
+
+#: src/preferences/prefs-features-page.c:328
+msgid "Reset to default"
+msgstr "Vrati na zadano"
+
+#: src/preferences/prefs-general-page.c:767
+msgid "Supported Image Files"
+msgstr "Podržane datoteke slika"
+
+#: src/preferences/prefs-search-engine-page.c:108
+#, c-format
+msgid "Address must contain the search term represented by %s"
+msgstr "Adresa mora sadržavati pojam pretrage predstavljen sa %s"
+
+#: src/preferences/prefs-search-engine-page.c:111
+msgid "Address should not contain the search term several times"
+msgstr "Adresa ne bi trebala sadržavati pojam pretrage više puta"
+
+#: src/preferences/prefs-search-engine-page.c:122
+#, c-format
+msgid ""
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
+msgstr ""
+"Adresa nije važeći URL. Adresa treba izgledati kao https://www.example.com/"
+"search?q=%s"
+
+#: src/preferences/prefs-search-engine-page.c:147
+msgid "A name is required"
+msgstr "Naziv je obavezan"
+
+#: src/preferences/prefs-search-engine-page.c:149
+msgid "This search engine already exists"
+msgstr "Ovaj pretraživač već postoji"
+
+#: src/preferences/prefs-search-engine-page.c:193
+#, c-format
+msgid "Address (with search term as %s)"
+msgstr "Adresa (s pojmom pretrage kao %s)"
+
+#: src/preferences/prefs-search-engine-page.c:206
+msgid "This shortcut is already used."
+msgstr "Ova prečica se već koristi."
+
+#: src/preferences/prefs-search-engine-page.c:208
+msgid "Search shortcuts must not contain any space."
+msgstr "Prečice pretrage ne smiju sadržavati razmake."
+
+#: src/preferences/prefs-search-engine-page.c:216
+msgid "Search shortcuts should start with a symbol such as !, # or @."
+msgstr "Prečice pretrage trebaju počinjati simbolom kao što su !, # ili @."
+
+#: src/preferences/prefs-search-engine-page.c:226
+msgid "Shortcut (for example !ddg)"
+msgstr "Prečica (na primjer !ddg)"
+
+#: src/preferences/prefs-search-engine-page.c:312
+msgid "Edit Search Engine"
+msgstr "Uredi pretraživač"
+
+#: src/preferences/prefs-search-engine-page.c:314
+msgid "Remove Search Engine"
+msgstr "Ukloni pretraživač"
+
+#: src/preferences/webapp-additional-urls-dialog.c:73
+msgid "Remove URL"
+msgstr "Ukloni URL"
+
+#: src/resources/gtk/action-bar-end.blp:25
+#: src/resources/gtk/prefs-extensions-page.blp:6
+msgid "Extensions"
+msgstr "Proširenja"
+
+#: src/resources/gtk/action-bar-end.blp:93
+msgid "View Open Tabs"
+msgstr "Pregled otvorenih kartica"
+
+#: data/org.gnome.epiphany.gschema.xml:169
+msgid "Use a custom JS file to modify websites."
+msgstr "Koristi prilagođenu JS datoteku za izmjenu web stranica."
+
+#: data/org.gnome.epiphany.gschema.xml:179
+msgid ""
+"Default encoding. Accepted values are the ones WebKitGTK can understand."
+msgstr ""
+"Zadano kodiranje. Prihvaćene vrijednosti su one koje WebKitGTK može "
+"razumjeti."
+
+#: data/org.gnome.epiphany.gschema.xml:184
+msgid ""
+"Preferred languages. Array of locale codes or “system” to use current locale."
+msgstr ""
+"Željeni jezici. Niz kodova lokalizacije ili „system” za korištenje trenutne "
+"lokalizacije."
+
+#: data/org.gnome.epiphany.gschema.xml:193
+msgid "Hide cookie banner"
+msgstr "Sakrij baner za kolačiće"
+
+#: data/org.gnome.epiphany.gschema.xml:194
+msgid "Hide cookie banners."
+msgstr "Sakrij banere za kolačiće."
+
+#: data/org.gnome.epiphany.gschema.xml:203
+msgid "Enable adblock"
+msgstr "Omogući blokiranje reklama"
+
+#: data/org.gnome.epiphany.gschema.xml:213
+msgid "Autofill form data"
+msgstr "Automatski popuni podatke obrasca"
+
+#: data/org.gnome.epiphany.gschema.xml:214
+msgid "Whether to auto fill form data in websites."
+msgstr "Da li automatski popunjavati podatke obrasca na web stranicama."
+
+#: data/org.gnome.epiphany.gschema.xml:218
+msgid "Enable site-specific quirks"
+msgstr "Omogući posebnosti specifične za stranicu"
+
+#: data/org.gnome.epiphany.gschema.xml:219
+msgid ""
+"Enable quirks to make specific websites work better. You might want to "
+"disable this setting if debugging a specific issue."
+msgstr ""
+"Omogući posebnosti kako bi određene web stranice bolje radile. Možda ćete "
+"želeti isključiti ovu postavku ako otklanjate greške za određeni problem."
+
+#: data/org.gnome.epiphany.gschema.xml:223
+msgid "Enable Intelligent Tracking Prevention (ITP)"
+msgstr "Omogući Inteligentnu zaštitu od praćenja (ITP)"
+
+#: data/org.gnome.epiphany.gschema.xml:224
+msgid "Whether to enable Intelligent Tracking Prevention."
+msgstr "Da li omogućiti Inteligentnu zaštitu od praćenja."
+
+#: data/org.gnome.epiphany.gschema.xml:228
+msgid "Allow websites to store local website data"
+msgstr "Dozvoli web stranicama da čuvaju lokalne podatke"
+
+#: data/org.gnome.epiphany.gschema.xml:229
+msgid ""
+"Whether to allow websites to store cookies, local storage data, and "
+"IndexedDB databases. Disabling this will break many websites."
+msgstr ""
+"Da li dozvoliti web stranicama da čuvaju kolačiće, podatke lokalnog "
+"skladišta i IndexedDB baze podataka. Isključivanje ovoga pokvarit će mnoge "
+"web stranice."
+
+#: data/org.gnome.epiphany.gschema.xml:233
+msgid "Default zoom level for new pages"
+msgstr "Zadani nivo zumiranja za nove stranice"
+
+#: data/org.gnome.epiphany.gschema.xml:237
+msgid "Default reader mode zoom level."
+msgstr "Zadani nivo zumiranja režima čitanja."
+
+#: data/org.gnome.epiphany.gschema.xml:238
+msgid "Sets the zoom level for reader mode pages."
+msgstr "Postavlja nivo zumiranja za stranice u režimu čitanja."
+
+#: data/org.gnome.epiphany.gschema.xml:242
+msgid "Enable autosearch"
+msgstr "Omogući automatsku pretragu"
+
+#: data/org.gnome.epiphany.gschema.xml:243
+msgid ""
+"Whether to automatically search the web when something that does not look "
+"like a URL is entered in the address bar. If this setting is disabled, "
+"everything will be loaded as a URL unless a search engine is explicitly "
+"selected from the dropdown menu."
+msgstr ""
+"Da li automatski pretraživati web kada se u polje adrese unese nešto što ne "
+"liči na URL. Ako je ova postavka isključena, sve će se učitavati kao URL "
+"osim ako se pretraživač ne odabere iz padajućeg menija."
+
+#: data/org.gnome.epiphany.gschema.xml:247
+msgid "Enable mouse gestures"
+msgstr "Omogući pokrete mišem"
+
+#: data/org.gnome.epiphany.gschema.xml:248
+msgid ""
+"Whether to enable mouse gestures. Mouse gestures are based on Opera’s "
+"behaviour and are activated using the middle mouse button + gesture."
+msgstr ""
+"Da li omogućiti pokrete mišem. Pokreti mišem zasnovani su na ponašanju Opere "
+"i aktiviraju se srednjom tipkom miša + pokretom."
+
+#: data/org.gnome.epiphany.gschema.xml:252
+msgid "Enable navigation gestures"
+msgstr "Omogući pokrete za navigaciju"
+
+#: data/org.gnome.epiphany.gschema.xml:253
+msgid "Whether to enable back and forward navigation gestures."
+msgstr "Da li omogućiti pokrete za navigaciju nazad i naprijed."
+
+#: data/org.gnome.epiphany.gschema.xml:257
+msgid "Last upload directory"
+msgstr "Posljednja fascikla za slanje"
+
+#: data/org.gnome.epiphany.gschema.xml:258
+msgid "Keep track of last upload directory"
+msgstr "Pamti posljednju fasciklu za slanje"
+
+#: data/org.gnome.epiphany.gschema.xml:262
+msgid "Last download directory"
+msgstr "Posljednja fascikla za preuzimanje"
+
+#: data/org.gnome.epiphany.gschema.xml:263
+msgid "Keep track of last download directory"
+msgstr "Pamti posljednju fasciklu za preuzimanje"
+
+#: data/org.gnome.epiphany.gschema.xml:267
+msgid "Hardware acceleration policy"
+msgstr "Pravila hardverskog ubrzanja"
+
+#: data/org.gnome.epiphany.gschema.xml:268
+msgid ""
+"Whether to enable hardware acceleration. Possible values are “always” and "
+"“never”. Hardware acceleration may be required to achieve acceptable "
+"performance on embedded devices, but increases memory usage requirements and "
+"could expose severe hardware-specific graphics driver bugs."
+msgstr ""
+"Da li omogućiti hardversko ubrzanje. Moguće vrijednosti su „always” i "
+"„never”. Hardversko ubrzanje može biti potrebno za prihvatljive performanse "
+"na ugrađenim uređajima, ali povećava zahtjeve za memorijom i može otkriti "
+"ozbiljne greške upravljačkih programa za grafiku."
+
+#: data/org.gnome.epiphany.gschema.xml:272
+msgid "Always ask for download directory"
+msgstr "Uvijek traži fasciklu za preuzimanje"
+
+#: data/org.gnome.epiphany.gschema.xml:273
+msgid "Whether to present a directory chooser dialog for every download."
+msgstr "Da li prikazati dijalog za odabir fascikle za svako preuzimanje."
+
+#: data/org.gnome.epiphany.gschema.xml:277
+msgid "Enable immediately switch to new open tab"
+msgstr "Omogući odmah prebacivanje na novu otvorenu karticu"
+
+#: data/org.gnome.epiphany.gschema.xml:278
+msgid "Whether to automatically switch to a new open tab."
+msgstr "Da li automatski prebaciti na novu otvorenu karticu."
+
+#: data/org.gnome.epiphany.gschema.xml:282
+msgid "Enable WebExtensions"
+msgstr "Omogući WebExtensions"
+
+#: data/org.gnome.epiphany.gschema.xml:283
+msgid ""
+"Whether to enable WebExtensions. WebExtensions is a cross-browser system for "
+"extensions."
+msgstr ""
+"Da li omogućiti WebExtensions. WebExtensions je sistem proširenja koji radi "
+"u različitim preglednicima."
+
+#: data/org.gnome.epiphany.gschema.xml:287
+msgid "Active WebExtensions"
+msgstr "Aktivni WebExtensions"
+
+#: data/org.gnome.epiphany.gschema.xml:288
+msgid "Indicates which WebExtensions are set to active."
+msgstr "Označava koji su WebExtensions postavljeni kao aktivni."
+
+#: data/org.gnome.epiphany.gschema.xml:292
+msgid "Show developer actions"
+msgstr "Prikaži radnje za programere"
+
+#: data/org.gnome.epiphany.gschema.xml:293
+msgid ""
+"Whether to show developer context menu actions. This allows use of the Page "
+"Source and Inspect Element actions."
+msgstr ""
+"Da li prikazati radnje za programere u kontekstualnom meniju. Ovo omogućava "
+"korištenje radnji Izvor stranice i Pregledaj element."
+
+#: data/org.gnome.epiphany.gschema.xml:297
+msgid "Always show full URL"
+msgstr "Uvijek prikaži pun URL"
+
+#: data/org.gnome.epiphany.gschema.xml:298
+msgid "Whether to show the full URL in the address bar even when unfocused."
+msgstr "Da li prikazati pun URL u traci adrese i kada nije fokusirana."
+
+#: data/org.gnome.epiphany.gschema.xml:302
+msgid "Automatically open URIs"
+msgstr "Automatski otvaraj URI-je"
+
+#: data/org.gnome.epiphany.gschema.xml:303
+msgid "This is a permission map of security origins to URL schemes."
+msgstr "Ovo je karta dozvola koja povezuje sigurnosne izvore sa URL šemama."
+
+#: data/org.gnome.epiphany.gschema.xml:309
+msgid "Web application additional URLs"
+msgstr "Dodatni URL-ovi web aplikacije"
+
+#: data/org.gnome.epiphany.gschema.xml:310
+msgid "The list of URLs that should be opened by the web application"
+msgstr "Popis URL-ova koje treba otvarati web aplikacija"
+
+#: data/org.gnome.epiphany.gschema.xml:314
+msgid "Show navigation buttons in WebApp"
+msgstr "Prikaži dugmad za navigaciju u web aplikaciji"
+
+#: data/org.gnome.epiphany.gschema.xml:315
+msgid "Whether to show buttons for navigation in WebApp."
+msgstr "Da li prikazati dugmad za navigaciju u web aplikaciji."
+
+#: data/org.gnome.epiphany.gschema.xml:319
+msgid "Run in background"
+msgstr "Pokreni u pozadini"
+
+#: data/org.gnome.epiphany.gschema.xml:320
+msgid ""
+"If enabled, application continues running in the background after closing "
+"the window."
+msgstr ""
+"Ako je omogućeno, aplikacija nastavlja raditi u pozadini nakon zatvaranja "
+"prozora."
+
+#: data/org.gnome.epiphany.gschema.xml:324
+msgid "WebApp is system-wide"
+msgstr "Web aplikacija je za cijeli sistem"
+
+#: data/org.gnome.epiphany.gschema.xml:325
+msgid "If enabled, application cannot be edited or removed."
+msgstr "Ako je omogućeno, aplikacija se ne može uređivati ili ukloniti."
+
+#: data/org.gnome.epiphany.gschema.xml:332
+msgid ""
+"The path of the folder where to download files to; or “Downloads” to use the "
+"default downloads folder, or “Desktop” to use the desktop folder."
+msgstr ""
+"Putanja fascikle u koju se preuzimaju datoteke; ili „Downloads” za "
+"korištenje zadane fascikle preuzimanja, ili „Desktop” za korištenje fascikle "
+"radne površine."
+
+#: data/org.gnome.epiphany.gschema.xml:339
+msgid "Window position"
+msgstr "Pozicija prozora"
+
+#: data/org.gnome.epiphany.gschema.xml:340
+msgid ""
+"The position to use for a new window that is not restored from a previous "
+"session."
+msgstr "Pozicija za novi prozor koji nije vraćen iz prethodne sesije."
+
+#: data/org.gnome.epiphany.gschema.xml:344
+msgid "Window size"
+msgstr "Veličina prozora"
+
+#: data/org.gnome.epiphany.gschema.xml:345
+msgid ""
+"The size to use for a new window that is not restored from a previous "
+"session."
+msgstr "Veličina za novi prozor koji nije vraćen iz prethodne sesije."
+
+#: data/org.gnome.epiphany.gschema.xml:349
+msgid "Is maximized"
+msgstr "Maksimiziran je"
+
+#: data/org.gnome.epiphany.gschema.xml:350
+msgid ""
+"Whether a new window that is not restored from a previous session should be "
+"initially maximized."
+msgstr ""
+"Da li novi prozor koji nije vraćen iz prethodne sesije treba biti na početku "
+"maksimiziran."
+
+#: data/org.gnome.epiphany.gschema.xml:365
+msgid "Disable forward and back buttons"
+msgstr "Onemogući dugmad naprijed i nazad"
+
+#: data/org.gnome.epiphany.gschema.xml:366
+msgid ""
+"If set to “true”, forward and back buttons are disabled, preventing users "
+"from accessing immediate browser history"
+msgstr ""
+"Ako je postavljeno na „true”, dugmad naprijed i nazad su onemogućena, čime "
+"se korisnicima sprečava neposredan pristup historiji pregledanja."
+
+#: data/org.gnome.epiphany.gschema.xml:384
+msgid "Firefox Sync Token Server URL"
+msgstr "URL servera tokena Firefox Sync"
+
+#: data/org.gnome.epiphany.gschema.xml:385
+msgid "URL to a custom Firefox Sync token server."
+msgstr "URL prilagođenog servera tokena Firefox Sync."
+
+#: data/org.gnome.epiphany.gschema.xml:389
+msgid "Firefox Sync Accounts Server URL"
+msgstr "URL servera računa Firefox Sync"
+
+#: data/org.gnome.epiphany.gschema.xml:390
+msgid "URL to a custom Firefox Sync accounts server."
+msgstr "URL prilagođenog servera računa Firefox Sync."
+
+#: data/org.gnome.epiphany.gschema.xml:394
+msgid "Currently signed in sync user"
+msgstr "Trenutno prijavljeni korisnik sinhronizacije"
+
+#: data/org.gnome.epiphany.gschema.xml:395
+msgid ""
+"The email linked to the Mozilla account used to sync data with Mozilla’s "
+"servers."
+msgstr ""
+"E-adresa povezana s Mozilla računom koji se koristi za sinhronizaciju "
+"podataka s Mozillinim serverima."
+
+#: data/org.gnome.epiphany.gschema.xml:399
+msgid "Last sync timestamp"
+msgstr "Vremenska oznaka posljednje sinhronizacije"
+
+#: data/org.gnome.epiphany.gschema.xml:400
+msgid "The UNIX time at which last sync was made in seconds."
+msgstr "UNIX vrijeme u sekundama kada je izvršena posljednja sinhronizacija."
+
+#: data/org.gnome.epiphany.gschema.xml:404
+msgid "Sync device ID"
+msgstr "ID uređaja za sinhronizaciju"
+
+#: data/org.gnome.epiphany.gschema.xml:405
+msgid "The sync device ID of the current device."
+msgstr "ID uređaja za sinhronizaciju trenutnog uređaja."
+
+#: data/org.gnome.epiphany.gschema.xml:409
+msgid "Sync device name"
+msgstr "Naziv uređaja za sinhronizaciju"
+
+#: data/org.gnome.epiphany.gschema.xml:410
+msgid "The sync device name of the current device."
+msgstr "Naziv uređaja za sinhronizaciju trenutnog uređaja."
+
+#: data/org.gnome.epiphany.gschema.xml:414
+msgid "The sync frequency in minutes"
+msgstr "Učestalost sinhronizacije u minutama"
+
+#: data/org.gnome.epiphany.gschema.xml:415
+msgid "The number of minutes between two consecutive syncs."
+msgstr "Broj minuta između dvije uzastopne sinhronizacije."
+
+#: data/org.gnome.epiphany.gschema.xml:419
+msgid "Sync data with Firefox"
+msgstr "Sinhronizuj podatke s Firefoxom"
+
+#: data/org.gnome.epiphany.gschema.xml:420
+msgid ""
+"TRUE if Ephy collections should be synced with Firefox collections, FALSE "
+"otherwise."
+msgstr ""
+"TRUE ako kolekcije Ephy treba sinhronizovati s Firefox kolekcijama, inače "
+"FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:424
+msgid "Enable bookmarks sync"
+msgstr "Omogući sinhronizaciju oznaka"
+
+#: data/org.gnome.epiphany.gschema.xml:425
+msgid "TRUE if bookmarks collection should be synced, FALSE otherwise."
+msgstr "TRUE ako kolekciju oznaka treba sinhronizovati, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:429
+msgid "Bookmarks sync timestamp"
+msgstr "Vremenska oznaka sinhronizacije oznaka"
+
+#: data/org.gnome.epiphany.gschema.xml:430
+msgid "The timestamp at which last bookmarks sync was made."
+msgstr "Vremenska oznaka posljednje sinhronizacije oznaka."
+
+#: data/org.gnome.epiphany.gschema.xml:434
+#: data/org.gnome.epiphany.gschema.xml:449
+#: data/org.gnome.epiphany.gschema.xml:464
+#: data/org.gnome.epiphany.gschema.xml:479
+msgid "Initial sync or normal sync"
+msgstr "Početna ili redovna sinhronizacija"
+
+#: data/org.gnome.epiphany.gschema.xml:435
+msgid ""
+"TRUE if bookmarks collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr "TRUE ako kolekciju oznaka treba sinhronizovati prvi put, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:439
+msgid "Enable passwords sync"
+msgstr "Omogući sinhronizaciju lozinki"
+
+#: data/org.gnome.epiphany.gschema.xml:440
+msgid "TRUE if passwords collection should be synced, FALSE otherwise."
+msgstr "TRUE ako kolekciju lozinki treba sinhronizovati, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:444
+msgid "Passwords sync timestamp"
+msgstr "Vremenska oznaka sinhronizacije lozinki"
+
+#: data/org.gnome.epiphany.gschema.xml:445
+msgid "The timestamp at which last passwords sync was made."
+msgstr "Vremenska oznaka posljednje sinhronizacije lozinki."
+
+#: data/org.gnome.epiphany.gschema.xml:450
+msgid ""
+"TRUE if passwords collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr "TRUE ako kolekciju lozinki treba sinhronizovati prvi put, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:454
+msgid "Enable history sync"
+msgstr "Omogući sinhronizaciju historije"
+
+#: data/org.gnome.epiphany.gschema.xml:455
+msgid "TRUE if history collection should be synced, FALSE otherwise."
+msgstr "TRUE ako kolekciju historije treba sinhronizovati, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:459
+msgid "History sync timestamp"
+msgstr "Vremenska oznaka sinhronizacije historije"
+
+#: data/org.gnome.epiphany.gschema.xml:460
+msgid "The timestamp at which last history sync was made."
+msgstr "Vremenska oznaka posljednje sinhronizacije historije."
+
+#: data/org.gnome.epiphany.gschema.xml:465
+msgid ""
+"TRUE if history collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr ""
+"TRUE ako kolekciju historije treba sinhronizovati prvi put, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Omogući sinhronizaciju skladišta proširenja"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE ako kolekciju skladišta proširenja treba sinhronizovati, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Vremenska oznaka sinhronizacije skladišta proširenja"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "Vremenska oznaka posljednje sinhronizacije skladišta proširenja."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE ako kolekciju skladišta proširenja treba sinhronizovati prvi put, inače "
+"FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:484
+msgid "Enable open tabs sync"
+msgstr "Omogući sinhronizaciju otvorenih kartica"
+
+#: data/org.gnome.epiphany.gschema.xml:485
+msgid "TRUE if open tabs collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE ako kolekciju otvorenih kartica treba sinhronizovati, inače FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:489
+msgid "Open tabs sync timestamp"
+msgstr "Vremenska oznaka sinhronizacije otvorenih kartica"
+
+#: data/org.gnome.epiphany.gschema.xml:490
+msgid "The timestamp at which last open tabs sync was made."
+msgstr "Vremenska oznaka posljednje sinhronizacije otvorenih kartica."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Omogući zapisivanje promjena sinhronizacije na disk"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Da li detaljno zapisivati promjene sinhronizacije u sync-changes.log u "
+"direktoriju profila radi otklanjanja grešaka."
+
+#: data/org.gnome.epiphany.gschema.xml:506
+msgid "Decision to apply when microphone permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za mikrofon"
+
+#: data/org.gnome.epiphany.gschema.xml:507
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s microphone. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za pristup korisnikovom "
+"mikrofonu. Zadano stanje „undecided” znači da preglednik mora pitati "
+"korisnika za dozvolu, dok „allow” i „deny” znače da će odluku automatski "
+"donijeti na zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:511
+msgid ""
+"Decision to apply when geolocation permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za geolokaciju"
+
+#: data/org.gnome.epiphany.gschema.xml:512
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s location. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za pristup korisnikovoj "
+"lokaciji. Zadano stanje „undecided” znači da preglednik mora pitati "
+"korisnika za dozvolu, dok „allow” i „deny” znače da će odluku automatski "
+"donijeti na zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:516
+msgid ""
+"Decision to apply when notification permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za obavještenja"
+
+#: data/org.gnome.epiphany.gschema.xml:517
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to show notifications. The “undecided” default means the browser needs to "
+"ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za prikazivanje "
+"obavještenja. Zadano stanje „undecided” znači da preglednik mora pitati "
+"korisnika za dozvolu, dok „allow” i „deny” znače da će odluku automatski "
+"donijeti na zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:521
+msgid ""
+"Decision to apply when save password permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za čuvanje "
+"lozinki"
+
+#: data/org.gnome.epiphany.gschema.xml:522
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to save passwords. The “undecided” default means the browser needs to ask "
+"the user for permission, while “allow” and “deny” tell it to automatically "
+"make the decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za čuvanje lozinki. Zadano "
+"stanje „undecided” znači da preglednik mora pitati korisnika za dozvolu, dok "
+"„allow” i „deny” znače da će odluku automatski donijeti na zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:526
+msgid "Decision to apply when webcam permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za web kameru"
+
+#: data/org.gnome.epiphany.gschema.xml:527
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s webcam. The “undecided” default means the browser needs "
+"to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za pristup korisnikovoj web "
+"kameri. Zadano stanje „undecided” znači da preglednik mora pitati korisnika "
+"za dozvolu, dok „allow” i „deny” znače da će odluku automatski donijeti na "
+"zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:531
+msgid "Decision to apply when display permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za prikaz"
+
+#: data/org.gnome.epiphany.gschema.xml:532
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s display. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za pristup korisnikovom "
+"ekranu. Zadano stanje „undecided” znači da preglednik mora pitati korisnika "
+"za dozvolu, dok „allow” i „deny” znače da će odluku automatski donijeti na "
+"zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:536
+msgid ""
+"Decision to apply when advertisement permission is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži dozvola za reklame"
+
+#: data/org.gnome.epiphany.gschema.xml:537
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to allow advertisements. The “undecided” default means the browser global "
+"setting is used, while “allow” and “deny” tell it to automatically make the "
+"decision upon request."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za prikazivanje reklama. "
+"Zadano stanje „undecided” znači da se koristi globalna postavka preglednika, "
+"dok „allow” i „deny” znače da će odluku automatski donijeti na zahtjev."
+
+#: data/org.gnome.epiphany.gschema.xml:541
+msgid "Decision to apply when an autoplay policy is requested for this host"
+msgstr ""
+"Odluka koja se primjenjuje kada se za ovaj host traži pravilo automatske "
+"reprodukcije"
+
+#: data/org.gnome.epiphany.gschema.xml:542
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to autoplay. The “undecided” default means to allow autoplay of muted media, "
+"while “allow” and “deny” tell it to allow / deny all requests to autoplay "
+"media respectively."
+msgstr ""
+"Ova opcija čuva da li je ovom hostu data dozvola za automatsku reprodukciju. "
+"Zadano stanje „undecided” znači dozvolu automatske reprodukcije utišanih "
+"medija, dok „allow” i „deny” znače dozvoliti odnosno odbiti sve zahtjeve za "
+"automatsku reprodukciju medija."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Pregledajte i organizujte svoje oznake"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Web oznake"
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:9
+msgid ""
+"The web browser for GNOME, featuring tight integration with the desktop and "
+"a simple and intuitive user interface that allows you to focus on your web "
+"pages. If you’re looking for a simple, clean, beautiful view of the web, "
+"this is the browser for you."
+msgstr ""
+"Web preglednik za GNOME, s čvrstom integracijom s radnom površinom i "
+"jednostavnim, intuitivnim korisničkim sučeljem koje vam omogućava da se "
+"usredotočite na web stranice. Ako tražite jednostavan, čist i lijep pregled "
+"weba, ovo je preglednik za vas."
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:15
+msgid "Web is often referred to by its code name, Epiphany."
+msgstr "Web se često naziva kodnim imenom Epiphany."
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:21
+msgid "A browser window"
+msgstr "Prozor preglednika"
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:36
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:38 src/window-commands.c:1241
+msgid "The GNOME Project"
+msgstr "GNOME projekat"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany web oznake"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: src/resources/gtk/action-bar-start.blp:88
+#: src/resources/gtk/extension-view.blp:52
+#: src/resources/gtk/prefs-general-page.blp:67
+msgid "Homepage"
+msgstr "Početna stranica"
+
+#: src/resources/gtk/autofill-view.blp:5
+msgid "Autofill Data"
+msgstr "Podaci za automatsko popunjavanje"
+
+#: src/resources/gtk/autofill-view.blp:24
+msgid "Personal"
+msgstr "Lično"
+
+#: src/resources/gtk/autofill-view.blp:27
+msgid "First Name"
+msgstr "Ime"
+
+#: src/resources/gtk/autofill-view.blp:31
+msgid "Last Name"
+msgstr "Prezime"
+
+#: src/resources/gtk/autofill-view.blp:35
+msgid "Full Name"
+msgstr "Puno ime"
+
+#: src/resources/gtk/autofill-view.blp:40
+msgid "Contact"
+msgstr "Kontakt"
+
+#: src/resources/gtk/autofill-view.blp:47
+msgid "E-Mail"
+msgstr "E-pošta"
+
+#: src/resources/gtk/autofill-view.blp:59
+msgid "Street"
+msgstr "Ulica"
+
+#: src/resources/gtk/autofill-view.blp:63
+msgid "Organization"
+msgstr "Organizacija"
+
+#: src/resources/gtk/autofill-view.blp:67
+msgid "Postal Code"
+msgstr "Poštanski broj"
+
+#: src/resources/gtk/autofill-view.blp:71
+msgid "State"
+msgstr "Regija"
+
+#: src/resources/gtk/autofill-view.blp:75
+msgid "City"
+msgstr "Grad"
+
+#: src/resources/gtk/autofill-view.blp:79
+msgid "Country"
+msgstr "Država"
+
+#: src/resources/gtk/autofill-view.blp:86
+msgid "Credit Card"
+msgstr "Kreditna kartica"
+
+#: src/resources/gtk/bookmark-properties.blp:109
+msgid "Add Tag"
+msgstr "Dodaj oznaku"
+
+#: src/resources/gtk/bookmark-properties.blp:121
+msgid "Add new tag"
+msgstr "Dodaj novu oznaku"
+
+#: src/resources/gtk/bookmarks-dialog.blp:70
+msgid "Search bookmarks"
+msgstr "Pretraži oznake"
+
+#: src/resources/gtk/bookmarks-dialog.blp:163
+msgid "No Bookmarks"
+msgstr "Nema oznaka"
+
+#: src/resources/gtk/bookmarks-dialog.blp:164
+msgid "Bookmarked pages will appear here"
+msgstr "Stranice koje označite pojavit će se ovdje"
+
+#: src/resources/gtk/bookmarks-dialog.blp:183
+msgid "I_mport…"
+msgstr "_Uvezi…"
+
+#: src/resources/gtk/bookmarks-dialog.blp:188
+msgid "E_xport…"
+msgstr "_Izvezi…"
+
+#: src/resources/gtk/clear-data-view.blp:5
+msgid "Website Data"
+msgstr "Podaci web stranice"
+
+#: src/resources/gtk/clear-data-view.blp:6
+msgid "_Clear Data"
+msgstr "_Obriši podatke"
+
+#: src/resources/gtk/clear-data-view.blp:7
+msgid "Remove selected website data"
+msgstr "Ukloni odabrane podatke web stranica"
+
+#: src/resources/gtk/clear-data-view.blp:8
+msgid "Search website data"
+msgstr "Pretraži podatke web stranica"
+
+#: src/resources/gtk/clear-data-view.blp:9
+msgid "No Website Data Found"
+msgstr "Nisu pronađeni podaci web stranica"
+
+#: src/resources/gtk/clear-data-view.blp:10
+msgid "Website data will be listed here"
+msgstr "Podaci web stranica bit će navedeni ovdje"
+
+#: src/resources/gtk/clear-data-view.blp:32
+msgid "Clear selected website data:"
+msgstr "Obriši odabrane podatke web stranica:"
+
+#: src/resources/gtk/data-view.blp:64 src/resources/gtk/history-dialog.blp:130
+msgid "No Results Found"
+msgstr "Nema rezultata"
+
+#: src/resources/gtk/data-view.blp:65 src/resources/gtk/history-dialog.blp:131
+msgid "Try a different search"
+msgstr "Pokušajte drugu pretragu"
+
+#: src/resources/gtk/encoding-dialog.blp:28
+msgid "Use Encoding Specified by Document"
+msgstr "Koristi kodiranje navedeno u dokumentu"
+
+#: src/resources/gtk/encoding-dialog.blp:57
+msgid "Recent Encodings"
+msgstr "Nedavna kodiranja"
+
+#: src/resources/gtk/encoding-dialog.blp:80
+msgid "Related Encodings"
+msgstr "Srodna kodiranja"
+
+#: src/resources/gtk/encoding-dialog.blp:100
+msgid "Show All…"
+msgstr "Prikaži sve…"
+
+#: src/resources/gtk/extension-view.blp:7
+msgid "Open _Inspector"
+msgstr "Otvori _inspektor"
+
+#: src/resources/gtk/extension-view.blp:70
+msgid "Remove Extension…"
+msgstr "Ukloni proširenje…"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:9
+msgid "Firefox Sync"
+msgstr "Firefox Sync"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:17
+msgid "Sync _Now"
+msgstr "Sinhronizuj _sada"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:28
+msgid ""
+"Sign in with your Mozilla account to sync your data with GNOME Web and "
+"Firefox on other computers. GNOME Web is not Firefox and is not produced or "
+"endorsed by Mozilla."
+msgstr ""
+"Prijavite se svojim Mozilla računom da biste sinhronizovali podatke s GNOME "
+"Web i Firefoxom na drugim računarima. GNOME Web nije Firefox i ne proizvodi "
+"ga niti odobrava Mozilla."
+
+#: src/resources/gtk/firefox-sync-dialog.blp:43
+msgid "Mozilla Account"
+msgstr "Mozilla račun"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:46
+msgid "Logged in"
+msgstr "Prijavljeni ste"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:51
+msgid "Sign _Out"
+msgstr "Odjavi _se"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:60
+msgid "Sync Options"
+msgstr "Opcije sinhronizacije"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:63
+msgid "Sync _Bookmarks"
+msgstr "Sinhronizuj _oznake"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:69
+msgid "Sync _Passwords"
+msgstr "Sinhronizuj _lozinke"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:74
+msgid "Sync _History"
+msgstr "Sinhronizuj _historiju"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Sinhronizuj _proširenja"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:84
+msgid "Sync Open _Tabs"
+msgstr "Sinhronizuj otvorene _kartice"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:88
+msgid "S_ynced Tabs"
+msgstr "_Sinhronizovane kartice"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:102
+msgid "Device name"
+msgstr "Naziv uređaja"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:122
+msgid "_Change"
+msgstr "_Promijeni"
+
+#: src/resources/gtk/history-dialog.blp:18
+msgid "_Clear"
+msgstr "_Obriši"
+
+#: src/resources/gtk/history-dialog.blp:30
+msgid "Select Items"
+msgstr "Odaberi stavke"
+
+#: src/resources/gtk/history-dialog.blp:124
+msgid "No History Found"
+msgstr "Nema historije"
+
+#: src/resources/gtk/history-dialog.blp:125
+msgid "Visited pages will be listed here"
+msgstr "Posjećene stranice bit će navedene ovdje"
+
+#: src/resources/gtk/lang-row.blp:47
+msgid "Delete Language"
+msgstr "Obriši jezik"
+
+#: src/resources/gtk/location-entry.blp:202
+msgid "Paste and _Go"
+msgstr "Zalijepi i _idi"
+
+#: src/resources/gtk/notebook-context-menu.blp:6
+msgid "R_eload"
+msgstr "Ponovo _učitaj"
+
+#: src/resources/gtk/notebook-context-menu.blp:11
+msgid "Reload _All Tabs"
+msgstr "Ponovo učitaj _sve kartice"
+
+#: src/resources/gtk/notebook-context-menu.blp:16
+msgid "_Duplicate"
+msgstr "_Dupliraj"
+
+#: src/resources/gtk/notebook-context-menu.blp:23
+msgid "P_in Tab"
+msgstr "_Zakači karticu"
+
+#: src/resources/gtk/notebook-context-menu.blp:29
+msgid "Unp_in Tab"
+msgstr "_Otkači karticu"
+
+#: src/resources/gtk/notebook-context-menu.blp:35
+#: src/resources/gtk/site-menu-button.blp:30
+msgid "_Mute Tab"
+msgstr "_Isključi zvuk kartice"
+
+#: src/resources/gtk/notebook-context-menu.blp:42
+msgid "Close Tabs to the _Left"
+msgstr "Zatvori kartice _lijevo"
+
+#: src/resources/gtk/notebook-context-menu.blp:47
+msgid "Close Tabs to the _Right"
+msgstr "Zatvori kartice _desno"
+
+#: src/resources/gtk/notebook-context-menu.blp:52
+msgid "Close _Other Tabs"
+msgstr "Zatvori _ostale kartice"
+
+#. Translators: 'Run in Background' item is a toggle, not an action
+#: src/resources/gtk/page-menu-button.blp:15
+msgid "_Run in Background"
+msgstr "_Pokreni u pozadini"
+
+#: src/resources/gtk/page-menu-button.blp:45
+msgid "Histo_ry"
+msgstr "_Historija"
+
+#: src/resources/gtk/page-menu-button.blp:50
+msgid "_Web Apps"
+msgstr "_Web aplikacije"
+
+#: src/resources/gtk/page-menu-button.blp:55
+msgid "Install as _Web App…"
+msgstr "Instaliraj kao _web aplikaciju…"
+
+#: src/resources/gtk/page-menu-button.blp:60
+msgid "Manag_e Web Apps"
+msgstr "Upravljaj _web aplikacijama"
+
+#: src/resources/gtk/page-menu-button.blp:67
+msgid "Pri_vacy Report"
+msgstr "Izvještaj o _privatnosti"
+
+#: src/resources/gtk/page-menu-button.blp:72
+msgid "Passw_ords"
+msgstr "_Lozinke"
+
+#: src/resources/gtk/page-menu-button.blp:94
+msgid "_About Web"
+msgstr "_O Webu"
+
+#: src/resources/gtk/page-menu-button.blp:101
+msgid "_Uninstall Web App"
+msgstr "_Deinstaliraj web aplikaciju"
+
+#: src/resources/gtk/passwords-view.blp:12
+msgid "Remove All Passwords"
+msgstr "Ukloni sve lozinke"
+
+#: src/resources/gtk/passwords-view.blp:14
+msgid "No Passwords Found"
+msgstr "Nisu pronađene lozinke"
+
+#: src/resources/gtk/passwords-view.blp:15
+msgid "Saved passwords will be listed here"
+msgstr "Sačuvane lozinke bit će navedene ovdje"
+
+#: src/resources/gtk/passwords-view.blp:67
+msgid "_Import…"
+msgstr "_Uvezi…"
+
+#: src/resources/gtk/passwords-view.blp:72
+msgid "_Export…"
+msgstr "_Izvezi…"
+
+#: src/resources/gtk/prefs-appearance-page.blp:13
+msgid "Use Custom Fonts"
+msgstr "Koristi prilagođene fontove"
+
+#: src/resources/gtk/prefs-appearance-page.blp:17
+msgid "Sans Serif Font"
+msgstr "Font bez serifa"
+
+#: src/resources/gtk/prefs-appearance-page.blp:26
+msgid "Serif Font"
+msgstr "Font sa serifima"
+
+#: src/resources/gtk/prefs-appearance-page.blp:35
+msgid "Monospace Font"
+msgstr "Font jednake širine"
+
+#: src/resources/gtk/prefs-appearance-page.blp:45
+msgid "Reader Mode"
+msgstr "Režim čitanja"
+
+#: src/resources/gtk/prefs-appearance-page.blp:57
+msgid "Color Scheme"
+msgstr "Šema boja"
+
+#: src/resources/gtk/prefs-appearance-page.blp:70
+msgid "Use Custom Stylesheet"
+msgstr "Koristi prilagođeni stilski list"
+
+#: src/resources/gtk/prefs-appearance-page.blp:83
+msgid "Use Custom JavaScript"
+msgstr "Koristi prilagođeni JavaScript"
+
+#: src/resources/gtk/prefs-appearance-page.blp:96
+msgid "Default Zoom Level"
+msgstr "Zadani nivo zumiranja"
+
+#: src/resources/gtk/prefs-extensions-page.blp:11
+msgid "Add New Extension"
+msgstr "Dodaj novo proširenje"
+
+#: src/resources/gtk/prefs-extensions-page.blp:12
+msgid "Extensions must be installed manually from their files"
+msgstr "Proširenja se moraju instalirati ručno iz svojih datoteka"
+
+#: src/resources/gtk/prefs-extensions-page.blp:26
+msgid ""
+"Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
+msgstr ""
+"Epiphany je kompatibilan s web proširenjima za Mozilla Firefox. Da biste "
+"pronašli i dodali web proširenja, posjetite <a href=\"https://addons.mozilla."
+"org\">addons.mozilla.org</a>"
+
+#: src/resources/gtk/prefs-extensions-page.blp:55
+msgid "No Extensions Installed"
+msgstr "Nijedno proširenje nije instalirano"
+
+#: src/resources/gtk/prefs-general-page.blp:10
+msgid "Web App"
+msgstr "Web aplikacija"
+
+#: src/resources/gtk/prefs-general-page.blp:14
+msgid "_Icon"
+msgstr "_Ikona"
+
+#: src/resources/gtk/prefs-general-page.blp:24
+msgid "_Homepage"
+msgstr "_Početna stranica"
+
+#: src/resources/gtk/prefs-general-page.blp:37
+msgid "Additional _Domains"
+msgstr "Dodatni _domeni"
+
+#: src/resources/gtk/prefs-general-page.blp:51
+msgid "Block _Advertisements"
+msgstr "Blokiraj _reklame"
+
+#: src/resources/gtk/prefs-general-page.blp:56
+msgid "Block _Popup Windows"
+msgstr "Blokiraj _iskačuće prozore"
+
+#: src/resources/gtk/prefs-general-page.blp:61
+msgid "Block C_ookie Banners"
+msgstr "Blokiraj baner_e za kolačiće"
+
+#: src/resources/gtk/prefs-general-page.blp:71
+msgid "Most _Visited Pages"
+msgstr "Najposjećenije _stranice"
+
+#: src/resources/gtk/prefs-general-page.blp:82
+msgid "_Blank Page"
+msgstr "_Prazna stranica"
+
+#: src/resources/gtk/prefs-general-page.blp:94
+msgid "_Custom"
+msgstr "_Prilagođeno"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "_Pitaj gdje da sačuvam datoteke prije preuzimanja"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Zadana fascikla za _preuzimanja"
+
+#: src/resources/gtk/prefs-general-page.blp:161
+msgid "Search Engine"
+msgstr "Pretraživač"
+
+#: src/resources/gtk/prefs-general-page.blp:165
+msgid "Incognito Search Engine"
+msgstr "Pretraživač u anonimnom režimu"
+
+#: src/resources/gtk/prefs-general-page.blp:174
+msgid "Session"
+msgstr "Sesija"
+
+#: src/resources/gtk/prefs-general-page.blp:177
+msgid "Start in _Incognito Mode"
+msgstr "Pokreni u _anonimnom režimu"
+
+#: src/resources/gtk/prefs-general-page.blp:182
+msgid "_Restore Tabs on Startup"
+msgstr "_Vrati kartice pri pokretanju"
+
+#: src/resources/gtk/prefs-general-page.blp:188
+msgid "Browsing"
+msgstr "Pregledanje"
+
+#: src/resources/gtk/prefs-general-page.blp:191
+msgid "Mouse _Gestures"
+msgstr "_Pokreti mišem"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Odmah prebaci na nove _kartice"
+
+#: src/resources/gtk/prefs-general-page.blp:201
+msgid "Touch _Navigation Gestures"
+msgstr "_Pokreti za navigaciju dodirom"
+
+#: src/resources/gtk/prefs-general-page.blp:220
+msgid "_Spell Checking"
+msgstr "Provjera _pravopisa"
+
+#: src/resources/gtk/prefs-general-page.blp:226
+msgid "Developer"
+msgstr "Programer"
+
+#: src/resources/gtk/prefs-general-page.blp:229
+msgid "Show D_eveloper Actions"
+msgstr "Prikaži radnje za _programere"
+
+#: src/resources/gtk/prefs-general-page.blp:234
+msgid "Always Show Full _URL"
+msgstr "Uvijek prikaži pun _URL"
+
+#: src/resources/gtk/prefs-lang-dialog.blp:43
+msgid "Choose a language"
+msgstr "Odaberite jezik"
+
+#: src/resources/gtk/prefs-privacy-page.blp:10
+msgid "Web Tracking"
+msgstr "Praćenje na webu"
+
+#: src/resources/gtk/prefs-privacy-page.blp:13
+msgid "Intelligent _Tracking Prevention"
+msgstr "Inteligentna _zaštita od praćenja"
+
+#: src/resources/gtk/prefs-privacy-page.blp:19
+msgid ""
+"Allow websites to store cookies, databases, and local storage data. "
+"Disabling website data storage will break many websites."
+msgstr ""
+"Dozvolite web stranicama da čuvaju kolačiće, baze podataka i podatke "
+"lokalnog skladišta. Isključivanje skladištenja podataka web stranica "
+"pokvarit će mnoge web stranice."
+
+#: src/resources/gtk/prefs-privacy-page.blp:21
+msgid "_Website Data Storage"
+msgstr "Skladištenje podataka _web stranica"
+
+#: src/resources/gtk/prefs-privacy-page.blp:27
+msgid "Search Suggestions"
+msgstr "Prijedlozi pretrage"
+
+#: src/resources/gtk/prefs-privacy-page.blp:30
+msgid "Enable search suggestions in the URL entry"
+msgstr "Omogući prijedloge pretrage u polju za URL"
+
+#: src/resources/gtk/prefs-privacy-page.blp:31
+msgid "Search Su_ggestions"
+msgstr "Prijedlozi _pretrage"
+
+#: src/resources/gtk/prefs-privacy-page.blp:37
+msgid "Personal Data"
+msgstr "Lični podaci"
+
+#: src/resources/gtk/prefs-privacy-page.blp:40
+msgid "Website _Data"
+msgstr "Podaci _web stranica"
+
+#: src/resources/gtk/prefs-privacy-page.blp:53
+msgid "Forms and Autofill"
+msgstr "Obrasci i automatsko popunjavanje"
+
+#: src/resources/gtk/prefs-privacy-page.blp:56
+msgid "_Autofill Forms"
+msgstr "_Automatski popunjavaj obrasce"
+
+#: src/resources/gtk/prefs-privacy-page.blp:62
+msgid "Autofill _Data"
+msgstr "Podaci za _automatsko popunjavanje"
+
+#: src/resources/gtk/prefs-search-engine-page.blp:21
+msgid "More Information"
+msgstr "Više informacija"
+
+#: src/resources/gtk/prefs-search-engine-page.blp:27
+#, c-format
+msgid ""
+"To determine the search address, perform a search using the search engine "
+"that you want to add and replace the search term with %s"
+msgstr ""
+"Da biste odredili adresu pretrage, izvršite pretragu pretraživačem koji "
+"želite dodati i zamijenite pojam pretrage s %s"
+
+#: src/resources/gtk/privacy-report.blp:10
+msgid "Privacy Report"
+msgstr "Izvještaj o privatnosti"
+
+#: src/resources/gtk/privacy-report.blp:29
+msgid "_Websites"
+msgstr "_Web stranice"
+
+#: src/resources/gtk/privacy-report.blp:49
+msgid "_Trackers"
+msgstr "_Pratioci"
+
+#: src/resources/gtk/privacy-report.blp:74
+msgid "No Trackers Blocked"
+msgstr "Nijedan pratilac nije blokiran"
+
+#: src/resources/gtk/privacy-report.blp:75
+msgid ""
+"Trackers that tried to collect personal information across websites will "
+"appear here"
+msgstr ""
+"Pratioci koji su pokušali prikupljati lične podatke na različitim web "
+"stranicama pojavit će se ovdje"
+
+#: src/resources/gtk/security-dialog.blp:20
+msgid "_Security"
+msgstr "_Sigurnost"
+
+#: src/resources/gtk/security-dialog.blp:40
+msgid "_Permissions"
+msgstr "_Dozvole"
+
+#: src/resources/gtk/shortcuts-dialog.blp:6
+msgctxt "shortcuts dialog"
+msgid "General"
+msgstr "Opšte"
+
+#: src/resources/gtk/shortcuts-dialog.blp:9
+msgctxt "shortcuts dialog"
+msgid "New Window"
+msgstr "Novi prozor"
+
+#: src/resources/gtk/shortcuts-dialog.blp:14
+msgctxt "shortcuts dialog"
+msgid "New Incognito Window"
+msgstr "Novi anonimni prozor"
+
+#: src/resources/gtk/shortcuts-dialog.blp:19
+msgctxt "shortcuts dialog"
+msgid "Open File"
+msgstr "Otvori datoteku"
+
+#: src/resources/gtk/shortcuts-dialog.blp:24
+msgctxt "shortcuts dialog"
+msgid "Save Page"
+msgstr "Sačuvaj stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:29
+msgctxt "shortcuts dialog"
+msgid "Take Screenshot"
+msgstr "Napravi snimak ekrana"
+
+#: src/resources/gtk/shortcuts-dialog.blp:34
+msgctxt "shortcuts dialog"
+msgid "Print Page"
+msgstr "Štampaj stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:39
+msgctxt "shortcuts dialog"
+msgid "Quit"
+msgstr "Zatvori"
+
+#: src/resources/gtk/shortcuts-dialog.blp:44
+msgctxt "shortcuts dialog"
+msgid "Keyboard Shortcuts"
+msgstr "Tastaturne prečice"
+
+#: src/resources/gtk/shortcuts-dialog.blp:49
+msgctxt "shortcuts dialog"
+msgid "Help"
+msgstr "Pomoć"
+
+#: src/resources/gtk/shortcuts-dialog.blp:54
+msgctxt "shortcuts dialog"
+msgid "Open Menu"
+msgstr "Otvori meni"
+
+#: src/resources/gtk/shortcuts-dialog.blp:59
+msgctxt "shortcuts dialog"
+msgid "Show Downloads List"
+msgstr "Prikaži listu preuzimanja"
+
+#: src/resources/gtk/shortcuts-dialog.blp:68
+msgctxt "shortcuts dialog"
+msgid "Go to Homepage"
+msgstr "Idi na početnu stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:73
+msgctxt "shortcuts dialog"
+msgid "Reload Current Page"
+msgstr "Ponovo učitaj trenutnu stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:78
+msgctxt "shortcuts dialog"
+msgid "Reload Bypassing Cache"
+msgstr "Ponovo učitaj zaobilazeći keš"
+
+#: src/resources/gtk/shortcuts-dialog.blp:83
+msgctxt "shortcuts dialog"
+msgid "Stop Loading Current Page"
+msgstr "Zaustavi učitavanje trenutne stranice"
+
+#: src/resources/gtk/shortcuts-dialog.blp:88
+#: src/resources/gtk/shortcuts-dialog.blp:94
+msgctxt "shortcuts dialog"
+msgid "Go Back to Previous Page"
+msgstr "Idi nazad na prethodnu stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:100
+#: src/resources/gtk/shortcuts-dialog.blp:106
+msgctxt "shortcuts dialog"
+msgid "Go Forward to Next Page"
+msgstr "Idi naprijed na sljedeću stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:113
+msgctxt "shortcuts dialog"
+msgid "Tabs"
+msgstr "Kartice"
+
+#: src/resources/gtk/shortcuts-dialog.blp:116
+msgctxt "shortcuts dialog"
+msgid "New Tab"
+msgstr "Nova kartica"
+
+#: src/resources/gtk/shortcuts-dialog.blp:121
+msgctxt "shortcuts dialog"
+msgid "Close Current Tab"
+msgstr "Zatvori trenutnu karticu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:126
+msgctxt "shortcuts dialog"
+msgid "Reopen Closed Tab"
+msgstr "Ponovo otvori zatvorenu karticu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:131
+msgctxt "shortcuts dialog"
+msgid "Go to Next Tab"
+msgstr "Idi na sljedeću karticu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:136
+msgctxt "shortcuts dialog"
+msgid "Go to Previous Tab"
+msgstr "Idi na prethodnu karticu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:141
+msgctxt "shortcuts dialog"
+msgid "Move Current Tab to the Left"
+msgstr "Pomjeri trenutnu karticu lijevo"
+
+#: src/resources/gtk/shortcuts-dialog.blp:146
+msgctxt "shortcuts dialog"
+msgid "Move Current Tab to the Right"
+msgstr "Pomjeri trenutnu karticu desno"
+
+#: src/resources/gtk/shortcuts-dialog.blp:151
+msgctxt "shortcuts dialog"
+msgid "Duplicate Current Tab"
+msgstr "Dupliraj trenutnu karticu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:156
+msgctxt "shortcuts dialog"
+msgid "View Open Tabs"
+msgstr "Pregled otvorenih kartica"
+
+#: src/resources/gtk/shortcuts-dialog.blp:162
+msgctxt "shortcuts dialog"
+msgid "Miscellaneous"
+msgstr "Razno"
+
+#: src/resources/gtk/shortcuts-dialog.blp:165
+msgctxt "shortcuts dialog"
+msgid "History"
+msgstr "Historija"
+
+#: src/resources/gtk/shortcuts-dialog.blp:170
+msgctxt "shortcuts dialog"
+msgid "Clear Website Data"
+msgstr "Obriši podatke web stranica"
+
+#: src/resources/gtk/shortcuts-dialog.blp:175
+msgctxt "shortcuts dialog"
+msgid "Preferences"
+msgstr "Postavke"
+
+#: src/resources/gtk/shortcuts-dialog.blp:180
+msgctxt "shortcuts dialog"
+msgid "Bookmark Current Page"
+msgstr "Označi trenutnu stranicu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:185
+msgctxt "shortcuts dialog"
+msgid "Show Bookmarks List"
+msgstr "Prikaži listu oznaka"
+
+#: src/resources/gtk/shortcuts-dialog.blp:190
+msgctxt "shortcuts dialog"
+msgid "Import Bookmarks"
+msgstr "Uvezi oznake"
+
+#: src/resources/gtk/shortcuts-dialog.blp:195
+msgctxt "shortcuts dialog"
+msgid "Export Bookmarks"
+msgstr "Izvezi oznake"
+
+#: src/resources/gtk/shortcuts-dialog.blp:200
+msgctxt "shortcuts dialog"
+msgid "Toggle Caret Browsing"
+msgstr "Uključi/isključi pregledanje sa kursorom"
+
+#: src/resources/gtk/shortcuts-dialog.blp:206
+msgctxt "shortcuts dialog"
+msgid "View"
+msgstr "Prikaz"
+
+#: src/resources/gtk/shortcuts-dialog.blp:209
+msgctxt "shortcuts dialog"
+msgid "Zoom In"
+msgstr "Uvećaj"
+
+#: src/resources/gtk/shortcuts-dialog.blp:214
+msgctxt "shortcuts dialog"
+msgid "Zoom Out"
+msgstr "Smanji"
+
+#: src/resources/gtk/shortcuts-dialog.blp:219
+msgctxt "shortcuts dialog"
+msgid "Reset Zoom"
+msgstr "Vrati zumiranje"
+
+#: src/resources/gtk/shortcuts-dialog.blp:224
+msgctxt "shortcuts dialog"
+msgid "Fullscreen"
+msgstr "Preko cijelog ekrana"
+
+#: src/resources/gtk/shortcuts-dialog.blp:229
+msgctxt "shortcuts dialog"
+msgid "View Page Source"
+msgstr "Prikaži izvor stranice"
+
+#: src/resources/gtk/shortcuts-dialog.blp:234
+msgctxt "shortcuts dialog"
+msgid "Toggle Inspector"
+msgstr "Uključi/isključi inspektor"
+
+#: src/resources/gtk/shortcuts-dialog.blp:239
+msgctxt "shortcuts dialog"
+msgid "Toggle Reader Mode"
+msgstr "Uključi/isključi režim čitanja"
+
+#: src/resources/gtk/shortcuts-dialog.blp:245
+msgctxt "shortcuts dialog"
+msgid "Editing"
+msgstr "Uređivanje"
+
+#: src/resources/gtk/shortcuts-dialog.blp:248
+msgctxt "shortcuts dialog"
+msgid "Cut"
+msgstr "Izreži"
+
+#: src/resources/gtk/shortcuts-dialog.blp:253
+msgctxt "shortcuts dialog"
+msgid "Copy"
+msgstr "Kopiraj"
+
+#: src/resources/gtk/shortcuts-dialog.blp:258
+msgctxt "shortcuts dialog"
+msgid "Paste"
+msgstr "Zalijepi"
+
+#: src/resources/gtk/shortcuts-dialog.blp:263
+msgctxt "shortcuts dialog"
+msgid "Undo"
+msgstr "Poništi"
+
+#: src/resources/gtk/shortcuts-dialog.blp:268
+msgctxt "shortcuts dialog"
+msgid "Redo"
+msgstr "Ponovi"
+
+#: src/resources/gtk/shortcuts-dialog.blp:273
+msgctxt "shortcuts dialog"
+msgid "Select All"
+msgstr "Odaberi sve"
+
+#: src/resources/gtk/shortcuts-dialog.blp:278
+msgctxt "shortcuts dialog"
+msgid "Select Page URL"
+msgstr "Odaberi URL stranice"
+
+#: src/resources/gtk/shortcuts-dialog.blp:283
+msgctxt "shortcuts dialog"
+msgid "Copy Page URL"
+msgstr "Kopiraj URL stranice"
+
+#: src/resources/gtk/shortcuts-dialog.blp:288
+msgctxt "shortcuts dialog"
+msgid "Search With Default Search Engine"
+msgstr "Pretraži zadanim pretraživačem"
+
+#: src/resources/gtk/shortcuts-dialog.blp:293
+msgctxt "shortcuts dialog"
+msgid "Find"
+msgstr "Pronađi"
+
+#: src/resources/gtk/shortcuts-dialog.blp:298
+msgctxt "shortcuts dialog"
+msgid "Next Find Result"
+msgstr "Sljedeći rezultat pretrage"
+
+#: src/resources/gtk/shortcuts-dialog.blp:303
+msgctxt "shortcuts dialog"
+msgid "Previous Find Result"
+msgstr "Prethodni rezultat pretrage"
+
+#: src/resources/gtk/site-menu-button.blp:12
+msgid "_Reader Mode"
+msgstr "Režim _čitanja"
+
+#: src/resources/gtk/site-menu-button.blp:41
+msgid "Add Search _Engine…"
+msgstr "Dodaj _pretraživač…"
+
+#: src/resources/gtk/site-menu-button.blp:47
+msgid "Text Enco_ding…"
+msgstr "_Kodiranje teksta…"
+
+#: src/resources/gtk/site-menu-button.blp:52
+msgid "_Security & Permissions"
+msgstr "_Sigurnost i dozvole"
+
+#: src/resources/gtk/site-menu-button.blp:71
+msgctxt "tooltip"
+msgid "Zoom Out"
+msgstr "Smanji"
+
+#: src/resources/gtk/site-menu-button.blp:77
+msgid "Restore Zoom"
+msgstr "Vrati zumiranje"
+
+#: src/resources/gtk/site-menu-button.blp:86
+msgctxt "tooltip"
+msgid "Zoom In"
+msgstr "Uvećaj"
+
+#: src/resources/gtk/site-menu-button.blp:94
+msgid "Site Menu"
+msgstr "Meni stranice"
+
+#: src/resources/gtk/synced-tabs-dialog.blp:9
+msgid "Synced Tabs"
+msgstr "Sinhronizovane kartice"
+
+#: src/resources/gtk/synced-tabs-dialog.blp:27
+msgid ""
+"Below are the synced open tabs of your other devices that use Firefox Sync "
+"with this account. Open a tab by double clicking its name (tabs under Local "
+"Tabs cannot be opened)."
+msgstr ""
+"Ispod su sinhronizovane otvorene kartice vaših drugih uređaja koji koriste "
+"Firefox Sync s ovim računom. Karticu otvorite dvostrukim klikom na njen "
+"naziv (kartice pod Lokalne kartice ne mogu se otvoriti)."
+
+#: src/resources/gtk/tab-overview-menu.blp:23
+msgid "Close _All Tabs"
+msgstr "Zatvori _sve kartice"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:5
+msgid "Additional URLs"
+msgstr "Dodatni URL-ovi"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:12
+msgid ""
+"URLs that start with the same base domain (example.com) will be opened by "
+"this web app"
+msgstr ""
+"URL-ovi koji počinju istim osnovnim domenom (example.com) bit će otvoreni "
+"ovom web aplikacijom"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:16
+msgid "Base Domain"
+msgstr "Osnovni domen"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:24
+msgid "Add URL"
+msgstr "Dodaj URL"
+
+#: src/search-provider/ephy-search-provider.c:217
+#, c-format
+msgid "Search the web for “%s”"
+msgstr "Pretraži web za „%s”"
+
+#: src/search-provider/ephy-search-provider.c:227
+#, c-format
+msgid "Load “%s”"
+msgstr "Učitaj „%s”"
+
+#: src/synced-tabs-dialog.c:136
+msgid "Local Tabs"
+msgstr "Lokalne kartice"
+
+#: src/webapp-provider/ephy-webapp-provider.c:120
+msgid "The install_token is required for the Install() method"
+msgstr "Za metodu Install() potreban je install_token"
+
+#: src/webapp-provider/ephy-webapp-provider.c:126
+#, c-format
+msgid "The url passed was not valid: ‘%s’"
+msgstr "Proslijeđeni URL nije važeći: „%s”"
+
+#: src/webapp-provider/ephy-webapp-provider.c:132
+msgid "The name passed was not valid"
+msgstr "Proslijeđeni naziv nije važeći"
+
+#: src/webapp-provider/ephy-webapp-provider.c:144
+#, c-format
+msgid "Installing the web application ‘%s’ (%s) failed: %s"
+msgstr "Instaliranje web aplikacije „%s” (%s) nije uspjelo: %s"
+
+#: src/webapp-provider/ephy-webapp-provider.c:176
+#, c-format
+msgid "The desktop file ID passed ‘%s’ was not valid"
+msgstr "Proslijeđeni ID desktop datoteke „%s” nije važeći"
+
+#: src/webapp-provider/ephy-webapp-provider.c:185
+#, c-format
+msgid "The web application ‘%s’ does not exist"
+msgstr "Web aplikacija „%s” ne postoji"
+
+#: src/webapp-provider/ephy-webapp-provider.c:190
+#, c-format
+msgid "The web application ‘%s’ could not be deleted"
+msgstr "Web aplikacija „%s” nije mogla biti obrisana"
+
+#: src/webextension/api/runtime.c:161
+#, c-format
+msgid "Options for %s"
+msgstr "Opcije za %s"
+
+#: src/webextension/ephy-web-extension.c:949
+#: src/webextension/ephy-web-extension.c:961
+#, c-format
+msgid "Failed to parse manifest.json: %s"
+msgstr "Nije uspjelo raščlanjivanje datoteke manifest.json: %s"
+
+#: src/webextension/ephy-web-extension.c:955
+msgid "manifest.json not found"
+msgstr "manifest.json nije pronađen"
+
+#: src/webextension/ephy-web-extension.c:967
+#: src/webextension/ephy-web-extension.c:973
+msgid "manifest.json invalid"
+msgstr "manifest.json nije valjan"
+
+#: src/webextension/ephy-web-extension-manager.c:300
+msgid "Failed to determine initiating URI"
+msgstr "Nije uspjelo utvrđivanje URI-ja pokretanja"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Arhiva nije mogla biti otvorena: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Greška pri raspakivanju arhive: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Podaci arhive nisu mogli biti kopirani: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Arhiva nije mogla biti završena: %s"
+
+#: src/window-commands.c:132
+msgid "HTML File"
+msgstr "HTML datoteka"
+
+#: src/window-commands.c:134 src/window-commands.c:736
+msgid "Chrome"
+msgstr "Chrome"
+
+#: src/window-commands.c:135 src/window-commands.c:737
+msgid "Chromium"
+msgstr "Chromium"
+
+#: src/window-commands.c:177 src/window-commands.c:573
+#: src/window-commands.c:899 src/window-commands.c:939
+msgid "_Select File"
+msgstr "_Odaberi datoteku"
+
+#: src/window-commands.c:332 src/window-commands.c:421
+#: src/window-commands.c:465 src/window-commands.c:488
+#: src/window-commands.c:504
+msgid "Bookmarks successfully imported!"
+msgstr "Oznake su uspješno uvezene!"
+
+#: src/window-commands.c:351
+msgid "Select Profile"
+msgstr "Odaberi profil"
+
+#: src/window-commands.c:432 src/window-commands.c:694
+#: src/window-commands.c:820 src/window-commands.c:1042
+msgid "Choose File"
+msgstr "Odaberi datoteku"
+
+#: src/window-commands.c:587 src/window-commands.c:953
+msgid "File Type"
+msgstr "Vrsta datoteke"
+
+#: src/window-commands.c:651
+msgid "Bookmarks successfully exported!"
+msgstr "Oznake su uspješno izvezene!"
+
+#. Translators: Only translate the part before ".html" (e.g. "bookmarks")
+#: src/window-commands.c:705
+msgid "bookmarks.html"
+msgstr "bookmarks.html"
+
+#: src/window-commands.c:735
+msgid "CSV File"
+msgstr "CSV datoteka"
+
+#: src/window-commands.c:783 src/window-commands.c:809
+msgid "Passwords successfully imported!"
+msgstr "Lozinke su uspješno uvezene!"
+
+#: src/window-commands.c:925
+msgid "Import Passwords"
+msgstr "Uvezi lozinke"
+
+#: src/window-commands.c:1001
+msgid "Passwords successfully exported!"
+msgstr "Lozinke su uspješno izvezene!"
+
+#. Translators: Only translate the part before ".csv" (e.g. "passwords")
+#: src/window-commands.c:1052
+msgid "passwords.csv"
+msgstr "passwords.csv"
+
+#: src/window-commands.c:1228
+msgid "Epiphany Canary"
+msgstr "Epiphany Canary"
+
+#: src/window-commands.c:1398
+msgid "Reload Website?"
+msgstr "Ponovo učitati web stranicu?"
+
+#: src/window-commands.c:1946
+msgid "New Web App"
+msgstr "Nova web aplikacija"
+
+#: src/window-commands.c:1999
+#, c-format
+msgid "The app “%s” is ready to be used"
+msgstr "Aplikacija „%s” je spremna za upotrebu"
+
+#: src/window-commands.c:2002
+#, c-format
+msgid "The app “%s” could not be created"
+msgstr "Aplikacija „%s” nije mogla biti kreirana"
+
+#: src/window-commands.c:2103
+msgid "Replace Existing Web App?"
+msgstr "Zamijeniti postojeću web aplikaciju?"
+
+#: src/window-commands.c:2106
+#, c-format
+msgid ""
+"An application named “%s” already exists, replacing it will overwrite it"
+msgstr "Aplikacija pod nazivom „%s” već postoji; zamjenom će biti prepisana"
+
+#: src/window-commands.c:2111
+msgid "_Replace"
+msgstr "_Zamijeni"
+
+#: src/window-commands.c:2417
+msgid "Screenshot finished"
+msgstr "Snimak ekrana je završen"
+
+#: src/window-commands.c:2539
+msgid "HTML"
+msgstr "HTML"
+
+#: src/window-commands.c:2543
+msgid "MHTML"
+msgstr "MHTML"
+
+#: src/window-commands.c:2589
+msgid "PNG"
+msgstr "PNG"
+
+#: src/window-commands.c:2637
+msgid "Item removed from overview"
+msgstr "Stavka je uklonjena s pregleda"
+
+#: src/window-commands.c:2958
+#, c-format
+msgid "Search engine “%s” added"
+msgstr "Pretraživač „%s” je dodan"
+
+#: src/window-commands.c:3221
+msgid "Enable Caret Browsing Mode?"
+msgstr "Omogućiti režim pregledanja sa kursorom?"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;epiphany;"
+msgstr "web;browser;internet;epiphany;preglednik;"
+
+#: data/org.gnome.Epiphany.desktop.in.in:25
+msgid "New Incognito Window"
+msgstr "Novi anonimni prozor"
+
+#: data/org.gnome.epiphany.gschema.xml:17
+msgid "Home page"
+msgstr "Početna stranica"
+
+#: data/org.gnome.epiphany.gschema.xml:18
+msgid "Address of the user’s home page."
+msgstr "Adresa korisnikove početne stranice."
+
+#: data/org.gnome.epiphany.gschema.xml:22
+msgid "Default search engine"
+msgstr "Zadani pretraživač"
+
+#: data/org.gnome.epiphany.gschema.xml:23
+msgid "Name of the search engine selected by default."
+msgstr "Naziv pretraživača koji je zadan."
+
+#: data/org.gnome.epiphany.gschema.xml:27
+msgid "Incognito search engine"
+msgstr "Pretraživač u anonimnom režimu"
+
+#: data/org.gnome.epiphany.gschema.xml:28
+msgid "Name of the search engine selected in incognito mode."
+msgstr "Naziv pretraživača odabranog u anonimnom režimu."
+
+#: data/org.gnome.epiphany.gschema.xml:39
+msgid "List of the search engines."
+msgstr "Popis pretraživača."
+
+#: data/org.gnome.epiphany.gschema.xml:40
+msgid ""
+"List of the search engines. It is an array of vardicts with each vardict "
+"corresponding to a search engine, and with the following supported keys: "
+"\"name\" is the name of the search engine. \"url\" is the search URL with "
+"the search term replaced with %s. \"bang\" is the bang (shortcut word) of "
+"the search engine."
+msgstr ""
+"Popis pretraživača. Niz rječnika, po jedan za svaki pretraživač, s podržanim "
+"ključevima: „name” je naziv pretraživača, „url” je URL pretrage s pojmom "
+"pretrage zamijenjenim sa %s, „bang” je bang (riječ prečice) pretraživača."
+
+#: data/org.gnome.epiphany.gschema.xml:50
+msgid "Enable Search Suggestions"
+msgstr "Omogući prijedloge pretrage"
+
+#: data/org.gnome.epiphany.gschema.xml:51
+msgid "Whether to show Search Suggestion in url entry popdown."
+msgstr "Da li prikazivati prijedloge pretrage u padajućem polju za URL."
+
+#: data/org.gnome.epiphany.gschema.xml:64
+msgid ""
+"Defines how the session will be restored during startup. Allowed values are "
+"“always” (the previous state of the application is always restored) and "
+"“crashed” (the session is only restored if the application crashes)."
+msgstr ""
+"Određuje kako će se sesija vratiti pri pokretanju. Dozvoljene vrijednosti su "
+"„always” (prethodno stanje aplikacije uvijek se vraća) i „crashed” (sesija "
+"se vraća samo ako aplikacija padne)."
+
+#: data/org.gnome.epiphany.gschema.xml:73
+msgid "List of adblock filters"
+msgstr "Popis filtera za blokiranje reklama"
+
+#: data/org.gnome.epiphany.gschema.xml:74
+msgid ""
+"List of URLs with content filtering rules in JSON format to be used by the "
+"ad blocker."
+msgstr ""
+"Popis URL-ova s pravilima filtriranja sadržaja u JSON formatu za blokator "
+"reklama."
+
+#: data/org.gnome.epiphany.gschema.xml:78
+msgid "Whether to ask for setting browser as default"
+msgstr "Da li tražiti postavljanje preglednika kao zadanog"
+
+#: data/org.gnome.epiphany.gschema.xml:79
+msgid ""
+"When this option is set to true, browser will ask for being default if it is "
+"not already set."
+msgstr ""
+"Kada je ova opcija postavljena na true, preglednik će tražiti da bude zadani "
+"ako već nije postavljen."
+
+#: data/org.gnome.epiphany.gschema.xml:83
+msgid "Start in incognito mode"
+msgstr "Pokreni u anonimnom režimu"
+
+#: data/org.gnome.epiphany.gschema.xml:84
+msgid ""
+"When this option is set to true, browser will always start in incognito mode"
+msgstr ""
+"Kada je ova opcija postavljena na true, preglednik će uvijek pokretati u "
+"anonimnom režimu"
+
+#: data/org.gnome.epiphany.gschema.xml:88
+msgid "Active clear data items."
+msgstr "Aktivne stavke za brisanje podataka."
+
+#: data/org.gnome.epiphany.gschema.xml:89
+msgid ""
+"Selection (bitmask) which clear data items should be active by default. 1 = "
+"Cookies, 2 = HTTP disk cache, 4 = Local storage data, 8 = Offline web "
+"application cache, 16 = IndexDB databases, 32 = WebSQL databases, 64 = "
+"Plugins data, 128 = HSTS policies cache, 256 = Intelligent Tracking "
+"Prevention data."
+msgstr ""
+"Izbor (bitska maska) stavki za brisanje podataka koje su zadano aktivne. 1 = "
+"kolačići, 2 = HTTP disk keš, 4 = podaci lokalnog skladišta, 8 = keš web "
+"aplikacije za rad van mreže, 16 = IndexDB baze podataka, 32 = WebSQL baze "
+"podataka, 64 = podaci dodataka, 128 = keš HSTS pravila, 256 = podaci "
+"Inteligentne zaštite od praćenja."
+
+#: data/org.gnome.epiphany.gschema.xml:95
+msgid "Expand tabs size to fill the available space on the tabs bar."
+msgstr "Proširi kartice da popune raspoloživ prostor na traci kartica."
+
+#: data/org.gnome.epiphany.gschema.xml:96
+msgid ""
+"If enabled the tabs will expand to use the entire available space in the "
+"tabs bar. This setting is ignored in Pantheon desktop."
+msgstr ""
+"Ako je omogućeno, kartice će se proširiti da zauzmu cijeli raspoloživ "
+"prostor na traci kartica. Ova postavka se zanemaruje na Pantheon desktopu."
+
+#: data/org.gnome.epiphany.gschema.xml:100
+msgid "Show url bar at bottom"
+msgstr "Prikaži traku URL-a na dnu"
+
+#: data/org.gnome.epiphany.gschema.xml:101
+msgid "Whether to show url bar on bottom."
+msgstr "Da li prikazivati traku URL-a na dnu."
+
+#: data/org.gnome.epiphany.gschema.xml:106
+msgid ""
+"Controls when the tabs bar is shown. Possible values are “always” (the tabs "
+"bar is always shown), “more-than-one” (the tabs bar is only shown if there’s "
+"two or more tabs) and “never” (the tabs bar is never shown). This setting is "
+"ignored in Pantheon desktop, and “always” value is used."
+msgstr ""
+"Upravlja kada se prikazuje traka kartica. Moguće vrijednosti su "
+"„always” (traka kartica se uvijek prikazuje), „more-than-one” (traka kartica "
+"se prikazuje samo ako ima dvije ili više kartica) i „never” (traka kartica "
+"se nikada ne prikazuje). Ova postavka se zanemaruje na Pantheon desktopu, a "
+"koristi se vrijednost „always”."
+
+#: data/org.gnome.epiphany.gschema.xml:110
+msgid "Keep window open when closing last tab"
+msgstr "Zadrži prozor otvorenim pri zatvaranju posljednje kartice"
+
+#: data/org.gnome.epiphany.gschema.xml:111
+msgid "If enabled application window is kept open when closing the last tab."
+msgstr ""
+"Ako je omogućeno, prozor aplikacije ostaje otvoren kada se zatvori "
+"posljednja kartica."
+
+#: data/org.gnome.epiphany.gschema.xml:115
+msgid "Show the WebKit features preferences page."
+msgstr "Prikaži stranicu postavki WebKit funkcionalnosti."
+
+#: data/org.gnome.epiphany.gschema.xml:116
+msgid ""
+"Controls whether the preferences window shows the page which allows toggling "
+"experimental and development WebKit features. This setting is ignored in "
+"Tech Preview, and true is always used."
+msgstr ""
+"Upravlja da li stranica postavki prikazuje stranicu za uključivanje i "
+"isključivanje eksperimentalnih i razvojnih WebKit funkcionalnosti. Ova "
+"postavka se zanemaruje u Tech Preview, i uvijek se koristi true."
+
+#: data/org.gnome.epiphany.gschema.xml:120
+msgid "Show internal WebKit features in the features preferences page."
+msgstr ""
+"Prikaži interne WebKit funkcionalnosti na stranici postavki funkcionalnosti."
+
+#: data/org.gnome.epiphany.gschema.xml:121
+msgid ""
+"Controls whether the features page in the preferences window shows internal "
+"WebKit features."
+msgstr ""
+"Upravlja da li stranica funkcionalnosti u prozoru postavki prikazuje interne "
+"WebKit funkcionalnosti."
+
+#: data/org.gnome.epiphany.gschema.xml:127
+msgid "Reader mode article font style."
+msgstr "Stil fonta članaka u režimu čitanja."
+
+#: data/org.gnome.epiphany.gschema.xml:128
+msgid ""
+"Chooses the style of the main body text for articles in reader mode. "
+"Possible values are “sans” and “serif”."
+msgstr ""
+"Odabire stil glavnog teksta članaka u režimu čitanja. Moguće vrijednosti su "
+"„sans” i „serif”."
+
+#: data/org.gnome.epiphany.gschema.xml:132
+msgid "Reader mode color scheme."
+msgstr "Šema boja režima čitanja."
+
+#: data/org.gnome.epiphany.gschema.xml:133
+msgid ""
+"Selects the style of colors for articles displayed in reader mode. Possible "
+"values are “light” (dark text on light background) and “dark” (light text on "
+"dark background). This setting is ignored on systems that provide a system-"
+"wide dark style preference, such as GNOME 42 and newer."
+msgstr ""
+"Odabire stil boja za članke prikazane u režimu čitanja. Moguće vrijednosti "
+"su „light” (tamni tekst na svijetloj pozadini) i „dark” (svijetli tekst na "
+"tamnoj pozadini). Ova postavka se zanemaruje na sistemima koji imaju "
+"sistemsku postavku tamnog stila, kao GNOME 42 i noviji."
+
+#: data/org.gnome.epiphany.gschema.xml:168
+msgid "Use a custom JS"
+msgstr "Koristi prilagođeni JS"

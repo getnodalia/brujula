@@ -379,6 +379,8 @@ impl Browser {
         let (update_status, update_version) = self.update_view();
         let (drm_browsers, drm_summary) = self.drm_view();
         prefs::Extras {
+            app_icons: crate::app_icon::views(),
+            app_icon_title: crate::app_icon::title(),
             drm_browsers,
             drm_summary,
             ai: self.ai_view(),

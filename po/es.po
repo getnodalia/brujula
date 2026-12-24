@@ -3553,11 +3553,11 @@ msgstr "La dirección no debe contener el término de búsqueda varias veces"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"La dirección no es un URI válido. Debe ser de la forma https://"
-"www.ejemplo.com/search?q=%s"
+"La dirección no es un URI válido. Debe ser de la forma https://www.ejemplo."
+"com/search?q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4220,12 +4220,12 @@ msgstr "Las extensiones se deben instalar manualmente desde sus archivos"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany es compatible con las extensiones web de Mozilla Firefox. Para "
-"buscar y añadir extensiones web, visite <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"buscar y añadir extensiones web, visite <a href=\"https://addons.mozilla."
+"org\">addons.mozilla.org</a>"
 
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
@@ -5086,6 +5086,134 @@ msgstr ""
 #: src/window-commands.c:3230
 msgid "_Enable"
 msgstr "_Activar"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"No se pudo descargar el archivo de descripción del buscador para %s: el "
+"archivo está vacío"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "URL de OpenSearch no válida"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "URL de sugerencias de búsqueda no válida: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "El ID de cliente de Firefox Sync no está configurado."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Abrir carpeta"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Sincronizar _extensiones"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Preguntar _dónde guardar los archivos antes de descargar"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "_Carpeta de descargas predeterminada"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Cambiar inmediatamente a las _pestañas nuevas"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "No se pudo abrir el archivo: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Error al extraer el archivo: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "No se pudieron copiar los datos del archivo: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "No se pudo completar el archivo: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Activar la sincronización del almacenamiento de extensiones"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE si la colección de almacenamiento de extensiones debe sincronizarse, "
+"FALSE en caso contrario."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Marca de tiempo de la sincronización del almacenamiento de extensiones"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"La marca de tiempo de la última sincronización del almacenamiento de "
+"extensiones."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE si la colección de almacenamiento de extensiones necesita sincronizarse "
+"por primera vez, FALSE en caso contrario."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Activar el registro de cambios de sincronización en disco"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Si se deben registrar en detalle los cambios de sincronización en sync-"
+"changes.log, en el directorio del perfil, para depuración."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Explora y organiza tus marcadores"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Marcadores web"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;navegador;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Marcadores web de Epiphany"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Navegador web Epiphany"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
 
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "Parece que se ha cambiado la contraseña de su cuenta de Mozilla."
@@ -6232,10 +6360,6 @@ msgstr "_Activar"
 #~ msgstr "Eliminar las cookies seleccionadas"
 
 #, fuzzy
-#~ msgid "org.gnome.Epiphany"
-#~ msgstr "org.gnome.Epifanía"
-
-#, fuzzy
 #~ msgid "URL Search"
 #~ msgstr "Búsqueda de URL"
 
@@ -7036,10 +7160,6 @@ msgstr "_Activar"
 #~ msgstr "Guardar _Como…"
 
 #, fuzzy
-#~ msgid "Epiphany Web Browser"
-#~ msgstr "Navegador web Epifanía"
-
-#, fuzzy
 #~ msgid "'https://duckduckgo.com/?q=%s&amp;t=epiphany'"
 #~ msgstr "'https://duckduckgo.com/?q=%s&t=epifanía'"
 
@@ -7681,10 +7801,6 @@ msgstr "_Activar"
 #, fuzzy
 #~ msgid "Ever"
 #~ msgstr "Alguna vez"
-
-#, fuzzy
-#~ msgid "Epiphany Web Bookmarks"
-#~ msgstr "Marcadores web de Epifanía"
 
 #, fuzzy
 #~ msgid "Popup Windows"
@@ -8651,13 +8767,13 @@ msgstr "_Activar"
 #~ "The encoding autodetector. Valid entries are \"\" (autodetectors off), "
 #~ "\"cjk_parallel_state_machine\" (autodetect east asian encodings), "
 #~ "\"ja_parallel_state_machine\" (autodetect japanese encodings), "
-#~ "\"ko_parallel_state_machine\" (autodetect korean encodings), \"ruprob\" "
-#~ "(autodetect russian encodings), \"ukprob\" (autodetect ukrainian "
-#~ "encodings), \"zh_parallel_state_machine\" (autodetect chinese encodings), "
-#~ "\"zhcn_parallel_state_machine\" (autodetect simplified chinese "
-#~ "encodings), \"zhtw_parallel_state_machine\" (autodetect traditional "
-#~ "chinese encodings) and \"universal_charset_detector\" (autodetect most "
-#~ "encodings)."
+#~ "\"ko_parallel_state_machine\" (autodetect korean encodings), "
+#~ "\"ruprob\" (autodetect russian encodings), \"ukprob\" (autodetect "
+#~ "ukrainian encodings), \"zh_parallel_state_machine\" (autodetect chinese "
+#~ "encodings), \"zhcn_parallel_state_machine\" (autodetect simplified "
+#~ "chinese encodings), \"zhtw_parallel_state_machine\" (autodetect "
+#~ "traditional chinese encodings) and "
+#~ "\"universal_charset_detector\" (autodetect most encodings)."
 #~ msgstr "El autodetector de codificación. "
 
 #, fuzzy

@@ -64,7 +64,8 @@ msgstr "Webbrowser"
 msgid "Browse the web"
 msgstr "Gennemse webbet"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;browser;internet;epiphany;"
@@ -803,7 +804,8 @@ msgstr "Synkroniseringsenhedens navn"
 msgid "The sync device name of the current device."
 msgstr "Synkroniseringsenhedsnavnet for den aktuelle enhed."
 
-# Der er ikke tale om en frekvens, men et interval: frekvens har dimensionen reciprok tid
+# Der er ikke tale om en frekvens, men et interval: frekvens har dimensionen
+# reciprok tid
 #: data/org.gnome.epiphany.gschema.xml:414
 msgid "The sync frequency in minutes"
 msgstr "Synkroniseringsintervallet i minutter"
@@ -1351,12 +1353,13 @@ msgstr "Send e-mail til “%s”"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:84
 #, c-format
 msgid ", “%s”"
@@ -1666,7 +1669,6 @@ msgstr "Vestlig (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:136
 msgid "English (_US-ASCII)"
 msgstr "Engelsk (_US-ASCII)"
@@ -1689,7 +1691,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:219
 #, c-format
 msgid "Unknown (%s)"
@@ -1897,7 +1898,8 @@ msgstr "Den nøjagtige fejl var: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1930 embed/ephy-web-view.c:1983
 #: embed/ephy-web-view.c:2019 embed/ephy-web-view.c:2055
@@ -1923,7 +1925,8 @@ msgstr "Ups! Der er måske opstået et problem"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Siden %s kan have forårsaget, at Web lukkede uventet."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1974
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1990,7 +1993,8 @@ msgstr ""
 "Dette ligner ikke det rigtige %s. Angribere prøver måske at stjæle eller "
 "ændre information på vej til eller fra siden."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2104 embed/ephy-web-view.c:2154
 msgid "Go Back"
@@ -2003,12 +2007,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "T"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2110
 msgid "Accept Risk and Proceed"
 msgstr "Acceptér risikoen og fortsæt"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2114
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2135,7 +2141,8 @@ msgstr ""
 "Springer <Param>-mærket over, da det ikke har nogen attribut for navn eller "
 "værdi"
 
-#. TRANSLATORS: First %s is the name of the search engine. Second %s is the error message (supposedly partially localized on the GLib level).
+#. TRANSLATORS: First %s is the name of the search engine. Second %s is the
+#. error message (supposedly partially localized on the GLib level).
 #: lib/ephy-opensearch-engine.c:447
 #, c-format
 msgid "Couldn't parse search engine description file for %s: "
@@ -2175,13 +2182,15 @@ msgstr ""
 "Fik tom JSON-respons eller rodnode, der ikke er et array, eller rodnode, der "
 "er mindre end 2 elementer i arrayet."
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:541 lib/ephy-search-engine.c:556
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
 msgstr "Kunne ikke fortolke JSON-forslag fra %s med JSON %s: "
 
-# For at undgå problemer med ejefald og apostrof (Jens') har jeg udeladt ejefald
+# For at undgå problemer med ejefald og apostrof (Jens') har jeg udeladt
+# ejefald
 #. Translators: First %s is the name of the user currently logged in on the
 #. * machine. The second %s is the machine's name. You can use the variables
 #. * in a different order by changing them to %2$s and %1$s.
@@ -2190,61 +2199,56 @@ msgstr "Kunne ikke fortolke JSON-forslag fra %s med JSON %s: "
 msgid "%s’s GNOME Web on %s"
 msgstr "%s: GNOME Web på %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:236
 msgid "Today %I∶%M %p"
 msgstr "I dag %I:%M %p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:239
 msgid "Today %H∶%M"
 msgstr "I dag %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:254
 msgid "Yesterday %I∶%M %p"
 msgstr "I går %I:%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:259
 msgid "Yesterday %H∶%M"
 msgstr "I går %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:277
 msgid "%a %I∶%M %p"
 msgstr "%a %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:282
 msgid "%a %H∶%M"
 msgstr "%a %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:296
 msgid "%b %d %I∶%M %p"
 msgstr "%d. %b %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:301
 msgid "%b %d %H∶%M"
 msgstr "%d. %b %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:307
 msgid "%b %d %Y"
 msgstr "%d. %b %Y"
@@ -2661,7 +2665,6 @@ msgstr "Starter …"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:140
 #, c-format
 msgid "Last synchronized: %s"
@@ -2876,42 +2879,50 @@ msgstr "Nægt"
 msgid "Ask"
 msgstr "Spørg"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Advertisements"
 msgstr "Reklamer"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Notifications"
 msgstr "Påmindelser"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Password Saving"
 msgstr "Lagring af adgangskode"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Location Access"
 msgstr "Adgang til placering"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Microphone Access"
 msgstr "Adgang til mikrofon"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Webcam Access"
 msgstr "Adgang til webcam"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:531
 msgid "Display Access"
 msgstr "Adgang til skærm"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:533
 msgid "Media Autoplay"
 msgstr "Automatisk afspilning af medier"
@@ -3111,7 +3122,6 @@ msgstr "Åbn adresse i incognitovindue"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2298
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3133,7 +3143,8 @@ msgstr "Tillad altid"
 msgid "Search Engine Available"
 msgstr "Søgemaskine tilgængelig"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2601
 #, c-format
 msgid "Add “%s”"
@@ -3570,7 +3581,8 @@ msgstr "Fjern URL"
 msgid "Executes only the n-th migration step"
 msgstr "Udfører kun det n'te migreringstrin"
 
-# Der tales ganske vist om "migratoren" som værende den ting som udfører handlingen, men jeg tror at denne oversættelse går alligevel
+# Der tales ganske vist om "migratoren" som værende den ting som udfører
+# handlingen, men jeg tror at denne oversættelse går alligevel
 #: src/profile-migrator/ephy-profile-migrator.c:343
 msgid "Specifies the required version for the migrator"
 msgstr "Specificerer den påkrævede version til migreringen"
@@ -5033,8 +5045,8 @@ msgstr "Søgemaskinen ”%s” tilføjet"
 #. Now all web views will get notified for this newly added engine, and remove
 #. * their corresponding autodiscovery link in the models. We do not do it
 #. * manually here for self->model because that would not remove the link for
-#. * all the other tabs, so that's why we let the EphyWebViews take care of it.
-#.
+#. * all the other tabs, so that's why we let the EphyWebViews take care of
+#. it.
 #: src/window-commands.c:2939
 msgid "Show"
 msgstr "Vis"
@@ -5056,6 +5068,184 @@ msgstr ""
 #: src/window-commands.c:3177
 msgid "_Enable"
 msgstr "_Aktivér"
+
+#: src/window-commands.c:2639
+msgid "Undo"
+msgstr "Fortryd"
+
+#: embed/ephy-about-handler.c:524
+msgid "Unpin from overview"
+msgstr "Fjern fra oversigt"
+
+#: embed/ephy-about-handler.c:524
+msgid "Pin to overview"
+msgstr "Fastgør til oversigt"
+
+#: embed/ephy-client-certificate-manager.c:334
+msgid "PIN"
+msgstr "PIN"
+
+#: embed/web-process-extension/resources/js/ephy.js:182
+msgid "Use and Save Suggested Password"
+msgstr "Brug og gem foreslået adgangskode"
+
+#: embed/web-process-extension/resources/js/ephy.js:196
+msgid "Generate new password"
+msgstr "Generer ny adgangskode"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Søgemaskinebeskrivelsesfilen for %s kunne ikke downloades: filen er tom"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Ugyldig OpenSearch-URL"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Ugyldig URL for søgeforslag: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Klient-ID for Firefox Sync er ikke konfigureret."
+
+#: src/ephy-window.c:1122
+msgid "Generate _Password"
+msgstr "Generer _adgangskode"
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Åbn mappe"
+
+#: src/ephy-window.c:4354
+msgid "Passwords are saved only on your device and can be removed at any time."
+msgstr "Adgangskoder gemmes kun på din enhed og kan fjernes når som helst."
+
+#: src/ephy-window.c:5088
+msgid "Page URL copied"
+msgstr "Sideadresse kopieret"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Synkroniser _udvidelser"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Spørg, hvor _filer skal gemmes, før de downloades"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Standard _downloadmappe"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Skift straks til nye _faner"
+
+#: src/resources/gtk/shortcuts-dialog.blp:283
+msgctxt "shortcuts dialog"
+msgid "Copy Page URL"
+msgstr "Kopiér sideadresse"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Arkivet kunne ikke åbnes: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Fejl ved udpakning af arkiv: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Arkivdata kunne ikke kopieres: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Arkivet kunne ikke afsluttes: %s"
+
+#: src/window-commands.c:1999
+#, c-format
+msgid "The app “%s” is ready to be used"
+msgstr "Appen “%s” er klar til brug"
+
+#: src/window-commands.c:2002
+#, c-format
+msgid "The app “%s” could not be created"
+msgstr "Appen “%s” kunne ikke oprettes"
+
+#: src/window-commands.c:2637
+msgid "Item removed from overview"
+msgstr "Element fjernet fra oversigt"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Aktivér synkronisering af udvidelseslager"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr "TRUE, hvis udvidelseslagersamlingen skal synkroniseres, ellers FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Tidsstempel for synkronisering af udvidelseslager"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "Tidspunktet for den seneste synkronisering af udvidelseslageret."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE, hvis udvidelseslagersamlingen skal synkroniseres for første gang, "
+"ellers FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Aktivér logning af synkroniseringsændringer til disk"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Om detaljerede synkroniseringsændringer skal logges i sync-changes.log i "
+"profilmappen til fejlfinding."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Gennemse og organiser dine bogmærker"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Webbogmærker"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;browser;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany-webbogmærker"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Epiphany-webbrowser"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
 
 #, c-format
 #~ msgid "Add “%s” as Search Engine"

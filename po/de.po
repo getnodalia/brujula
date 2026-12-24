@@ -38,8 +38,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.9\n"
 "X-DamnedLies-Scope: partial\n"
+"X-Generator: Poedit 3.9\n"
 
 #: data/org.gnome.Epiphany.desktop.in.in:2
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:6 embed/ephy-about-handler.c:206
@@ -57,7 +57,8 @@ msgstr "Webbrowser"
 msgid "Browse the web"
 msgstr "Im Internet surfen"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "Netz;Browser;Internet;Web;Epiphany;"
@@ -252,11 +253,11 @@ msgid ""
 "two or more tabs) and “never” (the tabs bar is never shown). This setting is "
 "ignored in Pantheon desktop, and “always” value is used."
 msgstr ""
-"Legt fest, wann die Tableiste angezeigt wird. Mögliche Werte sind »always« "
-"(die Tableiste wird immer angezeigt), »more-than-one« (die Tableiste wird "
-"nur angezeigt, wenn dort zwei oder mehr Tabs sind) und »never« (die "
-"Tableiste wird nie angezeigt). Diese Einstellung wird in der Pantheon-"
-"Arbeitsumgebung ignoriert und es wird der Wert »always« verwendet."
+"Legt fest, wann die Tableiste angezeigt wird. Mögliche Werte sind "
+"»always« (die Tableiste wird immer angezeigt), »more-than-one« (die "
+"Tableiste wird nur angezeigt, wenn dort zwei oder mehr Tabs sind) und "
+"»never« (die Tableiste wird nie angezeigt). Diese Einstellung wird in der "
+"Pantheon-Arbeitsumgebung ignoriert und es wird der Wert »always« verwendet."
 
 #: data/org.gnome.epiphany.gschema.xml:110
 msgid "Keep window open when closing last tab"
@@ -572,7 +573,8 @@ msgstr "Navigationsgesten aktivieren"
 msgid "Whether to enable back and forward navigation gestures."
 msgstr "Legt fest, ob Vor- und Zurück-Navigationsgesten aktiviert werden."
 
-# Ich hab überlegt, ob es eine geeignete dt. Variante von Upload als Substantiv gibt, konnte aber keine finden.
+# Ich hab überlegt, ob es eine geeignete dt. Variante von Upload als
+# Substantiv gibt, konnte aber keine finden.
 #: data/org.gnome.epiphany.gschema.xml:257
 msgid "Last upload directory"
 msgstr "Letzter Upload-Ordner"
@@ -708,7 +710,8 @@ msgstr ""
 "Wenn diese Option aktiviert ist, wird die Anwendung nach dem Schließen des "
 "Fensters weiter im Hintergrund ausgeführt."
 
-# Was ist der Unterschied zwischen WebApp und einer Web-Anwendung aka. Web App? - jb
+# Was ist der Unterschied zwischen WebApp und einer Web-Anwendung aka. Web
+# App? - jb
 # --
 # is=gilt?
 #: data/org.gnome.epiphany.gschema.xml:324
@@ -781,22 +784,26 @@ msgstr ""
 "Legt fest, ob die Vorwärts/Rückwärts-Knöpfe deaktiviert werden sollen, damit "
 "der Benutzer nicht auf die Browser-Chronik zugreifen kann"
 
-# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne Bindestrich geschrieben - pk
+# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne
+# Bindestrich geschrieben - pk
 #: data/org.gnome.epiphany.gschema.xml:384
 msgid "Firefox Sync Token Server URL"
 msgstr "Adresse des Firefox Sync-Tokenservers"
 
-# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne Bindestrich geschrieben - pk
+# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne
+# Bindestrich geschrieben - pk
 #: data/org.gnome.epiphany.gschema.xml:385
 msgid "URL to a custom Firefox Sync token server."
 msgstr "Adresse zu einem benutzerdefinierten Firefox Sync-Tokenserver."
 
-# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne Bindestrich geschrieben - pk
+# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne
+# Bindestrich geschrieben - pk
 #: data/org.gnome.epiphany.gschema.xml:389
 msgid "Firefox Sync Accounts Server URL"
 msgstr "Adresse des Firefox Sync-Kontenservers"
 
-# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne Bindestrich geschrieben - pk
+# "Firefox Sync" ist ein Eigenname wie "VW Golf" und wird demnach ohne
+# Bindestrich geschrieben - pk
 #: data/org.gnome.epiphany.gschema.xml:390
 msgid "URL to a custom Firefox Sync accounts server."
 msgstr "Adresse zu einem benutzerdefinierten Firefox Sync-Kontenserver."
@@ -1082,8 +1089,8 @@ msgid ""
 msgstr ""
 "Diese Option gibt an, ob auf einem angegebenen Rechner die Anzeige von "
 "Werbung erlaubt werden soll. Die Voreinstellung »undecided« bedeutet, dass "
-"der Browser stets den Benutzer um Zugriffserlaubnis bittet, während »allow« "
-"(erlauben) und »deny« (abweisen) automatisch entsprechend auf die "
+"der Browser stets den Benutzer um Zugriffserlaubnis bittet, während "
+"»allow« (erlauben) und »deny« (abweisen) automatisch entsprechend auf die "
 "Anforderung reagieren."
 
 #: data/org.gnome.epiphany.gschema.xml:521
@@ -1413,12 +1420,13 @@ msgstr "E-Mail an »%s« senden"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1728,7 +1736,6 @@ msgstr "Westlich (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Englisch (_US-ASCII)"
@@ -1751,7 +1758,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1966,7 +1972,8 @@ msgstr "Die genaue Fehlermeldung war: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1887 embed/ephy-web-view.c:1940
 #: embed/ephy-web-view.c:1976 embed/ephy-web-view.c:2012
@@ -1994,7 +2001,8 @@ msgstr ""
 "Die Seite %s könnte verursacht haben, dass GNOME Web unerwartet beendet "
 "wurde."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1931
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -2064,7 +2072,8 @@ msgstr ""
 "Informationen zu stehlen oder zu ändern, die mit dieser Seite ausgetauscht "
 "werden."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2061 embed/ephy-web-view.c:2111
 msgid "Go Back"
@@ -2077,12 +2086,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "B"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2067
 msgid "Accept Risk and Proceed"
 msgstr "Risiko akzeptieren und fortfahren"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2071
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2262,13 +2273,15 @@ msgstr ""
 "Leere JSON-Antwort erhalten oder der Wurzelknoten ist kein Array oder "
 "enthält weniger als 2 Elemente"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
 msgstr "JSON-Suchvorschläge von %s konnten nicht verarbeitet werden: %s "
 
-# Die Verwendung des Genitiv macht zu viele Probleme hier: http://www.business-schreibkurse.de/das-genitiv-s/
+# Die Verwendung des Genitiv macht zu viele Probleme hier:
+# http://www.business-schreibkurse.de/das-genitiv-s/
 #. Translators: First %s is the name of the user currently logged in on the
 #. * machine. The second %s is the machine's name. You can use the variables
 #. * in a different order by changing them to %2$s and %1$s.
@@ -2277,61 +2290,56 @@ msgstr "JSON-Suchvorschläge von %s konnten nicht verarbeitet werden: %s "
 msgid "%s’s GNOME Web on %s"
 msgstr "GNOME Web von %s auf %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Heute %I∶%M %p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Heute %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Gestern %I∶%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Gestern %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %I∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%-d. %b %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%-d. %b %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%-d. %b %Y"
@@ -2740,7 +2748,6 @@ msgstr "Wird gestartet …"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2960,42 +2967,50 @@ msgstr "Ablehnen"
 msgid "Ask"
 msgstr "Nachfragen"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Werbung"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Passwortspeicherung"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Standortzugriff"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Mikrofonzugriff"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Kamerazugriff"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Bildschirmfreigabe"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Automatische Medien-Wiedergabe"
@@ -3198,7 +3213,6 @@ msgstr "Link in Inkognito-Fenster öffnen"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2346
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3220,7 +3234,8 @@ msgstr "Immer erlauben"
 msgid "Search Engine Available"
 msgstr "Suchmaschine ist verfügbar"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2643
 #, c-format
 msgid "Add “%s”"
@@ -3599,11 +3614,11 @@ msgstr "Adresse sollte den Suchbegriff nicht mehrmals enthalten"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"Adresse ist keine gültige URL. Die Adresse sollte so aussehen: https://"
-"www.example.com/search?q=%s"
+"Adresse ist keine gültige URL. Die Adresse sollte so aussehen: https://www."
+"example.com/search?q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4266,8 +4281,8 @@ msgstr "Erweiterungen müssen manuell aus ihren Dateien installiert werden"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany ist kompatibel mit Web-Erweiterungen für Mozilla Firefox. Um Web-"
 "Erweiterungen zu finden und hinzuzufügen, besuchen Sie <a href=\"https://"
@@ -5149,6 +5164,136 @@ msgstr ""
 msgid "_Enable"
 msgstr "_Aktivieren"
 
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Die Suchmaschinenbeschreibung für %s konnte nicht heruntergeladen werden: "
+"Die Datei ist leer"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Ungültige OpenSearch-URL"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Ungültige URL für Suchvorschläge: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Die Client-ID für Firefox Sync ist nicht konfiguriert."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Ordner öffnen"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "_Erweiterungen synchronisieren"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Vor dem Herunterladen nach _Speicherort fragen"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Standard-_Downloadordner"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Sofort zu neuen _Tabs wechseln"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Archiv konnte nicht geöffnet werden: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Fehler beim Entpacken des Archivs: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Archivdaten konnten nicht kopiert werden: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Archiv konnte nicht abgeschlossen werden: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Synchronisierung des Erweiterungsspeichers aktivieren"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE, wenn die Sammlung des Erweiterungsspeichers synchronisiert werden "
+"soll, andernfalls FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Zeitstempel der Synchronisierung des Erweiterungsspeichers"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"Der Zeitpunkt, zu dem die letzte Synchronisierung des Erweiterungsspeichers "
+"durchgeführt wurde."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE, wenn die Sammlung des Erweiterungsspeichers zum ersten Mal "
+"synchronisiert werden muss, andernfalls FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr ""
+"Protokollierung von Synchronisierungsänderungen auf dem Datenträger "
+"aktivieren"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Ob detaillierte Synchronisierungsänderungen zur Fehlersuche in sync-changes."
+"log im Profilordner protokolliert werden sollen."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Lesezeichen durchsuchen und organisieren"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Web-Lesezeichen"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;browser;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany Web-Lesezeichen"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Epiphany Webbrowser"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
+
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr "Das Passwort Ihres Mozilla-Kontos scheint geändert worden zu sein."
 
@@ -5398,7 +5543,8 @@ msgstr "_Aktivieren"
 #~ msgid "Add Language…"
 #~ msgstr "Sprache hinzufügen …"
 
-# "Sicheres Surfen" gefällt mir besser, aber "Safe Browsing" ist ein festgelegter Begriff. "Sicheres Browsen" auch? - jb
+# "Sicheres Surfen" gefällt mir besser, aber "Safe Browsing" ist ein
+# festgelegter Begriff. "Sicheres Browsen" auch? - jb
 #~ msgid "Enable safe browsing"
 #~ msgstr "Sicheres Browsen aktivieren"
 
@@ -5438,7 +5584,8 @@ msgstr "_Aktivieren"
 #~ "Telefonnummern oder Kreditkartendaten) und Sie damit schädigen."
 
 # https://de.wikipedia.org/wiki/Social_Engineering_(Sicherheit)
-# Im Deutschen ist der englische Begriff Social Engineering deutlich verbreiteter und eindeutiger. - tsabsch
+# Im Deutschen ist der englische Begriff Social Engineering deutlich
+# verbreiteter und eindeutiger. - tsabsch
 #~ msgid ""
 #~ "You can find out more about social engineering (phishing) at %s or from "
 #~ "%s."
@@ -5554,11 +5701,13 @@ msgstr "_Aktivieren"
 #~ msgid "View and manage your bookmarks"
 #~ msgstr "Lesezeichen ansehen und verwalten"
 
-# Das "Back/Zurück" ist hier mMn unnötig. Die vorherige Seite ist ja automatisch hinten, also eine Bewegung zurück. - jb
+# Das "Back/Zurück" ist hier mMn unnötig. Die vorherige Seite ist ja
+# automatisch hinten, also eine Bewegung zurück. - jb
 #~ msgid "Go back to the previous page"
 #~ msgstr "Zur vorherigen Seite gehen"
 
-# "Vorwärts" ist mMn unnötig, da die nächste Seite ja automatisch vorne ist, also vorwärts. - jb
+# "Vorwärts" ist mMn unnötig, da die nächste Seite ja automatisch vorne ist,
+# also vorwärts. - jb
 #~ msgid "Go forward to the next page"
 #~ msgstr "Zur nächsten Seite gehen"
 
@@ -5686,10 +5835,10 @@ msgstr "_Aktivieren"
 #~ "default), “bottom”, “left” (vertical tabs with bar on the left) and "
 #~ "“right” (vertical tabs with bar on the right)."
 #~ msgstr ""
-#~ "Legt fest, wo die Reiterleiste angezeigt wird. Mögliche Werte sind »top« "
-#~ "(oben, die Voreinstellung), »bottom« (unten), »left« (senkrechte Reiter "
-#~ "in einer Leiste an der linken Seite) und »right« (senkrechte Reiter in "
-#~ "einer Leiste an der rechten Seite)."
+#~ "Legt fest, wo die Reiterleiste angezeigt wird. Mögliche Werte sind "
+#~ "»top« (oben, die Voreinstellung), »bottom« (unten), »left« (senkrechte "
+#~ "Reiter in einer Leiste an der linken Seite) und »right« (senkrechte "
+#~ "Reiter in einer Leiste an der rechten Seite)."
 
 #~ msgid "Enable smooth scrolling"
 #~ msgstr "Gleichmäßigen Bildlauf aktivieren"

@@ -256,7 +256,6 @@ msgstr "MB"
 #. Translators: the mnemonic shouldn't conflict with any of the
 #. * standard items in the GtkEntry context menu (Cut, Copy, Paste, Delete,
 #. * Select All, Input Methods and Insert Unicode control character.)
-#.
 #: ../data/ui/prefs-dialog.ui.h:32 ../lib/widgets/ephy-location-entry.c:462
 #: ../src/ephy-history-window.c:230 ../src/pdm-dialog.c:352
 msgid "Cl_ear"
@@ -600,9 +599,10 @@ msgstr "Tiếng vùng Tay Âu (_MacRoman)"
 msgid "Western (_Windows-1252)"
 msgstr "Tiếng vùng Tay Âu (_Windows-1252)"
 
-#. the following encodings are so rarely used that we don't want to pollute the "related"
-#. * part of the encodings menu with them, so we set the language group to 0 here
-#.
+#. the following encodings are so rarely used that we don't want to pollute
+#. the "related"
+#. * part of the encodings menu with them, so we set the language group to 0
+#. here
 #: ../embed/ephy-encodings.c:136
 msgid "English (_US-ASCII)"
 msgstr "Tiếng Anh (_US-ASCII)"
@@ -625,7 +625,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: ../embed/ephy-encodings.c:281
 #, c-format
 msgid "Unknown (%s)"
@@ -696,7 +695,6 @@ msgstr "_Lưu mật khẩu"
 #. Translators: The first %s is the username and the second one is the
 #. * hostname where this is happening. Example: gnome@gmail.com and
 #. * mail.google.com.
-#.
 #: ../embed/ephy-web-view.c:786
 #, c-format
 msgid ""
@@ -787,7 +785,6 @@ msgstr "Đang nạp…"
 
 #. Translators: this is the directory name to store auxilary files
 #. * when saving html files.
-#.
 #: ../embed/ephy-web-view.c:3645
 #, c-format
 msgid "%s Files"
@@ -942,35 +939,32 @@ msgstr ""
 msgid "Failed to copy cookies file from Mozilla."
 msgstr "Lỗi chép tập tin cookies từ Mozilla."
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12:34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12:34 am"
 #: ../lib/ephy-time-helpers.c:223
 msgid "Today %I:%M %p"
 msgstr "Hôm nay %I:%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:236
 msgid "Yesterday %I:%M %p"
 msgstr "Hôm qua %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:252
 msgid "%a %I:%M %p"
 msgstr "%a %I:%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12:34 am"
-#.
 #: ../lib/ephy-time-helpers.c:264
 msgid "%b %d %I:%M %p"
 msgstr "%b %d %I:%M %p"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: ../lib/ephy-time-helpers.c:269
 msgid "%b %d %Y"
 msgstr "%b %d %Y"
@@ -2155,7 +2149,6 @@ msgstr "Lưu ảnh là"
 #. Translators: the first %s is the language name, and the
 #. * second %s is the locale name. Example:
 #. * "French (France)"
-#.
 #: ../src/prefs-dialog.c:467 ../src/prefs-dialog.c:473
 #, c-format
 msgctxt "language"
@@ -2164,7 +2157,6 @@ msgstr "%s (%s)"
 
 #. Translators: this refers to a user-define language code
 #. * (one which isn't in our built-in list).
-#.
 #: ../src/prefs-dialog.c:482
 #, c-format
 msgctxt "language"
@@ -2296,7 +2288,6 @@ msgstr ""
 #. * You should also include other translators who have contributed to
 #. * this translation; in that case, please write each of them on a separate
 #. * line seperated by newlines (\n).
-#.
 #: ../src/window-commands.c:1234
 msgid "translator-credits"
 msgstr "Nhóm Việt hoá GNOME (http://live.gnome.org/GnomeVi)"
@@ -2323,18 +2314,4188 @@ msgstr ""
 msgid "_Enable"
 msgstr "_Bật"
 
-#~ msgid "Browse and organize your bookmarks"
-#~ msgstr "Duyệt và tổ chức các liên kết lưu của bạn"
+#: embed/ephy-about-handler.c:172
+#, c-format
+msgid "Version %s"
+msgstr "Phiên bản %s"
 
-#~ msgid "Epiphany Web Bookmarks"
-#~ msgstr "Liên kết lưu Web Epiphany"
+#: embed/ephy-about-handler.c:331
+msgid "Delete"
+msgstr "Xóa"
 
-#~ msgid "Web Bookmarks"
-#~ msgstr "Liên kết lưu Web"
+#: embed/ephy-client-certificate-manager.c:491
+msgid "Never"
+msgstr "Không bao giờ"
 
-#~| msgid "Epiphany (RDF)"
-#~ msgid "Epiphany"
-#~ msgstr "Epiphany"
+#. Translators: tooltip for the refresh button
+#: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
+#: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
+#: src/ephy-action-bar-start.c:37 src/ephy-location-entry.c:1602
+msgid "Reload"
+msgstr "Tải lại"
+
+#: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
+msgid "Go Back"
+msgstr "Quay lại"
+
+#: lib/ephy-file-helpers.c:186
+msgid "Home"
+msgstr "Trang chủ"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:665
+#: src/resources/gtk/bookmark-row.blp:7 src/resources/gtk/lang-row.blp:7
+msgid "Move Up"
+msgstr "Di chuyển lên"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:666
+#: src/resources/gtk/bookmark-row.blp:12 src/resources/gtk/lang-row.blp:12
+msgid "Move Down"
+msgstr "Di chuyển xuống"
+
+#: src/bookmarks/ephy-bookmarks-manager.h:34
+msgid "Favorites"
+msgstr "Yêu thích"
+
+#: src/bookmarks/ephy-bookmarks-manager.h:35
+msgid "Mobile"
+msgstr "Di động"
+
+#: src/ephy-certificate-dialog.c:182
+msgid "Show More"
+msgstr "Hiện thêm"
+
+#: src/ephy-passwords-view.c:261 src/ephy-window.c:4372
+msgid "Username"
+msgstr "Tên người dùng"
+
+#: src/ephy-passwords-view.c:279 src/ephy-window.c:4379
+msgid "Password"
+msgstr "Mật khẩu"
+
+#: src/ephy-security-dialog.c:513
+msgid "Notifications"
+msgstr "Thông báo"
+
+#: src/ephy-window.c:1579
+msgid "Open Link"
+msgstr "Mở liên kết"
+
+#: src/ephy-window.c:5540
+msgid "Switch"
+msgstr "Chuyển"
+
+#: src/preferences/prefs-appearance-page.c:69
+msgid "Serif"
+msgstr "Có chân"
+
+#: src/preferences/prefs-appearance-page.c:111
+msgid "Light"
+msgstr "Sáng"
+
+#: src/preferences/prefs-appearance-page.c:113
+msgid "Dark"
+msgstr "Tối"
+
+#: src/preferences/prefs-extensions-page.c:106
+msgid "Install"
+msgstr "Cài đặt"
+
+#: src/preferences/prefs-search-engine-page.c:226
+#: src/resources/gtk/prefs-search-engine-page.blp:49
+msgid "Shortcut"
+msgstr "Phím tắt"
+
+#: src/resources/gtk/autofill-view.blp:51
+msgid "Phone"
+msgstr "Điện thoại"
+
+#: src/resources/gtk/autofill-view.blp:89
+msgid "Type"
+msgstr "Kiểu"
+
+#: src/resources/gtk/autofill-view.blp:93
+msgid "Owner"
+msgstr "Chủ sở hữu"
+
+#: src/resources/gtk/autofill-view.blp:97
+msgid "Number"
+msgstr "Số"
+
+#: src/resources/gtk/bookmark-properties.blp:60
+#: src/resources/gtk/bookmark-properties.blp:86
+msgid "Tags"
+msgstr "Thẻ"
+
+#: src/resources/gtk/bookmark-properties.blp:73
+#: src/resources/gtk/bookmark-row.blp:44
+msgid "Remove"
+msgstr "Gỡ bỏ"
+
+#: src/resources/gtk/bookmarks-dialog.blp:18
+#: src/resources/gtk/search-engine-row.blp:9
+msgid "Edit"
+msgstr "Sửa"
+
+#: src/resources/gtk/bookmarks-dialog.blp:26
+msgid "Done"
+msgstr "Xong"
+
+#: src/resources/gtk/bookmarks-dialog.blp:33
+msgid "Close"
+msgstr "Đóng"
+
+#: src/resources/gtk/bookmarks-dialog.blp:40 src/resources/gtk/data-view.blp:18
+msgid "Options"
+msgstr "Tùy chọn"
+
+#: src/resources/gtk/data-view.blp:12 src/resources/gtk/history-dialog.blp:37
+#: src/resources/gtk/history-dialog.blp:62
+#: src/resources/gtk/prefs-general-page.blp:158
+msgid "Search"
+msgstr "Tìm kiếm"
+
+#: src/resources/gtk/data-view.blp:64 src/resources/gtk/history-dialog.blp:130
+msgid "No Results Found"
+msgstr "Không tìm thấy kết quả"
+
+#: src/resources/gtk/extension-view.blp:29
+msgid "Author"
+msgstr "Tác giả"
+
+#: src/resources/gtk/extension-view.blp:40
+msgid "Version"
+msgstr "Phiên bản"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:96
+msgid "Frequency"
+msgstr "Tần số"
+
+#: src/resources/gtk/page-menu-button.blp:7
+msgid "Main Menu"
+msgstr "Menu chính"
+
+#: src/resources/gtk/page-menu-button.blp:84
+msgid "_Keyboard Shortcuts"
+msgstr "_Phím tắt"
+
+#: src/resources/gtk/prefs-appearance-page.blp:6
+msgid "Appearance"
+msgstr "Giao diện"
+
+#: src/resources/gtk/prefs-appearance-page.blp:48
+msgid "Font Style"
+msgstr "Kiểu phông"
+
+#: src/resources/gtk/prefs-features-page.blp:6
+msgid "Features"
+msgstr "Tính năng"
+
+#: src/resources/gtk/prefs-features-page.blp:10
+msgid "Reset All"
+msgstr "Đặt lại tất cả"
+
+#: src/resources/gtk/privacy-report.blp:83
+msgid "Details"
+msgstr "Chi tiết"
+
+#: src/resources/gtk/shortcuts-dialog.blp:65
+msgid "Navigation"
+msgstr "Điều hướng"
+
+#: src/window-commands.c:2639
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#: src/window-commands.c:2984
+msgid "Show"
+msgstr "Hiện"
+
+#: data/org.gnome.Epiphany.desktop.in.in:21
+msgid "New Window"
+msgstr "Cửa sổ mới"
+
+#: src/ephy-window.c:4354
+msgid "Passwords are saved only on your device and can be removed at any time."
+msgstr ""
+"Mật khẩu chỉ được lưu trên thiết bị của bạn và có thể xóa bất cứ lúc nào."
+
+#: src/ephy-window.c:4356
+msgid "Not Now"
+msgstr "Không phải bây giờ"
+
+#: src/ephy-window.c:4357
+msgid "Never Save"
+msgstr "Không bao giờ lưu"
+
+#: src/ephy-window.c:4559
+msgctxt "shortcuts dialog"
+msgid "Web App"
+msgstr "Ứng dụng web"
+
+#: src/ephy-window.c:4562
+msgctxt "shortcuts dialog"
+msgid "Install Site as Web App"
+msgstr "Cài đặt trang này làm ứng dụng web"
+
+#: src/ephy-window.c:5088
+msgid "Page URL copied"
+msgstr "Đã sao chép URL trang"
+
+#: src/ephy-window.c:5411
+msgid "Close Multiple Tabs?"
+msgstr "Đóng nhiều thẻ?"
+
+#: src/ephy-window.c:5412
+msgid "If this window is closed, all open tabs will be lost"
+msgstr "Nếu đóng cửa sổ này, mọi thẻ đang mở sẽ bị mất"
+
+#: src/ephy-window.c:5413
+msgid "C_lose Tabs"
+msgstr "Đó_ng thẻ"
+
+#: src/ephy-window.c:5536
+msgid "New tab opened"
+msgstr "Đã mở thẻ mới"
+
+#: src/preferences/autofill-view.c:361
+msgid "Delete All Entries?"
+msgstr "Xóa tất cả mục?"
+
+#: src/preferences/autofill-view.c:362
+msgid "This will clear all locally stored entries, and can not be undone."
+msgstr "Thao tác này sẽ xóa mọi mục được lưu cục bộ và không thể hoàn tác."
+
+#: src/preferences/clear-data-view.c:82
+msgid "HTTP disk cache"
+msgstr "Bộ nhớ đệm đĩa HTTP"
+
+#: src/preferences/clear-data-view.c:83
+msgid "Local storage data"
+msgstr "Dữ liệu lưu trữ cục bộ"
+
+#: src/preferences/clear-data-view.c:84
+msgid "Offline web application cache"
+msgstr "Bộ nhớ đệm ứng dụng web ngoại tuyến"
+
+#: src/preferences/clear-data-view.c:85
+msgid "IndexedDB databases"
+msgstr "Cơ sở dữ liệu IndexedDB"
+
+#: src/preferences/clear-data-view.c:86
+msgid "HSTS policies cache"
+msgstr "Bộ nhớ đệm chính sách HSTS"
+
+#: src/preferences/clear-data-view.c:87
+msgid "Intelligent Tracking Prevention data"
+msgstr "Dữ liệu Chống theo dõi thông minh"
+
+#: src/preferences/clear-data-view.c:88
+msgid "MediaDevices device IDs"
+msgstr "ID thiết bị MediaDevices"
+
+#: src/preferences/clear-data-view.c:89
+msgid "ServiceWorker registrations"
+msgstr "Đăng ký ServiceWorker"
+
+#: src/preferences/clear-data-view.c:90
+msgid "CacheStorage data"
+msgstr "Dữ liệu CacheStorage"
+
+#: src/preferences/clear-data-view.c:240
+msgid "Data cleared"
+msgstr "Đã xóa dữ liệu"
+
+#: src/preferences/ephy-prefs-dialog.c:100
+msgid "New search engine"
+msgstr "Công cụ tìm kiếm mới"
+
+#: src/preferences/ephy-search-engine-listbox.c:86
+msgid "A_dd Search Engine"
+msgstr "Thê_m công cụ tìm kiếm"
+
+#: src/preferences/ephy-search-engine-row.c:127
+msgid "No search suggestions"
+msgstr "Không có gợi ý tìm kiếm"
+
+#: src/preferences/extension-view.c:111
+msgid "Remove Extension"
+msgstr "Xóa tiện ích mở rộng"
+
+#: src/preferences/extension-view.c:112
+msgid "Do you really want to remove this extension?"
+msgstr "Bạn có thực sự muốn xóa tiện ích mở rộng này không?"
+
+#: src/preferences/extension-view.c:116
+msgid "_Remove"
+msgstr "_Xóa"
+
+#: src/preferences/prefs-appearance-page.c:67
+msgid "Sans"
+msgstr "Sans"
+
+#: src/preferences/prefs-extensions-page.c:101
+msgid "Install WebExtension?"
+msgstr "Cài đặt WebExtension?"
+
+#: src/preferences/prefs-extensions-page.c:103
+#, c-format
+msgid "Do you want to install `%s`?"
+msgstr "Bạn có muốn cài đặt `%s` không?"
+
+#. Translators: this is the title of a file chooser dialog.
+#: src/preferences/prefs-extensions-page.c:147
+msgid "Open File (manifest.json/xpi)"
+msgstr "Mở tệp (manifest.json/xpi)"
+
+#: src/preferences/prefs-features-page.c:274
+msgid "All values reset"
+msgstr "Đã đặt lại mọi giá trị"
+
+#: src/preferences/prefs-features-page.c:328
+msgid "Reset to default"
+msgstr "Đặt lại về mặc định"
+
+#: src/preferences/prefs-general-page.c:767
+msgid "Supported Image Files"
+msgstr "Tệp hình ảnh được hỗ trợ"
+
+#: src/preferences/prefs-search-engine-page.c:108
+#, c-format
+msgid "Address must contain the search term represented by %s"
+msgstr "Địa chỉ phải chứa từ khóa tìm kiếm được biểu thị bằng %s"
+
+#: src/preferences/prefs-search-engine-page.c:111
+msgid "Address should not contain the search term several times"
+msgstr "Địa chỉ không nên chứa từ khóa tìm kiếm nhiều lần"
+
+#: src/preferences/prefs-search-engine-page.c:122
+#, c-format
+msgid ""
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
+msgstr ""
+"Địa chỉ không phải URL hợp lệ. Địa chỉ nên có dạng https://www.example.com/"
+"search?q=%s"
+
+#: src/preferences/prefs-search-engine-page.c:147
+msgid "A name is required"
+msgstr "Cần có tên"
+
+#: src/preferences/prefs-search-engine-page.c:149
+msgid "This search engine already exists"
+msgstr "Công cụ tìm kiếm này đã tồn tại"
+
+#: src/preferences/prefs-search-engine-page.c:193
+#, c-format
+msgid "Address (with search term as %s)"
+msgstr "Địa chỉ (với từ khóa tìm kiếm là %s)"
+
+#: src/preferences/prefs-search-engine-page.c:206
+msgid "This shortcut is already used."
+msgstr "Phím tắt này đã được dùng."
+
+#: src/preferences/prefs-search-engine-page.c:208
+msgid "Search shortcuts must not contain any space."
+msgstr "Phím tắt tìm kiếm không được chứa khoảng trắng."
+
+#: src/preferences/prefs-search-engine-page.c:216
+msgid "Search shortcuts should start with a symbol such as !, # or @."
+msgstr "Phím tắt tìm kiếm nên bắt đầu bằng ký hiệu như !, # hoặc @."
+
+#: src/preferences/prefs-search-engine-page.c:226
+msgid "Shortcut (for example !ddg)"
+msgstr "Phím tắt (ví dụ !ddg)"
+
+#: src/preferences/prefs-search-engine-page.c:312
+msgid "Edit Search Engine"
+msgstr "Sửa công cụ tìm kiếm"
+
+#: src/preferences/prefs-search-engine-page.c:314
+msgid "Remove Search Engine"
+msgstr "Xóa công cụ tìm kiếm"
+
+#: src/preferences/webapp-additional-urls-dialog.c:73
+msgid "Remove URL"
+msgstr "Xóa URL"
+
+#: src/profile-migrator/ephy-profile-migrator.c:376
+msgid "Executes only the n-th migration step"
+msgstr "Chỉ thực hiện bước chuyển đổi thứ n"
+
+#: src/profile-migrator/ephy-profile-migrator.c:380
+msgid "Specifies the required version for the migrator"
+msgstr "Chỉ định phiên bản cần thiết cho trình chuyển đổi"
+
+#: src/profile-migrator/ephy-profile-migrator.c:384
+msgid "Specifies the profile where the migrator should run"
+msgstr "Chỉ định hồ sơ mà trình chuyển đổi nên chạy"
+
+#: src/profile-migrator/ephy-profile-migrator.c:406
+msgid "Web profile migrator"
+msgstr "Trình chuyển đổi hồ sơ Web"
+
+#: src/profile-migrator/ephy-profile-migrator.c:407
+msgid "Web profile migrator options"
+msgstr "Tùy chọn trình chuyển đổi hồ sơ Web"
+
+#: src/resources/gtk/action-bar-end.blp:25
+#: src/resources/gtk/prefs-extensions-page.blp:6
+msgid "Extensions"
+msgstr "Tiện ích mở rộng"
+
+#: src/resources/gtk/action-bar-end.blp:93
+msgid "View Open Tabs"
+msgstr "Xem các thẻ đang mở"
+
+#: src/resources/gtk/action-bar-start.blp:88
+#: src/resources/gtk/extension-view.blp:52
+#: src/resources/gtk/prefs-general-page.blp:67
+msgid "Homepage"
+msgstr "Trang chủ"
+
+#: src/resources/gtk/autofill-view.blp:5
+msgid "Autofill Data"
+msgstr "Dữ liệu tự động điền"
+
+#: src/resources/gtk/autofill-view.blp:24
+msgid "Personal"
+msgstr "Cá nhân"
+
+#: src/resources/gtk/autofill-view.blp:27
+msgid "First Name"
+msgstr "Tên"
+
+#: src/resources/gtk/autofill-view.blp:31
+msgid "Last Name"
+msgstr "Họ"
+
+#: src/resources/gtk/autofill-view.blp:35
+msgid "Full Name"
+msgstr "Họ và tên"
+
+#: src/resources/gtk/autofill-view.blp:40
+msgid "Contact"
+msgstr "Liên hệ"
+
+#: src/resources/gtk/autofill-view.blp:47
+msgid "E-Mail"
+msgstr "E-Mail"
+
+#: src/resources/gtk/autofill-view.blp:59
+msgid "Street"
+msgstr "Đường"
+
+#: src/resources/gtk/autofill-view.blp:63
+msgid "Organization"
+msgstr "Tổ chức"
+
+#: src/resources/gtk/autofill-view.blp:67
+msgid "Postal Code"
+msgstr "Mã bưu chính"
+
+#: src/resources/gtk/autofill-view.blp:71
+msgid "State"
+msgstr "Tỉnh/bang"
+
+#: src/resources/gtk/autofill-view.blp:75
+msgid "City"
+msgstr "Thành phố"
+
+#: src/resources/gtk/autofill-view.blp:79
+msgid "Country"
+msgstr "Quốc gia"
+
+#: src/resources/gtk/autofill-view.blp:86
+msgid "Credit Card"
+msgstr "Thẻ tín dụng"
+
+#: src/resources/gtk/bookmark-properties.blp:37
+#: src/resources/gtk/prefs-lang-dialog.blp:24
+msgid "_Add"
+msgstr "_Thêm"
+
+#: src/resources/gtk/bookmark-properties.blp:109
+msgid "Add Tag"
+msgstr "Thêm thẻ gắn"
+
+#: src/resources/gtk/bookmark-properties.blp:121
+msgid "Add new tag"
+msgstr "Thêm thẻ gắn mới"
+
+#: src/resources/gtk/bookmarks-dialog.blp:70
+msgid "Search bookmarks"
+msgstr "Tìm dấu trang"
+
+#: src/resources/gtk/bookmarks-dialog.blp:163
+msgid "No Bookmarks"
+msgstr "Không có dấu trang"
+
+#: src/resources/gtk/bookmarks-dialog.blp:164
+msgid "Bookmarked pages will appear here"
+msgstr "Các trang đã lưu dấu trang sẽ xuất hiện ở đây"
+
+#: src/resources/gtk/bookmarks-dialog.blp:183
+msgid "I_mport…"
+msgstr "Nhậ_p…"
+
+#: src/resources/gtk/bookmarks-dialog.blp:188
+msgid "E_xport…"
+msgstr "Xuấ_t…"
+
+#: src/resources/gtk/clear-data-view.blp:5
+msgid "Website Data"
+msgstr "Dữ liệu trang web"
+
+#: src/resources/gtk/clear-data-view.blp:6
+msgid "_Clear Data"
+msgstr "_Xóa dữ liệu"
+
+#: src/resources/gtk/clear-data-view.blp:7
+msgid "Remove selected website data"
+msgstr "Xóa dữ liệu trang web đã chọn"
+
+#: src/resources/gtk/clear-data-view.blp:8
+msgid "Search website data"
+msgstr "Tìm dữ liệu trang web"
+
+#: src/resources/gtk/clear-data-view.blp:9
+msgid "No Website Data Found"
+msgstr "Không tìm thấy dữ liệu trang web"
+
+#: src/resources/gtk/clear-data-view.blp:10
+msgid "Website data will be listed here"
+msgstr "Dữ liệu trang web sẽ được liệt kê ở đây"
+
+#: src/resources/gtk/clear-data-view.blp:32
+msgid "Clear selected website data:"
+msgstr "Xóa dữ liệu trang web đã chọn:"
+
+#: src/resources/gtk/clear-data-view.blp:63
+msgid ""
+"You cannot undo this action. The data you are choosing to clear will be "
+"removed forever."
+msgstr ""
+"Bạn không thể hoàn tác thao tác này. Dữ liệu bạn chọn xóa sẽ bị gỡ vĩnh viễn."
+
+#: src/resources/gtk/data-view.blp:65 src/resources/gtk/history-dialog.blp:131
+msgid "Try a different search"
+msgstr "Thử tìm kiếm khác"
+
+#: src/resources/gtk/encoding-dialog.blp:28
+msgid "Use Encoding Specified by Document"
+msgstr "Dùng bảng mã do tài liệu chỉ định"
+
+#: src/resources/gtk/encoding-dialog.blp:57
+msgid "Recent Encodings"
+msgstr "Bảng mã gần đây"
+
+#: src/resources/gtk/encoding-dialog.blp:80
+msgid "Related Encodings"
+msgstr "Bảng mã liên quan"
+
+#: src/resources/gtk/encoding-dialog.blp:100
+msgid "Show All…"
+msgstr "Hiển thị tất cả…"
+
+#: src/resources/gtk/extension-view.blp:7
+msgid "Open _Inspector"
+msgstr "Mở _trình kiểm tra"
+
+#: src/resources/gtk/extension-view.blp:70
+msgid "Remove Extension…"
+msgstr "Xóa tiện ích mở rộng…"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:9
+msgid "Firefox Sync"
+msgstr "Firefox Sync"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:17
+msgid "Sync _Now"
+msgstr "Đồng bộ _ngay"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:28
+msgid ""
+"Sign in with your Mozilla account to sync your data with GNOME Web and "
+"Firefox on other computers. GNOME Web is not Firefox and is not produced or "
+"endorsed by Mozilla."
+msgstr ""
+"Đăng nhập bằng tài khoản Mozilla để đồng bộ dữ liệu của bạn với GNOME Web và "
+"Firefox trên các máy tính khác. GNOME Web không phải Firefox và không do "
+"Mozilla sản xuất hoặc xác nhận."
+
+#: src/resources/gtk/firefox-sync-dialog.blp:43
+msgid "Mozilla Account"
+msgstr "Tài khoản Mozilla"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:46
+msgid "Logged in"
+msgstr "Đã đăng nhập"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:51
+msgid "Sign _Out"
+msgstr "Đăng _xuất"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:60
+msgid "Sync Options"
+msgstr "Tùy chọn đồng bộ"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:63
+msgid "Sync _Bookmarks"
+msgstr "Đồng bộ _dấu trang"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:69
+msgid "Sync _Passwords"
+msgstr "Đồng bộ _mật khẩu"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:74
+msgid "Sync _History"
+msgstr "Đồng bộ _lịch sử"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Đồng bộ _tiện ích mở rộng"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:84
+msgid "Sync Open _Tabs"
+msgstr "Đồng bộ các _thẻ đang mở"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:88
+msgid "S_ynced Tabs"
+msgstr "Thẻ đã đồng _bộ"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:102
+msgid "Device name"
+msgstr "Tên thiết bị"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:114
+msgid "_Save"
+msgstr "_Lưu"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:122
+msgid "_Change"
+msgstr "_Đổi"
+
+#: src/resources/gtk/history-dialog.blp:18
+msgid "_Clear"
+msgstr "_Xóa"
+
+#: src/resources/gtk/history-dialog.blp:30
+msgid "Select Items"
+msgstr "Chọn mục"
+
+#: src/resources/gtk/history-dialog.blp:79
+msgid "Search history"
+msgstr "Tìm trong lịch sử"
+
+#: src/resources/gtk/history-dialog.blp:124
+msgid "No History Found"
+msgstr "Không tìm thấy lịch sử"
+
+#: src/resources/gtk/history-dialog.blp:125
+msgid "Visited pages will be listed here"
+msgstr "Các trang đã truy cập sẽ được liệt kê ở đây"
+
+#: src/resources/gtk/history-dialog.blp:155
+msgid "_Open"
+msgstr "_Mở"
+
+#: src/resources/gtk/lang-row.blp:47
+msgid "Delete Language"
+msgstr "Xóa ngôn ngữ"
+
+#: src/resources/gtk/location-entry.blp:202
+msgid "Paste and _Go"
+msgstr "Dán và _đi"
+
+#: src/resources/gtk/notebook-context-menu.blp:6
+msgid "R_eload"
+msgstr "Tải _lại"
+
+#: src/resources/gtk/notebook-context-menu.blp:11
+msgid "Reload _All Tabs"
+msgstr "Tải lại _mọi thẻ"
+
+#: src/resources/gtk/notebook-context-menu.blp:16
+msgid "_Duplicate"
+msgstr "_Nhân đôi"
+
+#: src/resources/gtk/notebook-context-menu.blp:23
+msgid "P_in Tab"
+msgstr "Ghim _thẻ"
+
+#: src/resources/gtk/notebook-context-menu.blp:29
+msgid "Unp_in Tab"
+msgstr "Bỏ g_him thẻ"
+
+#: src/resources/gtk/notebook-context-menu.blp:35
+#: src/resources/gtk/site-menu-button.blp:30
+msgid "_Mute Tab"
+msgstr "_Tắt tiếng thẻ"
+
+#: src/resources/gtk/notebook-context-menu.blp:42
+msgid "Close Tabs to the _Left"
+msgstr "Đóng các thẻ bên _trái"
+
+#: src/resources/gtk/notebook-context-menu.blp:47
+msgid "Close Tabs to the _Right"
+msgstr "Đóng các thẻ bên _phải"
+
+#: src/resources/gtk/notebook-context-menu.blp:52
+msgid "Close _Other Tabs"
+msgstr "Đóng các thẻ _khác"
+
+#. Translators: 'Run in Background' item is a toggle, not an action
+#: src/resources/gtk/page-menu-button.blp:15
+msgid "_Run in Background"
+msgstr "_Chạy nền"
+
+#: src/resources/gtk/page-menu-button.blp:28
+#: src/resources/gtk/tab-overview-menu.blp:11
+msgid "New _Incognito Window"
+msgstr "Cửa sổ _ẩn danh mới"
+
+#: src/resources/gtk/page-menu-button.blp:33
+#: src/resources/gtk/tab-overview-menu.blp:18
+msgid "Reopen Closed _Tab"
+msgstr "Mở lại _thẻ đã đóng"
+
+#: src/resources/gtk/page-menu-button.blp:45
+msgid "Histo_ry"
+msgstr "Lị_ch sử"
+
+#: src/resources/gtk/page-menu-button.blp:50
+msgid "_Web Apps"
+msgstr "Ứng dụng _web"
+
+#: src/resources/gtk/page-menu-button.blp:55
+msgid "Install as _Web App…"
+msgstr "Cài đặt làm _ứng dụng web…"
+
+#: src/resources/gtk/page-menu-button.blp:60
+msgid "Manag_e Web Apps"
+msgstr "Quản _lý ứng dụng web"
+
+#: src/resources/gtk/page-menu-button.blp:67
+msgid "Pri_vacy Report"
+msgstr "Báo cáo _quyền riêng tư"
+
+#: src/resources/gtk/page-menu-button.blp:72
+msgid "Passw_ords"
+msgstr "Mậ_t khẩu"
+
+#: src/resources/gtk/page-menu-button.blp:79
+msgid "Pr_eferences"
+msgstr "Tù_y chọn"
+
+#: src/resources/gtk/page-menu-button.blp:94
+msgid "_About Web"
+msgstr "_Giới thiệu về Web"
+
+#: src/resources/gtk/page-menu-button.blp:101
+msgid "_Uninstall Web App"
+msgstr "_Gỡ cài đặt ứng dụng web"
+
+#: src/resources/gtk/passwords-view.blp:12
+msgid "Remove All Passwords"
+msgstr "Xóa mọi mật khẩu"
+
+#: src/resources/gtk/passwords-view.blp:13
+msgid "Search passwords"
+msgstr "Tìm mật khẩu"
+
+#: src/resources/gtk/passwords-view.blp:14
+msgid "No Passwords Found"
+msgstr "Không tìm thấy mật khẩu"
+
+#: src/resources/gtk/passwords-view.blp:15
+msgid "Saved passwords will be listed here"
+msgstr "Mật khẩu đã lưu sẽ được liệt kê ở đây"
+
+#: src/resources/gtk/passwords-view.blp:53
+msgid "_Copy Password"
+msgstr "_Sao chép mật khẩu"
+
+#: src/resources/gtk/passwords-view.blp:58
+msgid "C_opy Username"
+msgstr "Sao _chép tên người dùng"
+
+#: src/resources/gtk/passwords-view.blp:67
+msgid "_Import…"
+msgstr "_Nhập…"
+
+#: src/resources/gtk/passwords-view.blp:72
+msgid "_Export…"
+msgstr "_Xuất…"
+
+#: src/resources/gtk/prefs-appearance-page.blp:13
+msgid "Use Custom Fonts"
+msgstr "Dùng phông chữ tùy chỉnh"
+
+#: src/resources/gtk/prefs-appearance-page.blp:17
+msgid "Sans Serif Font"
+msgstr "Phông chữ Sans Serif"
+
+#: src/resources/gtk/prefs-appearance-page.blp:26
+msgid "Serif Font"
+msgstr "Phông chữ Serif"
+
+#: src/resources/gtk/prefs-appearance-page.blp:35
+msgid "Monospace Font"
+msgstr "Phông chữ đơn cách"
+
+#: src/resources/gtk/prefs-appearance-page.blp:45
+msgid "Reader Mode"
+msgstr "Chế độ đọc"
+
+#: src/resources/gtk/prefs-appearance-page.blp:57
+msgid "Color Scheme"
+msgstr "Bảng màu"
+
+#: src/resources/gtk/prefs-appearance-page.blp:70
+msgid "Use Custom Stylesheet"
+msgstr "Dùng bảng kiểu tùy chỉnh"
+
+#: src/resources/gtk/prefs-appearance-page.blp:83
+msgid "Use Custom JavaScript"
+msgstr "Dùng JavaScript tùy chỉnh"
+
+#: src/resources/gtk/prefs-appearance-page.blp:96
+msgid "Default Zoom Level"
+msgstr "Mức thu phóng mặc định"
+
+#: src/resources/gtk/prefs-extensions-page.blp:11
+msgid "Add New Extension"
+msgstr "Thêm tiện ích mở rộng mới"
+
+#: src/resources/gtk/prefs-extensions-page.blp:12
+msgid "Extensions must be installed manually from their files"
+msgstr "Tiện ích mở rộng phải được cài đặt thủ công từ tệp của chúng"
+
+#: src/resources/gtk/prefs-extensions-page.blp:26
+msgid ""
+"Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
+msgstr ""
+"Brújula tương thích với tiện ích mở rộng web của Mozilla Firefox. Để tìm và "
+"thêm tiện ích mở rộng web, hãy truy cập <a href=\"https://addons.mozilla."
+"org\">addons.mozilla.org</a>"
+
+#: src/resources/gtk/prefs-extensions-page.blp:55
+msgid "No Extensions Installed"
+msgstr "Chưa cài đặt tiện ích mở rộng nào"
+
+#: src/resources/gtk/prefs-general-page.blp:10
+msgid "Web App"
+msgstr "Ứng dụng web"
+
+#: src/resources/gtk/prefs-general-page.blp:14
+msgid "_Icon"
+msgstr "_Biểu tượng"
+
+#: src/resources/gtk/prefs-general-page.blp:24
+msgid "_Homepage"
+msgstr "_Trang chủ"
+
+#: src/resources/gtk/prefs-general-page.blp:37
+msgid "Additional _Domains"
+msgstr "Tên miền _bổ sung"
+
+#: src/resources/gtk/prefs-general-page.blp:51
+msgid "Block _Advertisements"
+msgstr "Chặn _quảng cáo"
+
+#: src/resources/gtk/prefs-general-page.blp:56
+msgid "Block _Popup Windows"
+msgstr "Chặn cửa sổ _bật lên"
+
+#: src/resources/gtk/prefs-general-page.blp:61
+msgid "Block C_ookie Banners"
+msgstr "Chặn biểu ngữ _cookie"
+
+#: src/resources/gtk/prefs-general-page.blp:71
+msgid "Most _Visited Pages"
+msgstr "Các trang _ghé thăm nhiều nhất"
+
+#: src/resources/gtk/prefs-general-page.blp:82
+msgid "_Blank Page"
+msgstr "Trang _trống"
+
+#: src/resources/gtk/prefs-general-page.blp:94
+msgid "_Custom"
+msgstr "_Tùy chỉnh"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Hỏi _nơi lưu tệp trước khi tải xuống"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "_Thư mục tải xuống mặc định"
+
+#: src/resources/gtk/prefs-general-page.blp:161
+msgid "Search Engine"
+msgstr "Công cụ tìm kiếm"
+
+#: src/resources/gtk/prefs-general-page.blp:165
+msgid "Incognito Search Engine"
+msgstr "Công cụ tìm kiếm ẩn danh"
+
+#: src/resources/gtk/prefs-general-page.blp:174
+msgid "Session"
+msgstr "Phiên"
+
+#: src/resources/gtk/prefs-general-page.blp:177
+msgid "Start in _Incognito Mode"
+msgstr "Khởi động ở chế độ _ẩn danh"
+
+#: src/resources/gtk/prefs-general-page.blp:182
+msgid "_Restore Tabs on Startup"
+msgstr "_Khôi phục thẻ khi khởi động"
+
+#: src/resources/gtk/prefs-general-page.blp:188
+msgid "Browsing"
+msgstr "Duyệt web"
+
+#: src/resources/gtk/prefs-general-page.blp:191
+msgid "Mouse _Gestures"
+msgstr "Cử chỉ _chuột"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Chuyển ngay sang _thẻ mới"
+
+#: src/resources/gtk/prefs-general-page.blp:201
+msgid "Touch _Navigation Gestures"
+msgstr "Cử chỉ _điều hướng cảm ứng"
+
+#: src/resources/gtk/prefs-general-page.blp:220
+msgid "_Spell Checking"
+msgstr "_Kiểm tra chính tả"
+
+#: src/resources/gtk/prefs-general-page.blp:226
+msgid "Developer"
+msgstr "Nhà phát triển"
+
+#: src/resources/gtk/prefs-general-page.blp:229
+msgid "Show D_eveloper Actions"
+msgstr "Hiển thị thao tác _nhà phát triển"
+
+#: src/resources/gtk/prefs-general-page.blp:234
+msgid "Always Show Full _URL"
+msgstr "Luôn hiển thị _URL đầy đủ"
+
+#: src/resources/gtk/prefs-lang-dialog.blp:43
+msgid "Choose a language"
+msgstr "Chọn ngôn ngữ"
+
+#: src/resources/gtk/prefs-privacy-page.blp:10
+msgid "Web Tracking"
+msgstr "Theo dõi web"
+
+#: src/resources/gtk/prefs-privacy-page.blp:13
+msgid "Intelligent _Tracking Prevention"
+msgstr "Chống theo dõi _thông minh"
+
+#: src/resources/gtk/prefs-privacy-page.blp:19
+msgid ""
+"Allow websites to store cookies, databases, and local storage data. "
+"Disabling website data storage will break many websites."
+msgstr ""
+"Cho phép trang web lưu cookie, cơ sở dữ liệu và dữ liệu lưu trữ cục bộ. Tắt "
+"lưu trữ dữ liệu trang web sẽ làm hỏng nhiều trang web."
+
+#: src/resources/gtk/prefs-privacy-page.blp:21
+msgid "_Website Data Storage"
+msgstr "_Lưu trữ dữ liệu trang web"
+
+#: src/resources/gtk/prefs-privacy-page.blp:27
+msgid "Search Suggestions"
+msgstr "Gợi ý tìm kiếm"
+
+#: src/resources/gtk/prefs-privacy-page.blp:30
+msgid "Enable search suggestions in the URL entry"
+msgstr "Bật gợi ý tìm kiếm trong ô nhập URL"
+
+#: src/resources/gtk/prefs-privacy-page.blp:31
+msgid "Search Su_ggestions"
+msgstr "Gợi ý tìm _kiếm"
+
+#: src/resources/gtk/prefs-privacy-page.blp:40
+msgid "Website _Data"
+msgstr "_Dữ liệu trang web"
+
+#: src/resources/gtk/prefs-privacy-page.blp:53
+msgid "Forms and Autofill"
+msgstr "Biểu mẫu và tự động điền"
+
+#: src/resources/gtk/prefs-privacy-page.blp:56
+msgid "_Autofill Forms"
+msgstr "_Tự động điền biểu mẫu"
+
+#: src/resources/gtk/prefs-privacy-page.blp:62
+msgid "Autofill _Data"
+msgstr "Dữ liệu _tự động điền"
+
+#: src/resources/gtk/prefs-search-engine-page.blp:21
+msgid "More Information"
+msgstr "Thông tin thêm"
+
+#: src/resources/gtk/prefs-search-engine-page.blp:27
+#, c-format
+msgid ""
+"To determine the search address, perform a search using the search engine "
+"that you want to add and replace the search term with %s"
+msgstr ""
+"Để xác định địa chỉ tìm kiếm, hãy tìm kiếm bằng công cụ bạn muốn thêm và "
+"thay từ khóa tìm kiếm bằng %s"
+
+#: src/resources/gtk/privacy-report.blp:10
+msgid "Privacy Report"
+msgstr "Báo cáo quyền riêng tư"
+
+#: src/resources/gtk/privacy-report.blp:29
+msgid "_Websites"
+msgstr "_Trang web"
+
+#: src/resources/gtk/privacy-report.blp:49
+msgid "_Trackers"
+msgstr "_Trình theo dõi"
+
+#: src/resources/gtk/privacy-report.blp:74
+msgid "No Trackers Blocked"
+msgstr "Không chặn trình theo dõi nào"
+
+#: src/resources/gtk/privacy-report.blp:75
+msgid ""
+"Trackers that tried to collect personal information across websites will "
+"appear here"
+msgstr ""
+"Các trình theo dõi cố thu thập thông tin cá nhân qua nhiều trang web sẽ xuất "
+"hiện ở đây"
+
+#: src/resources/gtk/security-dialog.blp:20
+msgid "_Security"
+msgstr "_Bảo mật"
+
+#: src/resources/gtk/security-dialog.blp:26
+msgid "_View Certificate…"
+msgstr "_Xem chứng chỉ…"
+
+#: src/resources/gtk/security-dialog.blp:40
+msgid "_Permissions"
+msgstr "_Quyền"
+
+#: src/resources/gtk/shortcuts-dialog.blp:6
+msgctxt "shortcuts dialog"
+msgid "General"
+msgstr "Chung"
+
+#: src/resources/gtk/shortcuts-dialog.blp:9
+msgctxt "shortcuts dialog"
+msgid "New Window"
+msgstr "Cửa sổ mới"
+
+#: src/resources/gtk/shortcuts-dialog.blp:14
+msgctxt "shortcuts dialog"
+msgid "New Incognito Window"
+msgstr "Cửa sổ ẩn danh mới"
+
+#: src/resources/gtk/shortcuts-dialog.blp:19
+msgctxt "shortcuts dialog"
+msgid "Open File"
+msgstr "Mở tệp"
+
+#: src/resources/gtk/shortcuts-dialog.blp:24
+msgctxt "shortcuts dialog"
+msgid "Save Page"
+msgstr "Lưu trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:29
+msgctxt "shortcuts dialog"
+msgid "Take Screenshot"
+msgstr "Chụp ảnh màn hình"
+
+#: src/resources/gtk/shortcuts-dialog.blp:34
+msgctxt "shortcuts dialog"
+msgid "Print Page"
+msgstr "In trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:39
+msgctxt "shortcuts dialog"
+msgid "Quit"
+msgstr "Thoát"
+
+#: src/resources/gtk/shortcuts-dialog.blp:44
+msgctxt "shortcuts dialog"
+msgid "Keyboard Shortcuts"
+msgstr "Phím tắt bàn phím"
+
+#: src/resources/gtk/shortcuts-dialog.blp:49
+msgctxt "shortcuts dialog"
+msgid "Help"
+msgstr "Trợ giúp"
+
+#: src/resources/gtk/shortcuts-dialog.blp:54
+msgctxt "shortcuts dialog"
+msgid "Open Menu"
+msgstr "Mở menu"
+
+#: src/resources/gtk/shortcuts-dialog.blp:59
+msgctxt "shortcuts dialog"
+msgid "Show Downloads List"
+msgstr "Hiển thị danh sách tải xuống"
+
+#: src/resources/gtk/shortcuts-dialog.blp:68
+msgctxt "shortcuts dialog"
+msgid "Go to Homepage"
+msgstr "Đi tới trang chủ"
+
+#: src/resources/gtk/shortcuts-dialog.blp:73
+msgctxt "shortcuts dialog"
+msgid "Reload Current Page"
+msgstr "Tải lại trang hiện tại"
+
+#: src/resources/gtk/shortcuts-dialog.blp:78
+msgctxt "shortcuts dialog"
+msgid "Reload Bypassing Cache"
+msgstr "Tải lại bỏ qua bộ nhớ đệm"
+
+#: src/resources/gtk/shortcuts-dialog.blp:83
+msgctxt "shortcuts dialog"
+msgid "Stop Loading Current Page"
+msgstr "Dừng tải trang hiện tại"
+
+#: src/resources/gtk/shortcuts-dialog.blp:88
+#: src/resources/gtk/shortcuts-dialog.blp:94
+msgctxt "shortcuts dialog"
+msgid "Go Back to Previous Page"
+msgstr "Quay lại trang trước"
+
+#: src/resources/gtk/shortcuts-dialog.blp:100
+#: src/resources/gtk/shortcuts-dialog.blp:106
+msgctxt "shortcuts dialog"
+msgid "Go Forward to Next Page"
+msgstr "Tiến tới trang tiếp theo"
+
+#: src/resources/gtk/shortcuts-dialog.blp:113
+msgctxt "shortcuts dialog"
+msgid "Tabs"
+msgstr "Thẻ"
+
+#: src/resources/gtk/shortcuts-dialog.blp:116
+msgctxt "shortcuts dialog"
+msgid "New Tab"
+msgstr "Thẻ mới"
+
+#: src/resources/gtk/shortcuts-dialog.blp:121
+msgctxt "shortcuts dialog"
+msgid "Close Current Tab"
+msgstr "Đóng thẻ hiện tại"
+
+#: src/resources/gtk/shortcuts-dialog.blp:126
+msgctxt "shortcuts dialog"
+msgid "Reopen Closed Tab"
+msgstr "Mở lại thẻ đã đóng"
+
+#: src/resources/gtk/shortcuts-dialog.blp:131
+msgctxt "shortcuts dialog"
+msgid "Go to Next Tab"
+msgstr "Đi tới thẻ tiếp theo"
+
+#: src/resources/gtk/shortcuts-dialog.blp:136
+msgctxt "shortcuts dialog"
+msgid "Go to Previous Tab"
+msgstr "Đi tới thẻ trước"
+
+#: src/resources/gtk/shortcuts-dialog.blp:141
+msgctxt "shortcuts dialog"
+msgid "Move Current Tab to the Left"
+msgstr "Di chuyển thẻ hiện tại sang trái"
+
+#: src/resources/gtk/shortcuts-dialog.blp:146
+msgctxt "shortcuts dialog"
+msgid "Move Current Tab to the Right"
+msgstr "Di chuyển thẻ hiện tại sang phải"
+
+#: src/resources/gtk/shortcuts-dialog.blp:151
+msgctxt "shortcuts dialog"
+msgid "Duplicate Current Tab"
+msgstr "Nhân đôi thẻ hiện tại"
+
+#: src/resources/gtk/shortcuts-dialog.blp:156
+msgctxt "shortcuts dialog"
+msgid "View Open Tabs"
+msgstr "Xem các thẻ đang mở"
+
+#: src/resources/gtk/shortcuts-dialog.blp:162
+msgctxt "shortcuts dialog"
+msgid "Miscellaneous"
+msgstr "Linh tinh"
+
+#: src/resources/gtk/shortcuts-dialog.blp:165
+msgctxt "shortcuts dialog"
+msgid "History"
+msgstr "Lịch sử"
+
+#: src/resources/gtk/shortcuts-dialog.blp:170
+msgctxt "shortcuts dialog"
+msgid "Clear Website Data"
+msgstr "Xóa dữ liệu trang web"
+
+#: src/resources/gtk/shortcuts-dialog.blp:175
+msgctxt "shortcuts dialog"
+msgid "Preferences"
+msgstr "Tùy chọn"
+
+#: src/resources/gtk/shortcuts-dialog.blp:180
+msgctxt "shortcuts dialog"
+msgid "Bookmark Current Page"
+msgstr "Đánh dấu trang hiện tại"
+
+#: src/resources/gtk/shortcuts-dialog.blp:185
+msgctxt "shortcuts dialog"
+msgid "Show Bookmarks List"
+msgstr "Hiển thị danh sách dấu trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:190
+msgctxt "shortcuts dialog"
+msgid "Import Bookmarks"
+msgstr "Nhập dấu trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:195
+msgctxt "shortcuts dialog"
+msgid "Export Bookmarks"
+msgstr "Xuất dấu trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:200
+msgctxt "shortcuts dialog"
+msgid "Toggle Caret Browsing"
+msgstr "Bật/tắt duyệt bằng con trỏ"
+
+#: src/resources/gtk/shortcuts-dialog.blp:206
+msgctxt "shortcuts dialog"
+msgid "View"
+msgstr "Xem"
+
+#: src/resources/gtk/shortcuts-dialog.blp:209
+msgctxt "shortcuts dialog"
+msgid "Zoom In"
+msgstr "Phóng to"
+
+#: src/resources/gtk/shortcuts-dialog.blp:214
+msgctxt "shortcuts dialog"
+msgid "Zoom Out"
+msgstr "Thu nhỏ"
+
+#: src/resources/gtk/shortcuts-dialog.blp:219
+msgctxt "shortcuts dialog"
+msgid "Reset Zoom"
+msgstr "Đặt lại thu phóng"
+
+#: src/resources/gtk/shortcuts-dialog.blp:224
+msgctxt "shortcuts dialog"
+msgid "Fullscreen"
+msgstr "Toàn màn hình"
+
+#: src/resources/gtk/shortcuts-dialog.blp:229
+msgctxt "shortcuts dialog"
+msgid "View Page Source"
+msgstr "Xem mã nguồn trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:234
+msgctxt "shortcuts dialog"
+msgid "Toggle Inspector"
+msgstr "Bật/tắt trình kiểm tra"
+
+#: src/resources/gtk/shortcuts-dialog.blp:239
+msgctxt "shortcuts dialog"
+msgid "Toggle Reader Mode"
+msgstr "Bật/tắt chế độ đọc"
+
+#: src/resources/gtk/shortcuts-dialog.blp:245
+msgctxt "shortcuts dialog"
+msgid "Editing"
+msgstr "Chỉnh sửa"
+
+#: src/resources/gtk/shortcuts-dialog.blp:248
+msgctxt "shortcuts dialog"
+msgid "Cut"
+msgstr "Cắt"
+
+#: src/resources/gtk/shortcuts-dialog.blp:253
+msgctxt "shortcuts dialog"
+msgid "Copy"
+msgstr "Sao chép"
+
+#: src/resources/gtk/shortcuts-dialog.blp:258
+msgctxt "shortcuts dialog"
+msgid "Paste"
+msgstr "Dán"
+
+#: src/resources/gtk/shortcuts-dialog.blp:263
+msgctxt "shortcuts dialog"
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#: src/resources/gtk/shortcuts-dialog.blp:268
+msgctxt "shortcuts dialog"
+msgid "Redo"
+msgstr "Làm lại"
+
+#: src/resources/gtk/shortcuts-dialog.blp:273
+msgctxt "shortcuts dialog"
+msgid "Select All"
+msgstr "Chọn tất cả"
+
+#: src/resources/gtk/shortcuts-dialog.blp:278
+msgctxt "shortcuts dialog"
+msgid "Select Page URL"
+msgstr "Chọn URL trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:283
+msgctxt "shortcuts dialog"
+msgid "Copy Page URL"
+msgstr "Sao chép URL trang"
+
+#: src/resources/gtk/shortcuts-dialog.blp:288
+msgctxt "shortcuts dialog"
+msgid "Search With Default Search Engine"
+msgstr "Tìm kiếm bằng công cụ mặc định"
+
+#: src/resources/gtk/shortcuts-dialog.blp:293
+msgctxt "shortcuts dialog"
+msgid "Find"
+msgstr "Tìm"
+
+#: src/resources/gtk/shortcuts-dialog.blp:298
+msgctxt "shortcuts dialog"
+msgid "Next Find Result"
+msgstr "Kết quả tìm kiếm tiếp theo"
+
+#: src/resources/gtk/shortcuts-dialog.blp:303
+msgctxt "shortcuts dialog"
+msgid "Previous Find Result"
+msgstr "Kết quả tìm kiếm trước"
+
+#: src/resources/gtk/site-menu-button.blp:12
+msgid "_Reader Mode"
+msgstr "_Chế độ đọc"
+
+#: src/resources/gtk/site-menu-button.blp:41
+msgid "Add Search _Engine…"
+msgstr "Thêm _công cụ tìm kiếm…"
+
+#: src/resources/gtk/site-menu-button.blp:47
+msgid "Text Enco_ding…"
+msgstr "Bảng _mã văn bản…"
+
+#: src/resources/gtk/site-menu-button.blp:52
+msgid "_Security & Permissions"
+msgstr "_Bảo mật và quyền"
+
+#: src/resources/gtk/site-menu-button.blp:71
+msgctxt "tooltip"
+msgid "Zoom Out"
+msgstr "Thu nhỏ"
+
+#: src/resources/gtk/site-menu-button.blp:77
+msgid "Restore Zoom"
+msgstr "Khôi phục thu phóng"
+
+#: src/resources/gtk/site-menu-button.blp:86
+msgctxt "tooltip"
+msgid "Zoom In"
+msgstr "Phóng to"
+
+#: src/resources/gtk/site-menu-button.blp:94
+msgid "Site Menu"
+msgstr "Menu trang"
+
+#: src/resources/gtk/synced-tabs-dialog.blp:9
+msgid "Synced Tabs"
+msgstr "Thẻ đã đồng bộ"
+
+#: src/resources/gtk/synced-tabs-dialog.blp:27
+msgid ""
+"Below are the synced open tabs of your other devices that use Firefox Sync "
+"with this account. Open a tab by double clicking its name (tabs under Local "
+"Tabs cannot be opened)."
+msgstr ""
+"Dưới đây là các thẻ đang mở đã đồng bộ từ thiết bị khác của bạn dùng Firefox "
+"Sync với tài khoản này. Mở thẻ bằng cách nhấp đúp vào tên (không thể mở các "
+"thẻ trong mục Thẻ cục bộ)."
+
+#: src/resources/gtk/tab-overview-menu.blp:23
+msgid "Close _All Tabs"
+msgstr "Đóng _tất cả thẻ"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:5
+msgid "Additional URLs"
+msgstr "URL bổ sung"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:12
+msgid ""
+"URLs that start with the same base domain (example.com) will be opened by "
+"this web app"
+msgstr ""
+"Các URL bắt đầu bằng cùng miền gốc (example.com) sẽ được mở bởi ứng dụng web "
+"này"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:16
+msgid "Base Domain"
+msgstr "Miền gốc"
+
+#: src/resources/gtk/webapp-additional-urls-dialog.blp:24
+msgid "Add URL"
+msgstr "Thêm URL"
+
+#: src/search-provider/ephy-search-provider.c:217
+#, c-format
+msgid "Search the web for “%s”"
+msgstr "Tìm kiếm trên web “%s”"
+
+#: src/search-provider/ephy-search-provider.c:227
+#, c-format
+msgid "Load “%s”"
+msgstr "Tải “%s”"
+
+#: src/synced-tabs-dialog.c:136
+msgid "Local Tabs"
+msgstr "Thẻ cục bộ"
+
+#: src/webapp-provider/ephy-webapp-provider.c:120
+msgid "The install_token is required for the Install() method"
+msgstr "install_token là bắt buộc cho phương thức Install()"
+
+#: src/webapp-provider/ephy-webapp-provider.c:126
+#, c-format
+msgid "The url passed was not valid: ‘%s’"
+msgstr "URL được truyền vào không hợp lệ: ‘%s’"
+
+#: src/webapp-provider/ephy-webapp-provider.c:132
+msgid "The name passed was not valid"
+msgstr "Tên được truyền vào không hợp lệ"
+
+#: src/webapp-provider/ephy-webapp-provider.c:144
+#, c-format
+msgid "Installing the web application ‘%s’ (%s) failed: %s"
+msgstr "Cài đặt ứng dụng web ‘%s’ (%s) thất bại: %s"
+
+#: src/webapp-provider/ephy-webapp-provider.c:176
+#, c-format
+msgid "The desktop file ID passed ‘%s’ was not valid"
+msgstr "ID tệp màn hình được truyền vào ‘%s’ không hợp lệ"
+
+#: src/webapp-provider/ephy-webapp-provider.c:185
+#, c-format
+msgid "The web application ‘%s’ does not exist"
+msgstr "Ứng dụng web ‘%s’ không tồn tại"
+
+#: src/webapp-provider/ephy-webapp-provider.c:190
+#, c-format
+msgid "The web application ‘%s’ could not be deleted"
+msgstr "Không xóa được ứng dụng web ‘%s’"
+
+#: src/webextension/api/runtime.c:161
+#, c-format
+msgid "Options for %s"
+msgstr "Tùy chọn cho %s"
+
+#: src/webextension/ephy-web-extension.c:949
+#: src/webextension/ephy-web-extension.c:961
+#, c-format
+msgid "Failed to parse manifest.json: %s"
+msgstr "Không phân tích được manifest.json: %s"
+
+#: src/webextension/ephy-web-extension.c:955
+msgid "manifest.json not found"
+msgstr "Không tìm thấy manifest.json"
+
+#: src/webextension/ephy-web-extension.c:967
+#: src/webextension/ephy-web-extension.c:973
+msgid "manifest.json invalid"
+msgstr "manifest.json không hợp lệ"
+
+#: src/webextension/ephy-web-extension-manager.c:300
+msgid "Failed to determine initiating URI"
+msgstr "Không xác định được URI khởi tạo"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Không mở được kho lưu trữ: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Lỗi giải nén kho lưu trữ: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Không sao chép được dữ liệu kho lưu trữ: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Không hoàn tất được kho lưu trữ: %s"
+
+#: src/window-commands.c:132
+msgid "HTML File"
+msgstr "Tệp HTML"
+
+#: src/window-commands.c:134 src/window-commands.c:736
+msgid "Chrome"
+msgstr "Chrome"
+
+#: src/window-commands.c:135 src/window-commands.c:737
+msgid "Chromium"
+msgstr "Chromium"
+
+#: src/window-commands.c:177 src/window-commands.c:573
+#: src/window-commands.c:899 src/window-commands.c:939
+msgid "_Select File"
+msgstr "_Chọn tệp"
+
+#: src/window-commands.c:332 src/window-commands.c:421
+#: src/window-commands.c:465 src/window-commands.c:488
+#: src/window-commands.c:504
+msgid "Bookmarks successfully imported!"
+msgstr "Đã nhập dấu trang thành công!"
+
+#: src/window-commands.c:351
+msgid "Select Profile"
+msgstr "Chọn hồ sơ"
+
+#: src/window-commands.c:432 src/window-commands.c:694
+#: src/window-commands.c:820 src/window-commands.c:1042
+msgid "Choose File"
+msgstr "Chọn tệp"
+
+#: src/window-commands.c:587 src/window-commands.c:953
+msgid "File Type"
+msgstr "Loại tệp"
+
+#: src/window-commands.c:651
+msgid "Bookmarks successfully exported!"
+msgstr "Đã xuất dấu trang thành công!"
+
+#. Translators: Only translate the part before ".html" (e.g. "bookmarks")
+#: src/window-commands.c:705
+msgid "bookmarks.html"
+msgstr "bookmarks.html"
+
+#: src/window-commands.c:735
+msgid "CSV File"
+msgstr "Tệp CSV"
+
+#: src/window-commands.c:783 src/window-commands.c:809
+msgid "Passwords successfully imported!"
+msgstr "Đã nhập mật khẩu thành công!"
+
+#: src/window-commands.c:925
+msgid "Import Passwords"
+msgstr "Nhập mật khẩu"
+
+#: src/window-commands.c:1001
+msgid "Passwords successfully exported!"
+msgstr "Đã xuất mật khẩu thành công!"
+
+#. Translators: Only translate the part before ".csv" (e.g. "passwords")
+#: src/window-commands.c:1052
+msgid "passwords.csv"
+msgstr "passwords.csv"
+
+#: src/window-commands.c:1228
+msgid "Epiphany Canary"
+msgstr "Brújula Canary"
+
+#: src/window-commands.c:1398
+msgid "Reload Website?"
+msgstr "Tải lại trang web?"
+
+#: src/window-commands.c:1946
+msgid "New Web App"
+msgstr "Ứng dụng web mới"
+
+#: src/window-commands.c:1999
+#, c-format
+msgid "The app “%s” is ready to be used"
+msgstr "Ứng dụng “%s” đã sẵn sàng để sử dụng"
+
+#: src/window-commands.c:2002
+#, c-format
+msgid "The app “%s” could not be created"
+msgstr "Không tạo được ứng dụng “%s”"
+
+#: src/window-commands.c:2103
+msgid "Replace Existing Web App?"
+msgstr "Thay thế ứng dụng web hiện có?"
+
+#: src/window-commands.c:2106
+#, c-format
+msgid ""
+"An application named “%s” already exists, replacing it will overwrite it"
+msgstr "Đã có ứng dụng tên “%s”. Thay thế sẽ ghi đè lên ứng dụng đó"
+
+#: src/window-commands.c:2111
+msgid "_Replace"
+msgstr "_Thay thế"
+
+#: src/window-commands.c:2417
+msgid "Screenshot finished"
+msgstr "Đã chụp xong ảnh màn hình"
+
+#: src/window-commands.c:2539
+msgid "HTML"
+msgstr "HTML"
+
+#: src/window-commands.c:2543
+msgid "MHTML"
+msgstr "MHTML"
+
+#: src/window-commands.c:2589
+msgid "PNG"
+msgstr "PNG"
+
+#: src/window-commands.c:2637
+msgid "Item removed from overview"
+msgstr "Đã xóa mục khỏi tổng quan"
+
+#: src/window-commands.c:2958
+#, c-format
+msgid "Search engine “%s” added"
+msgstr "Đã thêm công cụ tìm kiếm “%s”"
+
+#: src/window-commands.c:3221
+msgid "Enable Caret Browsing Mode?"
+msgstr "Bật chế độ duyệt bằng con trỏ?"
+
+#: src/window-commands.c:3222
+msgid ""
+"Pressing F7 turns caret browsing on or off. This feature places a moveable "
+"cursor in web pages, allowing you to move around with your keyboard. Do you "
+"want to enable caret browsing?"
+msgstr ""
+"Nhấn F7 để bật hoặc tắt duyệt bằng con trỏ. Tính năng này đặt một con trỏ có "
+"thể di chuyển trong trang web, cho phép bạn di chuyển bằng bàn phím. Bạn có "
+"muốn bật duyệt bằng con trỏ không?"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;epiphany;"
+msgstr "web;trình duyệt;internet;brújula;"
+
+#: data/org.gnome.Epiphany.desktop.in.in:25
+msgid "New Incognito Window"
+msgstr "Cửa sổ ẩn danh mới"
+
+#: data/org.gnome.epiphany.gschema.xml:13
+msgid "Browse with caret"
+msgstr "Duyệt bằng con trỏ"
+
+#: data/org.gnome.epiphany.gschema.xml:17
+msgid "Home page"
+msgstr "Trang chủ"
+
+#: data/org.gnome.epiphany.gschema.xml:18
+msgid "Address of the user’s home page."
+msgstr "Địa chỉ trang chủ của người dùng."
+
+#: data/org.gnome.epiphany.gschema.xml:22
+msgid "Default search engine"
+msgstr "Công cụ tìm kiếm mặc định"
+
+#: data/org.gnome.epiphany.gschema.xml:23
+msgid "Name of the search engine selected by default."
+msgstr "Tên công cụ tìm kiếm được chọn mặc định."
+
+#: data/org.gnome.epiphany.gschema.xml:27
+msgid "Incognito search engine"
+msgstr "Công cụ tìm kiếm ẩn danh"
+
+#: data/org.gnome.epiphany.gschema.xml:28
+msgid "Name of the search engine selected in incognito mode."
+msgstr "Tên công cụ tìm kiếm được chọn ở chế độ ẩn danh."
+
+#: data/org.gnome.epiphany.gschema.xml:39
+msgid "List of the search engines."
+msgstr "Danh sách các công cụ tìm kiếm."
+
+#: data/org.gnome.epiphany.gschema.xml:40
+msgid ""
+"List of the search engines. It is an array of vardicts with each vardict "
+"corresponding to a search engine, and with the following supported keys: "
+"\"name\" is the name of the search engine. \"url\" is the search URL with "
+"the search term replaced with %s. \"bang\" is the bang (shortcut word) of "
+"the search engine."
+msgstr ""
+"Danh sách các công cụ tìm kiếm. Đây là một mảng vardict, mỗi vardict tương "
+"ứng với một công cụ tìm kiếm, với các khóa được hỗ trợ sau: \"name\" là tên "
+"của công cụ tìm kiếm. \"url\" là URL tìm kiếm với từ khóa được thay bằng %s. "
+"\"bang\" là bang (từ tắt) của công cụ tìm kiếm."
+
+#: data/org.gnome.epiphany.gschema.xml:50
+msgid "Enable Search Suggestions"
+msgstr "Bật gợi ý tìm kiếm"
+
+#: data/org.gnome.epiphany.gschema.xml:51
+msgid "Whether to show Search Suggestion in url entry popdown."
+msgstr ""
+"Có hiển thị gợi ý tìm kiếm trong danh sách thả xuống của ô nhập URL hay "
+"không."
+
+#: data/org.gnome.epiphany.gschema.xml:55
+msgid "Force new windows to be opened in tabs"
+msgstr "Buộc cửa sổ mới mở trong thẻ"
+
+#: data/org.gnome.epiphany.gschema.xml:56
+msgid ""
+"Force new window requests to be opened in tabs instead of using a new window."
+msgstr "Buộc các yêu cầu mở cửa sổ mới mở trong thẻ thay vì dùng cửa sổ mới."
+
+#: data/org.gnome.epiphany.gschema.xml:63
+msgid "Whether to automatically restore the last session"
+msgstr "Có tự động khôi phục phiên làm việc gần nhất hay không"
+
+#: data/org.gnome.epiphany.gschema.xml:64
+msgid ""
+"Defines how the session will be restored during startup. Allowed values are "
+"“always” (the previous state of the application is always restored) and "
+"“crashed” (the session is only restored if the application crashes)."
+msgstr ""
+"Xác định cách phiên làm việc được khôi phục khi khởi động. Các giá trị được "
+"phép là “always” (luôn khôi phục trạng thái trước đó của ứng dụng) và "
+"“crashed” (chỉ khôi phục phiên khi ứng dụng bị sập)."
+
+#: data/org.gnome.epiphany.gschema.xml:68
+msgid ""
+"Whether to delay loading of tabs that are not immediately visible on session "
+"restore"
+msgstr ""
+"Có trì hoãn tải các thẻ không hiển thị ngay khi khôi phục phiên hay không"
+
+#: data/org.gnome.epiphany.gschema.xml:69
+msgid ""
+"When this option is set to true, tabs will not start loading until the user "
+"switches to them, upon session restore."
+msgstr ""
+"Khi tùy chọn này được đặt thành true, các thẻ sẽ không bắt đầu tải cho đến "
+"khi người dùng chuyển sang chúng, khi khôi phục phiên."
+
+#: data/org.gnome.epiphany.gschema.xml:73
+msgid "List of adblock filters"
+msgstr "Danh sách bộ lọc chặn quảng cáo"
+
+#: data/org.gnome.epiphany.gschema.xml:74
+msgid ""
+"List of URLs with content filtering rules in JSON format to be used by the "
+"ad blocker."
+msgstr ""
+"Danh sách các URL có quy tắc lọc nội dung ở định dạng JSON để trình chặn "
+"quảng cáo sử dụng."
+
+#: data/org.gnome.epiphany.gschema.xml:78
+msgid "Whether to ask for setting browser as default"
+msgstr "Có hỏi để đặt trình duyệt làm mặc định hay không"
+
+#: data/org.gnome.epiphany.gschema.xml:79
+msgid ""
+"When this option is set to true, browser will ask for being default if it is "
+"not already set."
+msgstr ""
+"Khi tùy chọn này được đặt thành true, trình duyệt sẽ hỏi để được đặt làm mặc "
+"định nếu chưa được đặt."
+
+#: data/org.gnome.epiphany.gschema.xml:83
+msgid "Start in incognito mode"
+msgstr "Khởi động ở chế độ ẩn danh"
+
+#: data/org.gnome.epiphany.gschema.xml:84
+msgid ""
+"When this option is set to true, browser will always start in incognito mode"
+msgstr ""
+"Khi tùy chọn này được đặt thành true, trình duyệt sẽ luôn khởi động ở chế độ "
+"ẩn danh"
+
+#: data/org.gnome.epiphany.gschema.xml:88
+msgid "Active clear data items."
+msgstr "Các mục xóa dữ liệu đang hoạt động."
+
+#: data/org.gnome.epiphany.gschema.xml:89
+msgid ""
+"Selection (bitmask) which clear data items should be active by default. 1 = "
+"Cookies, 2 = HTTP disk cache, 4 = Local storage data, 8 = Offline web "
+"application cache, 16 = IndexDB databases, 32 = WebSQL databases, 64 = "
+"Plugins data, 128 = HSTS policies cache, 256 = Intelligent Tracking "
+"Prevention data."
+msgstr ""
+"Tập hợp (bitmask) các mục xóa dữ liệu nên được bật theo mặc định. 1 = "
+"Cookie, 2 = Bộ nhớ đệm đĩa HTTP, 4 = Dữ liệu lưu trữ cục bộ, 8 = Bộ nhớ đệm "
+"ứng dụng web ngoại tuyến, 16 = Cơ sở dữ liệu IndexDB, 32 = Cơ sở dữ liệu "
+"WebSQL, 64 = Dữ liệu plugin, 128 = Bộ nhớ đệm chính sách HSTS, 256 = Dữ liệu "
+"Chống theo dõi thông minh."
+
+#: data/org.gnome.epiphany.gschema.xml:95
+msgid "Expand tabs size to fill the available space on the tabs bar."
+msgstr "Mở rộng kích thước thẻ để lấp đầy khoảng trống trên thanh thẻ."
+
+#: data/org.gnome.epiphany.gschema.xml:96
+msgid ""
+"If enabled the tabs will expand to use the entire available space in the "
+"tabs bar. This setting is ignored in Pantheon desktop."
+msgstr ""
+"Nếu bật, các thẻ sẽ mở rộng để dùng toàn bộ khoảng trống trên thanh thẻ. Tùy "
+"chọn này bị bỏ qua trên máy tính Pantheon."
+
+#: data/org.gnome.epiphany.gschema.xml:100
+msgid "Show url bar at bottom"
+msgstr "Hiển thị thanh URL ở dưới cùng"
+
+#: data/org.gnome.epiphany.gschema.xml:101
+msgid "Whether to show url bar on bottom."
+msgstr "Có hiển thị thanh URL ở dưới cùng hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:105
+msgid "The visibility policy for the tabs bar."
+msgstr "Chính sách hiển thị của thanh thẻ."
+
+#: data/org.gnome.epiphany.gschema.xml:106
+msgid ""
+"Controls when the tabs bar is shown. Possible values are “always” (the tabs "
+"bar is always shown), “more-than-one” (the tabs bar is only shown if there’s "
+"two or more tabs) and “never” (the tabs bar is never shown). This setting is "
+"ignored in Pantheon desktop, and “always” value is used."
+msgstr ""
+"Kiểm soát khi nào thanh thẻ được hiển thị. Các giá trị có thể là "
+"“always” (thanh thẻ luôn được hiển thị), “more-than-one” (thanh thẻ chỉ hiển "
+"thị khi có hai thẻ trở lên) và “never” (thanh thẻ không bao giờ hiển thị). "
+"Tùy chọn này bị bỏ qua trên máy tính Pantheon, và giá trị “always” được dùng."
+
+#: data/org.gnome.epiphany.gschema.xml:110
+msgid "Keep window open when closing last tab"
+msgstr "Giữ cửa sổ mở khi đóng thẻ cuối cùng"
+
+#: data/org.gnome.epiphany.gschema.xml:111
+msgid "If enabled application window is kept open when closing the last tab."
+msgstr "Nếu bật, cửa sổ ứng dụng được giữ mở khi đóng thẻ cuối cùng."
+
+#: data/org.gnome.epiphany.gschema.xml:115
+msgid "Show the WebKit features preferences page."
+msgstr "Hiển thị trang tính năng WebKit."
+
+#: data/org.gnome.epiphany.gschema.xml:116
+msgid ""
+"Controls whether the preferences window shows the page which allows toggling "
+"experimental and development WebKit features. This setting is ignored in "
+"Tech Preview, and true is always used."
+msgstr ""
+"Kiểm soát việc cửa sổ tùy chọn có hiển thị trang cho phép bật/tắt các tính "
+"năng WebKit thử nghiệm và phát triển hay không. Tùy chọn này bị bỏ qua trong "
+"Tech Preview, và luôn dùng true."
+
+#: data/org.gnome.epiphany.gschema.xml:120
+msgid "Show internal WebKit features in the features preferences page."
+msgstr ""
+"Hiển thị các tính năng WebKit nội bộ trong trang tính năng của tùy chọn."
+
+#: data/org.gnome.epiphany.gschema.xml:121
+msgid ""
+"Controls whether the features page in the preferences window shows internal "
+"WebKit features."
+msgstr ""
+"Kiểm soát việc trang tính năng trong cửa sổ tùy chọn có hiển thị các tính "
+"năng WebKit nội bộ hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:127
+msgid "Reader mode article font style."
+msgstr "Kiểu phông chữ bài viết ở chế độ đọc."
+
+#: data/org.gnome.epiphany.gschema.xml:128
+msgid ""
+"Chooses the style of the main body text for articles in reader mode. "
+"Possible values are “sans” and “serif”."
+msgstr ""
+"Chọn kiểu phông chữ cho nội dung chính của bài viết ở chế độ đọc. Các giá "
+"trị có thể là “sans” và “serif”."
+
+#: data/org.gnome.epiphany.gschema.xml:132
+msgid "Reader mode color scheme."
+msgstr "Bảng màu chế độ đọc."
+
+#: data/org.gnome.epiphany.gschema.xml:133
+msgid ""
+"Selects the style of colors for articles displayed in reader mode. Possible "
+"values are “light” (dark text on light background) and “dark” (light text on "
+"dark background). This setting is ignored on systems that provide a system-"
+"wide dark style preference, such as GNOME 42 and newer."
+msgstr ""
+"Chọn kiểu màu cho bài viết hiển thị ở chế độ đọc. Các giá trị có thể là "
+"“light” (chữ tối trên nền sáng) và “dark” (chữ sáng trên nền tối). Tùy chọn "
+"này bị bỏ qua trên các hệ thống có tùy chọn kiểu tối toàn hệ thống, như "
+"GNOME 42 trở lên."
+
+#: data/org.gnome.epiphany.gschema.xml:139
+msgid "Minimum font size"
+msgstr "Cỡ phông chữ tối thiểu"
+
+#: data/org.gnome.epiphany.gschema.xml:143
+msgid "Use GNOME fonts"
+msgstr "Dùng phông chữ GNOME"
+
+#: data/org.gnome.epiphany.gschema.xml:144
+msgid "Use GNOME font settings."
+msgstr "Dùng cài đặt phông chữ GNOME."
+
+#: data/org.gnome.epiphany.gschema.xml:148
+msgid "Custom sans-serif font"
+msgstr "Phông chữ sans-serif tùy chỉnh"
+
+#: data/org.gnome.epiphany.gschema.xml:149
+msgid ""
+"A value to be used to override sans-serif desktop font when use-gnome-fonts "
+"is set."
+msgstr ""
+"Giá trị dùng để ghi đè phông chữ sans-serif của máy tính khi use-gnome-fonts "
+"được đặt."
+
+#: data/org.gnome.epiphany.gschema.xml:153
+msgid "Custom serif font"
+msgstr "Phông chữ serif tùy chỉnh"
+
+#: data/org.gnome.epiphany.gschema.xml:154
+msgid ""
+"A value to be used to override serif desktop font when use-gnome-fonts is "
+"set."
+msgstr ""
+"Giá trị dùng để ghi đè phông chữ serif của máy tính khi use-gnome-fonts được "
+"đặt."
+
+#: data/org.gnome.epiphany.gschema.xml:158
+msgid "Custom monospace font"
+msgstr "Phông chữ monospace tùy chỉnh"
+
+#: data/org.gnome.epiphany.gschema.xml:159
+msgid ""
+"A value to be used to override monospace desktop font when use-gnome-fonts "
+"is set."
+msgstr ""
+"Giá trị dùng để ghi đè phông chữ monospace của máy tính khi use-gnome-fonts "
+"được đặt."
+
+#: data/org.gnome.epiphany.gschema.xml:163
+msgid "Use a custom CSS"
+msgstr "Dùng CSS tùy chỉnh"
+
+#: data/org.gnome.epiphany.gschema.xml:164
+msgid "Use a custom CSS file to modify websites own CSS."
+msgstr "Dùng tệp CSS tùy chỉnh để sửa CSS riêng của trang web."
+
+#: data/org.gnome.epiphany.gschema.xml:168
+msgid "Use a custom JS"
+msgstr "Dùng JS tùy chỉnh"
+
+#: data/org.gnome.epiphany.gschema.xml:169
+msgid "Use a custom JS file to modify websites."
+msgstr "Dùng tệp JS tùy chỉnh để sửa các trang web."
+
+#: data/org.gnome.epiphany.gschema.xml:173
+msgid "Enable spell checking"
+msgstr "Bật kiểm tra chính tả"
+
+#: data/org.gnome.epiphany.gschema.xml:174
+msgid "Spell check any text typed in editable areas."
+msgstr "Kiểm tra chính tả với mọi văn bản nhập vào vùng có thể chỉnh sửa."
+
+#: data/org.gnome.epiphany.gschema.xml:178
+msgid "Default encoding"
+msgstr "Bảng mã mặc định"
+
+#: data/org.gnome.epiphany.gschema.xml:179
+msgid ""
+"Default encoding. Accepted values are the ones WebKitGTK can understand."
+msgstr ""
+"Bảng mã mặc định. Các giá trị được chấp nhận là các giá trị mà WebKitGTK có "
+"thể hiểu."
+
+#: data/org.gnome.epiphany.gschema.xml:184
+msgid ""
+"Preferred languages. Array of locale codes or “system” to use current locale."
+msgstr ""
+"Ngôn ngữ ưu tiên. Mảng mã địa phương hoặc “system” để dùng địa phương hiện "
+"tại."
+
+#: data/org.gnome.epiphany.gschema.xml:188
+msgid "Allow popups"
+msgstr "Cho phép cửa sổ bật lên"
+
+#: data/org.gnome.epiphany.gschema.xml:189
+msgid ""
+"Allow sites to open new windows using JavaScript (if JavaScript is enabled)."
+msgstr ""
+"Cho phép trang web mở cửa sổ mới bằng JavaScript (nếu JavaScript được bật)."
+
+#: data/org.gnome.epiphany.gschema.xml:193
+msgid "Hide cookie banner"
+msgstr "Ẩn biểu ngữ cookie"
+
+#: data/org.gnome.epiphany.gschema.xml:194
+msgid "Hide cookie banners."
+msgstr "Ẩn các biểu ngữ cookie."
+
+#: data/org.gnome.epiphany.gschema.xml:198
+msgid "User agent"
+msgstr "Tác nhân người dùng"
+
+#: data/org.gnome.epiphany.gschema.xml:199
+msgid ""
+"String that will be used as user agent, to identify the browser to the web "
+"servers."
+msgstr ""
+"Chuỗi dùng làm tác nhân người dùng để nhận diện trình duyệt với máy chủ web."
+
+#: data/org.gnome.epiphany.gschema.xml:203
+msgid "Enable adblock"
+msgstr "Bật chặn quảng cáo"
+
+#: data/org.gnome.epiphany.gschema.xml:204
+msgid ""
+"Whether to block the embedded advertisements that web pages might want to "
+"show."
+msgstr ""
+"Có chặn các quảng cáo nhúng mà trang web có thể muốn hiển thị hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:208
+msgid "Remember passwords"
+msgstr "Ghi nhớ mật khẩu"
+
+#: data/org.gnome.epiphany.gschema.xml:209
+msgid "Whether to store and prefill passwords in websites."
+msgstr "Có lưu và điền sẵn mật khẩu trên trang web hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:213
+msgid "Autofill form data"
+msgstr "Tự động điền dữ liệu biểu mẫu"
+
+#: data/org.gnome.epiphany.gschema.xml:214
+msgid "Whether to auto fill form data in websites."
+msgstr "Có tự động điền dữ liệu biểu mẫu trên trang web hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:218
+msgid "Enable site-specific quirks"
+msgstr "Bật các điều chỉnh riêng cho từng trang web"
+
+#: data/org.gnome.epiphany.gschema.xml:219
+msgid ""
+"Enable quirks to make specific websites work better. You might want to "
+"disable this setting if debugging a specific issue."
+msgstr ""
+"Bật các điều chỉnh để một số trang web hoạt động tốt hơn. Bạn có thể muốn "
+"tắt tùy chọn này khi gỡ lỗi một vấn đề cụ thể."
+
+#: data/org.gnome.epiphany.gschema.xml:223
+msgid "Enable Intelligent Tracking Prevention (ITP)"
+msgstr "Bật Chống theo dõi thông minh (ITP)"
+
+#: data/org.gnome.epiphany.gschema.xml:224
+msgid "Whether to enable Intelligent Tracking Prevention."
+msgstr "Có bật Chống theo dõi thông minh hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:228
+msgid "Allow websites to store local website data"
+msgstr "Cho phép trang web lưu dữ liệu cục bộ"
+
+#: data/org.gnome.epiphany.gschema.xml:229
+msgid ""
+"Whether to allow websites to store cookies, local storage data, and "
+"IndexedDB databases. Disabling this will break many websites."
+msgstr ""
+"Có cho phép trang web lưu cookie, dữ liệu lưu trữ cục bộ và cơ sở dữ liệu "
+"IndexedDB hay không. Tắt tùy chọn này sẽ làm hỏng nhiều trang web."
+
+#: data/org.gnome.epiphany.gschema.xml:233
+msgid "Default zoom level for new pages"
+msgstr "Mức thu phóng mặc định cho trang mới"
+
+#: data/org.gnome.epiphany.gschema.xml:237
+msgid "Default reader mode zoom level."
+msgstr "Mức thu phóng mặc định cho chế độ đọc."
+
+#: data/org.gnome.epiphany.gschema.xml:238
+msgid "Sets the zoom level for reader mode pages."
+msgstr "Đặt mức thu phóng cho các trang ở chế độ đọc."
+
+#: data/org.gnome.epiphany.gschema.xml:242
+msgid "Enable autosearch"
+msgstr "Bật tự động tìm kiếm"
+
+#: data/org.gnome.epiphany.gschema.xml:243
+msgid ""
+"Whether to automatically search the web when something that does not look "
+"like a URL is entered in the address bar. If this setting is disabled, "
+"everything will be loaded as a URL unless a search engine is explicitly "
+"selected from the dropdown menu."
+msgstr ""
+"Có tự động tìm kiếm trên web khi nhập vào thanh địa chỉ một thứ không giống "
+"URL hay không. Nếu tắt tùy chọn này, mọi thứ sẽ được tải như URL trừ khi một "
+"công cụ tìm kiếm được chọn rõ ràng từ menu thả xuống."
+
+#: data/org.gnome.epiphany.gschema.xml:247
+msgid "Enable mouse gestures"
+msgstr "Bật cử chỉ chuột"
+
+#: data/org.gnome.epiphany.gschema.xml:248
+msgid ""
+"Whether to enable mouse gestures. Mouse gestures are based on Opera’s "
+"behaviour and are activated using the middle mouse button + gesture."
+msgstr ""
+"Có bật cử chỉ chuột hay không. Cử chỉ chuột dựa trên hành vi của Opera và "
+"được kích hoạt bằng nút chuột giữa + cử chỉ."
+
+#: data/org.gnome.epiphany.gschema.xml:252
+msgid "Enable navigation gestures"
+msgstr "Bật cử chỉ điều hướng"
+
+#: data/org.gnome.epiphany.gschema.xml:253
+msgid "Whether to enable back and forward navigation gestures."
+msgstr "Có bật cử chỉ điều hướng quay lại và tiến tới hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:257
+msgid "Last upload directory"
+msgstr "Thư mục tải lên gần nhất"
+
+#: data/org.gnome.epiphany.gschema.xml:258
+msgid "Keep track of last upload directory"
+msgstr "Ghi nhớ thư mục tải lên gần nhất"
+
+#: data/org.gnome.epiphany.gschema.xml:262
+msgid "Last download directory"
+msgstr "Thư mục tải xuống gần nhất"
+
+#: data/org.gnome.epiphany.gschema.xml:263
+msgid "Keep track of last download directory"
+msgstr "Ghi nhớ thư mục tải xuống gần nhất"
+
+#: data/org.gnome.epiphany.gschema.xml:267
+msgid "Hardware acceleration policy"
+msgstr "Chính sách tăng tốc phần cứng"
+
+#: data/org.gnome.epiphany.gschema.xml:268
+msgid ""
+"Whether to enable hardware acceleration. Possible values are “always” and "
+"“never”. Hardware acceleration may be required to achieve acceptable "
+"performance on embedded devices, but increases memory usage requirements and "
+"could expose severe hardware-specific graphics driver bugs."
+msgstr ""
+"Có bật tăng tốc phần cứng hay không. Các giá trị có thể là “always” và "
+"“never”. Tăng tốc phần cứng có thể cần thiết để đạt hiệu năng chấp nhận được "
+"trên thiết bị nhúng, nhưng làm tăng yêu cầu bộ nhớ và có thể làm lộ các lỗi "
+"nghiêm trọng của trình điều khiển đồ họa riêng cho phần cứng."
+
+#: data/org.gnome.epiphany.gschema.xml:272
+msgid "Always ask for download directory"
+msgstr "Luôn hỏi thư mục tải xuống"
+
+#: data/org.gnome.epiphany.gschema.xml:273
+msgid "Whether to present a directory chooser dialog for every download."
+msgstr "Có hiển thị hộp thoại chọn thư mục cho mỗi lần tải xuống hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:277
+msgid "Enable immediately switch to new open tab"
+msgstr "Bật chuyển ngay sang thẻ mới đang mở"
+
+#: data/org.gnome.epiphany.gschema.xml:278
+msgid "Whether to automatically switch to a new open tab."
+msgstr "Có tự động chuyển sang thẻ mới đang mở hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:282
+msgid "Enable WebExtensions"
+msgstr "Bật WebExtensions"
+
+#: data/org.gnome.epiphany.gschema.xml:283
+msgid ""
+"Whether to enable WebExtensions. WebExtensions is a cross-browser system for "
+"extensions."
+msgstr ""
+"Có bật WebExtensions hay không. WebExtensions là hệ thống tiện ích mở rộng "
+"đa trình duyệt."
+
+#: data/org.gnome.epiphany.gschema.xml:287
+msgid "Active WebExtensions"
+msgstr "WebExtensions đang hoạt động"
+
+#: data/org.gnome.epiphany.gschema.xml:288
+msgid "Indicates which WebExtensions are set to active."
+msgstr "Cho biết những WebExtensions nào được đặt thành hoạt động."
+
+#: data/org.gnome.epiphany.gschema.xml:292
+msgid "Show developer actions"
+msgstr "Hiển thị thao tác dành cho nhà phát triển"
+
+#: data/org.gnome.epiphany.gschema.xml:293
+msgid ""
+"Whether to show developer context menu actions. This allows use of the Page "
+"Source and Inspect Element actions."
+msgstr ""
+"Có hiển thị các thao tác menu ngữ cảnh dành cho nhà phát triển hay không. "
+"Điều này cho phép dùng các thao tác Xem mã nguồn trang và Kiểm tra phần tử."
+
+#: data/org.gnome.epiphany.gschema.xml:297
+msgid "Always show full URL"
+msgstr "Luôn hiển thị URL đầy đủ"
+
+#: data/org.gnome.epiphany.gschema.xml:298
+msgid "Whether to show the full URL in the address bar even when unfocused."
+msgstr ""
+"Có hiển thị URL đầy đủ trong thanh địa chỉ ngay cả khi không được lấy tiêu "
+"điểm hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:302
+msgid "Automatically open URIs"
+msgstr "Tự động mở URI"
+
+#: data/org.gnome.epiphany.gschema.xml:303
+msgid "This is a permission map of security origins to URL schemes."
+msgstr "Đây là bản đồ quyền từ nguồn bảo mật đến lược đồ URL."
+
+#: data/org.gnome.epiphany.gschema.xml:309
+msgid "Web application additional URLs"
+msgstr "URL bổ sung của ứng dụng web"
+
+#: data/org.gnome.epiphany.gschema.xml:310
+msgid "The list of URLs that should be opened by the web application"
+msgstr "Danh sách URL mà ứng dụng web nên mở"
+
+#: data/org.gnome.epiphany.gschema.xml:314
+msgid "Show navigation buttons in WebApp"
+msgstr "Hiển thị nút điều hướng trong ứng dụng web"
+
+#: data/org.gnome.epiphany.gschema.xml:315
+msgid "Whether to show buttons for navigation in WebApp."
+msgstr "Có hiển thị nút điều hướng trong ứng dụng web hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:319
+msgid "Run in background"
+msgstr "Chạy nền"
+
+#: data/org.gnome.epiphany.gschema.xml:320
+msgid ""
+"If enabled, application continues running in the background after closing "
+"the window."
+msgstr "Nếu bật, ứng dụng tiếp tục chạy nền sau khi đóng cửa sổ."
+
+#: data/org.gnome.epiphany.gschema.xml:324
+msgid "WebApp is system-wide"
+msgstr "Ứng dụng web dùng toàn hệ thống"
+
+#: data/org.gnome.epiphany.gschema.xml:325
+msgid "If enabled, application cannot be edited or removed."
+msgstr "Nếu bật, ứng dụng không thể được chỉnh sửa hoặc xóa."
+
+#: data/org.gnome.epiphany.gschema.xml:331
+msgid "The downloads folder"
+msgstr "Thư mục tải xuống"
+
+#: data/org.gnome.epiphany.gschema.xml:332
+msgid ""
+"The path of the folder where to download files to; or “Downloads” to use the "
+"default downloads folder, or “Desktop” to use the desktop folder."
+msgstr ""
+"Đường dẫn của thư mục để tải tệp về; hoặc “Downloads” để dùng thư mục tải "
+"xuống mặc định, hoặc “Desktop” để dùng thư mục màn hình."
+
+#: data/org.gnome.epiphany.gschema.xml:339
+msgid "Window position"
+msgstr "Vị trí cửa sổ"
+
+#: data/org.gnome.epiphany.gschema.xml:340
+msgid ""
+"The position to use for a new window that is not restored from a previous "
+"session."
+msgstr "Vị trí dùng cho cửa sổ mới không được khôi phục từ phiên trước."
+
+#: data/org.gnome.epiphany.gschema.xml:344
+msgid "Window size"
+msgstr "Kích thước cửa sổ"
+
+#: data/org.gnome.epiphany.gschema.xml:345
+msgid ""
+"The size to use for a new window that is not restored from a previous "
+"session."
+msgstr "Kích thước dùng cho cửa sổ mới không được khôi phục từ phiên trước."
+
+#: data/org.gnome.epiphany.gschema.xml:349
+msgid "Is maximized"
+msgstr "Đã phóng to"
+
+#: data/org.gnome.epiphany.gschema.xml:350
+msgid ""
+"Whether a new window that is not restored from a previous session should be "
+"initially maximized."
+msgstr ""
+"Có nên phóng to cửa sổ mới không được khôi phục từ phiên trước ngay từ đầu "
+"hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:365
+msgid "Disable forward and back buttons"
+msgstr "Tắt nút tiến và lùi"
+
+#: data/org.gnome.epiphany.gschema.xml:366
+msgid ""
+"If set to “true”, forward and back buttons are disabled, preventing users "
+"from accessing immediate browser history"
+msgstr ""
+"Nếu đặt thành “true”, nút tiến và lùi bị tắt, ngăn người dùng truy cập lịch "
+"sử duyệt gần đây"
+
+#: data/org.gnome.epiphany.gschema.xml:384
+msgid "Firefox Sync Token Server URL"
+msgstr "URL máy chủ mã thông báo Firefox Sync"
+
+#: data/org.gnome.epiphany.gschema.xml:385
+msgid "URL to a custom Firefox Sync token server."
+msgstr "URL của máy chủ mã thông báo Firefox Sync tùy chỉnh."
+
+#: data/org.gnome.epiphany.gschema.xml:389
+msgid "Firefox Sync Accounts Server URL"
+msgstr "URL máy chủ tài khoản Firefox Sync"
+
+#: data/org.gnome.epiphany.gschema.xml:390
+msgid "URL to a custom Firefox Sync accounts server."
+msgstr "URL của máy chủ tài khoản Firefox Sync tùy chỉnh."
+
+#: data/org.gnome.epiphany.gschema.xml:394
+msgid "Currently signed in sync user"
+msgstr "Người dùng đồng bộ đang đăng nhập"
+
+#: data/org.gnome.epiphany.gschema.xml:395
+msgid ""
+"The email linked to the Mozilla account used to sync data with Mozilla’s "
+"servers."
+msgstr ""
+"Email liên kết với tài khoản Mozilla dùng để đồng bộ dữ liệu với máy chủ của "
+"Mozilla."
+
+#: data/org.gnome.epiphany.gschema.xml:399
+msgid "Last sync timestamp"
+msgstr "Dấu thời gian đồng bộ gần nhất"
+
+#: data/org.gnome.epiphany.gschema.xml:400
+msgid "The UNIX time at which last sync was made in seconds."
+msgstr ""
+"Thời gian UNIX khi lần đồng bộ gần nhất được thực hiện, tính bằng giây."
+
+#: data/org.gnome.epiphany.gschema.xml:404
+msgid "Sync device ID"
+msgstr "ID thiết bị đồng bộ"
+
+#: data/org.gnome.epiphany.gschema.xml:405
+msgid "The sync device ID of the current device."
+msgstr "ID thiết bị đồng bộ của thiết bị hiện tại."
+
+#: data/org.gnome.epiphany.gschema.xml:409
+msgid "Sync device name"
+msgstr "Tên thiết bị đồng bộ"
+
+#: data/org.gnome.epiphany.gschema.xml:410
+msgid "The sync device name of the current device."
+msgstr "Tên thiết bị đồng bộ của thiết bị hiện tại."
+
+#: data/org.gnome.epiphany.gschema.xml:414
+msgid "The sync frequency in minutes"
+msgstr "Tần suất đồng bộ tính bằng phút"
+
+#: data/org.gnome.epiphany.gschema.xml:415
+msgid "The number of minutes between two consecutive syncs."
+msgstr "Số phút giữa hai lần đồng bộ liên tiếp."
+
+#: data/org.gnome.epiphany.gschema.xml:419
+msgid "Sync data with Firefox"
+msgstr "Đồng bộ dữ liệu với Firefox"
+
+#: data/org.gnome.epiphany.gschema.xml:420
+msgid ""
+"TRUE if Ephy collections should be synced with Firefox collections, FALSE "
+"otherwise."
+msgstr ""
+"TRUE nếu các bộ sưu tập Ephy nên được đồng bộ với các bộ sưu tập Firefox, "
+"FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:424
+msgid "Enable bookmarks sync"
+msgstr "Bật đồng bộ dấu trang"
+
+#: data/org.gnome.epiphany.gschema.xml:425
+msgid "TRUE if bookmarks collection should be synced, FALSE otherwise."
+msgstr "TRUE nếu bộ sưu tập dấu trang nên được đồng bộ, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:429
+msgid "Bookmarks sync timestamp"
+msgstr "Dấu thời gian đồng bộ dấu trang"
+
+#: data/org.gnome.epiphany.gschema.xml:430
+msgid "The timestamp at which last bookmarks sync was made."
+msgstr "Dấu thời gian khi lần đồng bộ dấu trang gần nhất được thực hiện."
+
+#: data/org.gnome.epiphany.gschema.xml:434
+#: data/org.gnome.epiphany.gschema.xml:449
+#: data/org.gnome.epiphany.gschema.xml:464
+#: data/org.gnome.epiphany.gschema.xml:479
+msgid "Initial sync or normal sync"
+msgstr "Đồng bộ ban đầu hay đồng bộ thường"
+
+#: data/org.gnome.epiphany.gschema.xml:435
+msgid ""
+"TRUE if bookmarks collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr ""
+"TRUE nếu bộ sưu tập dấu trang cần được đồng bộ lần đầu, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:439
+msgid "Enable passwords sync"
+msgstr "Bật đồng bộ mật khẩu"
+
+#: data/org.gnome.epiphany.gschema.xml:440
+msgid "TRUE if passwords collection should be synced, FALSE otherwise."
+msgstr "TRUE nếu bộ sưu tập mật khẩu nên được đồng bộ, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:444
+msgid "Passwords sync timestamp"
+msgstr "Dấu thời gian đồng bộ mật khẩu"
+
+#: data/org.gnome.epiphany.gschema.xml:445
+msgid "The timestamp at which last passwords sync was made."
+msgstr "Dấu thời gian khi lần đồng bộ mật khẩu gần nhất được thực hiện."
+
+#: data/org.gnome.epiphany.gschema.xml:450
+msgid ""
+"TRUE if passwords collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr ""
+"TRUE nếu bộ sưu tập mật khẩu cần được đồng bộ lần đầu, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:454
+msgid "Enable history sync"
+msgstr "Bật đồng bộ lịch sử"
+
+#: data/org.gnome.epiphany.gschema.xml:455
+msgid "TRUE if history collection should be synced, FALSE otherwise."
+msgstr "TRUE nếu bộ sưu tập lịch sử nên được đồng bộ, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:459
+msgid "History sync timestamp"
+msgstr "Dấu thời gian đồng bộ lịch sử"
+
+#: data/org.gnome.epiphany.gschema.xml:460
+msgid "The timestamp at which last history sync was made."
+msgstr "Dấu thời gian khi lần đồng bộ lịch sử gần nhất được thực hiện."
+
+#: data/org.gnome.epiphany.gschema.xml:465
+msgid ""
+"TRUE if history collection needs to be synced for the first time, FALSE "
+"otherwise."
+msgstr "TRUE nếu bộ sưu tập lịch sử cần được đồng bộ lần đầu, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Bật đồng bộ lưu trữ tiện ích mở rộng"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE nếu bộ sưu tập lưu trữ tiện ích mở rộng nên được đồng bộ, FALSE nếu "
+"không."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Dấu thời gian đồng bộ lưu trữ tiện ích mở rộng"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"Dấu thời gian khi lần đồng bộ lưu trữ tiện ích mở rộng gần nhất được thực "
+"hiện."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE nếu bộ sưu tập lưu trữ tiện ích mở rộng cần được đồng bộ lần đầu, FALSE "
+"nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:484
+msgid "Enable open tabs sync"
+msgstr "Bật đồng bộ thẻ đang mở"
+
+#: data/org.gnome.epiphany.gschema.xml:485
+msgid "TRUE if open tabs collection should be synced, FALSE otherwise."
+msgstr "TRUE nếu bộ sưu tập thẻ đang mở nên được đồng bộ, FALSE nếu không."
+
+#: data/org.gnome.epiphany.gschema.xml:489
+msgid "Open tabs sync timestamp"
+msgstr "Dấu thời gian đồng bộ thẻ đang mở"
+
+#: data/org.gnome.epiphany.gschema.xml:490
+msgid "The timestamp at which last open tabs sync was made."
+msgstr "Dấu thời gian khi lần đồng bộ thẻ đang mở gần nhất được thực hiện."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Bật ghi nhật ký thay đổi đồng bộ ra đĩa"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Có ghi chi tiết các thay đổi bản ghi đồng bộ vào sync-changes.log trong thư "
+"mục hồ sơ để gỡ lỗi hay không."
+
+#: data/org.gnome.epiphany.gschema.xml:506
+msgid "Decision to apply when microphone permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền micrô cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:507
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s microphone. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được cấp quyền truy "
+"cập micrô của người dùng hay không. Mặc định “undecided” nghĩa là trình "
+"duyệt cần hỏi người dùng để cấp quyền, còn “allow” và “deny” yêu cầu trình "
+"duyệt tự quyết định khi có yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:511
+msgid ""
+"Decision to apply when geolocation permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền vị trí địa lý cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:512
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s location. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được cấp quyền truy "
+"cập vị trí của người dùng hay không. Mặc định “undecided” nghĩa là trình "
+"duyệt cần hỏi người dùng để cấp quyền, còn “allow” và “deny” yêu cầu trình "
+"duyệt tự quyết định khi có yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:516
+msgid ""
+"Decision to apply when notification permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền thông báo cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:517
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to show notifications. The “undecided” default means the browser needs to "
+"ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được cấp quyền hiển "
+"thị thông báo hay không. Mặc định “undecided” nghĩa là trình duyệt cần hỏi "
+"người dùng để cấp quyền, còn “allow” và “deny” yêu cầu trình duyệt tự quyết "
+"định khi có yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:521
+msgid ""
+"Decision to apply when save password permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền lưu mật khẩu cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:522
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to save passwords. The “undecided” default means the browser needs to ask "
+"the user for permission, while “allow” and “deny” tell it to automatically "
+"make the decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được cấp quyền lưu "
+"mật khẩu hay không. Mặc định “undecided” nghĩa là trình duyệt cần hỏi người "
+"dùng để cấp quyền, còn “allow” và “deny” yêu cầu trình duyệt tự quyết định "
+"khi có yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:526
+msgid "Decision to apply when webcam permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền webcam cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:527
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s webcam. The “undecided” default means the browser needs "
+"to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được cấp quyền truy "
+"cập webcam của người dùng hay không. Mặc định “undecided” nghĩa là trình "
+"duyệt cần hỏi người dùng để cấp quyền, còn “allow” và “deny” yêu cầu trình "
+"duyệt tự quyết định khi có yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:531
+msgid "Decision to apply when display permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền màn hình cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:532
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to access the user’s display. The “undecided” default means the browser "
+"needs to ask the user for permission, while “allow” and “deny” tell it to "
+"automatically make the decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được cấp quyền truy "
+"cập màn hình của người dùng hay không. Mặc định “undecided” nghĩa là trình "
+"duyệt cần hỏi người dùng để cấp quyền, còn “allow” và “deny” yêu cầu trình "
+"duyệt tự quyết định khi có yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:536
+msgid ""
+"Decision to apply when advertisement permission is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu quyền quảng cáo cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:537
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to allow advertisements. The “undecided” default means the browser global "
+"setting is used, while “allow” and “deny” tell it to automatically make the "
+"decision upon request."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được phép hiển thị "
+"quảng cáo hay không. Mặc định “undecided” nghĩa là dùng cài đặt chung của "
+"trình duyệt, còn “allow” và “deny” yêu cầu trình duyệt tự quyết định khi có "
+"yêu cầu."
+
+#: data/org.gnome.epiphany.gschema.xml:541
+msgid "Decision to apply when an autoplay policy is requested for this host"
+msgstr "Quyết định áp dụng khi yêu cầu chính sách tự động phát cho máy chủ này"
+
+#: data/org.gnome.epiphany.gschema.xml:542
+msgid ""
+"This option is used to save whether a given host has been given permission "
+"to autoplay. The “undecided” default means to allow autoplay of muted media, "
+"while “allow” and “deny” tell it to allow / deny all requests to autoplay "
+"media respectively."
+msgstr ""
+"Tùy chọn này dùng để lưu việc một máy chủ nhất định có được phép tự động "
+"phát hay không. Mặc định “undecided” nghĩa là cho phép tự động phát nội dung "
+"đa phương tiện đã tắt tiếng, còn “allow” và “deny” yêu cầu trình duyệt cho "
+"phép / từ chối tất cả yêu cầu tự động phát đa phương tiện tương ứng."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Duyệt và sắp xếp dấu trang của bạn"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Dấu trang Web"
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:9
+msgid ""
+"The web browser for GNOME, featuring tight integration with the desktop and "
+"a simple and intuitive user interface that allows you to focus on your web "
+"pages. If you’re looking for a simple, clean, beautiful view of the web, "
+"this is the browser for you."
+msgstr ""
+"Trình duyệt web cho GNOME, tích hợp chặt chẽ với máy tính và giao diện người "
+"dùng đơn giản, trực quan giúp bạn tập trung vào các trang web. Nếu bạn đang "
+"tìm một cái nhìn đơn giản, gọn gàng và đẹp mắt về web, đây là trình duyệt "
+"dành cho bạn."
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:15
+msgid "Web is often referred to by its code name, Epiphany."
+msgstr "Web thường được gọi bằng tên mã của nó là Brújula."
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:21
+msgid "A browser window"
+msgstr "Một cửa sổ trình duyệt"
+
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:36
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:38 src/window-commands.c:1241
+msgid "The GNOME Project"
+msgstr "Dự án GNOME"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;trình duyệt;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Dấu trang Brújula Web"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Brújula"
+
+#: embed/ephy-about-handler.c:203
+msgid "About Web"
+msgstr "Giới thiệu về Web"
+
+#: embed/ephy-about-handler.c:208 src/window-commands.c:1231
+msgid "Epiphany Technology Preview"
+msgstr "Brújula Technology Preview"
+
+#: embed/ephy-about-handler.c:211
+msgid "A simple, clean, beautiful view of the web"
+msgstr "Một cái nhìn đơn giản, gọn gàng và đẹp mắt về web"
+
+#: embed/ephy-about-handler.c:275 embed/ephy-about-handler.c:278
+#: embed/ephy-about-handler.c:346 embed/ephy-about-handler.c:372
+msgid "Apps"
+msgstr "Ứng dụng"
+
+#: embed/ephy-about-handler.c:279
+msgid "List of installed web apps"
+msgstr "Danh sách ứng dụng web đã cài đặt"
+
+#: embed/ephy-about-handler.c:372
+msgid ""
+"You can add your favorite website by clicking <b>Install as Web App…</b> "
+"within the page menu."
+msgstr ""
+"Bạn có thể thêm trang web yêu thích bằng cách nhấp <b>Cài đặt làm ứng dụng "
+"web…</b> trong menu trang."
+
+#: embed/ephy-about-handler.c:487
+msgid "Welcome to Web"
+msgstr "Chào mừng đến với Web"
+
+#: embed/ephy-about-handler.c:487
+msgid "Start browsing and your most-visited sites will appear here."
+msgstr ""
+"Hãy bắt đầu duyệt và các trang bạn truy cập nhiều nhất sẽ xuất hiện ở đây."
+
+#: embed/ephy-about-handler.c:523
+msgid "Remove from overview"
+msgstr "Xóa khỏi tổng quan"
+
+#: embed/ephy-about-handler.c:524
+msgid "Unpin from overview"
+msgstr "Bỏ ghim khỏi tổng quan"
+
+#: embed/ephy-about-handler.c:524
+msgid "Pin to overview"
+msgstr "Ghim vào tổng quan"
+
+#: embed/ephy-about-handler.c:612 embed/ephy-about-handler.c:613
+msgid "Private Browsing"
+msgstr "Duyệt riêng tư"
+
+#: embed/ephy-about-handler.c:614
+msgid ""
+"You are currently browsing incognito. Pages viewed in this mode will not "
+"show up in your browsing history and all stored information will be cleared "
+"when you close the window. Files you download will be kept."
+msgstr ""
+"Bạn đang duyệt ở chế độ ẩn danh. Các trang xem trong chế độ này sẽ không "
+"xuất hiện trong lịch sử duyệt web và mọi thông tin đã lưu sẽ bị xóa khi bạn "
+"đóng cửa sổ. Các tệp bạn tải xuống vẫn được giữ lại."
+
+#: embed/ephy-about-handler.c:618
+msgid ""
+"Incognito mode hides your activity only from people using this computer."
+msgstr ""
+"Chế độ ẩn danh chỉ ẩn hoạt động của bạn với những người dùng máy tính này."
+
+#: embed/ephy-about-handler.c:620
+msgid ""
+"It will not hide your activity from your employer if you are at work. Your "
+"internet service provider, your government, other governments, the websites "
+"that you visit, and advertisers on these websites may still be tracking you."
+msgstr ""
+"Chế độ này không ẩn hoạt động của bạn khỏi nhà tuyển dụng nếu bạn đang làm "
+"việc. Nhà cung cấp internet, chính phủ, chính phủ các nước khác, các trang "
+"web bạn truy cập và nhà quảng cáo trên các trang này vẫn có thể theo dõi bạn."
+
+#: embed/ephy-client-certificate-manager.c:310
+msgid "PIN required"
+msgstr "Cần mã PIN"
+
+#: embed/ephy-client-certificate-manager.c:313
+#, c-format
+msgid "Please enter PIN for %s, to authenticate at %s:%d."
+msgstr "Vui lòng nhập mã PIN cho %s để xác thực tại %s:%d."
+
+#: embed/ephy-client-certificate-manager.c:321
+#: embed/ephy-client-certificate-manager.c:445 embed/ephy-download.c:780
+#: embed/ephy-web-view.c:1347 src/ephy-history-dialog.c:901
+#: src/ephy-passwords-view.c:156 src/ephy-shell.c:419 src/ephy-window.c:275
+#: src/ephy-window.c:2447 src/preferences/autofill-view.c:365
+#: src/preferences/extension-view.c:115
+#: src/resources/gtk/bookmark-properties.blp:29
+#: src/resources/gtk/firefox-sync-dialog.blp:106
+#: src/resources/gtk/history-dialog.blp:55
+#: src/resources/gtk/prefs-lang-dialog.blp:16 src/window-commands.c:364
+#: src/window-commands.c:569 src/window-commands.c:935
+#: src/window-commands.c:1402 src/window-commands.c:2110
+#: src/window-commands.c:3226
+msgid "_Cancel"
+msgstr "_Hủy"
+
+#: embed/ephy-client-certificate-manager.c:322
+msgid "_Login"
+msgstr "_Đăng nhập"
+
+#: embed/ephy-client-certificate-manager.c:334
+msgid "PIN"
+msgstr "Mã PIN"
+
+#: embed/ephy-client-certificate-manager.c:430
+msgid "Select certificate"
+msgstr "Chọn chứng chỉ"
+
+#: embed/ephy-client-certificate-manager.c:434
+#, c-format
+msgid ""
+"The website %s:%d requests that you provide a certificate for authentication "
+"for %s."
+msgstr "Trang web %s:%d yêu cầu bạn cung cấp chứng chỉ để xác thực cho %s."
+
+#: embed/ephy-client-certificate-manager.c:439
+#, c-format
+msgid ""
+"The website %s:%d requests that you provide a certificate for authentication."
+msgstr "Trang web %s:%d yêu cầu bạn cung cấp chứng chỉ để xác thực."
+
+#: embed/ephy-client-certificate-manager.c:446 src/window-commands.c:368
+msgid "_Select"
+msgstr "_Chọn"
+
+#: embed/ephy-client-certificate-manager.c:488
+msgid "Remember Decision"
+msgstr "Ghi nhớ quyết định"
+
+#: embed/ephy-client-certificate-manager.c:492
+msgid "For Session"
+msgstr "Cho phiên này"
+
+#: embed/ephy-client-certificate-manager.c:493
+msgid "Permanently"
+msgstr "Vĩnh viễn"
+
+#: embed/ephy-download.c:736
+msgid "Select the Destination"
+msgstr "Chọn đích đến"
+
+#: embed/ephy-download.c:778
+msgid "Download Requested"
+msgstr "Yêu cầu tải xuống"
+
+#: embed/ephy-download.c:781
+msgid "_Download"
+msgstr "_Tải xuống"
+
+#: embed/ephy-download.c:809
+#, c-format
+msgid "Type: %s (%s)"
+msgstr "Loại: %s (%s)"
+
+#: embed/ephy-download.c:815
+#, c-format
+msgid "Source: %s"
+msgstr "Nguồn: %s"
+
+#: embed/ephy-download.c:821
+msgid "Where do you want to save the file?"
+msgstr "Bạn muốn lưu tệp ở đâu?"
+
+#. Translators: a desktop notification when a download finishes.
+#: embed/ephy-download.c:981
+#, c-format
+msgid "Finished downloading %s"
+msgstr "Đã tải xong %s"
+
+#. Translators: the title of the notification.
+#: embed/ephy-download.c:983 src/ephy-window.c:4267
+msgid "Download finished"
+msgstr "Tải xuống hoàn tất"
+
+#. Translators: 'ESC' and 'F11' are keyboard keys.
+#: embed/ephy-embed.c:554
+#, c-format
+msgid "Press %s to exit fullscreen"
+msgstr "Nhấn %s để thoát toàn màn hình"
+
+#: embed/ephy-embed.c:554
+msgid "ESC"
+msgstr "ESC"
+
+#: embed/ephy-embed.c:554
+msgid "F11"
+msgstr "F11"
+
+#. Translators: this means WebDriver control.
+#: embed/ephy-embed.c:828
+msgid "Web is being controlled by automation"
+msgstr "Trang web đang được điều khiển bằng tự động hóa"
+
+#: embed/ephy-embed-autofill.c:119
+msgid "Autofill All Fields"
+msgstr "Tự động điền tất cả các trường"
+
+#: embed/ephy-embed-autofill.c:129
+msgid "Autofill Personal Fields"
+msgstr "Tự động điền các trường cá nhân"
+
+#: embed/ephy-embed-autofill.c:138
+msgid "Fill This Field"
+msgstr "Điền trường này"
+
+#: embed/ephy-embed-autofill.c:147
+msgid "Do Not Autofill"
+msgstr "Không tự động điền"
+
+#: embed/ephy-embed-shell.c:722
+#, c-format
+msgid "URI %s not authorized to access Epiphany resource %s"
+msgstr "URI %s không được phép truy cập tài nguyên Epiphany %s"
+
+#: embed/ephy-embed-utils.c:86
+#, c-format
+msgid ", “%s”"
+msgstr ", “%s”"
+
+#: embed/ephy-embed-utils.h:33 src/resources/gtk/action-bar-start.blp:104
+msgid "New Tab"
+msgstr "Thẻ mới"
+
+#: embed/ephy-find-toolbar.c:286
+msgid "Type to search…"
+msgstr "Nhập để tìm kiếm…"
+
+#: embed/ephy-find-toolbar.c:319
+msgid "_Case Sensitive"
+msgstr "_Phân biệt hoa thường"
+
+#: embed/ephy-find-toolbar.c:320
+msgid "Match Whole _Word Only"
+msgstr "Chỉ khớp _toàn bộ từ"
+
+#: embed/ephy-find-toolbar.c:323
+msgid "Search Options"
+msgstr "Tùy chọn tìm kiếm"
+
+#: embed/ephy-reader-handler.c:316 embed/ephy-view-source-handler.c:261
+#, c-format
+msgid "%s is not a valid URI"
+msgstr "%s không phải là URI hợp lệ"
+
+#: embed/ephy-search-entry.c:491
+msgid "Text not found"
+msgstr "Không tìm thấy văn bản"
+
+#: embed/ephy-search-entry.c:495
+msgid "Search wrapped back to the top"
+msgstr "Tìm kiếm đã quay lại đầu trang"
+
+#. Translators: Message appears when insecure password form is focused.
+#: embed/ephy-web-view.c:603
+msgid "This form is not secure ‒ passwords will not be kept private"
+msgstr "Biểu mẫu này không an toàn ‒ mật khẩu sẽ không được giữ riêng tư"
+
+#: embed/ephy-web-view.c:604 embed/ephy-web-view.c:3607
+msgid "_Dismiss"
+msgstr "_Bỏ qua"
+
+#: embed/ephy-web-view.c:779
+msgid "Web process crashed"
+msgstr "Tiến trình web đã bị sập"
+
+#: embed/ephy-web-view.c:782
+msgid "Web process terminated due to exceeding memory limit"
+msgstr "Tiến trình web đã kết thúc do vượt quá giới hạn bộ nhớ"
+
+#: embed/ephy-web-view.c:785
+msgid "Web process terminated by API request"
+msgstr "Tiến trình web đã kết thúc theo yêu cầu API"
+
+#: embed/ephy-web-view.c:830
+msgid "Page Unresponsive"
+msgstr "Trang không phản hồi"
+
+#: embed/ephy-web-view.c:833
+#, c-format
+msgid "The current page “%s” is not responding"
+msgstr "Trang hiện tại “%s” không phản hồi"
+
+#: embed/ephy-web-view.c:837
+msgid "_Wait"
+msgstr "_Chờ"
+
+#: embed/ephy-web-view.c:838
+msgid "Force _Stop"
+msgstr "Buộc _dừng"
+
+#: embed/ephy-web-view.c:1340
+msgid "Delete Web App?"
+msgstr "Xóa ứng dụng web?"
+
+#: embed/ephy-web-view.c:1343
+#, c-format
+msgid ""
+"“%s” will be removed. You will have to re-install the website as an app from "
+"the menu to use it again."
+msgstr ""
+"“%s” sẽ bị xóa. Bạn sẽ phải cài đặt lại trang web làm ứng dụng từ menu để "
+"dùng lại."
+
+#: embed/ephy-web-view.c:1776
+msgid ""
+"This website presented identification that belongs to a different website."
+msgstr ""
+"Trang web này xuất trình thông tin nhận dạng thuộc về một trang web khác."
+
+#: embed/ephy-web-view.c:1781
+msgid ""
+"This website’s identification is too old to trust. Check the date on your "
+"computer’s calendar."
+msgstr ""
+"Thông tin nhận dạng của trang web này đã quá cũ để tin cậy. Hãy kiểm tra "
+"ngày trên lịch của máy tính."
+
+#: embed/ephy-web-view.c:1786
+msgid "This website’s identification was not issued by a trusted organization."
+msgstr ""
+"Thông tin nhận dạng của trang web này không do một tổ chức đáng tin cậy cấp."
+
+#: embed/ephy-web-view.c:1791
+msgid ""
+"This website’s identification could not be processed. It may be corrupted."
+msgstr ""
+"Không thể xử lý thông tin nhận dạng của trang web này. Có thể nó bị hỏng."
+
+#: embed/ephy-web-view.c:1796
+msgid ""
+"This website’s identification has been revoked by the trusted organization "
+"that issued it."
+msgstr ""
+"Thông tin nhận dạng của trang web này đã bị thu hồi bởi tổ chức đáng tin cậy "
+"đã cấp nó."
+
+#: embed/ephy-web-view.c:1801
+msgid ""
+"This website’s identification cannot be trusted because it uses very weak "
+"encryption."
+msgstr ""
+"Thông tin nhận dạng của trang web này không đáng tin cậy vì sử dụng mã hóa "
+"rất yếu."
+
+#: embed/ephy-web-view.c:1806
+msgid ""
+"This website’s identification is only valid for future dates. Check the date "
+"on your computer’s calendar."
+msgstr ""
+"Thông tin nhận dạng của trang web này chỉ có hiệu lực cho các ngày trong "
+"tương lai. Hãy kiểm tra ngày trên lịch của máy tính."
+
+#: embed/ephy-web-view.c:1872 embed/ephy-web-view.c:1929
+msgid "Problem Loading Page"
+msgstr "Lỗi tải trang"
+
+#: embed/ephy-web-view.c:1875
+msgid "Unable to display this website"
+msgstr "Không thể hiển thị trang web này"
+
+#: embed/ephy-web-view.c:1880
+#, c-format
+msgid "The site at %s seems to be unavailable."
+msgstr "Trang web tại %s dường như không khả dụng."
+
+#: embed/ephy-web-view.c:1884
+msgid ""
+"It may be temporarily inaccessible or moved to a new address. You may wish "
+"to verify that your internet connection is working correctly."
+msgstr ""
+"Trang có thể tạm thời không truy cập được hoặc đã chuyển sang địa chỉ mới. "
+"Bạn có thể kiểm tra xem kết nối internet có hoạt động đúng không."
+
+#: embed/ephy-web-view.c:1895
+#, c-format
+msgid "The precise error was: %s"
+msgstr "Lỗi chính xác là: %s"
+
+#: embed/ephy-web-view.c:1904 embed/ephy-web-view.c:1957
+#: embed/ephy-web-view.c:1993 embed/ephy-web-view.c:2029
+msgctxt "reload-access-key"
+msgid "R"
+msgstr "R"
+
+#: embed/ephy-web-view.c:1932
+msgid "Oops! There may be a problem"
+msgstr "Rất tiếc! Có thể có sự cố"
+
+#: embed/ephy-web-view.c:1937
+#, c-format
+msgid "The page %s may have caused Web to close unexpectedly."
+msgstr "Trang %s có thể đã khiến Web đóng bất ngờ."
+
+#: embed/ephy-web-view.c:1944
+#, c-format
+msgid "If this happens again, please report the problem to the %s developers."
+msgstr ""
+"Nếu việc này xảy ra lần nữa, vui lòng báo cáo sự cố cho các nhà phát triển "
+"%s."
+
+#: embed/ephy-web-view.c:1978
+msgid "Problem Displaying Page"
+msgstr "Lỗi hiển thị trang"
+
+#: embed/ephy-web-view.c:1981
+msgid "Oops!"
+msgstr "Rất tiếc!"
+
+#: embed/ephy-web-view.c:1984
+msgid ""
+"Something went wrong while displaying this page. Please reload or visit a "
+"different page to continue."
+msgstr ""
+"Đã xảy ra sự cố khi hiển thị trang này. Vui lòng tải lại hoặc truy cập trang "
+"khác để tiếp tục."
+
+#: embed/ephy-web-view.c:2014
+msgid "Unresponsive Page"
+msgstr "Trang không phản hồi"
+
+#: embed/ephy-web-view.c:2017
+msgid "Uh-oh!"
+msgstr "Ôi!"
+
+#: embed/ephy-web-view.c:2020
+msgid ""
+"This page has been unresponsive for too long. Please reload or visit a "
+"different page to continue."
+msgstr ""
+"Trang này không phản hồi quá lâu. Vui lòng tải lại hoặc truy cập trang khác "
+"để tiếp tục."
+
+#: embed/ephy-web-view.c:2056
+msgid "Security Violation"
+msgstr "Vi phạm bảo mật"
+
+#: embed/ephy-web-view.c:2059
+msgid "This Connection is Not Secure"
+msgstr "Kết nối này không an toàn"
+
+#: embed/ephy-web-view.c:2064
+#, c-format
+msgid ""
+"This does not look like the real %s. Attackers might be trying to steal or "
+"alter information going to or from this site."
+msgstr ""
+"Trang này trông không giống %s thật. Kẻ tấn công có thể đang cố đánh cắp "
+"hoặc thay đổi thông tin gửi đến hoặc đi từ trang này."
+
+#: embed/ephy-web-view.c:2077 embed/ephy-web-view.c:2127
+msgctxt "back-access-key"
+msgid "B"
+msgstr "B"
+
+#: embed/ephy-web-view.c:2080
+msgid "Accept Risk and Proceed"
+msgstr "Chấp nhận rủi ro và tiếp tục"
+
+#: embed/ephy-web-view.c:2084
+msgctxt "proceed-anyway-access-key"
+msgid "P"
+msgstr "P"
+
+#: embed/ephy-web-view.c:2107 embed/ephy-web-view.c:2110
+msgid "File not found"
+msgstr "Không tìm thấy tệp"
+
+#: embed/ephy-web-view.c:2115
+#, c-format
+msgid "%s could not be found."
+msgstr "Không tìm thấy %s."
+
+#: embed/ephy-web-view.c:2117
+msgid ""
+"Please check the file name for capitalization or other typing errors. Also "
+"check if it has been moved, renamed, or deleted."
+msgstr ""
+"Vui lòng kiểm tra tên tệp về viết hoa hoặc các lỗi gõ khác. Cũng kiểm tra "
+"xem tệp đã được di chuyển, đổi tên hoặc xóa chưa."
+
+#: embed/ephy-web-view.c:2294
+msgid "Technical information"
+msgstr "Thông tin kỹ thuật"
+
+#: embed/web-process-extension/resources/js/ephy.js:182
+msgid "Use and Save Suggested Password"
+msgstr "Dùng và lưu mật khẩu được gợi ý"
+
+#: embed/web-process-extension/resources/js/ephy.js:196
+msgid "Generate new password"
+msgstr "Tạo mật khẩu mới"
+
+#: lib/contrib/gnome-languages.c:719
+msgid "Unspecified"
+msgstr "Không xác định"
+
+#: lib/ephy-file-helpers.c:730
+#, c-format
+msgid "Error removing file %s: %s"
+msgstr "Lỗi khi xóa tệp %s: %s"
+
+#: lib/ephy-file-helpers.c:748
+#, c-format
+msgid "Error removing directory %s: %s"
+msgstr "Lỗi khi xóa thư mục %s: %s"
+
+#: lib/ephy-opensearch-engine.c:99 lib/ephy-opensearch-engine.c:118
+#, c-format
+msgid "The %s search engine template URL can't be valid."
+msgstr "URL mẫu của công cụ tìm kiếm %s không thể hợp lệ."
+
+#: lib/ephy-opensearch-engine.c:216
+#, c-format
+msgid ""
+"Found unclosed URL template parameter curly bracket at pos %d of URL %s."
+msgstr ""
+"Tìm thấy dấu ngoặc nhọn chưa đóng của tham số mẫu URL ở vị trí %d của URL %s."
+
+#: lib/ephy-opensearch-engine.c:226
+#, c-format
+msgid "Found URL template parameter at %d in URL %s, but without any name."
+msgstr "Tìm thấy tham số mẫu URL ở vị trí %d trong URL %s, nhưng không có tên."
+
+#: lib/ephy-opensearch-engine.c:249
+#, c-format
+msgid "Found unknown URL template parameter %s in URL %s."
+msgstr "Tìm thấy tham số mẫu URL không xác định %s trong URL %s."
+
+#: lib/ephy-opensearch-engine.c:268
+#, c-format
+msgid ""
+"Parsing of URL template %s succeeded, but no search terms were found so it's "
+"not useful as a search engine."
+msgstr ""
+"Phân tích mẫu URL %s thành công, nhưng không tìm thấy từ khóa tìm kiếm nên "
+"không hữu ích làm công cụ tìm kiếm."
+
+#: lib/ephy-opensearch-engine.c:345
+msgid "Skipping <Param> tag as it has no name or value attribute"
+msgstr "Bỏ qua thẻ <Param> vì không có thuộc tính tên hoặc giá trị"
+
+#: lib/ephy-opensearch-engine.c:453
+#, c-format
+msgid "Couldn't parse search engine description file for %s: "
+msgstr "Không thể phân tích tệp mô tả công cụ tìm kiếm cho %s:"
+
+#: lib/ephy-opensearch-engine.c:465
+msgid ""
+"Couldn't create search engine as it did not provide sufficient information!"
+msgstr "Không thể tạo công cụ tìm kiếm vì không cung cấp đủ thông tin!"
+
+#: lib/ephy-opensearch-engine.c:523
+#, c-format
+msgid "Couldn't download search engine description file for %s: "
+msgstr "Không thể tải tệp mô tả công cụ tìm kiếm cho %s:"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "Không thể tải tệp mô tả công cụ tìm kiếm cho %s: tệp rỗng"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "URL OpenSearch không hợp lệ"
+
+#: lib/ephy-search-engine.c:492
+#, c-format
+msgid "Couldn't load search engine suggestions from %s: "
+msgstr "Không thể tải gợi ý công cụ tìm kiếm từ %s:"
+
+#: lib/ephy-search-engine.c:501
+#, c-format
+msgid "No content provided, length %ld"
+msgstr "Không có nội dung, độ dài %ld"
+
+#: lib/ephy-search-engine.c:520
+msgid ""
+"Got empty JSON response or non-array root node or smaller than 2 elements "
+"array root node"
+msgstr ""
+"Nhận được phản hồi JSON rỗng, nút gốc không phải mảng hoặc mảng gốc có ít "
+"hơn 2 phần tử"
+
+#: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
+#, c-format
+msgid "Could not parse JSON suggestions from %s with JSON %s: "
+msgstr "Không thể phân tích gợi ý JSON từ %s với JSON %s:"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "URL gợi ý tìm kiếm không hợp lệ: %s"
+
+#. Translators: First %s is the name of the user currently logged in on the
+#. * machine. The second %s is the machine's name. You can use the variables
+#. * in a different order by changing them to %2$s and %1$s.
+#: lib/ephy-sync-utils.c:336
+#, c-format
+msgid "%s’s GNOME Web on %s"
+msgstr "GNOME Web của %s trên %s"
+
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
+#: lib/ephy-time-helpers.c:238
+msgid "Today %I∶%M %p"
+msgstr "Hôm nay %I∶%M %p"
+
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
+#: lib/ephy-time-helpers.c:241
+msgid "Today %H∶%M"
+msgstr "Hôm nay %H∶%M"
+
+#. Translators: "friendly time" string for the previous day,
+#. * strftime format. e.g. "Yesterday 12∶34 am"
+#: lib/ephy-time-helpers.c:256
+msgid "Yesterday %I∶%M %p"
+msgstr "Hôm qua %I∶%M %p"
+
+#. Translators: "friendly time" string for the previous day,
+#. * strftime format. e.g. "Yesterday 15∶34"
+#: lib/ephy-time-helpers.c:261
+msgid "Yesterday %H∶%M"
+msgstr "Hôm qua %H∶%M"
+
+#. Translators: "friendly time" string for a day in the current week,
+#. * strftime format. e.g. "Wed 12∶34 am"
+#: lib/ephy-time-helpers.c:279
+msgid "%a %I∶%M %p"
+msgstr "%a %I∶%M %p"
+
+#. Translators: "friendly time" string for a day in the current week,
+#. * strftime format. e.g. "Wed 15∶34"
+#: lib/ephy-time-helpers.c:284
+msgid "%a %H∶%M"
+msgstr "%a %H∶%M"
+
+#. Translators: "friendly time" string for a day in the current year,
+#. * strftime format. e.g. "Feb 12 12∶34 am"
+#: lib/ephy-time-helpers.c:298
+msgid "%b %d %I∶%M %p"
+msgstr "%b %d %I∶%M %p"
+
+#. Translators: "friendly time" string for a day in the current year,
+#. * strftime format. e.g. "Feb 12 15∶34"
+#: lib/ephy-time-helpers.c:303
+msgid "%b %d %H∶%M"
+msgstr "%b %d %H∶%M"
+
+#: lib/ephy-web-app-utils.c:372
+#, c-format
+msgid "Failed to get desktop filename for webapp id %s"
+msgstr "Không lấy được tên tệp màn hình cho id ứng dụng web %s"
+
+#: lib/ephy-web-app-utils.c:396
+#, c-format
+msgid "Failed to install desktop file %s: "
+msgstr "Không cài đặt được tệp màn hình %s:"
+
+#: lib/ephy-web-app-utils.c:435
+#, c-format
+msgid "Profile directory %s already exists"
+msgstr "Thư mục hồ sơ %s đã tồn tại"
+
+#: lib/ephy-web-app-utils.c:442
+#, c-format
+msgid "Failed to create directory %s"
+msgstr "Không tạo được thư mục %s"
+
+#: lib/ephy-web-app-utils.c:454
+#, c-format
+msgid "Failed to create .app file: %s"
+msgstr "Không tạo được tệp .app: %s"
+
+#: lib/sync/ephy-password-export.c:123
+msgid "Error in exporting passwords to a CSV file"
+msgstr "Lỗi khi xuất mật khẩu sang tệp CSV"
+
+#: lib/sync/ephy-password-import.c:133
+msgid "Cannot create SQLite connection. Close browser and try again."
+msgstr "Không thể tạo kết nối SQLite. Hãy đóng trình duyệt và thử lại."
+
+#: lib/sync/ephy-password-import.c:142 lib/sync/ephy-password-import.c:152
+msgid ""
+"Browser password database could not be opened. Close browser and try again."
+msgstr ""
+"Không thể mở cơ sở dữ liệu mật khẩu của trình duyệt. Hãy đóng trình duyệt và "
+"thử lại."
+
+#: lib/sync/ephy-password-import.c:361
+msgid "Error in reading CSV file"
+msgstr "Lỗi khi đọc tệp CSV"
+
+#. Translators: The first %s is the username and the second one is the
+#. * security origin where this is happening. Example: gnome@gmail.com and
+#. * https://mail.google.com.
+#: lib/sync/ephy-password-manager.c:498
+#, c-format
+msgid "Password for %s in a form in %s"
+msgstr "Mật khẩu cho %s trong một biểu mẫu tại %s"
+
+#. Translators: The %s is the security origin where this is happening.
+#. * Example: https://mail.google.com.
+#: lib/sync/ephy-password-manager.c:502
+#, c-format
+msgid "Password in a form in %s"
+msgstr "Mật khẩu trong một biểu mẫu tại %s"
+
+#: lib/sync/ephy-sync-service.c:729 lib/sync/ephy-sync-service.c:735
+msgid "Response body is empty, do you need to install glib-networking?"
+msgstr "Nội dung phản hồi rỗng, bạn có cần cài đặt glib-networking không?"
+
+#: lib/sync/ephy-sync-service.c:818
+msgid "Failed to obtain storage credentials."
+msgstr "Không lấy được thông tin xác thực lưu trữ."
+
+#: lib/sync/ephy-sync-service.c:819 lib/sync/ephy-sync-service.c:1623
+msgid "Please visit Firefox Sync and sign in again to continue syncing."
+msgstr "Vui lòng truy cập Firefox Sync và đăng nhập lại để tiếp tục đồng bộ."
+
+#: lib/sync/ephy-sync-service.c:1648
+#, c-format
+msgid "The sync secrets for the current sync user are invalid: %s"
+msgstr "Bí mật đồng bộ của người dùng đồng bộ hiện tại không hợp lệ: %s"
+
+#: lib/sync/ephy-sync-service.c:1655
+#, c-format
+msgid "The sync secrets for the current sync user are not valid JSON: %s"
+msgstr ""
+"Bí mật đồng bộ của người dùng đồng bộ hiện tại không phải JSON hợp lệ: %s"
+
+#: lib/sync/ephy-sync-service.c:1682
+#, c-format
+msgid "Could not find the sync secrets for the current sync user: %s"
+msgstr "Không tìm thấy bí mật đồng bộ của người dùng đồng bộ hiện tại: %s"
+
+#: lib/sync/ephy-sync-service.c:1688
+msgid "Could not find the sync secrets for the current sync user."
+msgstr "Không tìm thấy bí mật đồng bộ của người dùng đồng bộ hiện tại."
+
+#: lib/sync/ephy-sync-service.c:1732
+msgid ""
+"Failed to store sync secrets (is the secret service or secrets portal "
+"broken?): "
+msgstr ""
+"Không lưu được bí mật đồng bộ (dịch vụ bí mật hoặc cổng bí mật có bị hỏng "
+"không?):"
+
+#. Translators: %s is the email of the user.
+#: lib/sync/ephy-sync-service.c:1774
+#, c-format
+msgid "The sync secrets of %s"
+msgstr "Bí mật đồng bộ của %s"
+
+#: lib/sync/ephy-sync-service.c:1805
+msgid "Failed to upload client record."
+msgstr "Không tải lên được bản ghi client."
+
+#: lib/sync/ephy-sync-service.c:2006
+msgid "Failed to upload crypto/keys record."
+msgstr "Không tải lên được bản ghi crypto/keys."
+
+#: lib/sync/ephy-sync-service.c:2147
+msgid "Failed to retrieve crypto keys."
+msgstr "Không lấy được khóa mã hóa."
+
+#: lib/sync/ephy-sync-service.c:2202
+msgid "Failed to upload meta/global record."
+msgstr "Không tải lên được bản ghi meta/global."
+
+#. Translators: the %d is the storage version, the \n is a newline character.
+#: lib/sync/ephy-sync-service.c:2325
+#, c-format
+msgid ""
+"Your Mozilla account uses storage version %d. Web only supports version %d."
+msgstr ""
+"Tài khoản Mozilla của bạn dùng phiên bản lưu trữ %d. Web chỉ hỗ trợ phiên "
+"bản %d."
+
+#: lib/sync/ephy-sync-service.c:2336
+msgid "Failed to verify storage version."
+msgstr "Không xác minh được phiên bản lưu trữ."
+
+#: src/bookmarks/ephy-bookmark-properties.c:148
+msgid "Select current tag"
+msgstr "Chọn thẻ hiện tại"
+
+#: src/bookmarks/ephy-bookmark-properties.c:165
+msgid "Remove current tag"
+msgstr "Xóa thẻ hiện tại"
+
+#: src/bookmarks/ephy-bookmark-properties.c:315
+msgid "Add Bookmark"
+msgstr "Thêm dấu trang"
+
+#: src/bookmarks/ephy-bookmark-properties.c:355
+#: src/preferences/prefs-search-engine-page.c:91
+msgid "This field is required"
+msgstr "Trường này là bắt buộc"
+
+#: src/bookmarks/ephy-bookmark-properties.c:357
+#: src/preferences/prefs-search-engine-page.c:96
+msgid "Address must start with either http:// or https://"
+msgstr "Địa chỉ phải bắt đầu bằng http:// hoặc https://"
+
+#: src/bookmarks/ephy-bookmark-properties.c:359
+#: src/preferences/prefs-search-engine-page.c:117
+msgid "Address is not a valid URL"
+msgstr "Địa chỉ không phải là URL hợp lệ"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:660
+#: src/resources/gtk/bookmark-row.blp:67 src/resources/gtk/lang-row.blp:34
+msgid "Move Controls"
+msgstr "Điều khiển di chuyển"
+
+#: src/bookmarks/ephy-bookmarks-dialog.c:851
+msgid "Bookmark removed"
+msgstr "Đã xóa dấu trang"
+
+#: src/bookmarks/ephy-bookmarks-import.c:128
+msgid "File is not a valid Epiphany bookmarks file: missing tags table"
+msgstr "Tệp không phải tệp dấu trang Epiphany hợp lệ: thiếu bảng thẻ"
+
+#: src/bookmarks/ephy-bookmarks-import.c:162
+msgid "File is not a valid Epiphany bookmarks file: missing bookmarks table"
+msgstr "Tệp không phải tệp dấu trang Epiphany hợp lệ: thiếu bảng dấu trang"
+
+#: src/bookmarks/ephy-bookmarks-import.c:322
+msgid ""
+"Firefox bookmarks database could not be opened. Close Firefox and try again."
+msgstr ""
+"Không mở được cơ sở dữ liệu dấu trang Firefox. Hãy đóng Firefox và thử lại."
+
+#: src/bookmarks/ephy-bookmarks-import.c:336
+#: src/bookmarks/ephy-bookmarks-import.c:372
+msgid "Firefox bookmarks could not be retrieved!"
+msgstr "Không lấy được dấu trang Firefox!"
+
+#: src/bookmarks/ephy-bookmarks-import.c:574
+#, c-format
+msgid "HTML bookmarks database could not be opened: %s"
+msgstr "Không mở được cơ sở dữ liệu dấu trang HTML: %s"
+
+#: src/bookmarks/ephy-bookmarks-import.c:585
+msgid "HTML bookmarks database could not be read."
+msgstr "Không đọc được cơ sở dữ liệu dấu trang HTML."
+
+#: src/bookmarks/ephy-bookmarks-import.c:607
+#, c-format
+msgid "HTML bookmarks database could not be parsed: %s"
+msgstr "Không phân tích được cơ sở dữ liệu dấu trang HTML: %s"
+
+#: src/bookmarks/ephy-bookmarks-import.c:778
+msgid "Bookmarks file could not be parsed:"
+msgstr "Không phân tích được tệp dấu trang:"
+
+#: src/context-menu-commands.c:318
+msgid "Save Media As"
+msgstr "Lưu phương tiện thành"
+
+#: src/ephy-certificate-dialog.c:256
+msgid "The certificate does not match this website"
+msgstr "Chứng chỉ không khớp với trang web này"
+
+#: src/ephy-certificate-dialog.c:259
+msgid "The certificate has expired"
+msgstr "Chứng chỉ đã hết hạn"
+
+#: src/ephy-certificate-dialog.c:262
+msgid "The signing certificate authority is not known"
+msgstr "Cơ quan cấp chứng chỉ không được biết đến"
+
+#: src/ephy-certificate-dialog.c:265
+msgid "The certificate contains errors"
+msgstr "Chứng chỉ có lỗi"
+
+#: src/ephy-certificate-dialog.c:268
+msgid "The certificate has been revoked"
+msgstr "Chứng chỉ đã bị thu hồi"
+
+#: src/ephy-certificate-dialog.c:271
+msgid "The certificate is signed using a weak signature algorithm"
+msgstr "Chứng chỉ được ký bằng thuật toán chữ ký yếu"
+
+#: src/ephy-certificate-dialog.c:274
+msgid "The certificate activation time is still in the future"
+msgstr "Thời điểm kích hoạt chứng chỉ vẫn còn ở tương lai"
+
+#: src/ephy-certificate-dialog.c:316
+msgid "The identity of this website has been verified."
+msgstr "Danh tính của trang web này đã được xác minh."
+
+#: src/ephy-certificate-dialog.c:317
+msgid "The identity of this website has not been verified."
+msgstr "Danh tính của trang web này chưa được xác minh."
+
+#: src/ephy-certificate-dialog.c:329
+msgid "No problems have been detected with your connection."
+msgstr "Không phát hiện sự cố nào với kết nối của bạn."
+
+#: src/ephy-downloads-popover.c:214 src/resources/gtk/autofill-view.blp:13
+#: src/resources/gtk/passwords-view.blp:11
+msgid "_Clear All"
+msgstr "_Xóa tất cả"
+
+#: src/ephy-download-widget.c:72
+#, c-format
+msgid "%d second left"
+msgid_plural "%d seconds left"
+msgstr[0] "còn %d giây"
+
+#: src/ephy-download-widget.c:76
+#, c-format
+msgid "%d minute left"
+msgid_plural "%d minutes left"
+msgstr[0] "còn %d phút"
+
+#: src/ephy-download-widget.c:80
+#, c-format
+msgid "%d hour left"
+msgid_plural "%d hours left"
+msgstr[0] "còn %d giờ"
+
+#: src/ephy-download-widget.c:84
+#, c-format
+msgid "%d day left"
+msgid_plural "%d days left"
+msgstr[0] "còn %d ngày"
+
+#: src/ephy-download-widget.c:88
+#, c-format
+msgid "%d week left"
+msgid_plural "%d weeks left"
+msgstr[0] "còn %d tuần"
+
+#: src/ephy-download-widget.c:92
+#, c-format
+msgid "%d month left"
+msgid_plural "%d months left"
+msgstr[0] "còn %d tháng"
+
+#: src/ephy-download-widget.c:216
+msgid "Moved or deleted"
+msgstr "Đã di chuyển hoặc xóa"
+
+#: src/ephy-download-widget.c:256
+msgid "Cancelling…"
+msgstr "Đang hủy…"
+
+#. Translators: the %s refers to the time at which the last sync was made.
+#. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
+#: src/ephy-firefox-sync-dialog.c:154
+#, c-format
+msgid "Last synchronized: %s"
+msgstr "Đồng bộ lần cuối: %s"
+
+#: src/ephy-firefox-sync-dialog.c:584 src/ephy-firefox-sync-dialog.c:761
+msgid "Something went wrong, please try again later."
+msgstr "Đã xảy ra lỗi, vui lòng thử lại sau."
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Chưa cấu hình ID client của Firefox Sync."
+
+#: src/ephy-firefox-sync-dialog.c:1079
+#, c-format
+msgid "%u min"
+msgid_plural "%u mins"
+msgstr[0] "%u phút"
+
+#: src/ephy-header-bar.c:200
+msgid "Exit Fullscreen"
+msgstr "Thoát toàn màn hình"
+
+#: src/ephy-history-dialog.c:271
+msgid "Select _None"
+msgstr "Chọn _không có"
+
+#: src/ephy-history-dialog.c:487
+msgid "Link copied"
+msgstr "Đã sao chép liên kết"
+
+#: src/ephy-history-dialog.c:576
+msgid "Remove the selected pages from history"
+msgstr "Xóa các trang đã chọn khỏi lịch sử"
+
+#: src/ephy-history-dialog.c:583
+msgid "Copy URL"
+msgstr "Sao chép URL"
+
+#: src/ephy-history-dialog.c:897
+msgid "Clear Browsing History?"
+msgstr "Xóa lịch sử duyệt web?"
+
+#: src/ephy-history-dialog.c:898
+msgid "All visible links will be permanently deleted"
+msgstr "Tất cả liên kết hiển thị sẽ bị xóa vĩnh viễn"
+
+#: src/ephy-history-dialog.c:1117
+msgid "Unavailable in Incognito Mode"
+msgstr "Không khả dụng trong chế độ ẩn danh"
+
+#: src/ephy-location-entry.c:354 src/resources/gtk/location-entry.blp:77
+msgid "Search for websites, bookmarks, and open tabs"
+msgstr "Tìm trang web, dấu trang và thẻ đang mở"
+
+#: src/ephy-location-entry.c:378
+msgid "Not Secure — "
+msgstr "Không an toàn —"
+
+#: src/ephy-location-entry.c:1336
+msgid "Secure Site"
+msgstr "Trang an toàn"
+
+#: src/ephy-location-entry.c:1338
+msgid "Insecure Site"
+msgstr "Trang không an toàn"
+
+#: src/ephy-main.c:114
+msgid "Open a new browser window instead of a new tab"
+msgstr "Mở cửa sổ trình duyệt mới thay vì thẻ mới"
+
+#: src/ephy-main.c:118
+msgid "Load the given session state file"
+msgstr "Tải tệp trạng thái phiên đã cho"
+
+#: src/ephy-main.c:122
+msgid "Start an instance with user data read-only"
+msgstr "Khởi động một phiên bản với dữ liệu người dùng chỉ đọc"
+
+#: src/ephy-main.c:126
+msgid "Start a private instance with separate user data"
+msgstr "Khởi động phiên bản riêng tư với dữ liệu người dùng riêng"
+
+#: src/ephy-main.c:131
+msgid "Start a private instance in web application mode"
+msgstr "Khởi động phiên bản riêng tư ở chế độ ứng dụng web"
+
+#: src/ephy-main.c:135
+msgid "Start a private instance for WebDriver control"
+msgstr "Khởi động phiên bản riêng tư để WebDriver điều khiển"
+
+#: src/ephy-main.c:139
+msgid "Custom profile directory for private instance"
+msgstr "Thư mục hồ sơ tùy chỉnh cho phiên bản riêng tư"
+
+#: src/ephy-passwords-view.c:105
+msgid "Password copied"
+msgstr "Đã sao chép mật khẩu"
+
+#: src/ephy-passwords-view.c:152
+msgid "Delete All Passwords?"
+msgstr "Xóa tất cả mật khẩu?"
+
+#: src/ephy-passwords-view.c:153
+msgid "This will clear all locally stored passwords, and can not be undone."
+msgstr ""
+"Thao tác này sẽ xóa mọi mật khẩu được lưu cục bộ và không thể hoàn tác."
+
+#: src/ephy-passwords-view.c:254
+msgid "Copy password"
+msgstr "Sao chép mật khẩu"
+
+#: src/ephy-passwords-view.c:272
+msgid "Copy username"
+msgstr "Sao chép tên người dùng"
+
+#: src/ephy-passwords-view.c:292
+msgid "Remove Password"
+msgstr "Xóa mật khẩu"
+
+#: src/ephy-privacy-report.c:66
+msgid "Blocked trackers on this site"
+msgstr "Các trình theo dõi đã chặn trên trang này"
+
+#: src/ephy-privacy-report.c:86
+msgid "Sites this tracker was found on"
+msgstr "Các trang mà trình theo dõi này được tìm thấy"
+
+#: src/ephy-privacy-report.c:256
+#, c-format
+msgid "GNOME Web prevented %u tracker from following you across websites"
+msgid_plural ""
+"GNOME Web prevented %u trackers from following you across websites"
+msgstr[0] "GNOME Web đã ngăn %u trình theo dõi bám theo bạn qua các trang web"
+
+#: src/ephy-security-dialog.c:185
+#, c-format
+msgid ""
+"This web site’s digital identification is not trusted. You may have "
+"connected to an attacker pretending to be %s"
+msgstr ""
+"Danh tính số của trang web này không đáng tin cậy. Bạn có thể đã kết nối với "
+"kẻ tấn công giả mạo %s"
+
+#: src/ephy-security-dialog.c:192
+msgid ""
+"This site has no security. An attacker could see any information you send, "
+"or control the content that you see"
+msgstr ""
+"Trang này không có bảo mật. Kẻ tấn công có thể thấy mọi thông tin bạn gửi, "
+"hoặc kiểm soát nội dung bạn thấy"
+
+#: src/ephy-security-dialog.c:199
+msgid "Your connection seems to be secure"
+msgstr "Kết nối của bạn có vẻ an toàn"
+
+#: src/ephy-security-dialog.c:488
+msgid "Ask"
+msgstr "Hỏi"
+
+#: src/ephy-security-dialog.c:511
+msgid "Advertisements"
+msgstr "Quảng cáo"
+
+#: src/ephy-security-dialog.c:515
+msgid "Password Saving"
+msgstr "Lưu mật khẩu"
+
+#: src/ephy-security-dialog.c:517
+msgid "Location Access"
+msgstr "Truy cập vị trí"
+
+#: src/ephy-security-dialog.c:519
+msgid "Microphone Access"
+msgstr "Truy cập micrô"
+
+#: src/ephy-security-dialog.c:521
+msgid "Webcam Access"
+msgstr "Truy cập webcam"
+
+#: src/ephy-security-dialog.c:523
+msgid "Display Access"
+msgstr "Truy cập màn hình"
+
+#: src/ephy-security-dialog.c:525
+msgid "Media Autoplay"
+msgstr "Tự động phát đa phương tiện"
+
+#: src/ephy-security-dialog.c:525
+msgid "Without Sound"
+msgstr "Không có âm thanh"
+
+#: src/ephy-shell.c:416
+msgid "Uninstall Web App?"
+msgstr "Gỡ cài đặt ứng dụng web?"
+
+#: src/ephy-shell.c:416
+msgid "This web appʼs data will be permanently deleted"
+msgstr "Dữ liệu của ứng dụng web này sẽ bị xóa vĩnh viễn"
+
+#: src/ephy-shell.c:420
+msgid "_Uninstall"
+msgstr "_Gỡ cài đặt"
+
+#: src/ephy-site-menu-button.c:279 src/resources/gtk/site-menu-button.blp:36
+msgid "Edit _Bookmark…"
+msgstr "Sửa _dấu trang…"
+
+#: src/ephy-suggestion-model.c:670
+#, c-format
+msgid "Could not load search engines suggestions: %s"
+msgstr "Không thể tải gợi ý công cụ tìm kiếm: %s"
+
+#. Translators: tooltip for the new tab button
+#: src/ephy-tab-view.c:658
+msgid "Open a new tab"
+msgstr "Mở thẻ mới"
+
+#: src/ephy-window.c:356 src/ephy-window.c:3585 src/ephy-window.c:5296
+msgid "Leave Website?"
+msgstr "Rời khỏi trang web?"
+
+#: src/ephy-window.c:357 src/ephy-window.c:3586 src/ephy-window.c:5297
+#: src/window-commands.c:1399
+msgid "A form was modified and has not been submitted"
+msgstr "Một biểu mẫu đã được sửa đổi và chưa được gửi"
+
+#: src/ephy-window.c:358 src/ephy-window.c:3587 src/ephy-window.c:5298
+#: src/window-commands.c:1403
+msgid "_Discard Form"
+msgstr "_Hủy biểu mẫu"
+
+#: src/ephy-window.c:1120
+msgid "_Paste Text Only"
+msgstr "_Chỉ dán văn bản"
+
+#: src/ephy-window.c:1122
+msgid "Generate _Password"
+msgstr "Tạo _mật khẩu"
+
+#: src/ephy-window.c:1125
+msgid "Add _Link to Bookmarks"
+msgstr "Thêm _liên kết vào dấu trang"
+
+#: src/ephy-window.c:1128
+msgid "_Back"
+msgstr "_Quay lại"
+
+#: src/ephy-window.c:1129
+msgid "_Forward"
+msgstr "_Tiến"
+
+#: src/ephy-window.c:1138
+msgid "Open Link in I_ncognito Window"
+msgstr "Mở liên kết trong cửa sổ _ẩn danh"
+
+#: src/ephy-window.c:1141
+msgid "_Copy E-mail Address"
+msgstr "_Sao chép địa chỉ e-mail"
+
+#: src/ephy-window.c:1145
+msgid "View _Image in New Tab"
+msgstr "Xem _hình ảnh trong thẻ mới"
+
+#: src/ephy-window.c:1148
+msgid "Set as _Wallpaper"
+msgstr "Đặt làm _hình nền"
+
+#: src/ephy-window.c:1152
+msgid "Open Video in New _Window"
+msgstr "Mở video trong _cửa sổ mới"
+
+#: src/ephy-window.c:1153
+msgid "Open Video in New _Tab"
+msgstr "Mở video trong _thẻ mới"
+
+#: src/ephy-window.c:1154
+msgid "_Save Video As…"
+msgstr "_Lưu video thành…"
+
+#: src/ephy-window.c:1155
+msgid "_Copy Video Address"
+msgstr "_Sao chép địa chỉ video"
+
+#: src/ephy-window.c:1159
+msgid "Open Audio in New _Window"
+msgstr "Mở âm thanh trong _cửa sổ mới"
+
+#: src/ephy-window.c:1160
+msgid "Open Audio in New _Tab"
+msgstr "Mở âm thanh trong _thẻ mới"
+
+#: src/ephy-window.c:1161
+msgid "_Save Audio As…"
+msgstr "_Lưu âm thanh thành…"
+
+#: src/ephy-window.c:1162
+msgid "_Copy Audio Address"
+msgstr "_Sao chép địa chỉ âm thanh"
+
+#: src/ephy-window.c:1168
+msgid "Save Pa_ge As…"
+msgstr "Lưu _trang thành…"
+
+#: src/ephy-window.c:1169
+msgid "_Take Screenshot…"
+msgstr "_Chụp ảnh màn hình…"
+
+#: src/ephy-window.c:1550
+#, c-format
+msgid "Search the Web for “%s”"
+msgstr "Tìm kiếm trên Web “%s”"
+
+#: src/ephy-window.c:1581
+msgid "Open Link In New Tab"
+msgstr "Mở liên kết trong thẻ mới"
+
+#: src/ephy-window.c:1583
+msgid "Open Link In New Window"
+msgstr "Mở liên kết trong cửa sổ mới"
+
+#: src/ephy-window.c:1585
+msgid "Open Link In Incognito Window"
+msgstr "Mở liên kết trong cửa sổ ẩn danh"
+
+#: src/ephy-window.c:2445
+#, c-format
+msgid "Allow “%s” to open the “%s” link in an external app"
+msgstr "Cho phép “%s” mở liên kết “%s” trong ứng dụng bên ngoài"
+
+#: src/ephy-window.c:2446
+msgid "Open in External App?"
+msgstr "Mở trong ứng dụng bên ngoài?"
+
+#: src/ephy-window.c:2454
+msgid "Always Allow"
+msgstr "Luôn cho phép"
+
+#: src/ephy-window.c:2736
+msgid "Search Engine Available"
+msgstr "Có công cụ tìm kiếm khả dụng"
+
+#: src/ephy-window.c:2742
+#, c-format
+msgid "Add “%s”"
+msgstr "Thêm “%s”"
+
+#: src/ephy-window.c:2746 src/ephy-window.c:2754
+#: src/preferences/prefs-search-engine-page.c:307
+#: src/preferences/prefs-search-engine-page.c:309
+msgid "Add Search Engine"
+msgstr "Thêm công cụ tìm kiếm"
+
+#: src/ephy-window.c:3195
+msgid "Reader Mode Available"
+msgstr "Có chế độ đọc khả dụng"
+
+#. Translators: Notification policy for a specific site.
+#: src/ephy-window.c:3294
+msgid "Notification Request"
+msgstr "Yêu cầu thông báo"
+
+#. Translators: Notification policy for a specific site.
+#: src/ephy-window.c:3296
+#, c-format
+msgid "The page at “%s” would like to send you notifications"
+msgstr "Trang tại “%s” muốn gửi thông báo cho bạn"
+
+#. Translators: Geolocation policy for a specific site.
+#: src/ephy-window.c:3301
+msgid "Location Access Request"
+msgstr "Yêu cầu truy cập vị trí"
+
+#. Translators: Geolocation policy for a specific site.
+#: src/ephy-window.c:3303
+#, c-format
+msgid "The page at “%s” would like to know your location"
+msgstr "Trang tại “%s” muốn biết vị trí của bạn"
+
+#. Translators: Microphone policy for a specific site.
+#: src/ephy-window.c:3308
+msgid "Microphone Access Request"
+msgstr "Yêu cầu truy cập micrô"
+
+#. Translators: Microphone policy for a specific site.
+#: src/ephy-window.c:3310
+#, c-format
+msgid "The page at “%s” would like to use your microphone"
+msgstr "Trang tại “%s” muốn sử dụng micrô của bạn"
+
+#. Translators: Webcam policy for a specific site.
+#: src/ephy-window.c:3315
+msgid "Webcam Access Request"
+msgstr "Yêu cầu truy cập webcam"
+
+#. Translators: Webcam policy for a specific site.
+#: src/ephy-window.c:3317
+#, c-format
+msgid "The page at “%s” would like to use your webcam"
+msgstr "Trang tại “%s” muốn sử dụng webcam của bạn"
+
+#. Translators: Webcam and microphone policy for a specific site.
+#: src/ephy-window.c:3322
+msgid "Webcam and Microphone Access Request"
+msgstr "Yêu cầu truy cập webcam và micrô"
+
+#. Translators: Webcam and microphone policy for a specific site.
+#: src/ephy-window.c:3324
+#, c-format
+msgid "The page at “%s” would like to use your webcam and microphone"
+msgstr "Trang tại “%s” muốn sử dụng webcam và micrô của bạn"
+
+#. Translators: Storage access policy for a specific site.
+#: src/ephy-window.c:3338
+msgid "Website Data Access Request"
+msgstr "Yêu cầu truy cập dữ liệu trang web"
+
+#. Translators: Storage access policy for a specific site.
+#: src/ephy-window.c:3340
+#, c-format
+msgid ""
+"The page at “%s” would like to access its own data (including cookies) while "
+"browsing “%s”. This will allow “%s” to track your activity on “%s”."
+msgstr ""
+"Trang tại “%s” muốn truy cập dữ liệu riêng của nó (bao gồm cookie) khi bạn "
+"duyệt “%s”. Điều này sẽ cho phép “%s” theo dõi hoạt động của bạn trên “%s”."
+
+#. Translators: Clipboard policy for a specific site.
+#: src/ephy-window.c:3345
+msgid "Clipboard Access Request"
+msgstr "Yêu cầu truy cập bảng nhớ tạm"
+
+#. Translators: Clipboard policy for a specific site.
+#: src/ephy-window.c:3347
+#, c-format
+msgid "The page at “%s” would like to access your clipboard"
+msgstr "Trang tại “%s” muốn truy cập bảng nhớ tạm của bạn"
+
+#: src/ephy-window.c:3375
+msgid "_Ask Later"
+msgstr "_Hỏi sau"
+
+#: src/ephy-window.c:3376
+msgid "_Deny"
+msgstr "_Từ chối"
+
+#: src/ephy-window.c:3377
+msgid "_Allow"
+msgstr "_Cho phép"
+
+#: src/ephy-window.c:3608
+msgid "Download operation"
+msgstr "Thao tác tải xuống"
+
+#: src/ephy-window.c:3610
+msgid "Show details"
+msgstr "Hiển thị chi tiết"
+
+#: src/ephy-window.c:3612
+#, c-format
+msgid "%d download operation active"
+msgid_plural "%d download operations active"
+msgstr[0] "%d thao tác tải xuống đang hoạt động"
+
+#: src/ephy-window.c:3890
+msgid "Set as Default Browser?"
+msgstr "Đặt làm trình duyệt mặc định?"
+
+#: src/ephy-window.c:3892
+msgid "Use Web as your default web browser and for opening external links"
+msgstr "Dùng Web làm trình duyệt web mặc định và để mở các liên kết bên ngoài"
+
+#: src/ephy-window.c:3894
+msgid ""
+"Use Epiphany Technology Preview as your default web browser and for opening "
+"external links"
+msgstr ""
+"Dùng Brújula Technology Preview làm trình duyệt web mặc định và để mở các "
+"liên kết bên ngoài"
+
+#: src/ephy-window.c:3898
+msgid "_Ask Again Later"
+msgstr "_Hỏi lại sau"
+
+#: src/ephy-window.c:3899
+msgid "_No"
+msgstr "_Không"
+
+#: src/ephy-window.c:3900
+msgid "_Yes"
+msgstr "_Có"
+
+#: src/ephy-window.c:4230
+msgid "Download started"
+msgstr "Đã bắt đầu tải xuống"
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Mở thư mục"
+
+#: src/ephy-window.c:4353
+msgid "Save Password?"
+msgstr "Lưu mật khẩu?"
 
 #~ msgid "Certificate _Fields"
 #~ msgstr "_Trường chứng nhận"
@@ -2345,27 +6506,21 @@ msgstr "_Bật"
 #~ msgid "Common Name:"
 #~ msgstr "Tên chung:"
 
-#~ msgid "Details"
-#~ msgstr "Chi tiết"
-
 #~ msgid "Expires On:"
 #~ msgstr "Hết hạn:"
 
 #~ msgid "Field _Value"
 #~ msgstr "Giá trị _trường"
 
-#~| msgid "MD5 Fingerprint:"
 #~ msgid "Fingerprints"
 #~ msgstr "Dấu tay"
 
-#~| msgid "Issued On:"
 #~ msgid "Issued By"
 #~ msgstr "Cấp bởi:"
 
 #~ msgid "Issued On:"
 #~ msgstr "Cấp:"
 
-#~| msgid "Issued On:"
 #~ msgid "Issued To"
 #~ msgstr "Cấp cho:"
 
@@ -2384,7 +6539,6 @@ msgstr "_Bật"
 #~ msgid "Serial Number:"
 #~ msgstr "Số sản xuất:"
 
-#~| msgid "<b>Validity</b>"
 #~ msgid "Validity"
 #~ msgstr "Tính hợp lệ"
 
@@ -2407,12 +6561,8 @@ msgstr "_Bật"
 #~ msgid "_Password:"
 #~ msgstr "_Mật khẩu :"
 
-#~| msgid "_View Certificate…"
 #~ msgid "_View Certificate&#x2026;"
 #~ msgstr "_Xem chứng nhận&#x2026;"
-
-#~ msgid "Home page"
-#~ msgstr "Trang chủ"
 
 #~ msgid "Set to Current _Page"
 #~ msgstr "Đặt thành t_rang hiện tại"
@@ -2426,19 +6576,15 @@ msgstr "_Bật"
 #~ msgid "As laid out on the _screen"
 #~ msgstr "Như được bố trí trên _màn hình"
 
-#~| msgid "<b>Background</b>"
 #~ msgid "Background"
 #~ msgstr "Nền"
 
-#~| msgid "<b>Footers</b>"
 #~ msgid "Footers"
 #~ msgstr "Chân trang"
 
-#~| msgid "<b>Frames</b>"
 #~ msgid "Frames"
 #~ msgstr "Khung"
 
-#~| msgid "<b>Headers</b>"
 #~ msgid "Headers"
 #~ msgstr "Đầu trang"
 
@@ -2505,9 +6651,6 @@ msgstr "_Bật"
 
 #~ msgid "Address Entry"
 #~ msgstr "Ô nhập địa chỉ"
-
-#~ msgid "_Download"
-#~ msgstr "_Tải về"
 
 #~ msgid "%s:"
 #~ msgstr "%s:"
@@ -2600,9 +6743,6 @@ msgstr "_Bật"
 #~ msgid "Go to the home page"
 #~ msgstr "Đi đến trang chủ"
 
-#~ msgid "Open a new tab"
-#~ msgstr "Mở thẻ mới"
-
 #~ msgid "Open a new window"
 #~ msgstr "Mở cửa sổ mới"
 
@@ -2653,7 +6793,6 @@ msgstr "_Bật"
 #~ msgid "Save the current page"
 #~ msgstr "Lưu trang hiện tại"
 
-#~| msgid "Save the current page"
 #~ msgid "Save the current page as a Web Application"
 #~ msgstr "Lưu trang hiện tại dạng ứng dụng Web"
 
@@ -2789,7 +6928,6 @@ msgstr "_Bật"
 #~ msgid "Show or hide toolbar"
 #~ msgstr "Hiện/Ẩn thanh công cụ"
 
-#~| msgid "Show only this frame in this window"
 #~ msgid "Show the active downloads for this window"
 #~ msgstr "Hiện tải về đang hoạt động trong cửa sổ này"
 
@@ -2946,16 +7084,6 @@ msgstr "_Bật"
 #~ msgid "Address of the user's home page."
 #~ msgstr "Địa chỉ trang chủ của người dùng."
 
-#~ msgid "Allow popups"
-#~ msgstr "Cho phép cửa sổ tự mở"
-
-#~ msgid ""
-#~ "Allow sites to open new windows using JavaScript (if JavaScript is "
-#~ "enabled)."
-#~ msgstr ""
-#~ "Cho phép các địa chỉ Web mở cửa sổ mới bằng JavaScript (nếu bật chạy "
-#~ "JavaScript)."
-
 #~ msgid "Always show the tab bar"
 #~ msgstr "Luôn luôn hiện thanh Thẻ"
 
@@ -2965,14 +7093,8 @@ msgstr "_Bật"
 #~ msgid "Automatically manage offline status with NetworkManager"
 #~ msgstr "Tự động quản lý trạng thái ngoại tuyến bằng trình NetworkManager"
 
-#~ msgid "Browse with caret"
-#~ msgstr "Duyệt với con nháy"
-
 #~ msgid "Cookie accept"
 #~ msgstr "Chấp nhận cookie"
-
-#~ msgid "Default encoding"
-#~ msgstr "Bảng mã mặc định"
 
 #~ msgid ""
 #~ "Default encoding. Accepted values are: \"armscii-8\", \"Big5\", \"Big5-"
@@ -2988,11 +7110,11 @@ msgstr "_Bật"
 #~ "\"windows-1250\", \"windows-1251\", \"windows-1252\", \"windows-1253\", "
 #~ "\"windows-1254\", \"windows-1255\", \"windows-1256\", \"windows-1257\", "
 #~ "\"windows-1258\", \"x-euc-tw\", \"x-gbk\", \"x-johab\", \"x-mac-arabic\", "
-#~ "\"x-mac-ce\", \"x-mac-croatian\", \"x-mac-cyrillic\", \"x-mac-devanagari"
-#~ "\", \"x-mac-farsi\", \"x-mac-greek\", \"x-mac-gujarati\", \"x-mac-gurmukhi"
-#~ "\", \"x-mac-hebrew\", \"x-mac-icelandic\", \"x-mac-roman\", \"x-mac-"
-#~ "romanian\", \"x-mac-turkish\", \"x-mac-ukrainian\", \"x-user-defined\", "
-#~ "\"x-viet-tcvn5712\", \"x-viet-vps\" and \"x-windows-949\"."
+#~ "\"x-mac-ce\", \"x-mac-croatian\", \"x-mac-cyrillic\", \"x-mac-"
+#~ "devanagari\", \"x-mac-farsi\", \"x-mac-greek\", \"x-mac-gujarati\", \"x-"
+#~ "mac-gurmukhi\", \"x-mac-hebrew\", \"x-mac-icelandic\", \"x-mac-roman\", "
+#~ "\"x-mac-romanian\", \"x-mac-turkish\", \"x-mac-ukrainian\", \"x-user-"
+#~ "defined\", \"x-viet-tcvn5712\", \"x-viet-vps\" and \"x-windows-949\"."
 #~ msgstr ""
 #~ "Bảng mã mặc định. Giá trị có thể:\n"
 #~ "\"armscii-8\", \"Big5\", \"Big5-HKSCS, \"EUC-JP\", \"EUC-KR\", "
@@ -3008,11 +7130,11 @@ msgstr "_Bật"
 #~ "\"windows-1252\", \"windows-1253\", \"windows-1254\", \"windows-1255\", "
 #~ "\"windows-1256\", \"windows-1257\", \"windows-1258\", \"x-euc-tw\", \"x-"
 #~ "gbk\", \"x-johab\", \"x-mac-arabic\", \"x-mac-ce\", \"x-mac-croatian\", "
-#~ "\"x-mac-cyrillic\", \"x-mac-devanagari\", \"x-mac-farsi\", \"x-mac-greek"
-#~ "\", \"x-mac-gujarati\", \"x-mac-gurmukhi\", \"x-mac-hebrew\", \"x-mac-"
-#~ "icelandic\", \"x-mac-roman\", \"x-mac-romanian\", \"x-mac-turkish\", \"x-"
-#~ "mac-ukrainian\", \"x-user-defined\", \"x-viet-tcvn5712\", \"x-viet-vps\" "
-#~ "và \"x-windows-949\"."
+#~ "\"x-mac-cyrillic\", \"x-mac-devanagari\", \"x-mac-farsi\", \"x-mac-"
+#~ "greek\", \"x-mac-gujarati\", \"x-mac-gurmukhi\", \"x-mac-hebrew\", \"x-"
+#~ "mac-icelandic\", \"x-mac-roman\", \"x-mac-romanian\", \"x-mac-turkish\", "
+#~ "\"x-mac-ukrainian\", \"x-user-defined\", \"x-viet-tcvn5712\", \"x-viet-"
+#~ "vps\" và \"x-windows-949\"."
 
 #~ msgid "Default font type"
 #~ msgstr "Kiểu phông mặc định"
@@ -3031,14 +7153,6 @@ msgstr "_Bật"
 
 #~ msgid "Enable smooth scrolling"
 #~ msgstr "Bật cuộn mịn"
-
-#~ msgid ""
-#~ "Force new window requests to be opened in tabs instead of using a new "
-#~ "window."
-#~ msgstr "Buộc yêu cầu tạo cửa sổ mới dùng thẻ thay vì tạo cửa sổ mới."
-
-#~ msgid "Force new windows to be opened in tabs"
-#~ msgstr "Buộc cửa sổ mới dùng thẻ"
 
 #~ msgid ""
 #~ "Hide or show the downloads window. When hidden, a notification will be "
@@ -3094,14 +7208,8 @@ msgstr "_Bật"
 #~ "Nhấn nút giữa trên chuột vào ô cửa sổ xem chính sẽ mở trang Web tới đó "
 #~ "chỉ chuỗi được chọn hiện thời."
 
-#~ msgid "Minimum font size"
-#~ msgstr "Cỡ phông nhỏ nhất"
-
 #~ msgid "Preferred languages, two letter codes."
 #~ msgstr "Các ngôn ngữ đã muốn, theo mã hai chữ."
-
-#~ msgid "Remember passwords"
-#~ msgstr "Nhớ mật khẩu"
 
 #~ msgid "Show bookmarks bar by default"
 #~ msgstr "Hiện thanh liên kết lưu theo mặc định"
@@ -3152,9 +7260,9 @@ msgstr "_Bật"
 #~ "languages), \"x-cyrillic\" (languages written with cyrillic alphabet), "
 #~ "\"el\" (greek), \"he\" (hebrew), \"ja\" (japanese), \"ko\" (korean), \"zh-"
 #~ "CN\" (simplified chinese), \"th\" (thai), \"zh-TW\" (traditional "
-#~ "chinese), \"tr\" (turkish), \"x-unicode\" (other languages), \"x-western"
-#~ "\" (languages written in latin script), \"x-tamil\" (tamil) and \"x-"
-#~ "devanagari\" (devanagari)."
+#~ "chinese), \"tr\" (turkish), \"x-unicode\" (other languages), \"x-"
+#~ "western\" (languages written in latin script), \"x-tamil\" (tamil) and "
+#~ "\"x-devanagari\" (devanagari)."
 #~ msgstr ""
 #~ "Ngôn ngữ phông chữ hiện thời được chọn. Giá trị hợp lệ:\n"
 #~ " • ar\t\t\t\ttiếng A Rập\n"
@@ -3173,9 +7281,6 @@ msgstr "_Bật"
 #~ " • x-western\t\tbộ ngôn ngữ được viết bằng chữ La-tinh\n"
 #~ " • x-tamil\t\ttiếng Ta-min\n"
 #~ " • x-devanagari\ttiếng Đe-va-na-ga-ri."
-
-#~ msgid "The downloads folder"
-#~ msgstr "Thư mục tải về"
 
 #~ msgid "The page information shown in the history view"
 #~ msgstr "Thông tin về trang được hiển thị trong ô xem lược sử"
@@ -3203,9 +7308,9 @@ msgstr "_Bật"
 #~ msgstr "Kiểu thanh công cụ"
 
 #~ msgid ""
-#~ "Toolbar style. Allowed values are \"\" (use GNOME default style), \"both"
-#~ "\" (text and icons), \"both-horiz\" (text besides icons), \"icons\", and "
-#~ "\"text\"."
+#~ "Toolbar style. Allowed values are \"\" (use GNOME default style), "
+#~ "\"both\" (text and icons), \"both-horiz\" (text besides icons), "
+#~ "\"icons\", and \"text\"."
 #~ msgstr ""
 #~ "Kiểu thanh công cụ. Giá trị hợp lệ:\n"
 #~ " • \"\" \tDùng kiểu dáng GNOME mặc định\n"
@@ -3334,9 +7439,6 @@ msgstr "_Bật"
 #~ msgid "The file “%s” has been downloaded."
 #~ msgstr "Tập tin « %s » đã được tải về."
 
-#~ msgid "Download finished"
-#~ msgstr "Tải về hoàn tất"
-
 #~ msgid ""
 #~ "%s\n"
 #~ "%s of %s"
@@ -3350,9 +7452,6 @@ msgstr "_Bật"
 
 #~ msgid "The file “%s” has been added to the downloads queue."
 #~ msgstr "Tập tin « %s » đã được phụ thêm vào hàng đợi tải về."
-
-#~ msgid "Download started"
-#~ msgstr "Tải về đã bắt đầu"
 
 #~ msgctxt "download status"
 #~ msgid "Unknown"
@@ -3494,9 +7593,6 @@ msgstr "_Bật"
 #~ msgid "Go to next page"
 #~ msgstr "Đi tới trang kế tiếp"
 
-#~ msgid "Close"
-#~ msgstr "Đóng"
-
 #~ msgid "Close print preview"
 #~ msgstr "Đóng của sổ xem thử bản in"
 
@@ -3507,13 +7603,13 @@ msgstr "_Bật"
 #~ "The encoding autodetector. Valid entries are \"\" (autodetectors off), "
 #~ "\"cjk_parallel_state_machine\" (autodetect east asian encodings), "
 #~ "\"ja_parallel_state_machine\" (autodetect japanese encodings), "
-#~ "\"ko_parallel_state_machine\" (autodetect korean encodings), \"ruprob"
-#~ "\" (autodetect russian encodings), \"ukprob\" (autodetect ukrainian "
-#~ "encodings), \"zh_parallel_state_machine\" (autodetect chinese encodings), "
-#~ "\"zhcn_parallel_state_machine\" (autodetect simplified chinese "
-#~ "encodings), \"zhtw_parallel_state_machine\" (autodetect traditional "
-#~ "chinese encodings) and \"universal_charset_detector\" (autodetect most "
-#~ "encodings)."
+#~ "\"ko_parallel_state_machine\" (autodetect korean encodings), "
+#~ "\"ruprob\" (autodetect russian encodings), \"ukprob\" (autodetect "
+#~ "ukrainian encodings), \"zh_parallel_state_machine\" (autodetect chinese "
+#~ "encodings), \"zhcn_parallel_state_machine\" (autodetect simplified "
+#~ "chinese encodings), \"zhtw_parallel_state_machine\" (autodetect "
+#~ "traditional chinese encodings) and "
+#~ "\"universal_charset_detector\" (autodetect most encodings)."
 #~ msgstr ""
 #~ "Trình tự động dò tìm bảng mã. Mục hợp lệ:\n"
 #~ " • \"\"\t\t\t\t\t\ttắt tự động dò tìm\n"

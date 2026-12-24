@@ -11,7 +11,6 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: epiphany master\n"
-"Last-Translator: Balázs Úr <ur.balazs at fsf dot hu>\n"
 "POT-Creation-Date: 2026-09-11 19:08+0000\n"
 "PO-Revision-Date: 2026-09-12 12:45+0200\n"
 "Last-Translator: Balázs Úr <ur.balazs@fsf.hu>\n"
@@ -39,7 +38,8 @@ msgstr "Webböngésző"
 msgid "Browse the web"
 msgstr "A világháló böngészése"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;böngésző;internet;epiphany;"
@@ -298,10 +298,10 @@ msgid ""
 "wide dark style preference, such as GNOME 42 and newer."
 msgstr ""
 "Kiválasztja az olvasó módban megjelenített cikkek színeinek stílusát. A "
-"lehetséges értékek: „light” (sötét szöveg világos háttéren) és „dark” "
-"(világos szöveg sötét háttéren). Ez a beállítás figyelmen kívül lesz hagyva "
-"az olyan rendszereken, ahol rendszerszintű sötét téma beállítás van, például "
-"a GNOME 42 és újabb esetén."
+"lehetséges értékek: „light” (sötét szöveg világos háttéren) és "
+"„dark” (világos szöveg sötét háttéren). Ez a beállítás figyelmen kívül lesz "
+"hagyva az olyan rendszereken, ahol rendszerszintű sötét téma beállítás van, "
+"például a GNOME 42 és újabb esetén."
 
 #: data/org.gnome.epiphany.gschema.xml:139
 msgid "Minimum font size"
@@ -563,8 +563,8 @@ msgid ""
 "performance on embedded devices, but increases memory usage requirements and "
 "could expose severe hardware-specific graphics driver bugs."
 msgstr ""
-"Engedélyezve legyen-e a hardveres gyorsítás. A lehetséges értékek: „always” "
-"(mindig) és „never” (soha). Beágyazott eszközökön az elfogadható "
+"Engedélyezve legyen-e a hardveres gyorsítás. A lehetséges értékek: "
+"„always” (mindig) és „never” (soha). Beágyazott eszközökön az elfogadható "
 "teljesítmény eléréséhez szükség lehet a hardveres gyorsításra, azonban "
 "megnöveli a memóriahasználati követelményt és számos, a hardverre jellemző "
 "grafikus meghajtó hibát idézhet elő."
@@ -934,8 +934,8 @@ msgid ""
 "Whether to log detailed sync record changes to sync-changes.log in the "
 "profile directory for debugging."
 msgstr ""
-"A részletes szinkronizációs rekord változtatásait a profil könyvtárában lévő s"
-"ync-changes.log fájlba naplózza-e a hibakereséshez."
+"A részletes szinkronizációs rekord változtatásait a profil könyvtárában lévő "
+"sync-changes.log fájlba naplózza-e a hibakereséshez."
 
 #: data/org.gnome.epiphany.gschema.xml:506
 msgid "Decision to apply when microphone permission is requested for this host"
@@ -949,10 +949,10 @@ msgid ""
 "automatically make the decision upon request."
 msgstr ""
 "Ez a beállítás annak a mentésére szolgál, hogy egy adott gép engedélyt "
-"kapott-e a felhasználó mikrofonjához való hozzáféréshez. Az „undecided” "
-"(eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek kérnie kell a "
-"felhasználó engedélyét, míg az „allow” (engedélyezés) és a „deny” (tiltás) "
-"azt mondja, hogy kéréskor automatikusan végezze el a döntést."
+"kapott-e a felhasználó mikrofonjához való hozzáféréshez. Az "
+"„undecided” (eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek "
+"kérnie kell a felhasználó engedélyét, míg az „allow” (engedélyezés) és a "
+"„deny” (tiltás) azt mondja, hogy kéréskor automatikusan végezze el a döntést."
 
 #: data/org.gnome.epiphany.gschema.xml:511
 msgid ""
@@ -968,10 +968,10 @@ msgid ""
 "automatically make the decision upon request."
 msgstr ""
 "Ez a beállítás annak a mentésére szolgál, hogy egy adott gép engedélyt "
-"kapott-e a felhasználó helyéhez való hozzáféréshez. Az „undecided” "
-"(eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek kérnie kell a "
-"felhasználó engedélyét, míg az „allow” (engedélyezés) és a „deny” (tiltás) "
-"azt mondja, hogy kéréskor automatikusan végezze el a döntést."
+"kapott-e a felhasználó helyéhez való hozzáféréshez. Az "
+"„undecided” (eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek "
+"kérnie kell a felhasználó engedélyét, míg az „allow” (engedélyezés) és a "
+"„deny” (tiltás) azt mondja, hogy kéréskor automatikusan végezze el a döntést."
 
 #: data/org.gnome.epiphany.gschema.xml:516
 msgid ""
@@ -1022,10 +1022,10 @@ msgid ""
 "automatically make the decision upon request."
 msgstr ""
 "Ez a beállítás annak a mentésére szolgál, hogy egy adott gép engedélyt "
-"kapott-e a felhasználó webkamerájához való hozzáféréshez. Az „undecided” "
-"(eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek kérnie kell a "
-"felhasználó engedélyét, míg az „allow” (engedélyezés) és a „deny” (tiltás) "
-"azt mondja, hogy kéréskor automatikusan végezze el a döntést."
+"kapott-e a felhasználó webkamerájához való hozzáféréshez. Az "
+"„undecided” (eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek "
+"kérnie kell a felhasználó engedélyét, míg az „allow” (engedélyezés) és a "
+"„deny” (tiltás) azt mondja, hogy kéréskor automatikusan végezze el a döntést."
 
 #: data/org.gnome.epiphany.gschema.xml:531
 msgid "Decision to apply when display permission is requested for this host"
@@ -1039,10 +1039,10 @@ msgid ""
 "automatically make the decision upon request."
 msgstr ""
 "Ez a beállítás annak a mentésére szolgál, hogy egy adott gép engedélyt "
-"kapott-e a felhasználó kijelzőjéhez való hozzáféréshez. Az „undecided” "
-"(eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek kérnie kell a "
-"felhasználó engedélyét, míg az „allow” (engedélyezés) és a „deny” (tiltás) "
-"azt mondja, hogy kéréskor automatikusan végezze el a döntést."
+"kapott-e a felhasználó kijelzőjéhez való hozzáféréshez. Az "
+"„undecided” (eldöntetlen) alapértelmezés azt jelenti, hogy a böngészőnek "
+"kérnie kell a felhasználó engedélyét, míg az „allow” (engedélyezés) és a "
+"„deny” (tiltás) azt mondja, hogy kéréskor automatikusan végezze el a döntést."
 
 #: data/org.gnome.epiphany.gschema.xml:536
 msgid ""
@@ -1077,9 +1077,9 @@ msgid ""
 msgstr ""
 "Ez a beállítás annak a mentésére szolgál, hogy egy adott gép engedélyt ad-e "
 "az automatikus lejátszáshoz. Az „undecided” (eldöntetlen) alapértelmezés azt "
-"jelenti, hogy a böngésző globális beállítása lesz használva, míg az „allow” "
-"(engedélyezés) és a „deny” (tiltás) azt mondja, hogy kéréskor automatikusan "
-"végezze el a döntést."
+"jelenti, hogy a böngésző globális beállítása lesz használva, míg az "
+"„allow” (engedélyezés) és a „deny” (tiltás) azt mondja, hogy kéréskor "
+"automatikusan végezze el a döntést."
 
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:9
 msgid ""
@@ -1382,12 +1382,13 @@ msgstr "E-mail küldése a(z) „%s” címre"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1697,7 +1698,6 @@ msgstr "Nyugati (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Angol (_US-ASCII)"
@@ -1720,7 +1720,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1932,7 +1931,8 @@ msgstr "A pontos hiba ez volt: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
 #: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
@@ -1958,7 +1958,8 @@ msgstr "Jaj! Hiba történhetett"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "A(z) %s oldal okozhatta a Web váratlan bezárását."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1944
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -2027,7 +2028,8 @@ msgstr ""
 "lopni, vagy megmásítani az oldal felé menő, illetve az oldaltól érkező "
 "információkat."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
 msgid "Go Back"
@@ -2040,12 +2042,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "V"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2080
 msgid "Accept Risk and Proceed"
 msgstr "Kockázat elfogadása és folytatás"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2084
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2232,7 +2236,8 @@ msgstr ""
 "Üres JSON-válasz, nem tömb gyökércsomópont vagy 2 elemnél kisebb tömbből "
 "álló gyökércsomópont érkezett"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2253,61 +2258,56 @@ msgstr "Érvénytelen keresési javaslatok URL: %s"
 msgid "%s’s GNOME Web on %s"
 msgstr "%s GNOME Web böngészője ezen: %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Ma %H:%M"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Ma %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Tegnap %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Tegnap %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a. %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a. %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%b. %-d %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%b. %-d %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%Y. %b. %-d."
@@ -2701,7 +2701,6 @@ msgstr "Indítás…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:154
 #, c-format
 msgid "Last synchronized: %s"
@@ -2915,42 +2914,50 @@ msgstr "Elutasítás"
 msgid "Ask"
 msgstr "Kérdezzen"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:510
 msgid "Advertisements"
 msgstr "Reklámok"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:512
 msgid "Notifications"
 msgstr "Értesítések"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:514
 msgid "Password Saving"
 msgstr "Jelszómentés"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:516
 msgid "Location Access"
 msgstr "Helyadat hozzáférés"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:518
 msgid "Microphone Access"
 msgstr "Mikrofon hozzáférés"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:520
 msgid "Webcam Access"
 msgstr "Webkamera hozzáférés"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:522
 msgid "Display Access"
 msgstr "Kijelző hozzáférés"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:524
 msgid "Media Autoplay"
 msgstr "Média automatikus lejátszása"
@@ -3167,7 +3174,6 @@ msgstr "Hivatkozás megnyitása inkognitó ablakban"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2523
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3191,7 +3197,8 @@ msgstr "Mindig engedélyezés"
 msgid "Search Engine Available"
 msgstr "Keresőmotor érhető el"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2820
 #, c-format
 msgid "Add “%s”"
@@ -3566,11 +3573,11 @@ msgstr "A cím nem tartalmazhatja többször is a keresési kifejezést"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"A cím nem érvényes URI. A címnek hasonlóan kell kinéznie: https://"
-"www.example.com/search?q=%s"
+"A cím nem érvényes URI. A címnek hasonlóan kell kinéznie: https://www."
+"example.com/search?q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4237,8 +4244,8 @@ msgstr "A kiterjesztéseket kézzel kell telepíteni a fájljaikból"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Az Epiphany kompatibilis a Mozilla Firefox webes kiterjesztéseivel. A webes "
 "kiterjesztések kereséséhez és hozzáadásához látogassa meg az <a "
@@ -5129,3 +5136,35 @@ msgstr ""
 #: src/window-commands.c:3227
 msgid "_Enable"
 msgstr "_Engedélyezés"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "A Firefox Sync kliensazonosítója nincs beállítva."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Könyvjelzők böngészése és rendezése"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Webes könyvjelzők"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;böngésző;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany webes könyvjelzők"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Epiphany webböngésző"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"

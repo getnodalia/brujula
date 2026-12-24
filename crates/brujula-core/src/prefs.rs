@@ -436,6 +436,23 @@ const FRAME_SWATCHES: &[&str] = &[
     "#241a2e", "#2b2b2b",
 ];
 
+/// The drawings of the app's own icon, to pick one.
+fn app_icon_tiles(icons: &[AppIconView]) -> String {
+    let buttons: String = icons
+        .iter()
+        .map(|icon| {
+            format!(
+                r#"<button type="button" class="tile{on}" data-k="app_icon" data-v="{key}"><img class="appicon" alt="" src="{picture}"><b>{name}</b></button>"#,
+                on = if icon.chosen { " on" } else { "" },
+                key = escape(&icon.key),
+                picture = escape(&icon.picture),
+                name = escape(&icon.name),
+            )
+        })
+        .collect();
+    format!(r#"<div class="tiles" role="group">{buttons}</div>"#)
+}
+
 /// Choices drawn as miniatures of the window: `(value, label, preview class)`.
 fn tiles(key: &str, current: &str, options: &[(&str, &str, &str)]) -> String {
     let buttons: String = options
@@ -611,6 +628,22 @@ pub struct Extras {
     pub drm_browsers: Vec<(String, String)>,
     /// What protected pages will do, in words.
     pub drm_summary: String,
+    /// The three drawings of the app's own icon. Empty hides the choice.
+    pub app_icons: Vec<AppIconView>,
+    /// What that choice is called.
+    pub app_icon_title: String,
+}
+
+/// One drawing of the app's icon, as the page shows it.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct AppIconView {
+    /// What the page sends back when it is picked.
+    pub key: String,
+    pub name: String,
+    /// The picture, a `data:` address.
+    pub picture: String,
+    /// The one in use.
+    pub chosen: bool,
 }
 
 /// What the preferences page shows of the AI assistant. Never a key.
@@ -1810,6 +1843,15 @@ pub fn render(s: &Settings, marks: &Bookmarks, spaces: &Spaces, sync: &Extras) -
                     ],
                 ),
             ),
+            if sync.app_icons.is_empty() {
+                String::new()
+            } else {
+                stacked(
+                    &sync.app_icon_title,
+                    "",
+                    &app_icon_tiles(&sync.app_icons),
+                )
+            },
             row(
                 "Color de acento",
                 "Botones, selección y enlaces.",
@@ -2194,6 +2236,7 @@ h2{font-size:1.4rem;font-weight:660;letter-spacing:-.02em;margin:0;line-height:1
 .tile:hover{border-color:color-mix(in srgb,var(--fg) 30%,var(--line))}
 .tile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
 .tile b{font-weight:560;font-size:.9rem}
+.appicon{width:4rem;height:4rem;margin-top:.35rem}
 .prev{position:relative;display:block;width:100%}
 .mini{display:block;position:relative;width:100%;aspect-ratio:16/10;border-radius:.55rem;overflow:hidden;background:var(--mf);box-shadow:inset 0 0 0 1px rgba(127,127,127,.18)}
 .mini.over{position:absolute;inset:0;clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
@@ -2465,6 +2508,34 @@ mod tests {
             &Extras::default(),
         );
         assert!(empty.contains("Ninguna cuenta"));
+    }
+
+    #[test]
+    fn the_app_icon_is_picked_from_its_drawings() {
+        let page = |view: &Extras| {
+            render(
+                &Settings::default(),
+                &Bookmarks::default(),
+                &Spaces::default(),
+                view,
+            )
+        };
+        let icon = |key: &str, chosen| AppIconView {
+            key: key.into(),
+            name: format!("<{key}>"),
+            picture: "data:image/png;base64,AQID".into(),
+            chosen,
+        };
+        let html = page(&Extras {
+            app_icons: vec![icon("face", false), icon("work", true)],
+            app_icon_title: "Icono de la app".into(),
+            ..Extras::default()
+        });
+        assert!(html.contains(r#"class="tile" data-k="app_icon" data-v="face""#));
+        assert!(html.contains(r#"class="tile on" data-k="app_icon" data-v="work""#));
+        assert!(html.contains("&lt;face&gt;") && html.contains("data:image/png;base64,AQID"));
+        assert!(html.contains("Icono de la app"));
+        assert!(!page(&Extras::default()).contains(r#"data-k="app_icon""#));
     }
 
     #[test]
