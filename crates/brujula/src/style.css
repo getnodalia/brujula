@@ -12,7 +12,6 @@
 .brujula-urlbutton:hover { background: alpha(currentColor, 0.1); }
 
 /* The rows of the library, and the close button of a chip. */
-.brujula-row { margin: 1px 0; padding: 0; min-height: 38px; border-radius: 11px; }
 .brujula-tab-close {
   min-width: 24px;
   min-height: 24px;
@@ -25,8 +24,6 @@
 .brujula-splitview > separator { min-width: 2px; background: rgba(127, 127, 127, 0.3); }
 .brujula-peek { background: rgba(0, 0, 0, 0.4); }
 .brujula-peek-card { background: var(--ndl-color-surface-panel); border-radius: 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); }
-.brujula-library-tab { padding: 6px; min-width: 16px; min-height: 24px; }
-.brujula-library-thumb { border-radius: 6px; }
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
 
 /* What a screen reader reads over the Nodalia UI views: exactly where things are drawn. */
@@ -287,7 +284,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-toast, .brujula-find { animation: brujula-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 /* Every colour change is a short ease. */
-.brujula-row { transition: background-color 140ms ease, opacity 140ms ease; }
 .brujula-tab-close { transition: opacity 120ms ease, background-color 120ms ease; }
 .brujula-chip { transition: background-color 140ms ease; }
 .brujula-urlbutton { transition: background-color 140ms ease; }

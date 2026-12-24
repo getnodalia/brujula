@@ -14,6 +14,7 @@ use egui::{
 use nodalia_theme::icons::{self, Style};
 
 use crate::bottom::{self, Bottom, Places};
+use crate::library::{self, Library};
 use crate::look::Look;
 use crate::top::{self, Top};
 
@@ -104,14 +105,14 @@ pub struct Model {
     pub bottom: Bottom,
     pub essentials: Vec<Essential>,
     pub entries: Vec<Entry>,
-    /// The history takes the place of the list.
-    pub hide_list: bool,
+    /// The library, when it takes the place of the list.
+    pub library: Option<library::Model>,
     /// Lay out the rows that are out of sight too: a screen reader reads them.
     pub every_row: bool,
 }
 
 /// What the person did. A position is where to open a menu, in points of the area.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
     Select(u64),
     Close(u64),
@@ -164,6 +165,8 @@ pub enum Outcome {
     /// The notes of the space, to open on this button.
     Notes(Rect),
     Library,
+    /// What was done in the library.
+    InLibrary(library::Outcome),
     Assistant,
     /// The list of downloads, to open on this button.
     Downloads(Rect),
@@ -188,6 +191,7 @@ pub struct Sidebar {
     /// Where each folder was drawn in the last frame, to open a popover on it.
     folders: HashMap<u32, Rect>,
     places: Places,
+    library: Library,
 }
 
 /// The height of what is above the list, with `essentials` of them.
@@ -224,6 +228,11 @@ impl Sidebar {
         self.places.downloads
     }
 
+    /// The library is about to take the place of the list, with `query` in its search.
+    pub fn open_library(&mut self, query: &str) {
+        self.library.open(query, true);
+    }
+
     /// Draws over the whole of `ui` and says what the person did.
     pub fn ui(&mut self, ui: &mut Ui, look: &Look, model: &Model) -> Option<Outcome> {
         let area = ui.max_rect();
@@ -234,8 +243,9 @@ impl Sidebar {
         if self.drag.is_some() && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             self.drag = None;
         }
-        // Escape with the keyboard here hands it back to the page.
-        if ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        // Escape with the keyboard here hands it back to the page. The library has its own.
+        if model.library.is_none() && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape))
+        {
             if let Some(id) = ui.ctx().memory(|m| m.focused()) {
                 ui.ctx().memory_mut(|m| m.surrender_focus(id));
             }
@@ -258,12 +268,20 @@ impl Sidebar {
         outcome = new_tab_row(ui, look, row).or(outcome);
 
         let end = area.bottom() - bottom::height(area.width(), &model.bottom);
-        if !model.hide_list {
-            let list = Rect::from_min_max(
-                pos2(area.left(), row.bottom() + 1.0),
-                pos2(area.right(), end.max(row.bottom() + 1.0)),
-            );
-            outcome = self.list(ui, look, list, model).or(outcome);
+        let middle = Rect::from_min_max(
+            pos2(area.left(), row.bottom() + 1.0),
+            pos2(area.right(), end.max(row.bottom() + 1.0)),
+        );
+        if let Some(library) = &model.library {
+            // Its rows are not the folders' nor the tabs'.
+            self.drag = None;
+            outcome = self
+                .library
+                .ui(ui, look, middle, library)
+                .map(Outcome::InLibrary)
+                .or(outcome);
+        } else {
+            outcome = self.list(ui, look, middle, model).or(outcome);
         }
         outcome = bottom::ui(ui, look, area, &model.bottom, &mut self.places).or(outcome);
 
@@ -474,7 +492,7 @@ impl Sidebar {
                         // A tab in a folder inside folders starts where its folder does.
                         let mut line = line.translate(vec2(-12.0 * (1.0 - eased), 0.0));
                         line.min.x += STEP * tab.depth.saturating_sub(1) as f32;
-                        outcome = self.tab(ui, look, line, tab, eased).or(outcome);
+                        outcome = self.tab(ui, look, line, tab, eased).or(outcome.take());
                         if ui.rect_contains_pointer(line) {
                             over = Some((tab.id, line));
                         }
@@ -483,7 +501,7 @@ impl Sidebar {
                         let mut line = line;
                         line.min.x += STEP * folder.depth as f32;
                         self.folders.insert(folder.id, line);
-                        outcome = self.folder(ui, look, line, folder).or(outcome);
+                        outcome = self.folder(ui, look, line, folder).or(outcome.take());
                     }
                 }
             }

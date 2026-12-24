@@ -6,6 +6,7 @@
 //! The views themselves are in `brujula-nui` and know nothing about GTK.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::os::raw::c_void;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -658,6 +659,40 @@ fn make_painter() -> Result<egui_glow::Painter, String> {
         Ok::<_, &str>(gl)
     })?;
     egui_glow::Painter::new(Arc::new(gl), "", None, true).map_err(|e| e.to_string())
+}
+
+/// The GTK pictures a view has on the graphics card, by the address of the GTK one. The GTK
+/// one is kept so its address cannot be taken by another while it is here.
+#[derive(Default)]
+pub struct Pictures {
+    kept: HashMap<usize, (gdk::Texture, egui::TextureHandle)>,
+    used: HashMap<usize, (gdk::Texture, egui::TextureHandle)>,
+}
+
+impl Pictures {
+    /// The texture of `picture`, sent to the card the first time.
+    pub fn get(&mut self, ctx: &egui::Context, picture: gdk::Texture) -> egui::TextureHandle {
+        let key = picture.as_ptr() as usize;
+        let handle = self
+            .used
+            .get(&key)
+            .or_else(|| self.kept.get(&key))
+            .map(|(_, h)| h.clone())
+            .unwrap_or_else(|| upload(ctx, &picture));
+        self.used.insert(key, (picture, handle.clone()));
+        handle
+    }
+
+    /// Ends a frame: what nothing showed in it leaves the card.
+    pub fn sweep(&mut self) {
+        self.kept = std::mem::take(&mut self.used);
+    }
+
+    /// Forgets them all: the context they were sent to is gone.
+    pub fn clear(&mut self) {
+        self.kept.clear();
+        self.used.clear();
+    }
 }
 
 /// A GTK picture as a texture of `ctx`.

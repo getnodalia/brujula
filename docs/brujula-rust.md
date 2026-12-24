@@ -17,11 +17,11 @@ retirarlo.
 
 La interfaz de Brújula pasa a Nodalia UI (el motor de la suite, que conserva los nombres de egui) pieza a pieza. La web la sigue mostrando WebKitGTK, que necesita una ventana de GTK; dentro de ella, `crates/brujula/src/nui.rs` es una superficie OpenGL donde dibuja Nodalia UI y que le entrega ratón, teclado, método de entrada y portapapeles. Cada vista vive en `crates/brujula-nui` y devuelve lo que hizo la persona; el navegador lo ejecuta.
 
-Hecho: el Spotlight y la barra lateral entera (navegación, dirección, esenciales, pestañas, espacios y los botones de notas, biblioteca, IA y descargas). Siguen en GTK el panel de la biblioteca, las listas y editores que se abren sobre esos botones (espacio, notas, descargas), la barra flotante, las pestañas horizontales y los menús.
+Hecho: el Spotlight, la barra lateral entera (navegación, dirección, esenciales, pestañas, espacios y los botones de notas, biblioteca, IA y descargas) y la biblioteca (historial, descargas, capturas y archivo), que la barra lateral dibuja en el sitio de las pestañas y que, con las pestañas arriba, tiene su propia zona en el desplegable de su botón. Siguen en GTK las listas y editores que se abren sobre esos botones (espacio, notas, descargas), la barra flotante, las pestañas horizontales y los menús.
 
 Memoria: cada zona de Nodalia UI guarda búferes de imagen de su tamaño, así que ocupan solo lo que dibujan (el Spotlight, su tarjeta; el oscurecido de detrás lo pone GTK). El Spotlight devuelve su contexto de OpenGL 20 segundos después de cerrarse.
 
-La fila de arriba de la barra lateral es también la barra de título de la ventana: arrastrar su hueco la mueve, y el doble clic, el clic central y el derecho hacen lo que diga el escritorio. Los menús y globos de toda la barra son los de GTK, abiertos sobre un botón que no se ve para que GTK los coloque y los mida; la biblioteca se pone encima de la zona de Nodalia UI, entre lo de arriba y lo de abajo.
+La fila de arriba de la barra lateral es también la barra de título de la ventana: arrastrar su hueco la mueve, y el doble clic, el clic central y el derecho hacen lo que diga el escritorio. Los menús y globos de toda la barra son los de GTK, abiertos sobre un botón que no se ve para que GTK los coloque y los mida.
 
 Lectores de pantalla: la accesibilidad de GTK solo ve un área de dibujo vacía. Con un lector encendido (`org.a11y.Status`), `crates/brujula/src/a11y.rs` pone encima un widget invisible de GTK por cada cosa del árbol de AccessKit de la vista; al pulsarlo se pulsa la cosa, y lo que gana el foco (o la fila que eligen las flechas) se anuncia.
 

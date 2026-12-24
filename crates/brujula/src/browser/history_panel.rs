@@ -1,8 +1,17 @@
-//! The library button: it slides the library in over the list of tabs in the sidebar (and back),
-//! or, with the tabs on top, drops it from the bar as a list. The history is the first of its
-//! sections, beside the downloads, the screenshots and the archived tabs (Arc's Library): a click
-//! on a page opens it in a new tab, on a file opens it with its application. What the history
-//! keeps and how it is cleaned is in `history.rs`; the files are picked in `library.rs`.
+//! The library: the history, the downloads, the screenshots and the archived tabs (Arc's
+//! Library). It takes the place of the list of tabs in the sidebar or, with the tabs on top,
+//! drops from the bar; a click on a page opens it in a new tab, on a file opens it with its
+//! application. The view is Nodalia UI's (`brujula_nui::library`); this reads what it lists. What
+//! the history keeps and how it is cleaned is in `history.rs`; the files are picked in
+//! `library.rs`.
+
+use std::path::{Path, PathBuf};
+
+use brujula_nui::library::{self as view, Section};
+use brujula_nui::look::{self, Look};
+use nodalia_gtk::gtk::gdk_pixbuf::Pixbuf;
+
+use crate::nui::{Pictures, Surface};
 
 use super::*;
 
@@ -22,44 +31,59 @@ enum Target {
     Archived(String),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Section {
-    History,
-    Downloads,
-    Captures,
-    Archive,
+/// What stands for a row, as GTK has it.
+enum Face {
+    Globe,
+    Site(gdk::Texture),
+    File,
+    Shot(Option<gdk::Texture>),
 }
 
-/// The sections, each with its name and the icon that stands for it in the chooser: four names
-/// side by side never fit the sidebar, and were cut to three letters.
-const SECTIONS: [(Section, &str, &str); 4] = [
-    (Section::History, "Historial", "ndl-history-symbolic"),
-    (Section::Downloads, "Descargas", "ndl-import-symbolic"),
-    (Section::Captures, "Capturas", "ndl-camera-symbolic"),
-    (Section::Archive, "Archivo", "ndl-archive-symbolic"),
-];
+struct Entry {
+    title: String,
+    detail: String,
+    tip: String,
+    face: Face,
+    target: Target,
+}
 
-/// The widgets of the history list.
+enum Item {
+    /// The heading of a day.
+    Day(String),
+    Entry(Entry),
+}
+
+/// The library: what it shows, and the popover it drops from the bar.
 pub(super) struct HistoryUi {
-    /// Whether the sidebar shows the history. Its button is drawn by the sidebar's view; this
-    /// one holds the state and is not put in the window.
-    pub side_button: gtk::ToggleButton,
-    /// Tabs on top: the button of the bar, which drops the history as a list.
+    /// Tabs on top: the button of the bar, which drops the library.
     pub top_button: gtk::MenuButton,
-    /// The tabs and the history, one over the other in the sidebar.
-    pub stack: gtk::Stack,
-    pane: gtk::Box,
     popover: gtk::Popover,
-    list: gtk::ListBox,
-    search: gtk::SearchEntry,
-    empty: gtk::Label,
-    back: gtk::Button,
-    /// What each row of the list does (`None` for a heading).
-    targets: RefCell<Vec<Option<Target>>>,
-    /// The section on show, and the buttons that choose it.
+    /// What the popover draws the library with. In the sidebar, the sidebar draws it.
+    pop: Rc<Pop>,
+    /// Whether it takes the place of the list of tabs in the sidebar.
+    open: Cell<bool>,
     section: Cell<Section>,
-    choosers: Vec<(Section, gtk::ToggleButton)>,
+    /// What is typed in the search of the history.
+    query: RefCell<String>,
+    /// What the rows show, and what a click on each does.
+    items: RefCell<Vec<Item>>,
+    /// The previews of the screenshots already read, by file and date.
+    previews: RefCell<HashMap<(PathBuf, u64), Option<gdk::Texture>>>,
 }
+
+/// The library in the popover.
+struct Pop {
+    surface: Rc<Surface>,
+    view: RefCell<view::Library>,
+    look: RefCell<Look>,
+    pictures: RefCell<Pictures>,
+    browser: RefCell<std::rc::Weak<Browser>>,
+    /// The graphics memory waiting to be given back.
+    release: RefCell<Option<glib::SourceId>>,
+}
+
+/// How long the popover's graphics are kept after it closes.
+const KEEP: std::time::Duration = std::time::Duration::from_secs(20);
 
 fn history_icon() -> &'static str {
     if nodalia_gtk::has_icon("ndl-history-symbolic") {
@@ -91,96 +115,34 @@ fn day_label(last_ms: u64) -> String {
         .unwrap_or_default()
 }
 
+/// The preview of a screenshot: its middle, at twice the size it is drawn at, so a tall page
+/// does not put its whole height on the graphics card.
+fn preview(path: &Path) -> Option<gdk::Texture> {
+    let (width, height) = ((view::THUMB.x * 2.0) as i32, (view::THUMB.y * 2.0) as i32);
+    let (_, full_w, full_h) = Pixbuf::file_info(path)?;
+    let scale = (f64::from(width) / f64::from(full_w.max(1)))
+        .max(f64::from(height) / f64::from(full_h.max(1)))
+        .min(1.0);
+    let scaled = Pixbuf::from_file_at_scale(
+        path,
+        (f64::from(full_w) * scale).ceil() as i32,
+        (f64::from(full_h) * scale).ceil() as i32,
+        false,
+    )
+    .ok()?;
+    let (w, h) = (width.min(scaled.width()), height.min(scaled.height()));
+    let middle = scaled.new_subpixbuf((scaled.width() - w) / 2, (scaled.height() - h) / 2, w, h);
+    // A copy: the part alone, not the whole picture behind it.
+    middle.copy().map(|p| side::texture_of(&p))
+}
+
 impl HistoryUi {
-    /// The stack takes the place of the list of tabs while it shows, and is hidden otherwise.
     pub fn new() -> Self {
-        let stack = gtk::Stack::builder()
-            .transition_type(gtk::StackTransitionType::SlideLeftRight)
-            .transition_duration(220)
-            .vexpand(true)
-            .build();
-        // Where it comes from when it slides in.
-        stack.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("tabs"));
-        stack.set_visible(false);
-
-        let back = gtk::Button::builder()
-            .icon_name("ndl-arrow-left-symbolic")
-            .css_classes(["flat"])
-            .tooltip_text("Volver a las pestañas")
-            .build();
-        let title = gtk::Label::builder()
-            .label("Biblioteca")
-            .xalign(0.0)
-            .hexpand(true)
-            .ellipsize(gtk::pango::EllipsizeMode::End)
-            .css_classes(["title-4"])
-            .build();
-        let head = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        head.set_margin_start(4);
-        head.set_margin_end(8);
-        head.set_margin_bottom(4);
-        head.append(&back);
-        head.append(&title);
-        // One button per section, linked: choosing one shows its list.
-        let chooser_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        chooser_row.add_css_class("linked");
-        chooser_row.set_margin_start(8);
-        chooser_row.set_margin_end(8);
-        chooser_row.set_margin_bottom(6);
-        let mut choosers: Vec<(Section, gtk::ToggleButton)> = Vec::new();
-        for (section, label, icon) in SECTIONS {
-            let button = gtk::ToggleButton::builder()
-                .icon_name(icon)
-                .tooltip_text(label)
-                .hexpand(true)
-                .active(section == Section::History)
-                .css_classes(["flat", "brujula-library-tab"])
-                .build();
-            button.update_property(&[gtk::accessible::Property::Label(label)]);
-            if let Some((_, first)) = choosers.first() {
-                button.set_group(Some(first));
-            }
-            chooser_row.append(&button);
-            choosers.push((section, button));
-        }
-        let search = gtk::SearchEntry::builder()
-            .placeholder_text("Buscar en el historial")
-            .margin_start(8)
-            .margin_end(8)
-            .margin_bottom(6)
-            .build();
-        let list = gtk::ListBox::new();
-        list.set_selection_mode(gtk::SelectionMode::None);
-        list.add_css_class("navigation-sidebar");
-        list.add_css_class("brujula-history-list");
-        list.set_activate_on_single_click(true);
-        let scroller = gtk::ScrolledWindow::builder()
-            .child(&list)
-            .vexpand(true)
-            .margin_start(8)
-            .margin_end(8)
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .build();
-        let empty = gtk::Label::builder()
-            .label("No hay nada en el historial.")
-            .css_classes(["dim-label"])
-            .wrap(true)
-            .max_width_chars(1)
-            .margin_top(18)
-            .margin_bottom(18)
-            .build();
-        let pane = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        pane.add_css_class("brujula-history");
-        pane.append(&head);
-        pane.append(&chooser_row);
-        pane.append(&search);
-        pane.append(&empty);
-        pane.append(&scroller);
-        stack.add_named(&pane, Some("history"));
-
-        let side_button = gtk::ToggleButton::new();
         let popover = gtk::Popover::new();
         popover.add_css_class("brujula-history-pop");
+        let pop = Pop::new();
+        pop.surface.root.set_size_request(340, 420);
+        popover.set_child(Some(&pop.surface.root));
         let top_button = gtk::MenuButton::builder()
             .icon_name(history_icon())
             .tooltip_text("Biblioteca (Ctrl+H)")
@@ -189,121 +151,196 @@ impl HistoryUi {
             .visible(false)
             .build();
         Self {
-            side_button,
             top_button,
-            stack,
-            pane,
             popover,
-            list,
-            search,
-            empty,
-            back,
-            targets: RefCell::new(Vec::new()),
+            pop,
+            open: Cell::new(false),
             section: Cell::new(Section::History),
-            choosers,
+            query: RefCell::new(String::new()),
+            items: RefCell::new(Vec::new()),
+            previews: RefCell::new(HashMap::new()),
         }
     }
 
-    /// Whether the history list is showing, in the sidebar or in the popover.
-    fn open(&self) -> bool {
-        self.side_button.is_active() || self.popover.is_visible()
+    /// Whether it is showing in place of the list of tabs.
+    pub fn open_in_sidebar(&self) -> bool {
+        self.open.get()
+    }
+
+    /// Whether it is showing, in the sidebar or in the popover.
+    fn showing(&self) -> bool {
+        self.open.get() || self.popover.is_visible()
+    }
+
+    /// What the view draws. `picture` puts a GTK picture on the card of the view that asks.
+    pub fn model(
+        &self,
+        picture: &mut dyn FnMut(gdk::Texture) -> egui::TextureHandle,
+        every_row: bool,
+    ) -> view::Model {
+        let rows = self
+            .items
+            .borrow()
+            .iter()
+            .map(|item| match item {
+                Item::Day(day) => view::Row::Day(day.clone()),
+                Item::Entry(e) => view::Row::Entry(view::Entry {
+                    title: e.title.clone(),
+                    detail: e.detail.clone(),
+                    tip: e.tip.clone(),
+                    face: match &e.face {
+                        Face::Globe => view::Face::Globe,
+                        Face::Site(t) => view::Face::Site(picture(t.clone())),
+                        Face::File => view::Face::File,
+                        Face::Shot(t) => view::Face::Shot(t.clone().map(&mut *picture)),
+                    },
+                }),
+            })
+            .collect();
+        let section = self.section.get();
+        view::Model {
+            section,
+            rows: Rc::new(rows),
+            empty: match section {
+                Section::History if self.query.borrow().trim().is_empty() => {
+                    "No hay nada en el historial."
+                }
+                Section::History => "No hay nada que coincida.",
+                Section::Downloads => "No hay descargas en la carpeta Descargas.",
+                Section::Captures => "Aún no has capturado ninguna página (Ctrl+Mayús+S).",
+                Section::Archive => "No hay pestañas archivadas.",
+            },
+            every_row,
+        }
+    }
+
+    /// Takes the window's light or dark and the person's accent.
+    pub fn set_look(&self, dark: bool, accent: &str) {
+        let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
+        let look = Look::new(dark, accent, still);
+        look.apply(&self.pop.surface.context());
+        *self.pop.look.borrow_mut() = look;
+        self.pop.surface.redraw();
+    }
+}
+
+impl Pop {
+    fn new() -> Rc<Self> {
+        let holder: Rc<RefCell<std::rc::Weak<Pop>>> = Rc::default();
+        let from = holder.clone();
+        let surface = Surface::new(look::fonts(), move |ui| {
+            if let Some(pop) = from.borrow().upgrade() {
+                pop.draw(ui);
+            }
+        });
+        let this = Rc::new(Self {
+            surface,
+            view: RefCell::new(view::Library::default()),
+            look: RefCell::new(Look::new(false, "", false)),
+            pictures: RefCell::new(Pictures::default()),
+            browser: RefCell::new(std::rc::Weak::new()),
+            release: RefCell::new(None),
+        });
+        *holder.borrow_mut() = Rc::downgrade(&this);
+        this.look.borrow().apply(&this.surface.context());
+        this
+    }
+
+    fn draw(&self, ui: &mut egui::Ui) {
+        let Some(browser) = self.browser.borrow().upgrade() else {
+            return;
+        };
+        let ctx = ui.ctx().clone();
+        let mut pictures = self.pictures.borrow_mut();
+        let model = browser
+            .hist
+            .model(&mut |t| pictures.get(&ctx, t), crate::a11y::screen_reader());
+        pictures.sweep();
+        let look = self.look.borrow().clone();
+        let area = ui.max_rect().shrink2(egui::vec2(0.0, 4.0));
+        let Some(outcome) = self.view.borrow_mut().ui(ui, &look, area, &model) else {
+            return;
+        };
+        // Carried out after the frame: the browser is free to change the window.
+        let weak = Rc::downgrade(&browser);
+        glib::spawn_future_local(async move {
+            if let Some(browser) = weak.upgrade() {
+                browser.library_did(outcome);
+            }
+        });
     }
 }
 
 impl Browser {
     pub(super) fn wire_history_panel(self: &Rc<Self>) {
-        let this = Rc::downgrade(self);
-        self.hist.side_button.connect_toggled(move |button| {
-            let Some(b) = this.upgrade() else { return };
-            b.hist.stack.set_visible(button.is_active());
-            b.hist.stack.set_visible_child_name(if button.is_active() {
-                "history"
-            } else {
-                "tabs"
-            });
-            b.side_list.hide_list(button.is_active());
-            if button.is_active() {
-                b.refill_history();
-                b.hist.search.grab_focus();
-            }
-        });
-        let button = self.hist.side_button.clone();
-        self.hist.back.connect_clicked(move |_| {
-            button.set_active(false);
-        });
-        let popover = self.hist.popover.clone();
-        self.hist.back.connect_clicked(move |_| popover.popdown());
+        *self.hist.pop.browser.borrow_mut() = Rc::downgrade(self);
         let this = Rc::downgrade(self);
         self.hist.popover.connect_show(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.refill_history();
-                b.hist.search.grab_focus();
+            let Some(b) = this.upgrade() else { return };
+            let pop = &b.hist.pop;
+            if let Some(pending) = pop.release.take() {
+                pending.remove();
             }
+            // The context is a new one if the graphics memory was given back.
+            pop.look.borrow().apply(&pop.surface.context());
+            b.refill_history();
+            pop.view.borrow_mut().open(&b.hist.query.borrow(), false);
+            pop.surface.forget();
+            pop.surface.focus();
+            pop.surface.redraw();
         });
         let this = Rc::downgrade(self);
-        self.hist.search.connect_search_changed(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.refill_history();
-            }
-        });
-        for (section, button) in &self.hist.choosers {
-            let this = Rc::downgrade(self);
-            let section = *section;
-            button.connect_toggled(move |button| {
-                if !button.is_active() {
-                    return;
-                }
-                if let Some(b) = this.upgrade() {
-                    b.hist.section.set(section);
-                    b.hist.search.set_visible(section == Section::History);
-                    b.refill_history();
+        self.hist.popover.connect_closed(move |_| {
+            let Some(b) = this.upgrade() else { return };
+            let this = Rc::downgrade(&b);
+            let timer = glib::timeout_add_local_once(KEEP, move || {
+                let Some(b) = this.upgrade() else { return };
+                b.hist.pop.release.take();
+                if !b.hist.popover.is_visible() {
+                    b.hist.pop.surface.release();
+                    b.hist.pop.pictures.borrow_mut().clear();
+                    b.hist.forget_rows();
+                    crate::memory::give_back();
                 }
             });
-        }
-        let this = Rc::downgrade(self);
-        self.hist.list.connect_row_activated(move |_, row| {
-            let Some(b) = this.upgrade() else { return };
-            let target = usize::try_from(row.index())
-                .ok()
-                .and_then(|i| b.hist.targets.borrow().get(i).cloned().flatten());
-            let Some(target) = target else { return };
-            b.hist.side_button.set_active(false);
-            b.hist.popover.popdown();
-            match target {
-                Target::Page(url) => {
-                    b.open_tab(&url, None, true);
-                }
-                Target::Archived(url) => b.change_archive("open", &url),
-                Target::File(path) => {
-                    let uri = gio::File::for_path(&path).uri();
-                    let _ = gio::AppInfo::launch_default_for_uri(&uri, gio::AppLaunchContext::NONE);
-                }
+            if let Some(pending) = b.hist.pop.release.replace(Some(timer)) {
+                pending.remove();
             }
         });
         self.place_history(self.horizontal());
     }
 
-    /// The history goes where the layout wants it: over the tabs in the sidebar, or in the
-    /// popover of the bar.
+    /// The button of the bar is there with the tabs on top; the sidebar has its own.
     pub(super) fn place_history(&self, horizontal: bool) {
-        let ui = &self.hist;
-        ui.top_button.set_visible(horizontal);
-        let in_stack = ui.pane.parent().as_ref() == Some(ui.stack.upcast_ref());
-        if horizontal && in_stack {
-            ui.side_button.set_active(false);
-            ui.stack.set_visible_child_name("tabs");
-            ui.stack.remove(&ui.pane);
-            ui.pane.set_size_request(340, 420);
-            ui.popover.set_child(Some(&ui.pane));
-        } else if !horizontal && !in_stack {
-            ui.popover.popdown();
-            ui.popover.set_child(None::<&gtk::Widget>);
-            ui.pane.set_size_request(-1, -1);
-            ui.stack.add_named(&ui.pane, Some("history"));
+        self.hist.top_button.set_visible(horizontal);
+        if horizontal {
+            self.hist.open.set(false);
+            self.hist.forget_rows();
+        } else {
+            self.hist.popover.popdown();
+        }
+        self.side_list.redraw();
+    }
+
+    /// Shows the library in place of the list of tabs, or goes back to them.
+    pub(super) fn set_library(self: &Rc<Self>, open: bool) {
+        if self.hist.open.replace(open) == open {
+            return;
+        }
+        if open {
+            self.refill_history();
+            self.side_list.open_library(&self.hist.query.borrow());
+        } else {
+            self.hist.forget_rows();
+            // The keyboard does not stay where nothing takes it.
+            if self.side_list.has_focus() {
+                self.focus_page();
+            }
+            self.side_list.redraw();
         }
     }
 
-    /// Ctrl+H: shows the history or goes back to the tabs.
+    /// Ctrl+H: shows the library or goes back to the tabs.
     pub(super) fn toggle_history(self: &Rc<Self>) {
         if self.horizontal() {
             if self.hist.popover.is_visible() {
@@ -312,223 +349,176 @@ impl Browser {
                 self.hist.top_button.popup();
             }
         } else {
-            let on = !self.hist.side_button.is_active();
-            self.hist.side_button.set_active(on);
+            self.set_library(!self.hist.open.get());
         }
     }
 
-    /// Fills the list with the pages that match what is typed in the search, newest first, under
-    /// a heading for each day.
+    /// Carries out what the person did in the library.
+    pub(super) fn library_did(self: &Rc<Self>, outcome: view::Outcome) {
+        use view::Outcome;
+        let ui = &self.hist;
+        match outcome {
+            Outcome::Back => {
+                ui.popover.popdown();
+                self.set_library(false);
+                self.focus_page();
+            }
+            Outcome::Leave => {
+                ui.popover.popdown();
+                self.focus_page();
+            }
+            Outcome::Show(section) => {
+                ui.section.set(section);
+                self.refill_history();
+            }
+            Outcome::Search(query) => {
+                *ui.query.borrow_mut() = query;
+                self.refill_history();
+            }
+            Outcome::Open(index) => {
+                let target = match ui.items.borrow().get(index) {
+                    Some(Item::Entry(e)) => e.target.clone(),
+                    _ => return,
+                };
+                ui.popover.popdown();
+                self.set_library(false);
+                match target {
+                    Target::Page(url) => {
+                        self.open_tab(&url, None, true);
+                    }
+                    Target::Archived(url) => self.change_archive("open", &url),
+                    Target::File(path) => {
+                        let uri = gio::File::for_path(&path).uri();
+                        let _ =
+                            gio::AppInfo::launch_default_for_uri(&uri, gio::AppLaunchContext::NONE);
+                    }
+                }
+            }
+        }
+        self.hist.pop.surface.redraw();
+        self.side_list.redraw();
+    }
+
+    /// Reads what the section on show has to list.
     fn refill_history(&self) {
         let ui = &self.hist;
-        while let Some(row) = ui.list.first_child() {
-            ui.list.remove(&row);
-        }
-        match ui.section.get() {
-            Section::History => self.fill_pages(),
-            Section::Downloads => self.fill_files(
+        let items = match ui.section.get() {
+            Section::History => self.history_items(),
+            Section::Downloads => self.file_items(
                 glib::user_special_dir(glib::UserDirectory::Downloads)
                     .unwrap_or_else(glib::home_dir),
                 brujula_core::library::is_download,
-                "No hay descargas en la carpeta Descargas.",
                 false,
             ),
-            Section::Captures => self.fill_files(
+            Section::Captures => self.file_items(
                 glib::user_special_dir(glib::UserDirectory::Pictures)
                     .unwrap_or_else(glib::home_dir),
                 brujula_core::library::is_capture,
-                "Aún no has capturado ninguna página (Ctrl+Mayús+S).",
                 true,
             ),
-            Section::Archive => self.fill_archive(),
-        }
+            Section::Archive => self.archive_items(),
+        };
+        *ui.items.borrow_mut() = items;
     }
 
     /// The downloads and the screenshots: the newest files of their folder.
-    fn fill_files(
-        &self,
-        dir: std::path::PathBuf,
-        keep: fn(&str) -> bool,
-        none: &str,
-        thumbnails: bool,
-    ) {
-        let ui = &self.hist;
-        let files = brujula_core::library::recent_files(&dir, keep, SHOWN_FILES);
-        let mut targets = Vec::with_capacity(files.len());
-        for f in &files {
-            ui.list.append(&file_row(
-                &f.name,
-                &day_label(f.modified),
-                &f.path,
-                thumbnails,
-            ));
-            targets.push(Some(Target::File(f.path.clone())));
-        }
-        ui.empty.set_visible(files.is_empty());
-        ui.empty.set_label(none);
-        *ui.targets.borrow_mut() = targets;
+    fn file_items(&self, dir: PathBuf, keep: fn(&str) -> bool, shots: bool) -> Vec<Item> {
+        brujula_core::library::recent_files(&dir, keep, SHOWN_FILES)
+            .into_iter()
+            .map(|f| {
+                let face = if shots {
+                    Face::Shot(
+                        self.hist
+                            .previews
+                            .borrow_mut()
+                            .entry((f.path.clone(), f.modified))
+                            .or_insert_with(|| preview(&f.path))
+                            .clone(),
+                    )
+                } else {
+                    Face::File
+                };
+                Item::Entry(Entry {
+                    title: f.name,
+                    detail: day_label(f.modified),
+                    tip: f.path.to_string_lossy().into_owned(),
+                    face,
+                    target: Target::File(f.path),
+                })
+            })
+            .collect()
     }
 
     /// The tabs the archive keeps, newest first.
-    fn fill_archive(&self) {
-        let ui = &self.hist;
-        let entries: Vec<_> = self.archive.borrow().items().to_vec();
-        let mut targets = Vec::with_capacity(entries.len());
-        for e in &entries {
-            let visit = brujula_core::history::Visit {
-                url: e.url.clone(),
-                title: e.title.clone(),
-                last: e.at,
-                visits: 1,
-            };
-            ui.list.append(&history_row(&visit));
-            targets.push(Some(Target::Archived(e.url.clone())));
-        }
-        ui.empty.set_visible(entries.is_empty());
-        ui.empty.set_label("No hay pestañas archivadas.");
-        *ui.targets.borrow_mut() = targets;
+    fn archive_items(&self) -> Vec<Item> {
+        self.archive
+            .borrow()
+            .items()
+            .iter()
+            .map(|e| page_item(&e.url, &e.title, Target::Archived(e.url.clone())))
+            .collect()
     }
 
     /// The pages of the history that match what is typed in the search, newest first, under a
     /// heading for each day.
-    fn fill_pages(&self) {
-        let ui = &self.hist;
-        let query = ui.search.text().to_string();
-        let visits: Vec<_> = {
-            let h = self.history.borrow();
-            if query.trim().is_empty() {
-                h.items().iter().take(SHOWN).cloned().collect()
-            } else {
-                h.search(&query, SHOWN).into_iter().cloned().collect()
-            }
+    fn history_items(&self) -> Vec<Item> {
+        let query = self.hist.query.borrow().clone();
+        let history = self.history.borrow();
+        let visits: Vec<_> = if query.trim().is_empty() {
+            history.items().iter().take(SHOWN).collect()
+        } else {
+            history.search(&query, SHOWN)
         };
-        let mut targets = Vec::with_capacity(visits.len());
+        let mut items = Vec::with_capacity(visits.len());
         let mut day = String::new();
-        for visit in &visits {
+        for visit in visits {
             let label = day_label(visit.last);
             if label != day {
-                day = label;
-                let heading = gtk::Label::builder()
-                    .label(&day)
-                    .xalign(0.0)
-                    .margin_start(12)
-                    .margin_top(10)
-                    .margin_bottom(2)
-                    .css_classes(["dim-label", "caption-heading"])
-                    .build();
-                let row = gtk::ListBoxRow::new();
-                row.set_activatable(false);
-                row.set_selectable(false);
-                row.set_child(Some(&heading));
-                ui.list.append(&row);
-                targets.push(None);
+                day.clone_from(&label);
+                items.push(Item::Day(label));
             }
-            ui.list.append(&history_row(visit));
-            targets.push(Some(Target::Page(visit.url.clone())));
+            items.push(page_item(
+                &visit.url,
+                &visit.title,
+                Target::Page(visit.url.clone()),
+            ));
         }
-        ui.empty.set_visible(visits.is_empty());
-        ui.empty.set_label(if query.trim().is_empty() {
-            "No hay nada en el historial."
-        } else {
-            "No hay nada que coincida."
-        });
-        *ui.targets.borrow_mut() = targets;
+        items
     }
 
     /// The history changed (a page was visited, cleaned): redraws the list if it is showing.
     pub(super) fn history_changed(&self) {
-        if self.hist.open() {
+        if self.hist.showing() {
             self.refill_history();
+            self.hist.pop.surface.redraw();
+            self.side_list.redraw();
         }
     }
 }
 
-fn history_row(visit: &brujula_core::history::Visit) -> gtk::ListBoxRow {
-    let title = if visit.title.is_empty() {
-        host_of(&visit.url)
-    } else {
-        visit.title.clone()
-    };
-    let name = gtk::Label::builder()
-        .label(&title)
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .css_classes(["brujula-tab-title"])
-        .build();
-    let host = gtk::Label::builder()
-        .label(host_of(&visit.url))
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .css_classes(["dim-label", "caption"])
-        .build();
-    let col = gtk::Box::new(gtk::Orientation::Vertical, 1);
-    col.set_hexpand(true);
-    col.append(&name);
-    col.append(&host);
-    // The icon of the site is what is recognised first in a long list.
-    let icon = crate::favicons::lookup(&visit.url).map_or_else(
-        || {
-            let generic = gtk::Image::from_icon_name("ndl-globe-symbolic");
-            generic.set_pixel_size(16);
-            generic.add_css_class("dim-label");
-            generic.upcast::<gtk::Widget>()
-        },
-        |texture| crate::favicons::picture(&texture),
-    );
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    line.set_margin_start(12);
-    line.set_margin_end(8);
-    line.set_margin_top(5);
-    line.set_margin_bottom(5);
-    line.append(&icon);
-    line.append(&col);
-    let row = gtk::ListBoxRow::new();
-    row.add_css_class("brujula-row");
-    row.set_tooltip_text(Some(&visit.url));
-    row.set_child(Some(&line));
-    row
+impl HistoryUi {
+    /// Lets go of the rows and the previews, which are read again when it next opens.
+    fn forget_rows(&self) {
+        if !self.showing() {
+            self.items.borrow_mut().clear();
+            self.previews.borrow_mut().clear();
+        }
+    }
 }
 
-/// A file of the downloads or the screenshots: its name, when it was made, and, for a screenshot,
-/// a small preview.
-fn file_row(name: &str, when: &str, path: &std::path::Path, thumbnail: bool) -> gtk::ListBoxRow {
-    let title = gtk::Label::builder()
-        .label(name)
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::Middle)
-        .css_classes(["brujula-tab-title"])
-        .build();
-    let detail = gtk::Label::builder()
-        .label(when)
-        .xalign(0.0)
-        .css_classes(["dim-label", "caption"])
-        .build();
-    let col = gtk::Box::new(gtk::Orientation::Vertical, 1);
-    col.set_hexpand(true);
-    col.append(&title);
-    col.append(&detail);
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    line.set_margin_start(8);
-    line.set_margin_end(8);
-    line.set_margin_top(5);
-    line.set_margin_bottom(5);
-    if thumbnail {
-        let pic = gtk::Picture::for_filename(path);
-        pic.set_content_fit(gtk::ContentFit::Cover);
-        pic.set_can_shrink(true);
-        pic.set_size_request(56, 36);
-        pic.set_overflow(gtk::Overflow::Hidden);
-        pic.add_css_class("brujula-library-thumb");
-        line.append(&pic);
-    } else {
-        let icon = gtk::Image::from_icon_name("ndl-file-symbolic");
-        icon.set_pixel_size(16);
-        line.append(&icon);
-    }
-    line.append(&col);
-    let row = gtk::ListBoxRow::new();
-    row.add_css_class("brujula-row");
-    row.set_tooltip_text(Some(&path.to_string_lossy()));
-    row.set_child(Some(&line));
-    row
+/// A page, of the history or of the archive.
+fn page_item(url: &str, title: &str, target: Target) -> Item {
+    let host = host_of(url);
+    Item::Entry(Entry {
+        title: if title.is_empty() {
+            host.clone()
+        } else {
+            title.to_owned()
+        },
+        detail: host,
+        tip: url.to_owned(),
+        // The icon of the site is what is recognised first in a long list.
+        face: crate::favicons::lookup(url).map_or(Face::Globe, Face::Site),
+        target,
+    })
 }
