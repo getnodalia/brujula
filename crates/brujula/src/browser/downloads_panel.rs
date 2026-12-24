@@ -34,7 +34,8 @@ struct Item {
 /// The button, its panel and what is in it.
 pub(super) struct DownloadsUi {
     pub button: gtk::MenuButton,
-    pub slot_side: gtk::Box,
+    /// The list, under the button of the bar or under the one the sidebar draws.
+    pub popover: gtk::Popover,
     pub slot_top: gtk::Box,
     list: gtk::ListBox,
     empty: gtk::Label,
@@ -89,14 +90,11 @@ impl DownloadsUi {
             .icon_name("ndl-import-symbolic")
             .tooltip_text("Descargas")
             .css_classes(["flat", "brujula-newfolder"])
-            .popover(&popover)
             .build();
-        let slot_side = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        slot_side.append(&button);
         let slot_top = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let mut me = Self {
             button,
-            slot_side,
+            popover,
             slot_top,
             list,
             empty,
@@ -126,20 +124,21 @@ impl DownloadsUi {
         self.empty.set_visible(self.items.borrow().is_empty());
     }
 
-    /// Puts the button where the layout wants it: bottom of the sidebar, or the bar on top.
+    /// Puts the button where the layout wants it: in the bar on top, or nowhere, as the
+    /// sidebar draws its own.
     pub fn place(&self, horizontal: bool) {
-        let (from, to) = if horizontal {
-            (&self.slot_side, &self.slot_top)
-        } else {
-            (&self.slot_top, &self.slot_side)
-        };
-        if self.button.parent().as_ref() == Some(to.upcast_ref()) {
+        if horizontal == self.button.parent().is_some() {
             return;
         }
-        if self.button.parent().as_ref() == Some(from.upcast_ref()) {
-            from.remove(&self.button);
+        self.popover.popdown();
+        if horizontal {
+            side::detach(&self.popover);
+            self.button.set_popover(Some(&self.popover));
+            self.slot_top.append(&self.button);
+        } else {
+            self.button.set_popover(None::<&gtk::Popover>);
+            self.slot_top.remove(&self.button);
         }
-        to.append(&self.button);
     }
 }
 
@@ -334,7 +333,7 @@ impl Browser {
                         // The list opens when the download starts, not while a question about it
                         // is still open (its first click would only close the list).
                         if let Some(b) = shown.upgrade() {
-                            b.dl.button.popup();
+                            b.show_downloads();
                         }
                     }
                     Decision::Refused(name) => {

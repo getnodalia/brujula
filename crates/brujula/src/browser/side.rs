@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The list of the sidebar. The view is Nodalia UI's (`brujula_nui::sidebar`); this tells it
+//! The sidebar. The view is Nodalia UI's (`brujula_nui::sidebar`); this tells it
 //! what the browser has each time it draws and carries out what the person did in it.
 
 use std::cell::Cell;
 
+use brujula_nui::bottom;
 use brujula_nui::look::{self, Look};
 use brujula_nui::sidebar as view;
 use brujula_nui::top;
@@ -36,10 +37,14 @@ struct State {
     hide_list: Cell<bool>,
     /// A folder to open the editor of, once it has been drawn.
     edit: Cell<Option<u32>>,
+    /// The same for a space.
+    edit_space: Cell<Option<u32>>,
+    /// What lies over the list, between the top and the bottom: the library.
+    cover: gtk::Stack,
 }
 
 impl SideList {
-    pub fn new() -> Self {
+    pub fn new(cover: &gtk::Stack) -> Self {
         let state = Rc::new(State {
             view: RefCell::new(view::Sidebar::new()),
             look: RefCell::new(Look::new(false, "", false)),
@@ -48,6 +53,8 @@ impl SideList {
             apps: RefCell::new(HashMap::new()),
             hide_list: Cell::new(false),
             edit: Cell::new(None),
+            edit_space: Cell::new(None),
+            cover: cover.clone(),
         });
         let weak = Rc::downgrade(&state);
         let surface = Surface::new(look::fonts(), move |ui| {
@@ -56,6 +63,7 @@ impl SideList {
             }
         });
         state.look.borrow().apply(&surface.context());
+        surface.root.add_overlay(cover);
         Self { surface, state }
     }
 
@@ -102,18 +110,20 @@ impl SideList {
         self.redraw();
     }
 
-    /// Makes way for the history, or comes back. With the list hidden the area is only as tall
-    /// as what is above it.
-    pub fn hide_list(&self, hide: bool, essentials: usize) {
+    /// Makes way for the history, or comes back.
+    pub fn hide_list(&self, hide: bool) {
         self.state.hide_list.set(hide);
-        let root = &self.surface.root;
-        self.surface.area.set_vexpand(!hide);
-        root.set_vexpand(!hide);
-        root.set_height_request(if hide {
-            view::top_height(essentials).ceil() as i32
-        } else {
-            -1
-        });
+        self.redraw();
+    }
+
+    /// Where the button of the downloads is.
+    pub fn downloads_button(&self) -> Option<egui::Rect> {
+        self.state.view.borrow().downloads_rect()
+    }
+
+    /// Opens the editor of a space as soon as its button is on screen.
+    pub fn edit_space(&self, id: u32) {
+        self.state.edit_space.set(Some(id));
         self.redraw();
     }
 
@@ -134,12 +144,24 @@ impl State {
             return;
         };
         let look = self.look.borrow().clone();
+        self.fit_cover(ui.max_rect().width(), &model);
         let outcome = self.view.borrow_mut().ui(ui, &look, &model);
         let edit = self.edit.take().map(|id| {
             let at = self.view.borrow().folder_rect(id);
             (id, at)
         });
-        if outcome.is_none() && edit.is_none() {
+        let space = self.edit_space.get().and_then(|id| {
+            let at = self.view.borrow().space_rect(id);
+            if at.is_none() {
+                // Its button has not been drawn yet, or is still out of sight.
+                ui.ctx().request_repaint();
+            }
+            Some((id, at?))
+        });
+        if space.is_some() {
+            self.edit_space.set(None);
+        }
+        if outcome.is_none() && edit.is_none() && space.is_none() {
             return;
         }
         // Carried out after the frame: the browser is free to change the window.
@@ -154,7 +176,25 @@ impl State {
             if let Some((id, at)) = edit {
                 browser.show_folder_editor(Some(id), at);
             }
+            if let Some((id, at)) = space {
+                browser.show_space_menu(id, at);
+            }
         });
+    }
+
+    /// Keeps what covers the list between the top and the bottom.
+    fn fit_cover(&self, width: f32, model: &view::Model) {
+        let top = view::top_height(model.essentials.len()).ceil() as i32;
+        let end = bottom::height(width, &model.bottom).ceil() as i32;
+        let cover = &self.cover;
+        if (cover.margin_top(), cover.margin_bottom()) != (top, end) {
+            let cover = cover.clone();
+            // Not while the window is being drawn.
+            glib::idle_add_local_once(move || {
+                cover.set_margin_top(top);
+                cover.set_margin_bottom(end);
+            });
+        }
     }
 
     fn model(&self, ctx: &egui::Context, browser: &Browser) -> Option<view::Model> {
@@ -286,6 +326,7 @@ impl State {
         *self.pictures.borrow_mut() = used;
         Some(view::Model {
             top: browser.side_top(),
+            bottom: browser.side_bottom()?,
             essentials,
             entries,
             hide_list: self.hide_list.get(),
@@ -351,8 +392,15 @@ pub(super) fn tab_title(tab: &brujula_core::tabs::Tab) -> String {
     }
 }
 
+/// Takes a popover that was opened under a drawn button off its anchor.
+pub(super) fn detach(pop: &gtk::Popover) {
+    if let Some(anchor) = pop.parent().and_downcast::<gtk::MenuButton>() {
+        anchor.set_popover(None::<&gtk::Popover>);
+    }
+}
+
 /// A popover under a button the sidebar draws. It goes once it closes.
-fn open_under(root: &gtk::Overlay, pop: &gtk::Popover, button: egui::Rect) {
+pub(super) fn open_under(root: &gtk::Overlay, pop: &gtk::Popover, button: egui::Rect) {
     // A button nobody sees, over the drawn one. It keeps the popover placed and sized as what is
     // in it changes, which the drawing area does not do for one of its own.
     let anchor = gtk::MenuButton::builder()
@@ -369,15 +417,22 @@ fn open_under(root: &gtk::Overlay, pop: &gtk::Popover, button: egui::Rect) {
         .build();
     root.add_overlay(&anchor);
     let (root, gone) = (root.clone(), anchor.clone());
-    pop.connect_closed(move |_| {
+    // Once: the popover of the downloads is opened again and again.
+    let handler = Rc::new(RefCell::new(None));
+    let own = handler.clone();
+    *handler.borrow_mut() = Some(pop.connect_closed(move |pop| {
+        if let Some(id) = own.take() {
+            pop.disconnect(id);
+        }
         // Later: what was chosen in it is still on its way.
         let (root, gone) = (root.clone(), gone.clone());
         glib::idle_add_local_once(move || {
             if gone.parent().is_some() {
+                gone.set_popover(None::<&gtk::Popover>);
                 root.remove_overlay(&gone);
             }
         });
-    });
+    }));
     // Once it has its place and its style.
     glib::idle_add_local_once(move || anchor.popup());
 }
@@ -433,6 +488,47 @@ impl Browser {
                 on("toggle-site-adblock"),
             ),
             star: switch(chrome.star.upcast_ref(), "star", on("toggle-bookmark")),
+        }
+    }
+
+    /// What the bottom of the sidebar shows.
+    fn side_bottom(&self) -> Option<bottom::Bottom> {
+        let spaces = self.spaces.try_borrow().ok()?;
+        let current = spaces.current();
+        Some(bottom::Bottom {
+            spaces: spaces
+                .all()
+                .iter()
+                .map(|s| bottom::Space {
+                    id: s.id,
+                    name: s.name.clone(),
+                    icon: s.icon.clone(),
+                    current: s.id == current,
+                })
+                .collect(),
+            private: self.private,
+            assistant: self
+                .window
+                .lookup_action("toggle-assistant")
+                .is_some_and(|a| a.is_enabled()),
+            library: self.hist.side_button.is_active(),
+        })
+    }
+
+    /// The list of downloads, under its button.
+    pub(super) fn show_downloads(&self) {
+        if self.horizontal() {
+            self.dl.button.popup();
+            return;
+        }
+        let root = self.side_list.widget();
+        let pop = &self.dl.popover;
+        // Already open, or the sidebar is away.
+        if pop.parent().is_some() || !root.is_mapped() {
+            return;
+        }
+        if let Some(button) = self.side_list.downloads_button() {
+            open_under(root, pop, button);
         }
     }
 
@@ -629,6 +725,19 @@ impl Browser {
             Outcome::TitleDoubleClick => self.title_click("gtk-titlebar-double-click"),
             Outcome::TitleMiddleClick => self.title_click("gtk-titlebar-middle-click"),
             Outcome::TitleRightClick => self.title_click("gtk-titlebar-right-click"),
+            Outcome::Space(id) => {
+                self.switch_space(id);
+                self.focus_page();
+            }
+            Outcome::SpaceMenu(id, at) => self.show_space_menu(id, at),
+            Outcome::NewSpace => self.new_space(),
+            Outcome::Notes(at) => self.show_notes(at),
+            Outcome::Library => {
+                let open = self.hist.side_button.is_active();
+                self.hist.side_button.set_active(!open);
+            }
+            Outcome::Assistant => self.side_action("win.toggle-assistant"),
+            Outcome::Downloads(_) => self.show_downloads(),
         }
         self.side_list.redraw();
     }

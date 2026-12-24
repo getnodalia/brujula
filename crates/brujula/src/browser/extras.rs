@@ -134,7 +134,6 @@ impl Browser {
         self.apply(c);
     }
 
-    /// The switcher at the foot of the sidebar: one button per space and a plus.
     /// Tints the sidebar with the colour of the space in front. With `sweep` the gradient glides
     /// in, which is what changing space looks like.
     pub(super) fn apply_space_tint(&self, sweep: bool) {
@@ -163,60 +162,17 @@ impl Browser {
     pub(super) fn rebuild_spaces(self: &Rc<Self>) {
         self.schedule_save();
         self.apply_space_tint(true);
-        while let Some(child) = self.space_bar.first_child() {
-            self.space_bar.remove(&child);
+        self.side_list.redraw();
+    }
+
+    /// Adds a space and goes to it.
+    pub(super) fn new_space(self: &Rc<Self>) {
+        let id = self.spaces.borrow_mut().add("");
+        if let Some(id) = id {
+            self.switch_space(id);
+            // A new space starts with a name and an icon the user probably wants to change.
+            self.side_list.edit_space(id);
         }
-        let (all, current) = {
-            let s = self.spaces.borrow();
-            (s.all().to_vec(), s.current())
-        };
-        for space in all {
-            let button = gtk::Button::builder()
-                .icon_name(space.icon_name())
-                .tooltip_text(&space.name)
-                .css_classes(["flat", "brujula-space"])
-                .build();
-            button.set_widget_name(&format!("space-{}", space.id));
-            if space.id == current {
-                button.add_css_class("brujula-space-current");
-            }
-            let id = space.id;
-            let this = Rc::downgrade(self);
-            button.connect_clicked(move |_| {
-                if let Some(b) = this.upgrade() {
-                    b.switch_space(id);
-                }
-            });
-            let click = gtk::GestureClick::builder()
-                .button(gdk::BUTTON_SECONDARY)
-                .build();
-            let this = Rc::downgrade(self);
-            let anchor = button.clone();
-            click.connect_pressed(move |_, _, _, _| {
-                if let Some(b) = this.upgrade() {
-                    b.show_space_menu(id, &anchor);
-                }
-            });
-            button.add_controller(click);
-            self.space_bar.append(&button);
-        }
-        let add = gtk::Button::builder()
-            .icon_name("ndl-plus-symbolic")
-            .tooltip_text("Nuevo espacio")
-            .css_classes(["flat", "brujula-space"])
-            .build();
-        let this = Rc::downgrade(self);
-        add.connect_clicked(move |_| {
-            let Some(b) = this.upgrade() else { return };
-            let id = b.spaces.borrow_mut().add("");
-            if let Some(id) = id {
-                b.switch_space(id);
-                // A new space starts with a name and an icon the user probably wants to change.
-                glib::idle_add_local_once(move || b.edit_space(id));
-            }
-        });
-        self.space_bar.append(&add);
-        self.fit_bottom_soon();
     }
 
     /// A change to a space made on the preferences page: `remove`, `name.<id>` or `icon.<id>`.
@@ -259,28 +215,12 @@ impl Browser {
         });
     }
 
-    /// Opens the editor of a space from its button in the switcher.
-    pub(super) fn edit_space(self: &Rc<Self>, id: u32) {
-        let name = format!("space-{id}");
-        let mut child = self.space_bar.first_child();
-        while let Some(w) = child {
-            if w.widget_name() == name {
-                if let Ok(button) = w.clone().downcast::<gtk::Button>() {
-                    self.show_space_menu(id, &button);
-                }
-                return;
-            }
-            child = w.next_sibling();
-        }
-    }
-
     /// Rename, pick the icon of, or delete a space.
-    fn show_space_menu(self: &Rc<Self>, id: u32, anchor: &gtk::Button) {
+    pub(super) fn show_space_menu(self: &Rc<Self>, id: u32, button: egui::Rect) {
         let Some(space) = self.spaces.borrow().get(id).cloned() else {
             return;
         };
         let pop = gtk::Popover::new();
-        pop.set_parent(anchor);
         let col = gtk::Box::new(gtk::Orientation::Vertical, 10);
         col.set_margin_top(12);
         col.set_margin_bottom(12);
@@ -417,10 +357,10 @@ impl Browser {
                 b.delete_space(id);
             }
         });
-        let pop4 = pop.clone();
-        pop.connect_closed(move |_| pop4.unparent());
-        pop.popup();
-        name.grab_focus();
+        pop.connect_map(move |_| {
+            name.grab_focus();
+        });
+        side::open_under(self.side_list.widget(), &pop, button);
     }
 
     /// The tabs of the space in front as chips, for the horizontal layout.

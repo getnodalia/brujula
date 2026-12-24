@@ -51,8 +51,6 @@
 ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius: 0; }
 
 /* Spaces switcher */
-.brujula-space { min-width: 28px; min-height: 28px; padding: 0 var(--ndl-space-xs); border-radius: 9px; }
-.brujula-space-current { background: var(--ndl-color-accent-subtle); }
 
 /* Tab bar of the horizontal layout */
 .brujula-strip { padding: 0 var(--ndl-space-xs); }
@@ -72,7 +70,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-newfolder { min-width: 20px; min-height: 28px; padding: 0 var(--ndl-space-xs); margin-right: var(--ndl-space-xs); }
 
 /* The mark of a private window: it keeps nothing. */
-.brujula-privatebadge{min-width:28px;min-height:28px;border-radius:9px;background:alpha(#7a5af8,0.28);color:var(--ndl-color-text-primary);}
 .brujula-private .brujula-side{background:alpha(#7a5af8,0.18);}
 
 /* Essentials: the sites kept at the top of the sidebar (a grid), or in a column beside the page. */
@@ -299,8 +296,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-ess { transition: background-color 140ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-ess:hover { transform: translateY(-1px) scale(1.04); }
 .brujula-ess:active { transform: scale(0.96); }
-.brujula-space:hover { transform: scale(1.08); }
-.brujula-space { transition: background-color 160ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-newfolder { transition: background-color 140ms ease, transform 120ms ease; }
 .brujula-newfolder:active { transform: scale(0.97); }
 
@@ -339,7 +334,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
   color: var(--ndl-color-text-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px alpha(currentColor, 0.06);
 }
-.brujula-bottom { padding-top: var(--ndl-space-xs); border-top: 1px solid alpha(currentColor, 0.07); margin-top: var(--ndl-space-xs); }
 
 /* Buttons that stay pressed (the sidebar, the blocker) are on nearly always: they say so with
    their colour, not with a filled pill that asks for attention. */
@@ -348,17 +342,13 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
   color: var(--ndl-color-accent-text);
 }
 .brujula-side button.flat:hover, .brujula-topbar button.flat:hover { background: alpha(currentColor, 0.08); }
-.brujula-bottom button { border-radius: 9px; }
 /* Nothing in the bar below is filled until it is used, the downloads included. */
-.brujula-bottom menubutton > button.toggle:not(:checked):not(:hover) { background: transparent; box-shadow: none; }
 
 /* The list of shortcuts. */
 .brujula-shortcut { padding: 7px 14px 7px 4px; border-bottom: 1px solid alpha(currentColor, 0.06); }
 .brujula-keys { padding: 3px 9px; border-radius: 7px; background: alpha(currentColor, 0.07); font-weight: 500; font-size: 0.88em; }
 
 /* Four buttons (with the assistant on) and the spaces share the narrowest sidebar. */
-.brujula-bottom > button, .brujula-bottom > menubutton > button, .brujula-bottom > box > menubutton > button { min-width: 18px; min-height: 26px; padding: 2px 5px; margin: 0; }
-.brujula-bottom .brujula-newfolder { margin: 0; }
 
 /* A tab in the DRM player: what is said over the picture while it starts or when it fails. */
 .brujula-drm { background: black; }
