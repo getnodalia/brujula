@@ -7,6 +7,7 @@
 pub mod bottom;
 pub mod downloads;
 pub mod field;
+pub mod floating;
 pub mod library;
 pub mod look;
 pub mod notes;

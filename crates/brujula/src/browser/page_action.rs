@@ -64,6 +64,7 @@ impl Browser {
             c.page_action.set_tooltip_text(Some(tip));
             c.page_action.set_visible(action.is_some());
         }
+        self.floatbar.redraw();
     }
 
     /// The button was pressed.
