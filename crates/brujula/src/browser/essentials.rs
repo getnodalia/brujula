@@ -1,18 +1,10 @@
-//! Essentials: site icons at the top of the sidebar (a grid, drawn with the list), or in a slim
-//! column on the left when the tabs are on top. A click opens the site or goes to the tab that already has it.
+//! Essentials: site icons at the top of the sidebar (a grid), or in a slim column on the left when
+//! the tabs are on top; `brujula-nui` draws both. A click opens the site or goes to the tab that
+//! already has it.
 
 use brujula_core::essentials::{Essential, Essentials};
 
 use super::*;
-
-thread_local! {
-    /// A tile dropped on another waits here for its drag to end before the tiles are drawn
-    /// again (see `tab_drag`: changing the widgets during a drag leaves its picture floating).
-    static PENDING: Cell<Option<(u32, u32, bool)>> = const { Cell::new(None) };
-}
-
-/// What a dragged tile carries, so that a dragged tab is not taken for one.
-const DRAG_PREFIX: &str = "essential:";
 
 /// A name for a site from its host: `Youtube` for `www.youtube.com`, `Google` for
 /// `mail.google.com`.
@@ -45,14 +37,9 @@ pub(super) fn load() -> Essentials {
         .unwrap_or_default()
 }
 
-/// The pieces that show the essentials beside the sidebar's grid: the column of the horizontal
-/// layout, and the sheet that colours its tiles whose site has no icon yet.
+/// What the essentials need beside the tiles that show them.
 pub(super) struct EssentialsUi {
-    pub rail: gtk::Box,
-    colors: gtk::CssProvider,
     queued: Cell<bool>,
-    /// What the tiles on screen show; the tiles are built again only when it changes.
-    drawn: RefCell<String>,
     /// Hidden pages that are fetching the icon of a site, and the hosts already tried.
     loaders: RefCell<Vec<WebView>>,
     tried: RefCell<std::collections::HashSet<String>>,
@@ -60,23 +47,8 @@ pub(super) struct EssentialsUi {
 
 impl EssentialsUi {
     pub fn new() -> Self {
-        let rail = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        rail.add_css_class("brujula-rail");
-        rail.set_valign(gtk::Align::Start);
-        rail.set_visible(false);
-        let colors = gtk::CssProvider::new();
-        if let Some(display) = gdk::Display::default() {
-            gtk::style_context_add_provider_for_display(
-                &display,
-                &colors,
-                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-            );
-        }
         Self {
-            rail,
-            colors,
             queued: Cell::new(false),
-            drawn: RefCell::new(String::new()),
             loaders: RefCell::new(Vec::new()),
             tried: RefCell::new(std::collections::HashSet::new()),
         }
@@ -158,200 +130,13 @@ impl Browser {
 
     pub(super) fn refresh_essentials(self: &Rc<Self>) {
         let list: Vec<Essential> = self.essentials.borrow().items().to_vec();
-        let horizontal = self.settings.borrow().appearance.tabs == TabPosition::Horizontal;
-        // The essential whose page is in front, if it is one.
-        let front = {
-            let m = self.model.borrow();
-            m.selected()
-                .and_then(|id| m.get(id))
-                .and_then(|t| t.essential)
-        };
-
-        // The grid in the sidebar is drawn with the list.
+        self.tabbar.size_rail(list.len());
+        self.tabbar
+            .rail
+            .set_visible(!list.is_empty() && self.horizontal());
+        // The grid in the sidebar is drawn with the list, and the column along with it.
         self.side_list.redraw();
-        // Pages report titles, loading and icons all the time, and each report asks for the tiles
-        // to be drawn again. Building them anew under the pointer flickers and eats clicks that
-        // were half made, so only what a tile shows decides.
-        let drawn: String = list
-            .iter()
-            .map(|e| {
-                let icon = favicons::lookup(&e.url).map_or(0, |tex| tex.as_ptr() as usize);
-                format!(
-                    "{}|{}|{}|{}|{}|{}|{icon};",
-                    e.id,
-                    e.name,
-                    e.url,
-                    theme_icon(e).unwrap_or(""),
-                    front == Some(e.id),
-                    self.model.borrow().essential_tab(e.id).is_some(),
-                )
-            })
-            .collect::<String>()
-            + if horizontal { "horizontal" } else { "grid" };
-        if *self.ess.drawn.borrow() == drawn {
-            return;
-        }
-        *self.ess.drawn.borrow_mut() = drawn;
-
-        while let Some(child) = self.ess.rail.first_child() {
-            self.ess.rail.remove(&child);
-        }
-        let mut css = String::new();
-        for e in &list {
-            css.push_str(&format!(
-                ".brujula-ess-c{} {{ background: {}; color: #ffffff; }}\n",
-                e.id,
-                e.color()
-            ));
-            let active = front == Some(e.id);
-            let open = self.model.borrow().essential_tab(e.id).is_some();
-            self.ess.rail.append(&self.essential_tile(e, active, open));
-        }
-        self.ess.colors.load_from_string(&css);
         self.fetch_missing_icons(&list);
-        self.ess.rail.set_visible(!list.is_empty() && horizontal);
-    }
-
-    fn essential_tile(self: &Rc<Self>, e: &Essential, active: bool, open: bool) -> gtk::Button {
-        let button = gtk::Button::builder()
-            .css_classes(["flat", "brujula-ess"])
-            .tooltip_text(&e.name)
-            .halign(gtk::Align::Center)
-            .build();
-        if active {
-            button.add_css_class("brujula-ess-active");
-        }
-        let face: gtk::Widget = match (theme_icon(e), favicons::lookup(&e.url)) {
-            // The app's own icon from the icon theme, drawn as the app draws it.
-            (Some(name), _) => {
-                let icon = gtk::Image::from_icon_name(name);
-                icon.set_pixel_size(28);
-                icon.set_halign(gtk::Align::Center);
-                icon.set_valign(gtk::Align::Center);
-                icon.upcast()
-            }
-            (None, Some(texture)) => favicons::picture_sized(&texture, 24),
-            (None, None) => {
-                button.add_css_class("brujula-ess-letter");
-                button.add_css_class(&format!("brujula-ess-c{}", e.id));
-                let letter = gtk::Label::new(Some(&e.initial()));
-                letter.add_css_class("brujula-ess-initial");
-                letter.upcast()
-            }
-        };
-        let overlay = gtk::Overlay::new();
-        overlay.set_child(Some(&face));
-        if open {
-            // A small dot: the site is open in a tab of this space.
-            let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            dot.add_css_class("brujula-ess-dot");
-            dot.set_halign(gtk::Align::Center);
-            dot.set_valign(gtk::Align::End);
-            overlay.add_overlay(&dot);
-        }
-        button.set_child(Some(&overlay));
-
-        let id = e.id;
-        let this = Rc::downgrade(self);
-        button.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.open_essential(id);
-            }
-        });
-        let click = gtk::GestureClick::builder()
-            .button(gdk::BUTTON_SECONDARY)
-            .build();
-        let this = Rc::downgrade(self);
-        let anchor = button.clone();
-        click.connect_pressed(move |_, _, x, y| {
-            if let Some(b) = this.upgrade() {
-                b.show_essential_menu(id, &anchor, x, y);
-            }
-        });
-        button.add_controller(click);
-        self.wire_essential_drag(&button, id);
-        button
-    }
-
-    /// Makes the tile draggable and a place to drop other tiles: the dragged one lands before
-    /// or after the one it is dropped on. A line on that side shows where.
-    fn wire_essential_drag(self: &Rc<Self>, button: &gtk::Button, id: u32) {
-        let source = gtk::DragSource::builder()
-            .actions(gdk::DragAction::MOVE)
-            .build();
-        source.connect_prepare(move |_, _, _| {
-            Some(gdk::ContentProvider::for_value(
-                &format!("{DRAG_PREFIX}{id}").to_value(),
-            ))
-        });
-        let dragged = button.clone();
-        source.connect_drag_begin(move |s, _| {
-            s.set_icon(Some(&gtk::WidgetPaintable::new(Some(&dragged))), 0, 0);
-            dragged.add_css_class("brujula-dragging");
-        });
-        let dragged = button.clone();
-        let this = Rc::downgrade(self);
-        source.connect_drag_end(move |_, _, _| {
-            dragged.remove_css_class("brujula-dragging");
-            if let Some((from, to, after)) = PENDING.take() {
-                let this = this.clone();
-                glib::idle_add_local_once(move || {
-                    if let Some(b) = this.upgrade() {
-                        b.essentials.borrow_mut().move_next_to(from, to, after);
-                        b.save_essentials();
-                        b.refresh_essentials();
-                    }
-                });
-            }
-        });
-        source.connect_drag_cancel(move |_, _, _| {
-            PENDING.set(None);
-            false
-        });
-        button.add_controller(source);
-
-        let target = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
-        target.set_preload(true);
-        let over = button.clone();
-        target.connect_motion(move |t, _, y| {
-            let carries_tile = t
-                .value()
-                .and_then(|v| v.get::<String>().ok())
-                .is_some_and(|text| text.starts_with(DRAG_PREFIX));
-            if !carries_tile {
-                return gdk::DragAction::empty();
-            }
-            let after = y > f64::from(over.height()) / 2.0;
-            let (on, off) = if after {
-                ("brujula-ess-after", "brujula-ess-before")
-            } else {
-                ("brujula-ess-before", "brujula-ess-after")
-            };
-            over.add_css_class(on);
-            over.remove_css_class(off);
-            gdk::DragAction::MOVE
-        });
-        let over = button.clone();
-        target.connect_leave(move |_| {
-            over.remove_css_class("brujula-ess-before");
-            over.remove_css_class("brujula-ess-after");
-        });
-        let over = button.clone();
-        target.connect_drop(move |_, value, _, y| {
-            over.remove_css_class("brujula-ess-before");
-            over.remove_css_class("brujula-ess-after");
-            let Some(from) = value
-                .get::<String>()
-                .ok()
-                .and_then(|t| t.strip_prefix(DRAG_PREFIX)?.parse::<u32>().ok())
-            else {
-                return false;
-            };
-            let after = y > f64::from(over.height()) / 2.0;
-            PENDING.set(Some((from, id, after)));
-            true
-        });
-        button.add_controller(target);
     }
 
     /// The essential's page is its own tab: it comes to the front, or opens the first time. It
@@ -504,18 +289,11 @@ impl Browser {
     pub(super) fn show_essential_menu(
         self: &Rc<Self>,
         id: u32,
-        anchor: &impl IsA<gtk::Widget>,
-        x: f64,
-        y: f64,
+        over: &impl IsA<gtk::Widget>,
+        at: egui::Pos2,
     ) {
-        let pop = gtk::Popover::new();
-        pop.set_parent(anchor);
-        pop.set_has_arrow(false);
-        pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let entry = |label: &str, f: Handler| {
-            append_popover_entry(self, &pop, &col, label, f);
-        };
+        let mut menu = menus::Menu::default();
+        let mut entry = |label: &str, f: Handler| menu.item(label, f);
         entry(
             "Abrir en una pestaña nueva",
             Box::new(move |b| {
@@ -550,9 +328,6 @@ impl Browser {
             "Quitar de esenciales",
             Box::new(move |b| b.change_essential("remove", &id.to_string())),
         );
-        pop.set_child(Some(&col));
-        let pop2 = pop.clone();
-        pop.connect_closed(move |_| pop2.unparent());
-        pop.popup();
+        self.open_menu_at(menu, over, at);
     }
 }

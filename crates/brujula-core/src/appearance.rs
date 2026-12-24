@@ -14,6 +14,26 @@ fn text_on_frame(frame: &str) -> &'static str {
     }
 }
 
+/// The one colour that stands for the frame the sidebar and the tab bar sit on, where that is
+/// not the theme's: the frame layout with a colour or a gradient of its own.
+fn frame_base(a: &Appearance) -> Option<String> {
+    if a.layout != Layout::Frame {
+        return None;
+    }
+    let base = if a.frame_gradient.is_empty() {
+        a.frame_color.clone()
+    } else {
+        mix_colors(&a.frame_gradient).unwrap_or_default()
+    };
+    (!base.is_empty()).then_some(base)
+}
+
+/// Whether what is drawn straight on the frame needs light ink; `None` where it sits on the
+/// theme's own colours.
+pub fn dark_frame(a: &Appearance) -> Option<bool> {
+    frame_base(&a.clone().sanitized()).map(|base| text_on(&base) == "#ffffff")
+}
+
 /// The texture as a CSS background image and the size it repeats at, or `None` for no texture.
 /// Mid grey with some alpha reads on a light frame and on a dark one.
 fn texture_layer(a: &Appearance) -> Option<(String, &'static str)> {
@@ -161,12 +181,7 @@ pub fn css(a: &Appearance) -> String {
         ));
         // The sidebar and the tab bar sit straight on the frame colour, so their text must read
         // on it whatever the theme is.
-        let ink_base = if a.frame_gradient.is_empty() {
-            a.frame_color.clone()
-        } else {
-            mix_colors(&a.frame_gradient).unwrap_or_default()
-        };
-        if !ink_base.is_empty() {
+        if let Some(ink_base) = frame_base(&a) {
             css.push_str(&format!(
                 "window.brujula-frame .brujula-side, window.brujula-frame .brujula-topbar {{ color: {ink}; }}\n\
                  window.brujula-frame .brujula-side button.flat:not(:checked), window.brujula-frame .brujula-topbar button.flat:not(:checked) {{ color: inherit; }}\n\
@@ -372,6 +387,31 @@ mod tests {
             ..Appearance::default()
         });
         assert!(tinted.contains("alpha(#203040,"));
+    }
+
+    #[test]
+    fn a_frame_of_its_own_says_whether_it_is_dark() {
+        let frame = |colour: &str, gradient: &[&str]| Appearance {
+            layout: Layout::Frame,
+            frame_color: colour.into(),
+            frame_gradient: gradient.iter().map(|c| (*c).to_owned()).collect(),
+            ..Appearance::default()
+        };
+        assert_eq!(dark_frame(&frame("#203040", &[])), Some(true));
+        assert_eq!(dark_frame(&frame("#dbe7e0", &[])), Some(false));
+        // The gradient is what is seen, over whatever the colour says.
+        assert_eq!(
+            dark_frame(&frame("#dbe7e0", &["#101820", "#203040"])),
+            Some(true)
+        );
+        // The theme's own colours: with no colour chosen, and in the other layout.
+        assert_eq!(dark_frame(&frame("", &[])), None);
+        let islands = Appearance {
+            frame_color: "#203040".into(),
+            layout: Layout::Islands,
+            ..Appearance::default()
+        };
+        assert_eq!(dark_frame(&islands), None);
     }
 
     #[test]

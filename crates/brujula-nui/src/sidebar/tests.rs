@@ -90,7 +90,7 @@ fn sample() -> Model {
             Entry::Tab(current),
             Entry::Tab(noisy),
         ],
-        hide_list: false,
+        library: None,
         every_row: false,
     }
 }
@@ -169,7 +169,7 @@ fn drag(h: &mut Harness<'_>, from: Pos2, to: Pos2) {
 }
 
 fn last(seen: &Rc<RefCell<Seen>>) -> Option<Outcome> {
-    seen.borrow().outcomes.last().copied()
+    seen.borrow().outcomes.last().cloned()
 }
 
 #[test]
@@ -271,12 +271,24 @@ fn essentials_are_reordered_by_dragging() {
 }
 
 #[test]
-fn with_the_history_up_only_the_top_is_drawn() {
+fn the_library_takes_the_place_of_the_list() {
     let mut model = sample();
-    model.hide_list = true;
-    let (mut h, _) = harness(model);
+    model.library = Some(crate::library::Model {
+        empty: "No hay nada en el historial.",
+        ..Default::default()
+    });
+    let (mut h, seen) = harness(model);
     h.run_steps(3);
     assert!(h.query_by_label("Rutas").is_none());
+    assert!(h.query_by_label("Biblioteca").is_some());
+    h.get_by_label("Capturas").click();
+    h.run_steps(2);
+    assert_eq!(
+        seen.borrow().outcomes,
+        vec![Outcome::InLibrary(crate::library::Outcome::Show(
+            crate::library::Section::Captures
+        ))]
+    );
     // The buttons of the bar are centred in its 48 points.
     let top = h.get_by_label("Menú").rect().top() - 12.0;
     let tall = h.get_by_label("Nueva pestaña").rect().bottom() - top;

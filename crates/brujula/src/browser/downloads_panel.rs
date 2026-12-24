@@ -2,11 +2,15 @@
 //! top) that opens a list of what was downloaded, with its progress, and opens the file or its
 //! folder. The rules about what may be saved are in `brujula_core::downloads`.
 
+use std::cell::OnceCell;
 use std::path::PathBuf;
 
+use brujula_nui::downloads as view;
+use brujula_nui::look::Look;
 use webkit6::Download;
 
 use super::*;
+use crate::popup::Popup;
 use crate::save_download::Decision;
 
 /// How many downloads the list keeps.
@@ -25,225 +29,33 @@ enum State {
     Removed(String),
 }
 
+/// One download of the list.
 struct Item {
-    row: gtk::ListBoxRow,
+    id: u64,
     download: Download,
     state: Rc<RefCell<State>>,
+    /// Where it is being saved, or the name it was refused under.
+    destination: Rc<RefCell<Option<PathBuf>>>,
 }
 
-/// The button, its panel and what is in it.
-pub(super) struct DownloadsUi {
-    pub button: gtk::MenuButton,
-    /// The list, under the button of the bar or under the one the sidebar draws.
-    pub popover: gtk::Popover,
-    pub slot_top: gtk::Box,
-    list: gtk::ListBox,
-    empty: gtk::Label,
-    clear: gtk::Button,
-    items: RefCell<Vec<Item>>,
-}
-
-impl DownloadsUi {
-    pub fn new() -> Self {
-        let list = gtk::ListBox::new();
-        list.set_selection_mode(gtk::SelectionMode::None);
-        list.add_css_class("brujula-downloads-list");
-        let scroller = gtk::ScrolledWindow::builder()
-            .child(&list)
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .min_content_width(340)
-            .max_content_height(380)
-            .propagate_natural_height(true)
-            .build();
-        let empty = gtk::Label::builder()
-            .label("Todavía no has descargado nada.")
-            .css_classes(["dim-label"])
-            .margin_top(18)
-            .margin_bottom(18)
-            .build();
-        let title = gtk::Label::builder()
-            .label("Descargas")
-            .xalign(0.0)
-            .hexpand(true)
-            .css_classes(["title-4"])
-            .build();
-        let clear = gtk::Button::builder()
-            .label("Limpiar")
-            .css_classes(["flat"])
-            .tooltip_text("Quita de la lista lo que ya terminó")
-            .build();
-        let head = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        head.set_margin_start(12);
-        head.set_margin_end(8);
-        head.set_margin_top(8);
-        head.append(&title);
-        head.append(&clear);
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        col.set_margin_bottom(8);
-        col.append(&head);
-        col.append(&empty);
-        col.append(&scroller);
-        let popover = gtk::Popover::new();
-        popover.set_child(Some(&col));
-        popover.add_css_class("brujula-downloads");
-        let button = gtk::MenuButton::builder()
-            .icon_name("ndl-import-symbolic")
-            .tooltip_text("Descargas")
-            .css_classes(["flat", "brujula-newfolder"])
-            .build();
-        let slot_top = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        let mut me = Self {
-            button,
-            popover,
-            slot_top,
-            list,
-            empty,
-            clear: gtk::Button::new(),
-            items: RefCell::new(Vec::new()),
-        };
-        me.sync_empty();
-        me.clear = clear;
-        me
-    }
-
-    /// Takes what is no longer running off the list.
-    fn forget_finished(&self) {
-        let mut items = self.items.borrow_mut();
-        items.retain(|i| {
-            let running = matches!(*i.state.borrow(), State::Running | State::Scanning);
-            if !running {
-                self.list.remove(&i.row);
-            }
-            running
-        });
-        drop(items);
-        self.sync_empty();
-    }
-
-    fn sync_empty(&self) {
-        self.empty.set_visible(self.items.borrow().is_empty());
-    }
-
-    /// Puts the button where the layout wants it: in the bar on top, or nowhere, as the
-    /// sidebar draws its own.
-    pub fn place(&self, horizontal: bool) {
-        if horizontal == self.button.parent().is_some() {
-            return;
-        }
-        self.popover.popdown();
-        if horizontal {
-            side::detach(&self.popover);
-            self.button.set_popover(Some(&self.popover));
-            self.slot_top.append(&self.button);
-        } else {
-            self.button.set_popover(None::<&gtk::Popover>);
-            self.slot_top.remove(&self.button);
-        }
-    }
-}
-
-fn row_for(
-    download: &Download,
-    state: &Rc<RefCell<State>>,
-    destination: &Rc<RefCell<Option<PathBuf>>>,
-    window: &gtk::Window,
-) -> (gtk::ListBoxRow, Box<dyn Fn()>) {
-    let name = gtk::Label::builder()
-        .xalign(0.0)
-        .hexpand(true)
-        .ellipsize(gtk::pango::EllipsizeMode::Middle)
-        .css_classes(["brujula-download-name"])
-        .build();
-    let status = gtk::Label::builder()
-        .xalign(0.0)
-        .css_classes(["dim-label", "brujula-download-status"])
-        .build();
-    let bar = gtk::ProgressBar::new();
-    bar.add_css_class("brujula-download-bar");
-    let open = gtk::Button::builder()
-        .icon_name("ndl-export-symbolic")
-        .tooltip_text("Abrir")
-        .css_classes(["flat"])
-        .build();
-    let folder = gtk::Button::builder()
-        .icon_name("ndl-folder-symbolic")
-        .tooltip_text("Mostrar en la carpeta")
-        .css_classes(["flat"])
-        .build();
-    let cancel = gtk::Button::builder()
-        .icon_name("ndl-close-symbolic")
-        .tooltip_text("Cancelar la descarga")
-        .css_classes(["flat"])
-        .build();
-    let icon = gtk::Image::from_icon_name("ndl-file-symbolic");
-    icon.set_pixel_size(20);
-    let texts = gtk::Box::new(gtk::Orientation::Vertical, 3);
-    texts.set_hexpand(true);
-    texts.append(&name);
-    texts.append(&bar);
-    texts.append(&status);
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    line.set_margin_start(12);
-    line.set_margin_end(6);
-    line.set_margin_top(6);
-    line.set_margin_bottom(6);
-    line.append(&icon);
-    line.append(&texts);
-    line.append(&open);
-    line.append(&folder);
-    line.append(&cancel);
-    let row = gtk::ListBoxRow::new();
-    row.set_activatable(false);
-    row.set_child(Some(&line));
-
-    {
-        let d = download.clone();
-        cancel.connect_clicked(move |_| d.cancel());
-    }
-    for (button, containing) in [(&open, false), (&folder, true)] {
-        let destination = destination.clone();
-        let window = window.clone();
-        button.connect_clicked(move |_| {
-            let Some(path) = destination.borrow().clone() else {
-                return;
-            };
-            let file = gio::File::for_path(path);
-            let launcher = gtk::FileLauncher::new(Some(&file));
-            if containing {
-                launcher.open_containing_folder(Some(&window), gio::Cancellable::NONE, |_| {});
-            } else {
-                launcher.launch(Some(&window), gio::Cancellable::NONE, |_| {});
-            }
-        });
-    }
-
-    let (download, state, destination) = (download.clone(), state.clone(), destination.clone());
-    let row2 = row.clone();
-    let refresh: Box<dyn Fn()> = Box::new(move || {
-        let path = destination.borrow().clone();
-        name.set_text(
-            &path
-                .as_ref()
-                .and_then(|p| p.file_name())
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_else(|| "Descarga".to_owned()),
-        );
-        let got = download.received_data_length();
-        let total = download.response().map(|r| r.content_length()).unwrap_or(0);
-        let st = state.borrow().clone();
-        let running = st == State::Running;
-        bar.set_visible(running);
-        cancel.set_visible(running);
-        open.set_visible(st == State::Done);
-        folder.set_visible(st == State::Done);
-        if running {
-            if total > 0 {
-                bar.set_fraction((got as f64 / total as f64).clamp(0.0, 1.0));
-            } else {
-                bar.pulse();
-            }
-        }
-        status.set_text(&match &st {
+impl Item {
+    /// What the list shows of it now.
+    fn row(&self) -> view::Row {
+        let name = self
+            .destination
+            .borrow()
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "Descarga".to_owned());
+        let got = self.download.received_data_length();
+        let total = self
+            .download
+            .response()
+            .map(|r| r.content_length())
+            .unwrap_or(0);
+        let state = self.state.borrow();
+        let status = match &*state {
             State::Running if total > 0 => {
                 format!("{} de {}", glib::format_size(got), glib::format_size(total))
             }
@@ -254,15 +66,83 @@ fn row_for(
             State::Failed(why) => format!("No se pudo descargar: {why}"),
             State::Cancelled => "Cancelada".to_owned(),
             State::Blocked => "No descargada: es un programa o un script".to_owned(),
-        });
-        if running {
-            row2.remove_css_class("brujula-download-done");
-        } else {
-            row2.add_css_class("brujula-download-done");
+        };
+        view::Row {
+            id: self.id,
+            name,
+            status,
+            running: *state == State::Running,
+            fraction: (total > 0).then(|| (got as f64 / total as f64).clamp(0.0, 1.0) as f32),
+            done: *state == State::Done,
         }
-    });
-    refresh();
-    (row, refresh)
+    }
+}
+
+/// The button and its list.
+pub(super) struct DownloadsUi {
+    /// The list, under the button of the bar or under the one the sidebar draws.
+    pub popover: gtk::Popover,
+    /// What draws the list in the popover, once the browser is there.
+    popup: OnceCell<Rc<Popup>>,
+    /// Newest first.
+    items: Rc<RefCell<Vec<Item>>>,
+    last_id: Cell<u64>,
+}
+
+impl DownloadsUi {
+    pub fn new() -> Self {
+        let popover = gtk::Popover::new();
+        popover.add_css_class("brujula-downloads");
+        Self {
+            popover,
+            popup: OnceCell::new(),
+            items: Rc::default(),
+            last_id: Cell::new(0),
+        }
+    }
+
+    fn model(items: &[Item], every_row: bool) -> view::Model {
+        view::Model {
+            rows: items.iter().map(Item::row).collect(),
+            every_row,
+        }
+    }
+
+    /// Something in the list changed: sizes the popover to it and draws it, if it is open.
+    fn changed(&self) {
+        let Some(popup) = self.popup.get() else {
+            return;
+        };
+        if self.popover.is_visible() {
+            popup.set_size(view::size(&Self::model(&self.items.borrow(), false)));
+            popup.surface.redraw();
+        }
+    }
+
+    /// Takes what is no longer running off the list.
+    fn forget_finished(&self) {
+        self.items
+            .borrow_mut()
+            .retain(|i| matches!(*i.state.borrow(), State::Running | State::Scanning));
+    }
+
+    /// Takes the window's light or dark and the person's accent.
+    pub fn set_look(&self, dark: bool, accent: &str) {
+        let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
+        if let Some(popup) = self.popup.get() {
+            popup.set_look(Look::new(dark, accent, still));
+        }
+    }
+}
+
+/// Opens a downloaded file, or the folder it is in.
+fn show_file(window: &gtk::Window, path: PathBuf, containing: bool) {
+    let launcher = gtk::FileLauncher::new(Some(&gio::File::for_path(path)));
+    if containing {
+        launcher.open_containing_folder(Some(window), gio::Cancellable::NONE, |_| {});
+    } else {
+        launcher.launch(Some(window), gio::Cancellable::NONE, |_| {});
+    }
 }
 
 impl Browser {
@@ -270,13 +150,7 @@ impl Browser {
     /// so it is cleaned, and files that can run (scripts, launchers, installers) are refused: a
     /// page must not be able to drop one where a double click would start it.
     pub(super) fn wire_downloads(self: &Rc<Self>) {
-        self.dl.place(self.horizontal());
-        let this = Rc::downgrade(self);
-        self.dl.clear.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.dl.forget_finished();
-            }
-        });
+        self.wire_downloads_list();
         let this = Rc::downgrade(self);
         self.session.connect_download_started(move |_, download| {
             let Some(b) = this.upgrade() else { return };
@@ -284,38 +158,118 @@ impl Browser {
         });
     }
 
+    /// The list the popover draws, and what its buttons do.
+    fn wire_downloads_list(self: &Rc<Self>) {
+        let items = self.dl.items.clone();
+        let this = Rc::downgrade(self);
+        let popup = Popup::new(
+            self.side_list.look(),
+            move |ui, look| {
+                let model = DownloadsUi::model(&items.borrow(), crate::a11y::screen_reader());
+                view::ui(ui, look, &model)
+            },
+            move |outcome, _| {
+                if let Some(b) = this.upgrade() {
+                    b.downloads_did(outcome);
+                }
+            },
+        );
+        self.dl.popover.set_child(Some(&popup.surface.root));
+        let _ = self.dl.popup.set(popup);
+        let this = Rc::downgrade(self);
+        self.dl.popover.connect_show(move |_| {
+            let Some(b) = this.upgrade() else { return };
+            let Some(popup) = b.dl.popup.get() else {
+                return;
+            };
+            popup.set_size(view::size(&DownloadsUi::model(&b.dl.items.borrow(), false)));
+            popup.show();
+        });
+        let this = Rc::downgrade(self);
+        self.dl.popover.connect_closed(move |_| {
+            if let Some(popup) = this.upgrade().and_then(|b| b.dl.popup.get().cloned()) {
+                popup.closed(|| {});
+            }
+        });
+    }
+
+    fn downloads_did(&self, outcome: view::Outcome) {
+        use view::Outcome;
+        let path = |id| {
+            let items = self.dl.items.borrow();
+            let item = items.iter().find(|i| i.id == id)?;
+            let path = item.destination.borrow().clone();
+            path
+        };
+        let window = self.window.upcast_ref::<gtk::Window>();
+        match outcome {
+            Outcome::Clear => self.dl.forget_finished(),
+            Outcome::Cancel(id) => {
+                // Outside the loan of the list: cancelling says so at once.
+                let download = self
+                    .dl
+                    .items
+                    .borrow()
+                    .iter()
+                    .find(|i| i.id == id)
+                    .map(|i| i.download.clone());
+                if let Some(download) = download {
+                    download.cancel();
+                }
+            }
+            Outcome::Open(id) => {
+                if let Some(path) = path(id) {
+                    show_file(window, path, false);
+                }
+            }
+            Outcome::Folder(id) => {
+                if let Some(path) = path(id) {
+                    show_file(window, path, true);
+                }
+            }
+            Outcome::Close => self.dl.popover.popdown(),
+        }
+        self.dl.changed();
+    }
+
     fn track_download(self: &Rc<Self>, download: &Download) {
         let state = Rc::new(RefCell::new(State::Running));
         let destination: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(None));
-        let (row, refresh) = row_for(
-            download,
-            &state,
-            &destination,
-            self.window.upcast_ref::<gtk::Window>(),
-        );
-        let refresh: Rc<dyn Fn()> = Rc::from(refresh);
-        {
+        let id = self.dl.last_id.get() + 1;
+        self.dl.last_id.set(id);
+        let gone: Vec<Download> = {
             // Newest first; the oldest go when there are too many.
-            self.dl.list.prepend(&row);
             let mut items = self.dl.items.borrow_mut();
             items.insert(
                 0,
                 Item {
-                    row: row.clone(),
+                    id,
                     download: download.clone(),
                     state: state.clone(),
+                    destination: destination.clone(),
                 },
             );
-            while items.len() > KEEP {
-                if let Some(old) = items.pop() {
-                    self.dl.list.remove(&old.row);
-                    if *old.state.borrow() == State::Running {
-                        old.download.cancel();
-                    }
-                }
-            }
+            let kept = KEEP.min(items.len());
+            items
+                .split_off(kept)
+                .into_iter()
+                .filter(|i| *i.state.borrow() == State::Running)
+                .map(|i| i.download)
+                .collect()
+        };
+        // Outside the loan of the list: cancelling says so at once.
+        for old in gone {
+            old.cancel();
         }
-        self.dl.sync_empty();
+        let refresh: Rc<dyn Fn()> = {
+            let this = Rc::downgrade(self);
+            Rc::new(move || {
+                if let Some(b) = this.upgrade() {
+                    b.dl.changed();
+                }
+            })
+        };
+        refresh();
 
         let this = Rc::downgrade(self);
         let (st, dest, rf) = (state.clone(), destination.clone(), refresh.clone());

@@ -1,8 +1,10 @@
-//! Bookmarks, spaces and the horizontal tab bar of the browser window.
+//! Bookmarks and spaces.
 
 use super::*;
 
-use brujula_core::icons;
+use brujula_nui::space_editor::{self, SpaceEditor};
+
+use crate::popup::Popup;
 
 impl Browser {
     pub(super) fn horizontal(&self) -> bool {
@@ -46,9 +48,7 @@ impl Browser {
         } else {
             "Añadir a marcadores (Ctrl+D)"
         };
-        for c in &self.chromes {
-            c.star.set_tooltip_text(Some(tip));
-        }
+        self.chrome.star.set_tooltip_text(Some(tip));
     }
 
     /// Makes the space of tab `id` the one in front, e.g. after picking a tab in the Spotlight.
@@ -220,259 +220,43 @@ impl Browser {
         let Some(space) = self.spaces.borrow().get(id).cloned() else {
             return;
         };
+        let can_delete = self.spaces.borrow().all().len() > 1;
+        let editor = RefCell::new(SpaceEditor::new(
+            &space.name,
+            &space.icon,
+            &space.color,
+            can_delete,
+        ));
         let pop = gtk::Popover::new();
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 10);
-        col.set_margin_top(12);
-        col.set_margin_bottom(12);
-        col.set_margin_start(12);
-        col.set_margin_end(12);
-        let name = gtk::Entry::builder()
-            .text(&space.name)
-            .placeholder_text("Nombre")
-            .max_length(24)
-            .build();
-        // The icon is one of the set Brújula draws in NDL's style, picked from a grid.
-        let chosen = Rc::new(RefCell::new(space.icon.clone()));
-        let grid = gtk::FlowBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .min_children_per_line(6)
-            .max_children_per_line(6)
-            .row_spacing(2)
-            .column_spacing(2)
-            .homogeneous(true)
-            .build();
-        let buttons: Rc<RefCell<Vec<(String, gtk::Button)>>> = Rc::new(RefCell::new(Vec::new()));
-        let mark = {
-            let buttons = buttons.clone();
-            move |current: &str| {
-                for (icon_id, button) in buttons.borrow().iter() {
-                    if icon_id == current {
-                        button.add_css_class("brujula-icon-current");
-                    } else {
-                        button.remove_css_class("brujula-icon-current");
-                    }
-                }
-            }
-        };
-        for icon in icons::all() {
-            let button = gtk::Button::builder()
-                .icon_name(icons::gtk_name(icon.id))
-                .tooltip_text(icon.label)
-                .css_classes(["flat", "brujula-icon-choice"])
-                .build();
-            let chosen = chosen.clone();
-            let mark = mark.clone();
-            let icon_id = icon.id;
-            button.connect_clicked(move |_| {
-                *chosen.borrow_mut() = icon_id.to_owned();
-                mark(icon_id);
-            });
-            grid.append(&button);
-            buttons.borrow_mut().push((icon.id.to_owned(), button));
-        }
-        let current_icon = if icons::is_known(&space.icon) {
-            space.icon.clone()
-        } else {
-            icons::DEFAULT.to_owned()
-        };
-        *chosen.borrow_mut() = current_icon.clone();
-        mark(&current_icon);
-        let save = gtk::Button::builder()
-            .label("Guardar")
-            .css_classes(["suggested-action"])
-            .build();
-        let delete = gtk::Button::builder()
-            .label("Eliminar espacio")
-            .css_classes(["flat", "destructive-action"])
-            .sensitive(self.spaces.borrow().all().len() > 1)
-            .build();
-        // The colour that tints the sidebar while the space is in front.
-        let color = Rc::new(RefCell::new(space.color.clone()));
-        let dots = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        dots.set_halign(gtk::Align::Center);
-        let swatches: Rc<RefCell<Vec<(String, gtk::Button)>>> = Rc::new(RefCell::new(Vec::new()));
-        let mark_color = {
-            let swatches = swatches.clone();
-            move |current: &str| {
-                for (c, b) in swatches.borrow().iter() {
-                    if c == current {
-                        b.add_css_class("brujula-swatch-current");
-                    } else {
-                        b.remove_css_class("brujula-swatch-current");
-                    }
-                }
-            }
-        };
-        for hex in std::iter::once("").chain(brujula_core::spaces::PALETTE) {
-            let button = gtk::Button::builder()
-                .css_classes(["flat", "circular", "brujula-swatch"])
-                .tooltip_text(if hex.is_empty() { "Sin color" } else { hex })
-                .build();
-            if hex.is_empty() {
-                button.set_icon_name("ndl-close-symbolic");
-            } else {
-                // One class per colour of the palette, in the style sheet.
-                button.add_css_class(&format!("brujula-swatch-{}", hex.trim_start_matches('#')));
-            }
-            let color = color.clone();
-            let mark_color = mark_color.clone();
-            button.connect_clicked(move |_| {
-                *color.borrow_mut() = hex.to_owned();
-                mark_color(hex);
-            });
-            dots.append(&button);
-            swatches.borrow_mut().push((hex.to_owned(), button));
-        }
-        mark_color(&space.color);
-        col.append(&name);
-        col.append(&grid);
-        col.append(&dots);
-        col.append(&save);
-        col.append(&delete);
-        pop.set_child(Some(&col));
-
         let this = Rc::downgrade(self);
-        let pop2 = pop.clone();
-        let name2 = name.clone();
-        let chosen2 = chosen.clone();
-        let color2 = color.clone();
-        save.connect_clicked(move |_| {
-            pop2.popdown();
-            let Some(b) = this.upgrade() else { return };
-            b.spaces
-                .borrow_mut()
-                .rename(id, &name2.text(), &chosen2.borrow());
-            b.spaces.borrow_mut().set_color(id, &color2.borrow());
-            // After the popover has gone: its anchor is about to be replaced.
-            glib::idle_add_local_once(move || b.rebuild_spaces());
-        });
-        let save2 = save.clone();
-        name.connect_activate(move |_| save2.emit_clicked());
-
-        let this = Rc::downgrade(self);
-        let pop3 = pop.clone();
-        delete.connect_clicked(move |_| {
-            pop3.popdown();
-            if let Some(b) = this.upgrade() {
-                b.delete_space(id);
-            }
-        });
-        pop.connect_map(move |_| {
-            name.grab_focus();
-        });
-        side::open_under(self.side_list.widget(), &pop, button);
-    }
-
-    /// The tabs of the space in front as chips, for the horizontal layout.
-    pub(super) fn rebuild_strip(self: &Rc<Self>) {
-        let (tabs, selected) = {
-            let m = self.model.borrow();
-            (
-                m.in_space(m.current_space()).cloned().collect::<Vec<_>>(),
-                m.selected(),
-            )
-        };
-        // Pages report loading and progress all the time; building the chips again under the
-        // pointer would eat clicks that were half made. Only what the chips show decides.
-        let key: String = tabs
-            .iter()
-            .map(|t| {
-                let icon = self
-                    .views
-                    .borrow()
-                    .get(&t.id)
-                    .and_then(|v| v.favicon())
-                    .map_or(0, |tex| tex.as_ptr() as usize);
-                format!(
-                    "{}|{}|{}|{}|{}|{icon};",
-                    t.id.0,
-                    t.title,
-                    t.url,
-                    t.pinned,
-                    selected == Some(t.id)
-                )
-            })
-            .collect();
-        if *self.strip_key.borrow() == key {
-            return;
-        }
-        *self.strip_key.borrow_mut() = key;
-        while let Some(child) = self.strip.first_child() {
-            self.strip.remove(&child);
-        }
-        for tab in tabs {
-            let id = tab.id;
-            let title = if !tab.title.is_empty() {
-                tab.title.clone()
-            } else if tab.url == prefs::SETTINGS_URI {
-                "Preferencias".to_owned()
-            } else if tab.url.is_empty()
-                || tab.url == "about:blank"
-                || tab.url == newtab::NEWTAB_URI
-            {
-                "Nueva pestaña".to_owned()
-            } else {
-                host_of(&tab.url)
-            };
-            let icon: gtk::Widget = match self.icon_of(id) {
-                Some(tex) => favicons::picture(&tex),
-                None => {
-                    let img = gtk::Image::from_icon_name("ndl-globe-symbolic");
-                    img.set_pixel_size(16);
-                    img.upcast()
+        let close = pop.downgrade();
+        let popup = Popup::new(
+            self.side_list.look(),
+            move |ui, look| editor.borrow_mut().ui(ui, look),
+            move |outcome, surface| {
+                if let space_editor::Outcome::Edit(edit) = outcome {
+                    surface.edit(edit);
+                    return;
                 }
-            };
-            let label = gtk::Label::builder()
-                .label(&title)
-                .ellipsize(gtk::pango::EllipsizeMode::End)
-                .max_width_chars(20)
-                .xalign(0.0)
-                .build();
-            let close = gtk::Button::builder()
-                .icon_name("ndl-close-symbolic")
-                .css_classes(["flat", "circular", "brujula-tab-close"])
-                .tooltip_text("Cerrar pestaña")
-                .valign(gtk::Align::Center)
-                .build();
-            let inner = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            inner.append(&icon);
-            if !tab.pinned {
-                inner.append(&label);
-                inner.append(&close);
-            }
-            // A box, not a button: a button inside a button never gets its own clicks, so the
-            // close button of a chip would select the tab instead of closing it.
-            let chip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            chip.append(&inner);
-            chip.set_tooltip_text(Some(&title));
-            chip.add_css_class("brujula-chip");
-            if selected == Some(id) {
-                chip.add_css_class("brujula-chip-current");
-                chip.add_css_class("brujula-current");
-            }
-            let this = Rc::downgrade(self);
-            close.connect_clicked(move |_| {
-                if let Some(b) = this.upgrade() {
-                    b.close_tab(id);
+                if let Some(pop) = close.upgrade() {
+                    pop.popdown();
                 }
-            });
-            let click = gtk::GestureClick::builder().button(0).build();
-            let this = Rc::downgrade(self);
-            let anchor = chip.clone();
-            click.connect_pressed(move |g, _, x, y| {
                 let Some(b) = this.upgrade() else { return };
-                match g.current_button() {
-                    gdk::BUTTON_PRIMARY => {
-                        let c = b.model.borrow_mut().select(id);
-                        b.apply(c);
+                match outcome {
+                    space_editor::Outcome::Save { name, icon, color } => {
+                        b.spaces.borrow_mut().rename(id, &name, &icon);
+                        b.spaces.borrow_mut().set_color(id, &color);
+                        // After the popover has gone: its anchor is about to be replaced.
+                        glib::idle_add_local_once(move || b.rebuild_spaces());
                     }
-                    gdk::BUTTON_MIDDLE => b.close_tab(id),
-                    gdk::BUTTON_SECONDARY => b.show_tab_menu(id, &anchor, x, y),
-                    _ => {}
+                    space_editor::Outcome::Delete => b.delete_space(id),
+                    space_editor::Outcome::Edit(_) | space_editor::Outcome::Close => {}
                 }
-            });
-            chip.add_controller(click);
-            self.strip.append(&chip);
-        }
+            },
+        );
+        popup.set_size(space_editor::size());
+        pop.set_child(Some(&popup.surface.root));
+        pop.connect_map(move |_| popup.show());
+        side::open_under(self.side_list.widget(), &pop, button);
     }
 }

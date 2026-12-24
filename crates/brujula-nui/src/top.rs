@@ -163,7 +163,7 @@ fn buttons(ui: &mut Ui, look: &Look, bar: Rect, top: &Top) -> Option<Outcome> {
 }
 
 /// The address field: pressing it opens the Spotlight; what can be done with the page is inside.
-fn address(ui: &mut Ui, look: &Look, field: Rect, top: &Top) -> Option<Outcome> {
+pub(crate) fn address(ui: &mut Ui, look: &Look, field: Rect, top: &Top) -> Option<Outcome> {
     let radius = CornerRadius::same(12);
     let y = field.center().y;
     let mut right = field.right() - 5.0;
@@ -244,7 +244,22 @@ fn address(ui: &mut Ui, look: &Look, field: Rect, top: &Top) -> Option<Outcome> 
 
 /// A button with only an icon; `tip` is also what a screen reader calls it.
 #[allow(clippy::too_many_arguments)]
-fn button(
+pub(crate) fn button(
+    ui: &mut Ui,
+    look: &Look,
+    at: Rect,
+    key: &str,
+    tip: &str,
+    name: &str,
+    ink: Color32,
+    enabled: bool,
+) -> Response {
+    quiet_button(ui, look, at, key, tip, name, ink, enabled).on_hover_text(tip)
+}
+
+/// The same without the tooltip, where the window shows it instead.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn quiet_button(
     ui: &mut Ui,
     look: &Look,
     at: Rect,
@@ -263,12 +278,12 @@ fn button(
     let response = ui.interact(at, Id::unique(("brujula-top", key)), sense);
     response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, tip));
     paint(ui, look, at, &response, name, ink, enabled);
-    response.on_hover_text(tip)
+    response
 }
 
 /// A button that says whether it is on.
 #[allow(clippy::too_many_arguments)]
-fn switch(
+pub(crate) fn switch(
     ui: &mut Ui,
     look: &Look,
     at: Rect,

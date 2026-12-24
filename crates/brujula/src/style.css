@@ -1,32 +1,9 @@
 /* Brújula only adds layout to what NDL already styles. */
 .brujula-side { padding-bottom: var(--ndl-space-sm); }
 
-/* The address pill: a button that looks like a field and opens the Spotlight. */
-.brujula-urlbutton {
-  min-height: 38px;
-  padding: 0 var(--ndl-space-md);
-  border-radius: 12px;
-  background: alpha(currentColor, 0.06);
-  font-weight: 500;
-}
-.brujula-urlbutton:hover { background: alpha(currentColor, 0.1); }
-
-/* The rows of the library, and the close button of a chip. */
-.brujula-row { margin: 1px 0; padding: 0; min-height: 38px; border-radius: 11px; }
-.brujula-tab-close {
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
-  opacity: 0;
-  color: inherit;
-}
-.brujula-tab-close:hover { background: rgba(127, 127, 127, 0.25); }
-.brujula-current .brujula-tab-close { opacity: 1; }
 .brujula-splitview > separator { min-width: 2px; background: rgba(127, 127, 127, 0.3); }
 .brujula-peek { background: rgba(0, 0, 0, 0.4); }
 .brujula-peek-card { background: var(--ndl-color-surface-panel); border-radius: 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); }
-.brujula-library-tab { padding: 6px; min-width: 16px; min-height: 24px; }
-.brujula-library-thumb { border-radius: 6px; }
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
 
 /* What a screen reader reads over the Nodalia UI views: exactly where things are drawn. */
@@ -52,37 +29,13 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 
 /* Spaces switcher */
 
-/* Tab bar of the horizontal layout */
-.brujula-strip { padding: 0 var(--ndl-space-xs); }
-.brujula-chip { min-height: 32px; padding: 0 var(--ndl-space-md); border-radius: 10px; }
-.brujula-chip:hover { background: rgba(127, 127, 127, 0.14); }
-.brujula-chip:hover .brujula-tab-close { opacity: 1; }
-
-/* The navigation row is as narrow as the sidebar can get: compact buttons (min-width counts
-   the content only, so 16px of icon plus the padding and the border is 26px). */
-.brujula-topbar headerbar button, .brujula-topbar headerbar menubutton > button { min-width: 32px; padding-left: 4px; padding-right: 4px; }
-.brujula-topbar headerbar button.brujula-urlbutton { padding-left: 12px; padding-right: 12px; }
-
-/* The icon grid of the space editor */
-.brujula-icon-choice { min-width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }
-.brujula-icon-current { background: var(--ndl-color-accent-subtle); }
-
-.brujula-newfolder { min-width: 20px; min-height: 28px; padding: 0 var(--ndl-space-xs); margin-right: var(--ndl-space-xs); }
-
 /* The mark of a private window: it keeps nothing. */
 .brujula-private .brujula-side{background:alpha(#7a5af8,0.18);}
 
-/* Essentials: the sites kept at the top of the sidebar (a grid), or in a column beside the page. */
-.brujula-ess { min-width: 40px; min-height: 40px; padding: 0; border-radius: 12px; background: alpha(currentColor, 0.08); }
-.brujula-ess:hover { background: alpha(currentColor, 0.16); }
-.brujula-ess-active, .brujula-ess-active:hover { background: var(--ndl-color-accent-subtle); }
 .brujula-pageaction { color: var(--ndl-color-accent-default); }
 .brujula-pageaction:hover { background: var(--ndl-color-accent-subtle); }
-.brujula-ess-letter, .brujula-ess-letter:hover { color: #ffffff; }
-.brujula-ess-initial { font-weight: 700; font-size: 1.1em; }
-.brujula-ess-dot { min-width: 4px; min-height: 4px; margin-bottom: 2px; border-radius: 99px; background: currentColor; opacity: 0.55; }
-.brujula-rail { padding: var(--ndl-space-sm) 6px; }
-.brujula-rail .brujula-ess { min-width: 36px; min-height: 36px; }
+/* Room around the column of essentials, inside its island. */
+.brujula-rail { padding: 6px 4px; }
 
 /* The chooser of profiles: «¿Quién navega?» */
 .brujula-who-title { font-size: 2em; font-weight: 500; }
@@ -94,13 +47,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 /* A page shown full screen fills the window: no frame, no rounded corners. */
 .brujula-fullscreen .brujula-page { border-radius: 0; }
 .brujula-fullscreen ndl-overlay-split-view > .ndl-content-pane { margin: 0; border-radius: 0; }
-
-/* Dragging a tile of the essentials: a line on the side where it will land. */
-.brujula-ess.brujula-dragging { opacity: .5; }
-.brujula-ess.brujula-ess-before { box-shadow: inset 3px 0 0 var(--ndl-color-accent-default); }
-.brujula-ess.brujula-ess-after { box-shadow: inset -3px 0 0 var(--ndl-color-accent-default); }
-.brujula-rail .brujula-ess.brujula-ess-before { box-shadow: inset 0 3px 0 var(--ndl-color-accent-default); }
-.brujula-rail .brujula-ess.brujula-ess-after { box-shadow: inset 0 -3px 0 var(--ndl-color-accent-default); }
 
 /* The code of the second step, big enough to read from the side. */
 .brujula-totp-code { font-family: monospace; font-size: 2.4em; font-weight: 700; letter-spacing: 0.06em; margin: 8px 0; }
@@ -287,18 +233,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-toast, .brujula-find { animation: brujula-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 /* Every colour change is a short ease. */
-.brujula-row { transition: background-color 140ms ease, opacity 140ms ease; }
-.brujula-tab-close { transition: opacity 120ms ease, background-color 120ms ease; }
-.brujula-chip { transition: background-color 140ms ease; }
-.brujula-urlbutton { transition: background-color 140ms ease; }
-
-/* Tiles and buttons lift a little under the pointer and press in on click. */
-.brujula-ess { transition: background-color 140ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.brujula-ess:hover { transform: translateY(-1px) scale(1.04); }
-.brujula-ess:active { transform: scale(0.96); }
-.brujula-newfolder { transition: background-color 140ms ease, transform 120ms ease; }
-.brujula-newfolder:active { transform: scale(0.97); }
-
 /* The loading line fills smoothly instead of jumping. */
 .brujula-progress progress { transition: min-width 200ms ease; }
 
@@ -313,36 +247,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 }
 .brujula-side.brujula-sweep { animation: brujula-sweep 650ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-enter { animation: brujula-page-in 150ms ease-out; }
-
-/* The colours of the space editor. */
-.brujula-swatch { min-width: 22px; min-height: 22px; padding: 0; transition: transform 120ms ease; }
-.brujula-swatch:hover { transform: scale(1.12); }
-.brujula-swatch-0c9a58 { background: #0c9a58; }
-.brujula-swatch-2f6fed { background: #2f6fed; }
-.brujula-swatch-7a5af8 { background: #7a5af8; }
-.brujula-swatch-d6409f { background: #d6409f; }
-.brujula-swatch-e5484d { background: #e5484d; }
-.brujula-swatch-f08a24 { background: #f08a24; }
-.brujula-swatch-d4a017 { background: #d4a017; }
-.brujula-swatch-12a5a5 { background: #12a5a5; }
-.brujula-swatch-current { box-shadow: 0 0 0 2px var(--ndl-color-surface-panel), 0 0 0 4px var(--ndl-color-accent-default); }
-
-/* The tab that is shown is a raised card, the brightest thing in the sidebar; the accent is kept
-   for what the person can press. */
-.brujula-chip-current, .brujula-chip-current:hover {
-  background: var(--ndl-color-surface-raised);
-  color: var(--ndl-color-text-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px alpha(currentColor, 0.06);
-}
-
-/* Buttons that stay pressed (the sidebar, the blocker) are on nearly always: they say so with
-   their colour, not with a filled pill that asks for attention. */
-.brujula-topbar headerbar button:checked, .brujula-topbar headerbar menubutton > button:checked {
-  background: transparent;
-  color: var(--ndl-color-accent-text);
-}
-.brujula-side button.flat:hover, .brujula-topbar button.flat:hover { background: alpha(currentColor, 0.08); }
-/* Nothing in the bar below is filled until it is used, the downloads included. */
 
 /* The list of shortcuts. */
 .brujula-shortcut { padding: 7px 14px 7px 4px; border-bottom: 1px solid alpha(currentColor, 0.06); }
