@@ -1,4 +1,5 @@
 mod a11y;
+mod app_icon;
 mod browser;
 mod dialogs;
 mod favicons;
@@ -87,6 +88,7 @@ fn main() -> gtk::glib::ExitCode {
         ndl::init();
         fonts::install();
         icons::install();
+        app_icon::start();
         browser::install_css();
         browser::install_app_actions(app);
     });

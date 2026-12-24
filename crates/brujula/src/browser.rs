@@ -2526,6 +2526,10 @@ impl Browser {
             self.refresh_bookmark_action();
             return;
         }
+        if key == "app_icon" {
+            crate::app_icon::choose(value);
+            return;
+        }
         if key == "redraw" {
             self.redraw_settings();
             return;
