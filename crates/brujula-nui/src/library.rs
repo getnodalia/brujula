@@ -11,6 +11,7 @@ use egui::{
     WidgetInfo,
 };
 
+use crate::field::{self, Edit};
 use crate::look::Look;
 use crate::sidebar::{focus_ring, icon, line, MARGIN};
 
@@ -110,6 +111,8 @@ pub enum Outcome {
     Search(String),
     /// The row at this place was chosen.
     Open(usize),
+    /// From the menu of the search.
+    Edit(Edit),
     /// Escape with nothing to clear: the keyboard goes back to the page.
     Leave,
 }
@@ -242,8 +245,9 @@ impl Library {
             pos2(field.left() + 30.0, field.top()),
             pos2(right.max(field.left() + 31.0), field.bottom()),
         );
+        let id = Id::unique("brujula-library-search");
         let edit = TextEdit::singleline(&mut self.query)
-            .id(Id::unique("brujula-library-search"))
+            .id(id)
             .frame(Frame::NONE)
             .font(look.regular(13.0))
             .text_color(look.ink)
@@ -255,8 +259,11 @@ impl Library {
             .desired_width(inner.width())
             .align(Align2::LEFT_CENTER)
             .min_size(inner.size());
-        let response = ui.put(inner, edit);
+        let response = field::keeping_selection(ui, id, |ui| ui.put(inner, edit));
         response.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, SEARCH));
+        if let Some(edit) = field::menu(&response) {
+            outcome = Some(Outcome::Edit(edit));
+        }
         if response.changed() {
             outcome = Some(Outcome::Search(self.query.clone()));
         }
@@ -508,7 +515,7 @@ fn entry(ui: &mut Ui, look: &Look, rect: Rect, index: usize, entry: &Entry, seen
 }
 
 /// `text` with its middle left out, if it is wider than `width`.
-fn middle(ui: &Ui, text: &str, font: &FontId, width: f32) -> String {
+pub(crate) fn middle(ui: &Ui, text: &str, font: &FontId, width: f32) -> String {
     let wide = |s: &str| {
         ui.painter()
             .layout_no_wrap(s.to_owned(), font.clone(), Color32::BLACK)

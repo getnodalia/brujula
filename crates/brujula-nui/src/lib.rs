@@ -5,8 +5,12 @@
 #![forbid(unsafe_code)]
 
 pub mod bottom;
+pub mod downloads;
+pub mod field;
 pub mod library;
 pub mod look;
+pub mod notes;
 pub mod sidebar;
+pub mod space_editor;
 pub mod spotlight;
 pub mod top;

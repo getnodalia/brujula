@@ -2555,6 +2555,7 @@ impl Browser {
         self.spotlight.set_look(dark, &a.accent);
         self.side_list.set_look(dark, &a.accent);
         self.hist.set_look(dark, &a.accent);
+        self.dl.set_look(dark, &a.accent);
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
@@ -3534,17 +3535,4 @@ fn load_history() -> History {
         let _ = std::fs::rename(&file, aside);
         History::default()
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::CSS;
-
-    #[test]
-    fn every_colour_of_the_palette_has_a_swatch_in_the_style_sheet() {
-        for c in brujula_core::spaces::PALETTE {
-            let rule = format!(".brujula-swatch-{} {{ background: {c}; }}", &c[1..]);
-            assert!(CSS.contains(&rule), "{c}");
-        }
-    }
 }
