@@ -5,7 +5,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use nodalia_gtk::gtk;
 use nodalia_gtk::gtk::gdk;
 use nodalia_gtk::gtk::prelude::*;
 
@@ -56,26 +55,4 @@ pub fn lookup(url: &str) -> Option<gdk::Texture> {
             .or_insert_with(|| gdk::Texture::from_filename(file_for(&host)).ok())
             .clone()
     })
-}
-
-/// A 16x16 widget showing `texture`, scaled to fit whatever its natural size is: a large icon
-/// must not push the row it sits in out of shape.
-pub fn picture(texture: &gdk::Texture) -> gtk::Widget {
-    picture_sized(texture, 16)
-}
-
-/// Like [`picture`], `size` pixels on a side.
-pub fn picture_sized(texture: &gdk::Texture, size: i32) -> gtk::Widget {
-    let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    spacer.set_size_request(size, size);
-    let pic = gtk::Picture::for_paintable(texture);
-    pic.set_content_fit(gtk::ContentFit::Contain);
-    pic.set_can_shrink(true);
-    let overlay = gtk::Overlay::new();
-    overlay.set_child(Some(&spacer));
-    overlay.add_overlay(&pic);
-    overlay.set_halign(gtk::Align::Center);
-    overlay.set_valign(gtk::Align::Center);
-    overlay.set_overflow(gtk::Overflow::Hidden);
-    overlay.upcast()
 }

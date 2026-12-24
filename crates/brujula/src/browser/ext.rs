@@ -189,9 +189,7 @@ impl Browser {
     /// Shows the toolbar button only when there is an extension to open.
     pub(super) fn sync_ext_buttons(&self) {
         let any = self.ext.borrow().registry.items().iter().any(|i| i.enabled);
-        for c in &self.chromes {
-            c.ext.set_visible(any);
-        }
+        self.chrome.ext.set_visible(any);
     }
 
     // ---- the pages of an extension, at brujula-ext://<id>/<path>

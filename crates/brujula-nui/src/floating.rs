@@ -16,8 +16,8 @@ pub const HEIGHT: f32 = 48.0;
 /// The side of the two buttons at the left.
 const BUTTON: f32 = 24.0;
 /// The window's buttons are circles of this diameter, this far apart.
-const ROUND: f32 = 28.0;
-const BETWEEN: f32 = 4.0;
+pub(crate) const ROUND: f32 = 28.0;
+pub(crate) const BETWEEN: f32 = 4.0;
 const EDGE: f32 = 10.0;
 
 /// What the bar shows.
@@ -58,7 +58,7 @@ fn tint(look: &Look, outcome: Outcome) -> (Color32, Color32) {
 }
 
 /// One of the window's buttons.
-fn round(
+pub(crate) fn round(
     ui: &mut Ui,
     look: &Look,
     at: Rect,

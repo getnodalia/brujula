@@ -59,11 +59,10 @@ impl Browser {
             ),
             None => ("ndl-window-symbolic", ""),
         };
-        for c in &self.chromes {
-            c.page_action.set_icon_name(icon);
-            c.page_action.set_tooltip_text(Some(tip));
-            c.page_action.set_visible(action.is_some());
-        }
+        let button = &self.chrome.page_action;
+        button.set_icon_name(icon);
+        button.set_tooltip_text(Some(tip));
+        button.set_visible(action.is_some());
         self.floatbar.redraw();
     }
 

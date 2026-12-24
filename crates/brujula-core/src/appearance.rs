@@ -400,7 +400,10 @@ mod tests {
         assert_eq!(dark_frame(&frame("#203040", &[])), Some(true));
         assert_eq!(dark_frame(&frame("#dbe7e0", &[])), Some(false));
         // The gradient is what is seen, over whatever the colour says.
-        assert_eq!(dark_frame(&frame("#dbe7e0", &["#101820", "#203040"])), Some(true));
+        assert_eq!(
+            dark_frame(&frame("#dbe7e0", &["#101820", "#203040"])),
+            Some(true)
+        );
         // The theme's own colours: with no colour chosen, and in the other layout.
         assert_eq!(dark_frame(&frame("", &[])), None);
         let islands = Appearance {

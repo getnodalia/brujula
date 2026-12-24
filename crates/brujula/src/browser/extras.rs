@@ -1,4 +1,4 @@
-//! Bookmarks, spaces and the horizontal tab bar of the browser window.
+//! Bookmarks and spaces.
 
 use super::*;
 
@@ -48,9 +48,7 @@ impl Browser {
         } else {
             "Añadir a marcadores (Ctrl+D)"
         };
-        for c in &self.chromes {
-            c.star.set_tooltip_text(Some(tip));
-        }
+        self.chrome.star.set_tooltip_text(Some(tip));
     }
 
     /// Makes the space of tab `id` the one in front, e.g. after picking a tab in the Spotlight.
@@ -260,118 +258,5 @@ impl Browser {
         pop.set_child(Some(&popup.surface.root));
         pop.connect_map(move |_| popup.show());
         side::open_under(self.side_list.widget(), &pop, button);
-    }
-
-    /// The tabs of the space in front as chips, for the horizontal layout.
-    pub(super) fn rebuild_strip(self: &Rc<Self>) {
-        let (tabs, selected) = {
-            let m = self.model.borrow();
-            (
-                m.in_space(m.current_space()).cloned().collect::<Vec<_>>(),
-                m.selected(),
-            )
-        };
-        // Pages report loading and progress all the time; building the chips again under the
-        // pointer would eat clicks that were half made. Only what the chips show decides.
-        let key: String = tabs
-            .iter()
-            .map(|t| {
-                let icon = self
-                    .views
-                    .borrow()
-                    .get(&t.id)
-                    .and_then(|v| v.favicon())
-                    .map_or(0, |tex| tex.as_ptr() as usize);
-                format!(
-                    "{}|{}|{}|{}|{}|{icon};",
-                    t.id.0,
-                    t.title,
-                    t.url,
-                    t.pinned,
-                    selected == Some(t.id)
-                )
-            })
-            .collect();
-        if *self.strip_key.borrow() == key {
-            return;
-        }
-        *self.strip_key.borrow_mut() = key;
-        while let Some(child) = self.strip.first_child() {
-            self.strip.remove(&child);
-        }
-        for tab in tabs {
-            let id = tab.id;
-            let title = if !tab.title.is_empty() {
-                tab.title.clone()
-            } else if tab.url == prefs::SETTINGS_URI {
-                "Preferencias".to_owned()
-            } else if tab.url.is_empty()
-                || tab.url == "about:blank"
-                || tab.url == newtab::NEWTAB_URI
-            {
-                "Nueva pestaña".to_owned()
-            } else {
-                host_of(&tab.url)
-            };
-            let icon: gtk::Widget = match self.icon_of(id) {
-                Some(tex) => favicons::picture(&tex),
-                None => {
-                    let img = gtk::Image::from_icon_name("ndl-globe-symbolic");
-                    img.set_pixel_size(16);
-                    img.upcast()
-                }
-            };
-            let label = gtk::Label::builder()
-                .label(&title)
-                .ellipsize(gtk::pango::EllipsizeMode::End)
-                .max_width_chars(20)
-                .xalign(0.0)
-                .build();
-            let close = gtk::Button::builder()
-                .icon_name("ndl-close-symbolic")
-                .css_classes(["flat", "circular", "brujula-tab-close"])
-                .tooltip_text("Cerrar pestaña")
-                .valign(gtk::Align::Center)
-                .build();
-            let inner = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            inner.append(&icon);
-            if !tab.pinned {
-                inner.append(&label);
-                inner.append(&close);
-            }
-            // A box, not a button: a button inside a button never gets its own clicks, so the
-            // close button of a chip would select the tab instead of closing it.
-            let chip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            chip.append(&inner);
-            chip.set_tooltip_text(Some(&title));
-            chip.add_css_class("brujula-chip");
-            if selected == Some(id) {
-                chip.add_css_class("brujula-chip-current");
-                chip.add_css_class("brujula-current");
-            }
-            let this = Rc::downgrade(self);
-            close.connect_clicked(move |_| {
-                if let Some(b) = this.upgrade() {
-                    b.close_tab(id);
-                }
-            });
-            let click = gtk::GestureClick::builder().button(0).build();
-            let this = Rc::downgrade(self);
-            let anchor = chip.clone();
-            click.connect_pressed(move |g, _, x, y| {
-                let Some(b) = this.upgrade() else { return };
-                match g.current_button() {
-                    gdk::BUTTON_PRIMARY => {
-                        let c = b.model.borrow_mut().select(id);
-                        b.apply(c);
-                    }
-                    gdk::BUTTON_MIDDLE => b.close_tab(id),
-                    gdk::BUTTON_SECONDARY => b.show_tab_menu(id, &anchor, x, y),
-                    _ => {}
-                }
-            });
-            chip.add_controller(click);
-            self.strip.append(&chip);
-        }
     }
 }

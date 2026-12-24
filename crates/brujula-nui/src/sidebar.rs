@@ -309,70 +309,10 @@ impl Sidebar {
                 grid.top() + line as f32 * (TILE + TILE_GAP) + TILE / 2.0,
             );
             let at = Rect::from_center_size(center, vec2(side, side));
-            let id = Id::unique(("brujula-essential", essential.id));
-            let response = ui.interact(at, id, Sense::click_and_drag());
-            response.widget_info(|| {
-                WidgetInfo::selected(
-                    Role::Button,
-                    true,
-                    essential.current,
-                    essential.name.as_str(),
-                )
-            });
+            let dragged = self.drag == Some(Drag::Essential(essential.id));
+            let response = tile(ui, look, at, essential, self.drag.is_some(), dragged);
             if response.drag_started_by(egui::PointerButton::Primary) {
                 self.drag = Some(Drag::Essential(essential.id));
-            }
-
-            let hover = response.hovered() && self.drag.is_none();
-            let lift = if look.still {
-                0.0
-            } else {
-                ui.ctx()
-                    .animate_bool_with_time(id.with("lift"), hover, 0.14)
-            };
-            let shown =
-                Rect::from_center_size(center - vec2(0.0, lift), at.size() * (1.0 + 0.04 * lift));
-            let dim = if self.drag == Some(Drag::Essential(essential.id)) {
-                0.5
-            } else {
-                1.0
-            };
-            let fill = if essential.current {
-                look.accent_soft
-            } else {
-                look.ink.gamma_multiply(if hover { 0.16 } else { 0.08 })
-            };
-            let radius = CornerRadius::same(12);
-            let painter = ui.painter();
-            painter.rect_filled(shown, radius, fill.gamma_multiply(dim));
-            match &essential.face {
-                Face::App(texture) => picture(ui, shown.shrink((side - 28.0) / 2.0), texture, dim),
-                Face::Site(texture) => picture(ui, shown.shrink((side - 24.0) / 2.0), texture, dim),
-                Face::Letter(letter, color) => {
-                    ui.painter()
-                        .rect_filled(shown, radius, color.gamma_multiply(dim));
-                    ui.painter().text(
-                        shown.center(),
-                        Align2::CENTER_CENTER,
-                        letter,
-                        look.strong(15.0),
-                        Color32::WHITE,
-                    );
-                }
-            }
-            if essential.open {
-                let ink = match essential.face {
-                    Face::Letter(..) => Color32::WHITE,
-                    _ => look.ink,
-                };
-                ui.painter().circle_filled(
-                    pos2(shown.center().x, shown.bottom() - 4.0),
-                    2.0,
-                    ink.gamma_multiply(0.55),
-                );
-            }
-            if response.has_focus() {
-                focus_ring(ui, look, shown, radius);
             }
             if ui.rect_contains_pointer(at) {
                 over = Some((essential.id, at));
@@ -802,8 +742,80 @@ impl Sidebar {
     }
 }
 
+/// The square of an essential, in the grid of the sidebar or in the column of the tabs on top.
+/// `dragging` says a tile is being dragged, `this` that it is this one.
+pub(crate) fn tile(
+    ui: &mut Ui,
+    look: &Look,
+    at: Rect,
+    essential: &Essential,
+    dragging: bool,
+    this: bool,
+) -> Response {
+    let side = at.width();
+    let center = at.center();
+    let id = Id::unique(("brujula-essential", essential.id));
+    let response = ui.interact(at, id, Sense::click_and_drag());
+    response.widget_info(|| {
+        WidgetInfo::selected(
+            Role::Button,
+            true,
+            essential.current,
+            essential.name.as_str(),
+        )
+    });
+
+    let hover = response.hovered() && !dragging;
+    let lift = if look.still {
+        0.0
+    } else {
+        ui.ctx()
+            .animate_bool_with_time(id.with("lift"), hover, 0.14)
+    };
+    let shown = Rect::from_center_size(center - vec2(0.0, lift), at.size() * (1.0 + 0.04 * lift));
+    let dim = if this { 0.5 } else { 1.0 };
+    let fill = if essential.current {
+        look.accent_soft
+    } else {
+        look.ink.gamma_multiply(if hover { 0.16 } else { 0.08 })
+    };
+    let radius = CornerRadius::same(12);
+    ui.painter()
+        .rect_filled(shown, radius, fill.gamma_multiply(dim));
+    match &essential.face {
+        Face::App(texture) => picture(ui, shown.shrink((side - 28.0) / 2.0), texture, dim),
+        Face::Site(texture) => picture(ui, shown.shrink((side - 24.0) / 2.0), texture, dim),
+        Face::Letter(letter, color) => {
+            ui.painter()
+                .rect_filled(shown, radius, color.gamma_multiply(dim));
+            ui.painter().text(
+                shown.center(),
+                Align2::CENTER_CENTER,
+                letter,
+                look.strong(15.0),
+                Color32::WHITE,
+            );
+        }
+    }
+    if essential.open {
+        let ink = match essential.face {
+            Face::Letter(..) => Color32::WHITE,
+            _ => look.ink,
+        };
+        ui.painter().circle_filled(
+            pos2(shown.center().x, shown.bottom() - 4.0),
+            2.0,
+            ink.gamma_multiply(0.55),
+        );
+    }
+    if response.has_focus() {
+        focus_ring(ui, look, shown, radius);
+    }
+    response
+}
+
 /// The primary button was let go in this frame.
-fn released(ui: &Ui) -> bool {
+pub(crate) fn released(ui: &Ui) -> bool {
     ui.input(|i| i.pointer.primary_released())
 }
 
@@ -871,7 +883,14 @@ fn button_at(right: f32, row: Rect) -> Rect {
     Rect::from_center_size(pos2(right - 12.0, row.center().y), vec2(24.0, 24.0))
 }
 
-fn small_button(ui: &Ui, look: &Look, at: Rect, response: &Response, name: &str, ink: Color32) {
+pub(crate) fn small_button(
+    ui: &Ui,
+    look: &Look,
+    at: Rect,
+    response: &Response,
+    name: &str,
+    ink: Color32,
+) {
     if response.hovered() {
         ui.painter().rect_filled(
             at,
@@ -905,7 +924,7 @@ pub(crate) fn icon(ui: &Ui, at: Rect, name: &str, ink: Color32) {
 }
 
 /// The arc that turns while a page loads; it stands still where movement is not wanted.
-fn spinner(ui: &Ui, look: &Look, at: Rect) {
+pub(crate) fn spinner(ui: &Ui, look: &Look, at: Rect) {
     let start = if look.still {
         0.0
     } else {
@@ -923,7 +942,7 @@ fn spinner(ui: &Ui, look: &Look, at: Rect) {
         .add(egui::Shape::line(points, Stroke::new(2.0, look.accent)));
 }
 
-fn one_line(text: &str, font: FontId, ink: Color32, width: f32) -> LayoutJob {
+pub(crate) fn one_line(text: &str, font: FontId, ink: Color32, width: f32) -> LayoutJob {
     let mut job = LayoutJob::single_section(text.replace('\n', " "), TextFormat::simple(font, ink));
     job.wrap = TextWrapping {
         max_width: width,
@@ -941,7 +960,7 @@ pub(crate) fn line(ui: &Ui, left: Pos2, width: f32, text: &str, font: FontId, in
     ui.painter().galley(at, galley, ink);
 }
 
-fn picture(ui: &Ui, at: Rect, texture: &TextureHandle, dim: f32) {
+pub(crate) fn picture(ui: &Ui, at: Rect, texture: &TextureHandle, dim: f32) {
     let size = texture.size_vec2();
     let scale = (at.width() / size.x).min(at.height() / size.y);
     let fitted = Rect::from_center_size(at.center(), size * scale);

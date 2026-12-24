@@ -100,17 +100,15 @@ impl Browser {
 
     fn floatbar_model(&self) -> view::Model {
         // The sidebar's page button is the one that is kept up to date; it is never on screen.
-        let page = self.chromes.first().and_then(|chrome| {
-            let button = &chrome.page_action;
-            button.get_visible().then(|| top::Switch {
-                // In the accent, so that what the page offers is noticed.
-                on: true,
-                icon: match button.icon_name().as_deref() {
-                    Some("ndl-blocks-symbolic") => "blocks",
-                    _ => "window",
-                },
-                tip: button.tooltip_text().unwrap_or_default().to_string(),
-            })
+        let button = &self.chrome.page_action;
+        let page = button.get_visible().then(|| top::Switch {
+            // In the accent, so that what the page offers is noticed.
+            on: true,
+            icon: match button.icon_name().as_deref() {
+                Some("ndl-blocks-symbolic") => "blocks",
+                _ => "window",
+            },
+            tip: button.tooltip_text().unwrap_or_default().to_string(),
         });
         view::Model {
             title: self.window.title().unwrap_or_default().to_string(),

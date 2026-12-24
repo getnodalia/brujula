@@ -80,10 +80,8 @@ impl Item {
 
 /// The button and its list.
 pub(super) struct DownloadsUi {
-    pub button: gtk::MenuButton,
     /// The list, under the button of the bar or under the one the sidebar draws.
     pub popover: gtk::Popover,
-    pub slot_top: gtk::Box,
     /// What draws the list in the popover, once the browser is there.
     popup: OnceCell<Rc<Popup>>,
     /// Newest first.
@@ -95,16 +93,8 @@ impl DownloadsUi {
     pub fn new() -> Self {
         let popover = gtk::Popover::new();
         popover.add_css_class("brujula-downloads");
-        let button = gtk::MenuButton::builder()
-            .icon_name("ndl-import-symbolic")
-            .tooltip_text("Descargas")
-            .css_classes(["flat", "brujula-newfolder"])
-            .build();
-        let slot_top = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         Self {
-            button,
             popover,
-            slot_top,
             popup: OnceCell::new(),
             items: Rc::default(),
             last_id: Cell::new(0),
@@ -143,23 +133,6 @@ impl DownloadsUi {
             popup.set_look(Look::new(dark, accent, still));
         }
     }
-
-    /// Puts the button where the layout wants it: in the bar on top, or nowhere, as the
-    /// sidebar draws its own.
-    pub fn place(&self, horizontal: bool) {
-        if horizontal == self.button.parent().is_some() {
-            return;
-        }
-        self.popover.popdown();
-        if horizontal {
-            side::detach(&self.popover);
-            self.button.set_popover(Some(&self.popover));
-            self.slot_top.append(&self.button);
-        } else {
-            self.button.set_popover(None::<&gtk::Popover>);
-            self.slot_top.remove(&self.button);
-        }
-    }
 }
 
 /// Opens a downloaded file, or the folder it is in.
@@ -177,7 +150,6 @@ impl Browser {
     /// so it is cleaned, and files that can run (scripts, launchers, installers) are refused: a
     /// page must not be able to drop one where a double click would start it.
     pub(super) fn wire_downloads(self: &Rc<Self>) {
-        self.dl.place(self.horizontal());
         self.wire_downloads_list();
         let this = Rc::downgrade(self);
         self.session.connect_download_started(move |_, download| {
