@@ -1,4 +1,4 @@
-//! Folders in the sidebar: rows between the tabs, folded and unfolded by clicking them, made
+//! Folders in the sidebar: lines between the tabs, folded and unfolded by clicking them, made
 //! and edited from a small popover. Smart folders (a rule on the site or the title) take in
 //! the tabs that match without anyone moving them.
 
@@ -6,39 +6,12 @@ use brujula_core::folders::{Folder, Rule};
 
 use super::*;
 
-/// The sidebar row of one folder.
-pub(super) struct FolderRow {
-    pub row: gtk::ListBoxRow,
-    chevron: gtk::Image,
-    icon: gtk::Image,
-    name: gtk::Label,
-    count: gtk::Label,
-}
-
-impl FolderRow {
-    /// Shows the folder as it is now: name, fold state, how many tabs it holds.
-    pub fn sync(&self, folder: &Folder, tabs: usize) {
-        self.name.set_text(&folder.name);
-        self.chevron.set_icon_name(Some(if folder.open {
-            "ndl-chevron-down-symbolic"
-        } else {
-            "ndl-chevron-right-symbolic"
-        }));
-        self.icon.set_icon_name(Some(if folder.rule.is_smart() {
-            "ndl-filter-symbolic"
-        } else {
-            "ndl-folder-symbolic"
-        }));
-        self.count.set_text(&if tabs == 0 {
-            String::new()
-        } else {
-            tabs.to_string()
-        });
-        self.row.set_tooltip_text(Some(&match &folder.rule {
-            Rule::Manual => format!("{} (carpeta)", folder.name),
-            Rule::Site(s) => format!("{}: recoge las pestañas de «{s}»", folder.name),
-            Rule::Text(t) => format!("{}: recoge las pestañas que mencionan «{t}»", folder.name),
-        }));
+/// What hovering a folder says.
+pub(super) fn tip(folder: &Folder) -> String {
+    match &folder.rule {
+        Rule::Manual => format!("{} (carpeta)", folder.name),
+        Rule::Site(s) => format!("{}: recoge las pestañas de «{s}»", folder.name),
+        Rule::Text(t) => format!("{}: recoge las pestañas que mencionan «{t}»", folder.name),
     }
 }
 
@@ -55,83 +28,16 @@ fn kind_index(kind: &str) -> u32 {
 }
 
 impl Browser {
-    pub(super) fn wire_folders(self: &Rc<Self>) {
-        let this = Rc::downgrade(self);
-        self.folder_button.connect_clicked(move |button| {
-            if let Some(b) = this.upgrade() {
-                b.show_folder_editor(None, button.upcast_ref());
-            }
-        });
-    }
-
-    /// Builds the rows of every folder again (after a restore, or when one is made or removed).
-    pub(super) fn rebuild_folder_rows(self: &Rc<Self>) {
-        for (_, fr) in self.folder_rows.borrow_mut().drain() {
-            self.list.remove(&fr.row);
-        }
-        let ids: Vec<u32> = self.folders.borrow().all().iter().map(|f| f.id).collect();
-        for id in ids {
-            let fr = self.make_folder_row(id);
-            self.list.append(&fr.row);
-            self.folder_rows.borrow_mut().insert(id, fr);
-        }
-        self.reorder_rows();
-        self.list.invalidate_filter();
+    /// Draws the folders again and saves them (after a restore, or when one is made, removed
+    /// or changed).
+    pub(super) fn folders_changed(self: &Rc<Self>) {
+        self.side_list.redraw();
         self.schedule_save();
-    }
-
-    fn make_folder_row(self: &Rc<Self>, id: u32) -> FolderRow {
-        let chevron = gtk::Image::from_icon_name("ndl-chevron-down-symbolic");
-        chevron.set_pixel_size(12);
-        let icon = gtk::Image::from_icon_name("ndl-folder-symbolic");
-        icon.set_pixel_size(16);
-        let name = gtk::Label::builder()
-            .xalign(0.0)
-            .hexpand(true)
-            .ellipsize(gtk::pango::EllipsizeMode::End)
-            .css_classes(["brujula-tab-title", "brujula-folder-name"])
-            .build();
-        let count = gtk::Label::builder()
-            .css_classes(["dim-label", "brujula-folder-count"])
-            .build();
-        let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        content.add_css_class("brujula-tab");
-        content.append(&chevron);
-        content.append(&icon);
-        content.append(&name);
-        content.append(&count);
-        let row = gtk::ListBoxRow::new();
-        row.add_css_class("brujula-row");
-        row.add_css_class("brujula-folder");
-        row.set_widget_name(&format!("folder-{id}"));
-        row.set_child(Some(&content));
-
-        let click = gtk::GestureClick::builder()
-            .button(gdk::BUTTON_SECONDARY)
-            .build();
-        let this = Rc::downgrade(self);
-        let anchor = row.clone();
-        click.connect_pressed(move |_, _, x, y| {
-            if let Some(b) = this.upgrade() {
-                b.show_folder_menu(id, &anchor, x, y);
-            }
-        });
-        row.add_controller(click);
-        FolderRow {
-            row,
-            chevron,
-            icon,
-            name,
-            count,
-        }
     }
 
     pub(super) fn toggle_folder(self: &Rc<Self>, id: u32) {
         self.folders.borrow_mut().toggle(id);
-        // The click selected the folder's row: the tab in front gets the selection back.
-        self.reorder_rows();
-        self.list.invalidate_filter();
-        self.schedule_save();
+        self.folders_changed();
     }
 
     /// Puts a tab in a folder (`Some(id)`), takes it out of every folder (`Some(NO_FOLDER)`) or
@@ -143,9 +49,7 @@ impl Browser {
             self.folders.borrow_mut().open_folder(f);
         }
         self.apply(changes);
-        self.reorder_rows();
-        self.list.invalidate_filter();
-        self.schedule_save();
+        self.folders_changed();
     }
 
     /// A manual folder holding `tab`, for "new folder with this tab".
@@ -158,7 +62,7 @@ impl Browser {
             .borrow_mut()
             .add(space, "Carpeta", Rule::Manual);
         if let Some(id) = id {
-            self.rebuild_folder_rows();
+            self.folders_changed();
             self.put_tab_in_folder(tab, Some(id));
             self.edit_folder_later(id);
         }
@@ -175,7 +79,7 @@ impl Browser {
             .add_in(space, "Carpeta", Rule::Manual, parent);
         match id {
             Some(id) => {
-                self.rebuild_folder_rows();
+                self.folders_changed();
                 self.edit_folder_later(id);
             }
             None => dialogs::notice(
@@ -192,21 +96,13 @@ impl Browser {
             if let Some(p) = parent {
                 self.folders.borrow_mut().open_folder(p);
             }
-            self.reorder_rows();
-            self.list.invalidate_filter();
-            self.schedule_save();
+            self.folders_changed();
         }
     }
 
-    /// Opens the editor of a folder once the list has settled.
+    /// Opens the editor of a folder once it is on screen.
     fn edit_folder_later(self: &Rc<Self>, id: u32) {
-        let this = self.clone();
-        glib::idle_add_local_once(move || {
-            let row = this.folder_rows.borrow().get(&id).map(|f| f.row.clone());
-            if let Some(row) = row {
-                this.show_folder_editor(Some(id), row.upcast_ref());
-            }
-        });
+        self.side_list.edit_folder(id);
     }
 
     pub(super) fn delete_folder(self: &Rc<Self>, id: u32) {
@@ -224,12 +120,12 @@ impl Browser {
         for t in members {
             self.model.borrow_mut().set_folder(t, None);
         }
-        self.rebuild_folder_rows();
+        self.folders_changed();
     }
 
-    fn show_folder_menu(self: &Rc<Self>, id: u32, row: &gtk::ListBoxRow, x: f64, y: f64) {
+    pub(super) fn show_folder_menu(self: &Rc<Self>, id: u32, x: f64, y: f64) {
         let pop = gtk::Popover::new();
-        pop.set_parent(row);
+        pop.set_parent(self.side_list.area());
         pop.set_has_arrow(false);
         pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
         let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -295,11 +191,19 @@ impl Browser {
     }
 
     /// The popover that makes a folder (`id` is `None`) or edits one: a name and, optionally, a
-    /// rule that turns it into a smart folder.
-    pub(super) fn show_folder_editor(self: &Rc<Self>, id: Option<u32>, anchor: &gtk::Widget) {
+    /// rule that turns it into a smart folder. It points at `at`, a place of the sidebar list.
+    pub(super) fn show_folder_editor(self: &Rc<Self>, id: Option<u32>, at: Option<egui::Rect>) {
         let current = id.and_then(|i| self.folders.borrow().get(i).cloned());
         let pop = gtk::Popover::new();
-        pop.set_parent(anchor);
+        pop.set_parent(self.side_list.area());
+        if let Some(r) = at {
+            pop.set_pointing_to(Some(&gdk::Rectangle::new(
+                r.min.x as i32,
+                r.min.y as i32,
+                (r.width() as i32).max(1),
+                (r.height() as i32).max(1),
+            )));
+        }
         let col = gtk::Box::new(gtk::Orientation::Vertical, 10);
         col.set_margin_top(12);
         col.set_margin_bottom(12);
@@ -370,7 +274,7 @@ impl Browser {
                 }
             }
             // After the popover has gone: its anchor may be replaced.
-            glib::idle_add_local_once(move || b.rebuild_folder_rows());
+            glib::idle_add_local_once(move || b.folders_changed());
         });
         let save2 = save.clone();
         name.connect_activate(move |_| save2.emit_clicked());

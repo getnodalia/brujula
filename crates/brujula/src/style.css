@@ -19,12 +19,8 @@
 }
 .brujula-side .brujula-address button:not(.brujula-urlbutton) { margin: 6px 0; }
 
-/* Tabs: tall enough to read, with room around the favicon and the close button. */
-.brujula-tabs { padding: 0; }
+/* The rows of the library, and the close button of a chip. */
 .brujula-row { margin: 1px 0; padding: 0; min-height: 38px; border-radius: 11px; }
-.brujula-tab { padding: 0 6px 0 12px; min-height: 38px; }
-.brujula-tab .brujula-tab-title { font-size: var(--ndl-font-size-small); }
-.brujula-tab-favicon { opacity: 0.95; }
 .brujula-tab-close {
   min-width: 24px;
   min-height: 24px;
@@ -32,26 +28,14 @@
   opacity: 0;
   color: inherit;
 }
-.brujula-tab-home {
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
-  color: inherit;
-}
-.brujula-tab-home:hover { background: rgba(127, 127, 127, 0.25); }
 .brujula-tab-close:hover { background: rgba(127, 127, 127, 0.25); }
-.brujula-row:hover .brujula-tab-close, .brujula-current .brujula-tab-close { opacity: 1; }
-.brujula-row.brujula-dragging { opacity: .5; }
-.brujula-row.brujula-drop-before { box-shadow: inset 0 2px 0 var(--ndl-color-accent-default); }
-.brujula-row.brujula-drop-after { box-shadow: inset 0 -2px 0 var(--ndl-color-accent-default); }
-.brujula-row.brujula-split { box-shadow: inset 3px 0 0 var(--ndl-color-accent-default); }
+.brujula-current .brujula-tab-close { opacity: 1; }
 .brujula-splitview > separator { min-width: 2px; background: rgba(127, 127, 127, 0.3); }
 .brujula-peek { background: rgba(0, 0, 0, 0.4); }
 .brujula-peek-card { background: var(--ndl-color-surface-panel); border-radius: 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); }
 .brujula-library-tab { padding: 6px; min-width: 16px; min-height: 24px; }
 .brujula-library-thumb { border-radius: 6px; }
 .brujula-peek-header { padding: 6px 8px 6px 16px; }
-.brujula-newtab { min-height: 38px; margin: 0; border-radius: 11px; font-size: var(--ndl-font-size-small); }
 
 /* What a screen reader reads over the Nodalia UI views: exactly where things are drawn. */
 .brujula-spoken { min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; box-shadow: none; }
@@ -95,12 +79,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-icon-choice { min-width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }
 .brujula-icon-current { background: var(--ndl-color-accent-subtle); }
 
-/* Folders in the sidebar */
-.brujula-folder .brujula-folder-name { font-weight: 600; }
-.brujula-folder-count { font-size: var(--ndl-font-size-small); }
-.brujula-in-folder .brujula-tab { padding-left: calc(var(--ndl-space-md) + 14px); }
-/* Its icon and its words line up with those of the tabs under it. */
-.brujula-side .brujula-newtab { padding-left: 12px; padding-right: var(--ndl-space-xs); }
 .brujula-newfolder { min-width: 20px; min-height: 28px; padding: 0 var(--ndl-space-xs); margin-right: var(--ndl-space-xs); }
 
 /* The mark of a private window: it keeps nothing. */
@@ -142,7 +120,7 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 
 
 /* Titles are the same face as the text (Figtree), closer together. */
-.heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name, .brujula-folder .brujula-folder-name {
+.heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name {
   font-family: var(--ndl-font-family-display);
   letter-spacing: -0.02em;
 }
@@ -315,21 +293,15 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes brujula-row-in {
-  from { opacity: 0; transform: translateX(-8px); }
-  to { opacity: 1; transform: none; }
-}
 
 /* Cards that open over the page. */
 .brujula-peek { animation: brujula-fade 160ms ease-out; }
 .brujula-peek-card { animation: brujula-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-toast, .brujula-find { animation: brujula-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-/* Tabs arrive from the side, and every colour change is a short ease. */
+/* Every colour change is a short ease. */
 .brujula-row { transition: background-color 140ms ease, opacity 140ms ease; }
-.brujula-row.brujula-new { animation: brujula-row-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-tab-close { transition: opacity 120ms ease, background-color 120ms ease; }
-.brujula-tab-favicon { transition: opacity 140ms ease; }
 .brujula-chip { transition: background-color 140ms ease; }
 .brujula-urlbutton { transition: background-color 140ms ease; }
 
@@ -339,8 +311,8 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-ess:active { transform: scale(0.96); }
 .brujula-space:hover { transform: scale(1.08); }
 .brujula-space { transition: background-color 160ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.brujula-newtab, .brujula-newfolder { transition: background-color 140ms ease, transform 120ms ease; }
-.brujula-newtab:active, .brujula-newfolder:active { transform: scale(0.97); }
+.brujula-newfolder { transition: background-color 140ms ease, transform 120ms ease; }
+.brujula-newfolder:active { transform: scale(0.97); }
 
 /* The loading line fills smoothly instead of jumping. */
 .brujula-progress progress { transition: min-width 200ms ease; }
@@ -372,14 +344,11 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 
 /* The tab that is shown is a raised card, the brightest thing in the sidebar; the accent is kept
    for what the person can press. */
-.brujula-tabs row.brujula-row:hover { background: alpha(currentColor, 0.05); }
-.brujula-tabs row.brujula-row:selected, .brujula-tabs row.brujula-row:selected:hover,
 .brujula-chip-current, .brujula-chip-current:hover {
   background: var(--ndl-color-surface-raised);
   color: var(--ndl-color-text-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px alpha(currentColor, 0.06);
 }
-.brujula-tabs row.brujula-row:selected .brujula-tab-title { font-weight: 600; }
 .brujula-bottom { padding-top: var(--ndl-space-xs); border-top: 1px solid alpha(currentColor, 0.07); margin-top: var(--ndl-space-xs); }
 
 /* Buttons that stay pressed (the sidebar, the blocker) are on nearly always: they say so with

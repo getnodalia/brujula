@@ -836,8 +836,7 @@ impl Browser {
         }
         if report.spaces_added + report.folders_added > 0 {
             self.rebuild_spaces();
-            self.rebuild_folder_rows();
-            self.list.invalidate_filter();
+            self.folders_changed();
         }
         if report.history.changed() {
             self.save_history();

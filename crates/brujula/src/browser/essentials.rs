@@ -1,5 +1,5 @@
-//! Essentials: site icons at the top of the sidebar (a grid), or in a slim column on the left
-//! when the tabs are on top. A click opens the site or goes to the tab that already has it.
+//! Essentials: site icons at the top of the sidebar (a grid, drawn with the list), or in a slim
+//! column on the left when the tabs are on top. A click opens the site or goes to the tab that already has it.
 
 use brujula_core::essentials::{Essential, Essentials};
 
@@ -31,7 +31,7 @@ fn site_name(host: &str) -> String {
 }
 
 /// The essential's app icon, if the icon theme has one.
-fn theme_icon(e: &Essential) -> Option<&'static str> {
+pub(super) fn theme_icon(e: &Essential) -> Option<&'static str> {
     let name = e.icon_name()?;
     let display = gdk::Display::default()?;
     gtk::IconTheme::for_display(&display)
@@ -45,10 +45,9 @@ pub(super) fn load() -> Essentials {
         .unwrap_or_default()
 }
 
-/// The pieces that show the essentials: the grid in the sidebar, the column of the horizontal
-/// layout, and the sheet that colours the tiles whose site has no icon yet.
+/// The pieces that show the essentials beside the sidebar's grid: the column of the horizontal
+/// layout, and the sheet that colours its tiles whose site has no icon yet.
 pub(super) struct EssentialsUi {
-    pub grid: gtk::FlowBox,
     pub rail: gtk::Box,
     colors: gtk::CssProvider,
     queued: Cell<bool>,
@@ -61,19 +60,6 @@ pub(super) struct EssentialsUi {
 
 impl EssentialsUi {
     pub fn new() -> Self {
-        let grid = gtk::FlowBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .homogeneous(true)
-            .min_children_per_line(3)
-            .max_children_per_line(3)
-            .row_spacing(6)
-            .column_spacing(6)
-            .margin_start(8)
-            .margin_end(8)
-            .margin_bottom(8)
-            .css_classes(["brujula-ess-grid"])
-            .visible(false)
-            .build();
         let rail = gtk::Box::new(gtk::Orientation::Vertical, 6);
         rail.add_css_class("brujula-rail");
         rail.set_valign(gtk::Align::Start);
@@ -87,7 +73,6 @@ impl EssentialsUi {
             );
         }
         Self {
-            grid,
             rail,
             colors,
             queued: Cell::new(false),
@@ -182,6 +167,8 @@ impl Browser {
                 .and_then(|t| t.essential)
         };
 
+        // The grid in the sidebar is drawn with the list.
+        self.side_list.redraw();
         // Pages report titles, loading and icons all the time, and each report asks for the tiles
         // to be drawn again. Building them anew under the pointer flickers and eats clicks that
         // were half made, so only what a tile shows decides.
@@ -206,9 +193,6 @@ impl Browser {
         }
         *self.ess.drawn.borrow_mut() = drawn;
 
-        while let Some(child) = self.ess.grid.first_child() {
-            self.ess.grid.remove(&child);
-        }
         while let Some(child) = self.ess.rail.first_child() {
             self.ess.rail.remove(&child);
         }
@@ -221,12 +205,10 @@ impl Browser {
             ));
             let active = front == Some(e.id);
             let open = self.model.borrow().essential_tab(e.id).is_some();
-            self.ess.grid.append(&self.essential_tile(e, active, open));
             self.ess.rail.append(&self.essential_tile(e, active, open));
         }
         self.ess.colors.load_from_string(&css);
         self.fetch_missing_icons(&list);
-        self.ess.grid.set_visible(!list.is_empty() && !horizontal);
         self.ess.rail.set_visible(!list.is_empty() && horizontal);
     }
 
@@ -294,8 +276,6 @@ impl Browser {
     /// Makes the tile draggable and a place to drop other tiles: the dragged one lands before
     /// or after the one it is dropped on. A line on that side shows where.
     fn wire_essential_drag(self: &Rc<Self>, button: &gtk::Button, id: u32) {
-        // In the column of the horizontal layout the tiles go down, in the grid they go across.
-        let vertical = self.settings.borrow().appearance.tabs == TabPosition::Horizontal;
         let source = gtk::DragSource::builder()
             .actions(gdk::DragAction::MOVE)
             .build();
@@ -333,7 +313,7 @@ impl Browser {
         let target = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
         target.set_preload(true);
         let over = button.clone();
-        target.connect_motion(move |t, x, y| {
+        target.connect_motion(move |t, _, y| {
             let carries_tile = t
                 .value()
                 .and_then(|v| v.get::<String>().ok())
@@ -341,11 +321,7 @@ impl Browser {
             if !carries_tile {
                 return gdk::DragAction::empty();
             }
-            let after = if vertical {
-                y > f64::from(over.height()) / 2.0
-            } else {
-                x > f64::from(over.width()) / 2.0
-            };
+            let after = y > f64::from(over.height()) / 2.0;
             let (on, off) = if after {
                 ("brujula-ess-after", "brujula-ess-before")
             } else {
@@ -361,7 +337,7 @@ impl Browser {
             over.remove_css_class("brujula-ess-after");
         });
         let over = button.clone();
-        target.connect_drop(move |_, value, x, y| {
+        target.connect_drop(move |_, value, _, y| {
             over.remove_css_class("brujula-ess-before");
             over.remove_css_class("brujula-ess-after");
             let Some(from) = value
@@ -371,11 +347,7 @@ impl Browser {
             else {
                 return false;
             };
-            let after = if vertical {
-                y > f64::from(over.height()) / 2.0
-            } else {
-                x > f64::from(over.width()) / 2.0
-            };
+            let after = y > f64::from(over.height()) / 2.0;
             PENDING.set(Some((from, id, after)));
             true
         });
@@ -529,7 +501,13 @@ impl Browser {
         self.refresh_essentials();
     }
 
-    fn show_essential_menu(self: &Rc<Self>, id: u32, anchor: &gtk::Button, x: f64, y: f64) {
+    pub(super) fn show_essential_menu(
+        self: &Rc<Self>,
+        id: u32,
+        anchor: &impl IsA<gtk::Widget>,
+        x: f64,
+        y: f64,
+    ) {
         let pop = gtk::Popover::new();
         pop.set_parent(anchor);
         pop.set_has_arrow(false);

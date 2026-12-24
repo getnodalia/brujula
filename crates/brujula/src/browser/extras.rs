@@ -67,7 +67,7 @@ impl Browser {
         let changed = self.spaces.borrow_mut().set_current(space);
         if changed {
             self.model.borrow_mut().set_current_space(space);
-            self.list.invalidate_filter();
+            self.side_list.redraw();
             self.rebuild_spaces();
         }
     }
@@ -78,9 +78,8 @@ impl Browser {
         }
         self.spaces.borrow_mut().set_current(id);
         self.model.borrow_mut().set_current_space(id);
-        self.list.invalidate_filter();
+        self.side_list.redraw();
         self.rebuild_spaces();
-        self.slide_rows_in(id);
         let target = {
             let m = self.model.borrow();
             self.last_in_space
@@ -136,25 +135,6 @@ impl Browser {
     }
 
     /// The switcher at the foot of the sidebar: one button per space and a plus.
-    /// The rows of the space that has just come in slide in, as new tabs do.
-    fn slide_rows_in(&self, space: u32) {
-        let rows: Vec<gtk::ListBoxRow> = {
-            let model = self.model.borrow();
-            self.rows
-                .borrow()
-                .iter()
-                .filter(|(id, _)| model.get(**id).is_some_and(|t| t.space == space))
-                .map(|(_, r)| r.row.clone())
-                .collect()
-        };
-        for row in rows {
-            row.add_css_class("brujula-new");
-            glib::timeout_add_local_once(std::time::Duration::from_millis(450), move || {
-                row.remove_css_class("brujula-new");
-            });
-        }
-    }
-
     /// Tints the sidebar with the colour of the space in front. With `sweep` the gradient glides
     /// in, which is what changing space looks like.
     pub(super) fn apply_space_tint(&self, sweep: bool) {
@@ -274,7 +254,7 @@ impl Browser {
         self.apply(changes);
         let this = self.clone();
         glib::idle_add_local_once(move || {
-            this.list.invalidate_filter();
+            this.side_list.redraw();
             this.rebuild_spaces();
         });
     }

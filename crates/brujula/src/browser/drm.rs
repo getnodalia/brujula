@@ -467,7 +467,7 @@ impl Browser {
                     }
                     t.icon.replace(Some(icon));
                 }
-                self.sync_row(id);
+                self.side_list.redraw();
                 self.schedule_essentials();
             }
             Told::Page(Event::Loading(on)) => {

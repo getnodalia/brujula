@@ -53,7 +53,7 @@ impl Browser {
         let paned = self.split_paned.clone();
         let stack = self.stack.clone();
         glib::idle_add_local_once(move || paned.set_position(stack.width() / 2));
-        self.mark_split_rows();
+        self.side_list.redraw();
         let changes = self.model.borrow_mut().select(b);
         if changes.is_empty() {
             // `b` was already in front: only the page changes.
@@ -74,20 +74,9 @@ impl Browser {
                 self.stack.add_named(&v, Some(&format!("tab-{}", id.0)));
             }
         }
-        self.mark_split_rows();
+        self.side_list.redraw();
         if let Some(sel) = self.model.borrow().selected() {
             self.show_page(sel);
-        }
-    }
-
-    fn mark_split_rows(&self) {
-        let pair = self.split_pair();
-        for (id, r) in self.rows.borrow().iter() {
-            if pair.is_some_and(|(a, b)| a == *id || b == *id) {
-                r.row.add_css_class("brujula-split");
-            } else {
-                r.row.remove_css_class("brujula-split");
-            }
         }
     }
 
