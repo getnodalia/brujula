@@ -43,7 +43,7 @@ pub struct Tip {
 }
 
 impl Tip {
-    fn over(response: &Response, text: &str) -> Option<Self> {
+    pub(crate) fn over(response: &Response, text: &str) -> Option<Self> {
         response.hovered().then(|| Self {
             text: text.to_owned(),
             at: response.rect,

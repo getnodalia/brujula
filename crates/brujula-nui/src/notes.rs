@@ -2,8 +2,8 @@
 //! The notepad of a space, in the popover of its button.
 
 use egui::{
-    pos2, vec2, CornerRadius, Frame, Id, Key, Modifiers, Rect, Role, ScrollArea, Stroke,
-    StrokeKind, TextEdit, Ui, UiBuilder, Vec2, WidgetInfo,
+    pos2, vec2, CornerRadius, Frame, Id, Rect, Role, ScrollArea, Stroke, StrokeKind, TextEdit, Ui,
+    UiBuilder, Vec2, WidgetInfo,
 };
 
 use crate::field::{self, Edit};
@@ -40,7 +40,7 @@ impl Notes {
 
     /// Draws over the whole of `ui` and says what the person did. `title` names the space.
     pub fn ui(&mut self, ui: &mut Ui, look: &Look, title: &str) -> Option<Outcome> {
-        if ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        if field::escape(ui) {
             return Some(Outcome::Close);
         }
         let area = ui.max_rect().shrink(MARGIN);
