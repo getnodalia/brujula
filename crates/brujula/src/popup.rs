@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! A Nodalia UI view in a GTK popover: an area of its own, the size of the view, whose graphics
-//! memory is given back a while after the popover closes.
+//! A Nodalia UI view in a GTK popover, or in the bar that drops from the top: an area of its
+//! own, the size of the view, whose graphics memory is given back a while after it closes.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -77,17 +77,22 @@ impl Popup {
         self.surface.redraw();
     }
 
-    /// The popover is showing: the keyboard comes here.
-    pub fn show(&self) {
+    /// The view is on screen again.
+    pub fn shown(&self) {
         if let Some(pending) = self.release.take() {
             pending.remove();
         }
         self.surface.forget();
-        self.surface.focus();
         self.surface.redraw();
     }
 
-    /// The popover closed. After a while the graphics memory is given back, and `then` lets go
+    /// The popover is showing: the keyboard comes here.
+    pub fn show(&self) {
+        self.shown();
+        self.surface.focus();
+    }
+
+    /// The view went off screen. After a while the graphics memory is given back, and `then` lets go
     /// of what was read for it.
     pub fn closed(self: &Rc<Self>, then: impl FnOnce() + 'static) {
         let this = Rc::downgrade(self);

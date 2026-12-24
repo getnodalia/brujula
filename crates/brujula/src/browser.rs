@@ -62,6 +62,7 @@ mod extras;
 mod failed;
 mod find;
 mod float;
+mod floatbar;
 mod folders;
 mod history;
 mod history_panel;
@@ -232,9 +233,9 @@ thread_local! {
     static BROWSER: RefCell<Option<Rc<Browser>>> = const { RefCell::new(None) };
 }
 
-/// The buttons that sit above the page. Built for the floating bar that shows while the sidebar
-/// is hidden and for the bar of the horizontal tabs, and once more for the sidebar, which draws
-/// them itself and only reads what they hold. They share actions, so they stay in step.
+/// The buttons that sit above the page. Built for the bar of the horizontal tabs, and once more
+/// for the sidebar and the floating bar, which draw them themselves and only read what they hold.
+/// They share actions, so they stay in step.
 struct Chrome {
     back: gtk::Button,
     forward: gtk::Button,
@@ -243,7 +244,6 @@ struct Chrome {
     /// Opens the list of extensions; shown once there is one.
     ext: gtk::MenuButton,
     star: gtk::ToggleButton,
-    toggle: gtk::ToggleButton,
     menu: gtk::MenuButton,
     url_button: gtk::Button,
     url_icon: gtk::Image,
@@ -291,12 +291,6 @@ fn build_chrome() -> Chrome {
         .css_classes(["flat"])
         .build();
     star.set_tooltip_text(Some("Añadir a marcadores (Ctrl+D)"));
-    let toggle = gtk::ToggleButton::builder()
-        .icon_name("ndl-sidebar-symbolic")
-        .tooltip_text("Barra lateral (Ctrl+B)")
-        .action_name("win.toggle-sidebar")
-        .css_classes(["flat"])
-        .build();
     let menu = gtk::MenuButton::builder()
         .icon_name("ndl-menu-symbolic")
         .menu_model(&main_menu())
@@ -313,7 +307,6 @@ fn build_chrome() -> Chrome {
         shield,
         ext,
         star,
-        toggle,
         menu,
         url_button,
         url_icon,
@@ -339,6 +332,7 @@ pub struct Browser {
     split: ndl::OverlaySplitView,
     /// The window-controls bar, shown while the pointer is at the top edge.
     bar_revealer: gtk::Revealer,
+    floatbar: floatbar::FloatBar,
     top_hot: gtk::Box,
     /// Wakes the sidebar when it is not pinned.
     left_hot: gtk::Box,
@@ -541,7 +535,6 @@ impl Browser {
 
         let ai = ai::AiState::new(private);
         let side_chrome = build_chrome();
-        let slim_chrome = build_chrome();
         let top_chrome = build_chrome();
 
         // The sidebar's view draws everything in it, top to bottom: navigation and address,
@@ -559,20 +552,13 @@ impl Browser {
         // Window controls live in a bar that slides down from the top edge of the page when
         // the pointer gets there, top right like on every desktop. Nothing else sits over the
         // page: with the sidebar hidden the site fills the whole window.
-        let bar = ndl::HeaderBar::new();
-        bar.add_css_class("brujula-floatbar");
-        bar.set_show_start_title_buttons(false);
-        bar.set_show_end_title_buttons(true);
-        bar.pack_start(&slim_chrome.toggle);
-        // The bar covers the top of the sidebar while it is shown, and with it the page button
-        // that sits there: it has to be in the bar too.
-        bar.pack_start(&slim_chrome.page_action);
+        let floatbar = floatbar::FloatBar::new();
         let bar_revealer = gtk::Revealer::builder()
             .transition_type(gtk::RevealerTransitionType::SlideDown)
             .transition_duration(160)
             .valign(gtk::Align::Start)
             .halign(gtk::Align::Fill)
-            .child(&bar)
+            .child(&floatbar.root)
             .build();
         // A few pixels along the top edge, and along the left edge, wake the bar and the sidebar.
         let top_hot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -793,6 +779,7 @@ impl Browser {
             window,
             split,
             bar_revealer,
+            floatbar,
             top_hot,
             left_hot,
             side,
@@ -866,7 +853,7 @@ impl Browser {
             side_list,
             stack,
             progress,
-            chromes: vec![side_chrome, slim_chrome, top_chrome],
+            chromes: vec![side_chrome, top_chrome],
             spotlight,
             fresh_tab: Cell::new(None),
             session,
@@ -913,6 +900,7 @@ impl Browser {
         this.wire();
         this.watch_side_top();
         this.wire_downloads();
+        this.wire_floatbar();
         this.wire_history_panel();
         this.wire_ai();
         this.refresh_essentials();
@@ -2556,6 +2544,7 @@ impl Browser {
         self.side_list.set_look(dark, &a.accent);
         self.hist.set_look(dark, &a.accent);
         self.dl.set_look(dark, &a.accent);
+        self.floatbar.set_look(self.side_list.look());
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");

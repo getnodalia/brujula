@@ -244,7 +244,7 @@ fn address(ui: &mut Ui, look: &Look, field: Rect, top: &Top) -> Option<Outcome> 
 
 /// A button with only an icon; `tip` is also what a screen reader calls it.
 #[allow(clippy::too_many_arguments)]
-fn button(
+pub(crate) fn button(
     ui: &mut Ui,
     look: &Look,
     at: Rect,
@@ -268,7 +268,7 @@ fn button(
 
 /// A button that says whether it is on.
 #[allow(clippy::too_many_arguments)]
-fn switch(
+pub(crate) fn switch(
     ui: &mut Ui,
     look: &Look,
     at: Rect,

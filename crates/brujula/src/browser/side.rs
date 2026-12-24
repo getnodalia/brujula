@@ -84,19 +84,9 @@ impl SideList {
         self.surface.redraw();
     }
 
-    /// The last press of a button on the list, which moving the window takes.
-    pub fn press(&self) -> Option<gdk::Event> {
-        self.surface.press()
-    }
-
-    /// Where the pointer was last, in points of the area.
-    pub fn pointer(&self) -> egui::Pos2 {
-        self.surface.pointer()
-    }
-
-    /// Lets go of a button whose release the list will not hear of.
-    pub fn let_go(&self) {
-        self.surface.let_go();
+    /// The area itself, which moving the window takes the press from.
+    pub fn surface(&self) -> &Rc<Surface> {
+        &self.surface
     }
 
     /// Takes the window's light or dark and the person's accent.
@@ -485,7 +475,8 @@ impl Browser {
             mark,
             sidebar: on("toggle-sidebar"),
             extensions: chrome.ext.get_visible(),
-            page: switch(chrome.page_action.upcast_ref(), page_icon, false),
+            // In the accent, so that what the page offers is noticed.
+            page: switch(chrome.page_action.upcast_ref(), page_icon, true),
             shield: switch(
                 chrome.shield.upcast_ref(),
                 "shield-check",
@@ -582,12 +573,12 @@ impl Browser {
     }
 
     /// Does what one of the window's actions does, as its button would.
-    fn side_action(&self, name: &str) {
+    pub(super) fn side_action(&self, name: &str) {
         let _ = gtk::prelude::WidgetExt::activate_action(&self.window, name, None);
     }
 
     /// What the title bar does on a double, middle or right click, as the desktop is set up.
-    fn title_click(&self, setting: &str) {
+    pub(super) fn title_click(&self, setting: &str, from: &Rc<Surface>) {
         let does = gtk::Settings::default()
             .and_then(|s| s.property::<Option<String>>(setting))
             .unwrap_or_default();
@@ -607,7 +598,7 @@ impl Browser {
                 }
             }
             "menu" => {
-                if let (Some(t), Some(event)) = (toplevel, self.side_list.press()) {
+                if let (Some(t), Some(event)) = (toplevel, from.press()) {
                     if !t.show_window_menu(event) {
                         // The window manager has none: the same few things, as GTK offers.
                         let menu = menu_of(&[
@@ -616,9 +607,9 @@ impl Browser {
                             ("Cerrar", "window.close"),
                         ]);
                         let pop = gtk::PopoverMenu::from_model(Some(&menu));
-                        let at = self.side_list.pointer();
+                        let at = from.pointer();
                         let point = egui::Rect::from_min_size(at, egui::vec2(1.0, 1.0));
-                        open_under(self.side_list.widget(), pop.upcast_ref(), point);
+                        open_under(&from.root, pop.upcast_ref(), point);
                     }
                 }
             }
@@ -627,15 +618,15 @@ impl Browser {
     }
 
     /// Hands the drag of the title bar to the window manager.
-    fn move_window(&self) {
+    pub(super) fn move_window(&self, from: &Rc<Surface>) {
         let toplevel = self.window.surface().and_downcast::<gdk::Toplevel>();
-        let (Some(toplevel), Some(press)) = (toplevel, self.side_list.press()) else {
+        let (Some(toplevel), Some(press)) = (toplevel, from.press()) else {
             return;
         };
         if let (Some(device), Some((x, y))) = (press.device(), press.position()) {
             toplevel.begin_move(&device, 1, x, y, press.time());
             // The window manager has the pointer now; the release will not come here.
-            self.side_list.let_go();
+            from.let_go();
         }
     }
 
@@ -725,10 +716,16 @@ impl Browser {
                 self.side_action("win.toggle-bookmark");
                 self.focus_page();
             }
-            Outcome::MoveWindow => self.move_window(),
-            Outcome::TitleDoubleClick => self.title_click("gtk-titlebar-double-click"),
-            Outcome::TitleMiddleClick => self.title_click("gtk-titlebar-middle-click"),
-            Outcome::TitleRightClick => self.title_click("gtk-titlebar-right-click"),
+            Outcome::MoveWindow => self.move_window(self.side_list.surface()),
+            Outcome::TitleDoubleClick => {
+                self.title_click("gtk-titlebar-double-click", self.side_list.surface());
+            }
+            Outcome::TitleMiddleClick => {
+                self.title_click("gtk-titlebar-middle-click", self.side_list.surface());
+            }
+            Outcome::TitleRightClick => {
+                self.title_click("gtk-titlebar-right-click", self.side_list.surface());
+            }
             Outcome::Space(id) => {
                 self.switch_space(id);
                 self.focus_page();
