@@ -11,6 +11,7 @@ use brujula_passkeys::QrMatrix;
 use nodalia_gtk as ndl;
 use nodalia_gtk::gtk::{self, gdk, glib, prelude::*};
 
+use crate::a11y;
 use crate::popup::Popup;
 
 /// The shortest the view gets in a window too small for it.
@@ -44,13 +45,39 @@ impl Open {
         self.dialog.force_close();
     }
 
+    pub fn is_open(&self) -> bool {
+        self.dialog.parent().is_some()
+    }
+
     /// Changes the line under its code.
     pub fn set_note(&self, note: &str) {
         self.view.borrow_mut().set_note(note);
+        self.redraw();
+    }
+
+    /// Changes the code that changes with time.
+    pub fn set_timed(&self, code: &str, left: f32, note: &str) {
+        self.view.borrow_mut().set_timed(code, left, note);
+        self.redraw();
+    }
+
+    fn redraw(&self) {
         if let Some(view) = self.dialog.child() {
             redraw(&view);
         }
     }
+}
+
+/// What becomes of a dialog once one of its buttons is chosen.
+pub enum Reply {
+    /// It goes, and then this is done.
+    Close(Box<dyn FnOnce()>),
+    Stay,
+    /// It stays and says `why`; `clear` empties what was typed.
+    Refuse {
+        why: String,
+        clear: bool,
+    },
 }
 
 /// Asks for a new frame of the area inside `widget`.
@@ -68,8 +95,25 @@ fn keyboard() -> Option<gdk::Device> {
 /// written in the field; Escape and a click outside choose the one that cancels.
 pub fn present(
     parent: &impl IsA<gtk::Widget>,
-    mut view: Dialog,
+    view: Dialog,
     done: impl FnOnce(usize, String) + 'static,
+) -> Open {
+    let done = Cell::new(Some(done));
+    present_with(parent, view, move |place, view| {
+        // One answer only, however many ways it came.
+        let Some(done) = done.take() else {
+            return Reply::Stay;
+        };
+        let text = view.text().to_owned();
+        Reply::Close(Box::new(move || done(place, text)))
+    })
+}
+
+/// The same, where `handle` says of each button chosen whether the dialog goes or stays.
+pub fn present_with(
+    parent: &impl IsA<gtk::Widget>,
+    mut view: Dialog,
+    handle: impl Fn(usize, &Dialog) -> Reply + 'static,
 ) -> Open {
     let parent = parent.as_ref();
     let look = look();
@@ -88,17 +132,25 @@ pub fn present(
     dialog.set_can_close(false);
 
     let view = Rc::new(RefCell::new(view));
-    let done = Cell::new(Some(done));
+    // Why the last answer was not taken, for the screen reader to hear.
+    let refused: Rc<RefCell<Option<String>>> = Rc::default();
     let answer: Rc<dyn Fn(usize)> = {
-        let (dialog, view) = (dialog.downgrade(), view.clone());
+        let (dialog, view, refused) = (dialog.downgrade(), view.clone(), refused.clone());
         Rc::new(move |place| {
-            // One answer only, however many ways it came.
-            let Some(done) = done.take() else { return };
-            let text = view.borrow().text().to_owned();
-            if let Some(dialog) = dialog.upgrade() {
-                dialog.force_close();
+            let reply = handle(place, &view.borrow());
+            match reply {
+                Reply::Close(then) => {
+                    if let Some(dialog) = dialog.upgrade() {
+                        dialog.force_close();
+                    }
+                    then();
+                }
+                Reply::Stay => view.borrow_mut().again(),
+                Reply::Refuse { why, clear } => {
+                    view.borrow_mut().refuse(&why, clear);
+                    refused.replace(Some(why));
+                }
             }
-            done(place, text);
         })
     };
 
@@ -112,7 +164,14 @@ pub fn present(
             view.ui(ui, look)
         },
         move |outcome, surface| match outcome {
-            Outcome::Answer(place) => chosen(place),
+            Outcome::Answer(place) => {
+                chosen(place);
+                if let Some(why) = refused.take().filter(|_| a11y::screen_reader()) {
+                    surface
+                        .area
+                        .announce(&why, gtk::AccessibleAnnouncementPriority::High);
+                }
+            }
             Outcome::Edit(edit) => surface.edit(edit),
             Outcome::Height(height) => {
                 if let Some(dialog) = sized.upgrade() {

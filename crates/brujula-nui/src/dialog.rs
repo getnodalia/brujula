@@ -7,6 +7,8 @@ use egui::{
     RichText, Role, ScrollArea, Sense, Stroke, StrokeKind, Ui, UiBuilder, WidgetInfo,
 };
 
+use zeroize::{Zeroize, Zeroizing};
+
 use crate::field::{self, Edit};
 use crate::look::Look;
 use crate::space_editor::button;
@@ -27,9 +29,12 @@ const BUTTON: f32 = 36.0;
 const ROW: f32 = 32.0;
 /// The side of the code a phone reads.
 const CODE: f32 = 216.0;
+const CODE_LINE: f32 = 56.0;
 /// How long the cursor blinks after the last thing the person did, as GTK does. After that it
 /// stays, and nothing has to be drawn again.
 const BLINK: f64 = 10.0;
+/// The longest password a buffer takes without moving, which would leave a copy behind.
+const ROOM: usize = 256;
 /// The light margin a scanner needs around the code, in squares.
 const QUIET: usize = 2;
 const DANGER: Color32 = Color32::from_rgb(229, 72, 77);
@@ -57,7 +62,11 @@ impl Button {
 }
 
 struct Input {
-    text: String,
+    /// Wiped when the dialog goes.
+    text: Zeroizing<String>,
+    /// What it is read as, and what it shows while empty.
+    name: String,
+    hint: String,
     secret: bool,
     /// What was typed is being shown.
     shown: bool,
@@ -74,6 +83,13 @@ enum Extra {
     },
     /// What can be done and the keys that do it.
     List(Vec<(String, String)>),
+    /// A code that changes: how much of its time is left, from one to nothing, and a line that
+    /// says it in words.
+    Timed {
+        code: String,
+        left: f32,
+        note: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -93,11 +109,15 @@ pub struct Dialog {
     default: usize,
     /// What Escape and a click outside do.
     cancel: usize,
-    input: Option<Input>,
+    inputs: Vec<Input>,
+    /// Why the last answer was not taken.
+    error: String,
     extra: Extra,
     /// Caps lock is on, which a hidden field says.
     caps: bool,
     fresh: bool,
+    /// The field that is to take the keyboard, with all of its text selected.
+    focus: Option<usize>,
     answered: bool,
     /// When the person last did something.
     touched: f64,
@@ -119,10 +139,12 @@ impl Dialog {
             buttons,
             default,
             cancel,
-            input: None,
+            inputs: Vec::new(),
+            error: String::new(),
             extra: Extra::None,
             caps: false,
             fresh: true,
+            focus: Some(0),
             answered: false,
             touched: 0.0,
             height: 0.0,
@@ -132,13 +154,62 @@ impl Dialog {
     /// Asks for a line of text, `initial` to start with and no longer than `limit`. A `secret`
     /// one is not shown unless the person asks.
     pub fn with_input(mut self, initial: &str, secret: bool, limit: usize) -> Self {
-        self.input = Some(Input {
-            text: initial.chars().take(limit).collect(),
+        let mut text = Zeroizing::new(String::with_capacity(if secret { ROOM } else { 0 }));
+        text.extend(initial.chars().take(limit));
+        self.inputs.push(Input {
+            text,
+            name: self.heading.clone(),
+            hint: String::new(),
             secret,
             shown: false,
             limit,
         });
         self
+    }
+
+    /// Adds a password field that shows `hint` while empty. Enter in it goes to the next one,
+    /// and in the last one does what the default button does.
+    pub fn with_password(mut self, hint: &str) -> Self {
+        self = self.with_input("", true, ROOM);
+        if let Some(input) = self.inputs.last_mut() {
+            hint.clone_into(&mut input.name);
+            hint.clone_into(&mut input.hint);
+        }
+        self
+    }
+
+    /// Shows `code`, with `left` of its time from one to nothing and `note` under it.
+    pub fn with_timed(mut self, code: &str, left: f32, note: &str) -> Self {
+        self.set_timed(code, left, note);
+        self
+    }
+
+    /// Changes the code that changes with time.
+    pub fn set_timed(&mut self, code: &str, left: f32, note: &str) {
+        self.extra = Extra::Timed {
+            code: code.to_owned(),
+            left,
+            note: note.to_owned(),
+        };
+    }
+
+    /// The answer was taken and the dialog stays: it can be answered again.
+    pub fn again(&mut self) {
+        self.answered = false;
+    }
+
+    /// The answer was not taken: says `why` and, with `clear`, empties the fields and goes back
+    /// to the first. Without it, the last one has the keyboard again.
+    pub fn refuse(&mut self, why: &str, clear: bool) {
+        why.clone_into(&mut self.error);
+        self.answered = false;
+        if clear {
+            for input in &mut self.inputs {
+                input.text.zeroize();
+            }
+        }
+        let last = self.inputs.len().saturating_sub(1);
+        self.focus = Some(if clear { 0 } else { last });
     }
 
     /// Shows a code of `size` squares a side, `dark` row by row, with `note` under it.
@@ -172,9 +243,14 @@ impl Dialog {
         self.cancel
     }
 
-    /// What is written in the field.
+    /// What is written in the first field.
     pub fn text(&self) -> &str {
-        self.input.as_ref().map_or("", |i| &i.text)
+        self.text_of(0)
+    }
+
+    /// What is written in the field at `place`.
+    pub fn text_of(&self, place: usize) -> &str {
+        self.inputs.get(place).map_or("", |i| &i.text)
     }
 
     pub fn heading(&self) -> &str {
@@ -203,6 +279,8 @@ impl Dialog {
             ..Default::default()
         };
         let mut height = 0.0;
+        // Nobody sees this pass, so it does not use up who takes the keyboard.
+        let focus = self.focus;
         let mut drawn = ctx.run_ui(input, |ui| {
             let room = Rect::from_min_size(pos2(0.0, 0.0), vec2(width, 2000.0));
             let mut inside = ui.new_child(UiBuilder::new().max_rect(room));
@@ -212,6 +290,7 @@ impl Dialog {
         });
         // Nothing of this pass goes to a screen.
         drawn.textures_delta.clear();
+        self.focus = focus;
         self.height = height;
         height
     }
@@ -233,7 +312,7 @@ impl Dialog {
         {
             answer = Some(self.default);
         }
-        if self.fresh && self.input.is_none() {
+        if self.fresh && self.inputs.is_empty() {
             if let Some(b) = self.buttons.get(self.default) {
                 let id = Id::unique(("brujula-space-button", b.label.as_str()));
                 ui.memory_mut(|m| m.request_focus(id));
@@ -305,17 +384,34 @@ impl Dialog {
             line(ui, inner, text);
         }
         let mut said = None;
-        if self.input.is_some() {
+        if !self.inputs.is_empty() {
             ui.add_space(UNDER_TEXT);
-            let (row, _) = ui.allocate_exact_size(vec2(width, FIELD), Sense::hover());
-            said = Some(self.input_field(ui, look, row.shrink2(vec2(SIDE, 0.0))));
-            if self.caps && self.input.as_ref().is_some_and(|i| i.secret) {
+            let (mut edit, mut entered) = (None, false);
+            for place in 0..self.inputs.len() {
+                if place > 0 {
+                    ui.add_space(GAP);
+                }
+                let (row, _) = ui.allocate_exact_size(vec2(width, FIELD), Sense::hover());
+                let (chosen, enter) =
+                    self.input_field(ui, look, row.shrink2(vec2(SIDE, 0.0)), place);
+                edit = chosen.or(edit);
+                entered |= enter;
+            }
+            said = Some((edit, entered));
+            if self.caps && self.inputs.iter().any(|i| i.secret) {
                 ui.add_space(GAP);
                 let text = RichText::new("Bloqueo de mayúsculas activado")
                     .font(look.regular(12.5))
                     .color(look.quiet);
                 line(ui, inner, text);
             }
+        }
+        if !self.error.is_empty() {
+            ui.add_space(GAP);
+            let text = RichText::new(&self.error)
+                .font(look.regular(12.5))
+                .color(DANGER);
+            line(ui, inner, text);
         }
         match &self.extra {
             Extra::None => {}
@@ -332,6 +428,16 @@ impl Dialog {
                     line(ui, inner, text);
                 }
             }
+            Extra::Timed { code, left, note } => {
+                ui.add_space(UNDER_TEXT);
+                let (row, _) = ui.allocate_exact_size(vec2(width, CODE_LINE), Sense::hover());
+                timed(ui, look, row.shrink2(vec2(SIDE, 0.0)), code, *left);
+                ui.add_space(12.0);
+                let text = RichText::new(note)
+                    .font(look.regular(12.5))
+                    .color(look.quiet);
+                line(ui, inner, text);
+            }
             Extra::List(rows) => {
                 ui.add_space(UNDER_TEXT);
                 for (what, keys) in rows {
@@ -344,31 +450,48 @@ impl Dialog {
         said
     }
 
-    fn input_field(&mut self, ui: &mut Ui, look: &Look, at: Rect) -> (Option<Edit>, bool) {
-        let heading = self.heading.clone();
-        let fresh = self.fresh;
-        let Some(input) = &mut self.input else {
+    /// Draws the field at `place`. Says what its menu asked for and whether Enter was pressed
+    /// in it with no field after it.
+    fn input_field(
+        &mut self,
+        ui: &mut Ui,
+        look: &Look,
+        at: Rect,
+        place: usize,
+    ) -> (Option<Edit>, bool) {
+        let focus = self.focus == Some(place);
+        if focus {
+            self.focus = None;
+        }
+        let last = place + 1 == self.inputs.len();
+        let Some(input) = self.inputs.get_mut(place) else {
             return (None, false);
         };
-        let id = Id::unique("brujula-dialog-field");
-        let eye = Id::unique("brujula-dialog-eye");
+        let id = field_id(place);
+        let eye = Id::unique(("brujula-dialog-eye", place));
         // The eye is inside the well, after the text.
         let see = input.secret.then(|| {
             Rect::from_min_max(pos2(at.right() - 68.0, at.top()), at.max).shrink2(vec2(3.0, 3.0))
         });
         let boxed = field::Boxed {
             id,
-            name: &heading,
-            hint: "",
+            name: &input.name,
+            hint: &input.hint,
             limit: input.limit,
         };
         let hidden = input.secret && !input.shown;
         let tail = see.map_or(0.0, |see| see.width());
         let response = boxed.show_as(ui, look, at, &mut input.text, hidden, tail);
-        if fresh {
+        if focus {
             field::focus_all(ui, &response, id, &input.text);
         }
-        let entered = response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+        let mut entered = response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+        if entered && !last {
+            // Taken, so the next field does not answer with the same key.
+            ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
+            ui.memory_mut(|m| m.request_focus(field_id(place + 1)));
+            entered = false;
+        }
         // Nothing hidden is cut or copied.
         let edit = field::menu_of(&response, if hidden { 2 } else { 0 });
         if let Some(see) = see {
@@ -449,6 +572,29 @@ impl Dialog {
                 .collect()
         }
     }
+}
+
+fn field_id(place: usize) -> Id {
+    Id::unique(("brujula-dialog-field", place))
+}
+
+/// A code to type somewhere else, big, over what is left of its time.
+fn timed(ui: &mut Ui, look: &Look, at: Rect, code: &str, left: f32) {
+    let response = ui.interact(at, Id::unique("brujula-dialog-code"), Sense::hover());
+    response.widget_info(|| WidgetInfo::labeled(Role::Label, true, code));
+    ui.painter().text(
+        pos2(at.center().x, at.top() + 22.0),
+        Align2::CENTER_CENTER,
+        code,
+        look.strong(34.0),
+        look.ink,
+    );
+    let bar = Rect::from_min_max(pos2(at.left(), at.bottom() - 4.0), at.max);
+    let round = CornerRadius::same(2);
+    ui.painter().rect_filled(bar, round, look.sunken);
+    let mut spent = bar;
+    spent.set_width(bar.width() * left.clamp(0.0, 1.0));
+    ui.painter().rect_filled(spent, round, look.accent);
 }
 
 /// Text centred on the dialog, no wider than `width`.

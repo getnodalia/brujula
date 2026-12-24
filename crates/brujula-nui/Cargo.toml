@@ -9,6 +9,7 @@ license.workspace = true
 [dependencies]
 brujula-core = { path = "../brujula-core" }
 egui = "0.37"
+zeroize = "1"
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "c5d6fa758d99dd209a10d31271021f1053bb43d5", features = ["egui"] }
 
 [dev-dependencies]
