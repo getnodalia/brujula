@@ -25,15 +25,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.9\n"
 "X-DamnedLies-Scope: partial\n"
-"X-Project-Style: gnome\n"
-"X-DL-VCS-Web: https://gitlab.gnome.org/GNOME/epiphany/\n"
-"X-DL-Lang: nl\n"
-"X-DL-Module: epiphany\n"
 "X-DL-Branch: main\n"
 "X-DL-Domain: po\n"
+"X-DL-Lang: nl\n"
+"X-DL-Module: epiphany\n"
 "X-DL-State: Translating\n"
+"X-DL-VCS-Web: https://gitlab.gnome.org/GNOME/epiphany/\n"
+"X-Generator: Poedit 3.9\n"
+"X-Project-Style: gnome\n"
 
 #: data/org.gnome.Epiphany.desktop.in.in:2
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:6 embed/ephy-about-handler.c:206
@@ -54,7 +54,8 @@ msgstr "Webbrowser"
 msgid "Browse the web"
 msgstr "Surf op het web"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;browser;internet;epiphany;surfen;"
@@ -195,7 +196,8 @@ msgstr ""
 "Wanneer deze optie is ingesteld op ‘true’ zal de browser vragen of het de "
 "standaardbrowser moet worden als het dat nog niet was."
 
-# Ik denk dat 'De browser' hier voldoet i.p.v. "Een browserinstantie". De Engelse brontekst is immers ook vrij kort.
+# Ik denk dat 'De browser' hier voldoet i.p.v. "Een browserinstantie". De
+# Engelse brontekst is immers ook vrij kort.
 #: data/org.gnome.epiphany.gschema.xml:83
 msgid "Start in incognito mode"
 msgstr "De browser in incognitomodus starten"
@@ -327,10 +329,10 @@ msgid ""
 "wide dark style preference, such as GNOME 42 and newer."
 msgstr ""
 "Selecteert de stijl van kleuren voor artikelen in de leesmodus. Mogelijke "
-"waarden zijn ‘light’ (donkere tekst op een lichte achtergrond) en ‘dark’ "
-"(lichte tekst op een donkere achtergrond). Deze instelling wordt genegeerd "
-"op systemen die een systeembrede voorkeursstijl leveren, zoals GNOME 42 en "
-"later."
+"waarden zijn ‘light’ (donkere tekst op een lichte achtergrond) en "
+"‘dark’ (lichte tekst op een donkere achtergrond). Deze instelling wordt "
+"genegeerd op systemen die een systeembrede voorkeursstijl leveren, zoals "
+"GNOME 42 en later."
 
 #: data/org.gnome.epiphany.gschema.xml:139
 msgid "Minimum font size"
@@ -976,10 +978,10 @@ msgid ""
 "automatically make the decision upon request."
 msgstr ""
 "Deze optie wordt gebruikt om op te slaan of een bepaalde host toegang heeft "
-"tot de microfoon van de gebruiker. De standaardwaarde ‘undecided’ "
-"(onbeslist) betekent dat de browser aan de gebruiker om toestemming moet "
-"vragen, terwijl ‘allow’ (toestaan) en ‘deny’ (weigeren) de beslissing "
-"automatisch maken op aanvraag."
+"tot de microfoon van de gebruiker. De standaardwaarde "
+"‘undecided’ (onbeslist) betekent dat de browser aan de gebruiker om "
+"toestemming moet vragen, terwijl ‘allow’ (toestaan) en ‘deny’ (weigeren) de "
+"beslissing automatisch maken op aanvraag."
 
 #: data/org.gnome.epiphany.gschema.xml:491
 msgid ""
@@ -1037,8 +1039,9 @@ msgid ""
 msgstr ""
 "Deze optie wordt gebruikt om op te slaan of een bepaalde host wachtwoorden "
 "mag opslaan. De standaardwaarde ‘undecided’ (onbeslist) betekent dat de "
-"browser aan de gebruiker om toestemming moet vragen, terwijl ‘allow’ "
-"(toestaan) en ‘deny’ (weigeren) de beslissing automatisch maken op aanvraag."
+"browser aan de gebruiker om toestemming moet vragen, terwijl "
+"‘allow’ (toestaan) en ‘deny’ (weigeren) de beslissing automatisch maken op "
+"aanvraag."
 
 #: data/org.gnome.epiphany.gschema.xml:506
 msgid "Decision to apply when webcam permission is requested for this host"
@@ -1074,10 +1077,10 @@ msgid ""
 "automatically make the decision upon request."
 msgstr ""
 "Deze optie wordt gebruikt om op te slaan of een bepaalde host toegang heeft "
-"tot het beeldscherm van de gebruiker. De standaardwaarde ‘undecided’ "
-"(onbeslist) betekent dat de browser aan de gebruiker om toegang moet vragen, "
-"terwijl ‘allow’ (toestaan) en ‘deny’ (weigeren) die beslissing automatisch "
-"maken op aanvraag."
+"tot het beeldscherm van de gebruiker. De standaardwaarde "
+"‘undecided’ (onbeslist) betekent dat de browser aan de gebruiker om toegang "
+"moet vragen, terwijl ‘allow’ (toestaan) en ‘deny’ (weigeren) die beslissing "
+"automatisch maken op aanvraag."
 
 #: data/org.gnome.epiphany.gschema.xml:516
 msgid ""
@@ -1114,9 +1117,9 @@ msgid ""
 msgstr ""
 "Deze optie wordt gebruikt om op te slaan of een bepaalde host  toestemming "
 "voor autoplay heeft. De standaardwaarde ‘undecided’ (onbeslist) betekent dat "
-"automatisch afspelen van gedempte media is toegestaan, terwijl ‘allow’ "
-"(toestaan) en ‘deny’ (weigeren) respectievelijk toestaan / weigeren van alle "
-"verzoeken om media automatisch af te spelen betekent."
+"automatisch afspelen van gedempte media is toegestaan, terwijl "
+"‘allow’ (toestaan) en ‘deny’ (weigeren) respectievelijk toestaan / weigeren "
+"van alle verzoeken om media automatisch af te spelen betekent."
 
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:9
 msgid ""
@@ -1398,7 +1401,8 @@ msgid "F11"
 msgstr "F11"
 
 # ? - Nathan
-# the use of largely automatic equipment in a system of manufacturing or other production process. - Hannie
+# the use of largely automatic equipment in a system of manufacturing or other
+# production process. - Hannie
 # Het woord automatie vind ik onduidelijk.
 # wordt automatisch bestuurd beter? - Hannie
 #. Translators: this means WebDriver control.
@@ -1435,12 +1439,13 @@ msgstr "E-mailbericht sturen naar ‘%s’"
 # src/mozcallbacks.c:424
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1825,7 +1830,6 @@ msgstr "Westers (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Engels (_US-ASCII)"
@@ -1856,7 +1860,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 # src/prefs_callbacks.c:407
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -2079,7 +2082,8 @@ msgstr "De exacte foutmelding was: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
 #: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
@@ -2106,7 +2110,8 @@ msgid "The page %s may have caused Web to close unexpectedly."
 msgstr ""
 "Mogelijk heeft de pagina %s ervoor gezorgd dat Web onverwacht is afgesloten."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1944
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -2175,7 +2180,8 @@ msgstr ""
 "Dit lijkt niet de echte %s te zijn. Het kan zijn dat aanvallers proberen "
 "informatie te stelen of te wijzigen via deze site."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
 msgid "Go Back"
@@ -2188,12 +2194,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "T"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2080
 msgid "Accept Risk and Proceed"
 msgstr "Risico accepteren en doorgaan"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2084
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2366,7 +2374,8 @@ msgstr ""
 "Leeg JSON-antwoord, of niet-array root-node, of root-node kleiner dan array "
 "van 2 elementen, ontvangen"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2382,61 +2391,56 @@ msgstr "GNOME Web van %s op %s"
 
 # %H:%M geeft bv. 16:45 - Hannie
 # Wij gebruiken de 24-uurs klok, zie 336
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Vandaag, %I∶%M %p"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Vandaag, %H∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Gisteren, %I∶%M %p"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Gisteren, %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %I∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d %b %I∶%M %p"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d %b, %H∶%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%d %b %Y"
@@ -2852,7 +2856,6 @@ msgstr "Starten…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2911,7 +2914,8 @@ msgstr "Alle zichtbare verwijzingen zullen definitief verwijderd worden"
 msgid "Cl_ear"
 msgstr "_Wissen"
 
-# Ik denk dat 'De browser' hier voldoet i.p.v. "Een browserinstantie". De Engelse brontekst is immers ook vrij kort.
+# Ik denk dat 'De browser' hier voldoet i.p.v. "Een browserinstantie". De
+# Engelse brontekst is immers ook vrij kort.
 #: src/ephy-history-dialog.c:1076
 msgid "Unavailable in Incognito Mode"
 msgstr "Niet beschikbaar in incognitomodus"
@@ -3097,47 +3101,55 @@ msgstr "Weigeren"
 msgid "Ask"
 msgstr "Vragen"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Advertenties"
 
 # ui/epiphany.glade.h:85
 # Misschien is Meldingen mooier, maar we gebruiken tot nu toe Notificaties
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Notificaties"
 
 # src/menubar.c:502
 # ui/epiphany.glade.h:163
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Opslaan van wachtwoorden"
 
 # ui/epiphany.glade.h:85
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Toegang tot locatie"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Toegang tot microfoon"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Toegang tot webcam"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Toegang tot beeldscherm"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Automatisch afspelen van media"
@@ -3380,7 +3392,6 @@ msgstr "Verwijzing openen in incognitovenster"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2336
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3410,7 +3421,8 @@ msgid "Search Engine Available"
 msgstr "Zoekmachine beschikbaar"
 
 # src/mozcallbacks.c:424
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2633
 #, c-format
 msgid "Add “%s”"
@@ -3817,11 +3829,11 @@ msgstr "De zoekterm mag niet meerdere keren voorkomen in het adres"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"Adres is geen geldige URL. Het adres moet er uitzien als https://"
-"www.example.com/search?q=%s"
+"Adres is geen geldige URL. Het adres moet er uitzien als https://www.example."
+"com/search?q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4579,8 +4591,8 @@ msgstr "Extensies moeten handmatig geïnstalleerd worden als bestand"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany is compatibel met webextensies voor Mozilla Firefox. Ga naar <a "
 "href=\"https://addons.mozilla.org\">addons.mozilla.org</a> om webextensies "
@@ -4683,7 +4695,8 @@ msgstr "Incognito-zoekmachine"
 msgid "Session"
 msgstr "Sessie"
 
-# Ik denk dat 'De browser' hier voldoet i.p.v. "Een browserinstantie". De Engelse brontekst is immers ook vrij kort.
+# Ik denk dat 'De browser' hier voldoet i.p.v. "Een browserinstantie". De
+# Engelse brontekst is immers ook vrij kort.
 #: src/resources/gtk/prefs-general-page.blp:177
 msgid "Start in _Incognito Mode"
 msgstr "De browser in _incognitomodus starten"
@@ -5581,6 +5594,134 @@ msgstr ""
 msgid "_Enable"
 msgstr "_Inschakelen"
 
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Zoekmachinebeschrijvingsbestand voor %s kon niet worden gedownload: bestand "
+"is leeg"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Ongeldige OpenSearch-URL"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Ongeldige URL voor zoeksuggesties: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Firefox Sync-client-ID is niet ingesteld."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Map openen"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "_Extensies synchroniseren"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "_Vragen waar bestanden worden opgeslagen voor het downloaden"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Standaard _downloadmap"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Direct naar nieuwe _tabbladen overschakelen"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Archief kon niet worden geopend: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Fout bij uitpakken van archief: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Archiefgegevens konden niet worden gekopieerd: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Archief kon niet worden afgerond: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Synchronisatie van extensieopslag inschakelen"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE als de extensieopslagcollectie gesynchroniseerd moet worden, anders "
+"FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Tijdstempel synchronisatie extensieopslag"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr ""
+"Het tijdstip waarop de laatste synchronisatie van extensieopslag is "
+"uitgevoerd."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE als de extensieopslagcollectie voor de eerste keer gesynchroniseerd "
+"moet worden, anders FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Logging van synchronisatiewijzigingen naar schijf inschakelen"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Of gedetailleerde synchronisatiewijzigingen moeten worden gelogd in sync-"
+"changes.log in de profielmap, voor foutopsporing."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Blader door en organiseer je bladwijzers"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Webbladwijzers"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;browser;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany-webbladwijzers"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Epiphany-webbrowser"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"
+
 #~ msgid "The password of your Mozilla account seems to have been changed."
 #~ msgstr ""
 #~ "Het lijkt erop dat het wachtwoord van uw Mozilla-account is gewijzigd."
@@ -6187,9 +6328,10 @@ msgstr "_Inschakelen"
 #~ "default), “bottom”, “left” (vertical tabs with bar on the left) and "
 #~ "“right” (vertical tabs with bar on the right)."
 #~ msgstr ""
-#~ "Bepaalt waar de tabbladenbalk getoond wordt. Mogelijke waarden zijn ‘top’ "
-#~ "(standaard), ‘bottom’,  ‘left’ (verticale tabbladen met de tabbladenbalk "
-#~ "links) en ‘right’ (verticale tabbladen met de tabbladenbalk rechts)."
+#~ "Bepaalt waar de tabbladenbalk getoond wordt. Mogelijke waarden zijn "
+#~ "‘top’ (standaard), ‘bottom’,  ‘left’ (verticale tabbladen met de "
+#~ "tabbladenbalk links) en ‘right’ (verticale tabbladen met de tabbladenbalk "
+#~ "rechts)."
 
 #~ msgid "Enable smooth scrolling"
 #~ msgstr "Vloeiend schuiven inschakelen"
@@ -6246,9 +6388,9 @@ msgstr "_Inschakelen"
 #~ "Where to accept cookies from. Possible values are “always”, “no-third-"
 #~ "party” and “never”."
 #~ msgstr ""
-#~ "Waar cookies van geaccepteerd worden. Mogelijke waarden zijn ‘always’ "
-#~ "(altijd), ‘no-third-party’ (alleen van de huidige website) en ‘never’ "
-#~ "(nooit)."
+#~ "Waar cookies van geaccepteerd worden. Mogelijke waarden zijn "
+#~ "‘always’ (altijd), ‘no-third-party’ (alleen van de huidige website) en "
+#~ "‘never’ (nooit)."
 
 #~ msgid "_Authenticate"
 #~ msgstr "Aan_melden"
@@ -6426,11 +6568,9 @@ msgstr "_Inschakelen"
 #~ msgid "Filter passwords"
 #~ msgstr "Wachtwoorden filteren"
 
-#~| msgid "Enable mouse gesture"
 #~ msgid "Enable mouse _gesture"
 #~ msgstr "_Muisbewegingen inschakelen"
 
-#~| msgid "You can select different search engines to use."
 #~ msgid "You can select different search engines to use"
 #~ msgstr "U kunt uit meerdere zoekmachines kiezen"
 
@@ -6453,13 +6593,11 @@ msgstr "_Inschakelen"
 
 # src/prefs.c:397
 # ui/preferences.glade.h:103
-#~| msgid "Add Language"
 #~ msgid "Add language"
 #~ msgstr "Taal toevoegen"
 
 # src/prefs.c:397
 # ui/preferences.glade.h:103
-#~| msgid "Choose a l_anguage:"
 #~ msgid "Move language up"
 #~ msgstr "Taal naar boven verplaatsen"
 
@@ -6533,9 +6671,6 @@ msgstr "_Inschakelen"
 
 #~ msgid "Contributors"
 #~ msgstr "Met bijdragen van"
-
-#~ msgid "org.gnome.Epiphany"
-#~ msgstr "org.gnome.Epiphany"
 
 #~ msgid "Process model"
 #~ msgstr "Procesmodel"
@@ -6743,7 +6878,6 @@ msgstr "_Inschakelen"
 #~ msgid "400%"
 #~ msgstr "400%"
 
-#~| msgid "Failed to create directory “%s”."
 #~ msgid "Failed to register device."
 #~ msgstr "Apparaat registreren is mislukt."
 
@@ -7244,11 +7378,6 @@ msgstr "_Inschakelen"
 
 #~ msgid "https://duckduckgo.com/?t=epiphany"
 #~ msgstr "https://duckduckgo.com/?t=epiphany&amp;kl=nl-nl&amp;kad=nl_NL"
-
-# GNOME_epiphany_Automation.oaf.in.h:1
-# epiphany.desktop.in.h:2
-#~ msgid "Epiphany Web Browser"
-#~ msgstr "Epiphany webbrowser"
 
 #~ msgid "'https://duckduckgo.com/?q=%s&amp;t=epiphany'"
 #~ msgstr ""

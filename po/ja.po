@@ -50,7 +50,8 @@ msgstr "Web ブラウザー"
 msgid "Browse the web"
 msgstr "ウェブを閲覧します"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;browser;internet;epiphany;ウェブ;ブラウザー;インターネット;"
@@ -1367,12 +1368,13 @@ msgstr "“%s” にメールを送信します"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1682,7 +1684,6 @@ msgstr "西欧 (Windows-1252)(_W)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "英語 (US-ASCII)(_U)"
@@ -1705,7 +1706,6 @@ msgstr "Unicode (UTF-32 LE)(_2)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1915,7 +1915,8 @@ msgstr "エラーの詳細: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1900 embed/ephy-web-view.c:1953
 #: embed/ephy-web-view.c:1989 embed/ephy-web-view.c:2025
@@ -1941,7 +1942,8 @@ msgstr "問題が発生した可能性があります"
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "ページ %s が原因で Web が予期せず終了した可能性があります。"
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1944
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -2009,7 +2011,8 @@ msgstr ""
 "これは本物の %s ではないようです。攻撃者が、このサイト上の情報を不正に取得/改"
 "変しようとしている可能性があります。"
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2074 embed/ephy-web-view.c:2124
 msgid "Go Back"
@@ -2022,12 +2025,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "B"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2080
 msgid "Accept Risk and Proceed"
 msgstr "リスクを許容して続行"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2084
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2205,7 +2210,8 @@ msgstr ""
 "空の JSON レスポンス、配列ではないルートノード、または要素数が2未満の配列であ"
 "るルートノードが返却されました"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2224,61 +2230,56 @@ msgstr "無効な検索のサジェスト URL です: %s"
 msgid "%s’s GNOME Web on %s"
 msgstr "%s の GNOME Web (%s)"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "今日の%p%l:%M"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "今日の%k:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "昨日の%p%l:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "昨日の%k:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%p%l:%M (%a)"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%k:%M (%a)"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%B%-e日 %p%l:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%B%-e日 %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%Y年%B%-e日"
@@ -2657,7 +2658,6 @@ msgstr "開始中…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:154
 #, c-format
 msgid "Last synchronized: %s"
@@ -2866,42 +2866,50 @@ msgstr "拒否"
 msgid "Ask"
 msgstr "確認"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:510
 msgid "Advertisements"
 msgstr "広告"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:512
 msgid "Notifications"
 msgstr "通知"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:514
 msgid "Password Saving"
 msgstr "パスワードの保存"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:516
 msgid "Location Access"
 msgstr "位置情報へのアクセス"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:518
 msgid "Microphone Access"
 msgstr "マイクへのアクセス"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:520
 msgid "Webcam Access"
 msgstr "ウェブカメラへのアクセス"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:522
 msgid "Display Access"
 msgstr "ディスプレイへのアクセス"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:524
 msgid "Media Autoplay"
 msgstr "メディアの自動再生"
@@ -3118,7 +3126,6 @@ msgstr "リンクを匿名ウィンドウで開く"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2445
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3140,7 +3147,8 @@ msgstr "常に許可"
 msgid "Search Engine Available"
 msgstr "利用可能な検索エンジン"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2742
 #, c-format
 msgid "Add “%s”"
@@ -3506,8 +3514,8 @@ msgstr "アドレスには検索ワードを2個以上含めてはなりませ�
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
 "アドレスは有効な URL ではありません。このアドレスは https://www.example.com/"
 "search?q=%s のようになっていなければなりません"
@@ -4175,8 +4183,8 @@ msgstr "拡張機能はファイルから手動でインストールする必要
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany は Mozilla Firefox の拡張機能と互換性があります。拡張機能を探して追"
 "加するには、<a href=\"https://addons.mozilla.org\">addons.mozilla.org</a> を"
@@ -5056,3 +5064,62 @@ msgstr ""
 #: src/window-commands.c:3227
 msgid "_Enable"
 msgstr "有効にする(_E)"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"検索エンジンの説明ファイル（%s）をダウンロードできませんでした: ファイルが空"
+"です"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Firefox Sync のクライアント ID が設定されていません。"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "アーカイブを開けませんでした: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "アーカイブの展開エラー: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "アーカイブのデータをコピーできませんでした: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "アーカイブを完了できませんでした: %s"
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "ブックマークを閲覧・整理します"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "ウェブブックマーク"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;browser;internet;ウェブ;ブラウザー;インターネット;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Epiphany ウェブブックマーク"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Epiphany ウェブブラウザー"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Epiphany"

@@ -37,7 +37,8 @@ msgstr "Nettleser"
 msgid "Browse the web"
 msgstr "Se på nettsider"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "nett;nettleser;internett;epiphany;"
@@ -90,6 +91,10 @@ msgid ""
 "the search term replaced with %s. \"bang\" is the bang (shortcut word) of "
 "the search engine."
 msgstr ""
+"Liste over søkemotorene. Det er en matrise av vardict-er, der hver vardict "
+"tilsvarer en søkemotor, med følgende støttede nøkler: «name» er navnet på "
+"søkemotoren. «url» er søke-URL-en med søkeordet erstattet av %s. «bang» er "
+"bang-snarveien (hurtigordet) for søkemotoren."
 
 #: data/org.gnome.epiphany.gschema.xml:50
 msgid "Enable Search Suggestions"
@@ -97,7 +102,7 @@ msgstr "Slå på søkeforslag"
 
 #: data/org.gnome.epiphany.gschema.xml:51
 msgid "Whether to show Search Suggestion in url entry popdown."
-msgstr ""
+msgstr "Om søkeforslag skal vises i nedtrekksmenyen for URL-feltet."
 
 #: data/org.gnome.epiphany.gschema.xml:55
 msgid "Force new windows to be opened in tabs"
@@ -149,10 +154,12 @@ msgid ""
 "List of URLs with content filtering rules in JSON format to be used by the "
 "ad blocker."
 msgstr ""
+"Liste over URL-er med innholdsfilterregler i JSON-format som "
+"annonseblokkeringen skal bruke."
 
 #: data/org.gnome.epiphany.gschema.xml:78
 msgid "Whether to ask for setting browser as default"
-msgstr ""
+msgstr "Om nettleseren skal spørre om den skal settes som standard"
 
 #: data/org.gnome.epiphany.gschema.xml:79
 msgid ""
@@ -175,7 +182,7 @@ msgstr ""
 
 #: data/org.gnome.epiphany.gschema.xml:88
 msgid "Active clear data items."
-msgstr ""
+msgstr "Aktive elementer for tømming av data."
 
 #: data/org.gnome.epiphany.gschema.xml:89
 msgid ""
@@ -185,6 +192,12 @@ msgid ""
 "Plugins data, 128 = HSTS policies cache, 256 = Intelligent Tracking "
 "Prevention data."
 msgstr ""
+"Valg (bitmaske) for hvilke elementer for tømming av data som skal være "
+"aktive som standard. 1 = informasjonskapsler, 2 = HTTP-diskbuffer, 4 = "
+"lokale lagringsdata, 8 = frakoblet buffer for nettapplikasjoner, 16 = "
+"IndexDB-databaser, 32 = WebSQL-databaser, 64 = data for tillegg, 128 = "
+"buffer for HSTS-retningslinjer, 256 = data for Intelligent Tracking "
+"Prevention."
 
 #: data/org.gnome.epiphany.gschema.xml:95
 msgid "Expand tabs size to fill the available space on the tabs bar."
@@ -201,11 +214,11 @@ msgstr ""
 
 #: data/org.gnome.epiphany.gschema.xml:100
 msgid "Show url bar at bottom"
-msgstr ""
+msgstr "Vis URL-linje nederst"
 
 #: data/org.gnome.epiphany.gschema.xml:101
 msgid "Whether to show url bar on bottom."
-msgstr ""
+msgstr "Om URL-linjen skal vises nederst."
 
 #: data/org.gnome.epiphany.gschema.xml:105
 msgid "The visibility policy for the tabs bar."
@@ -230,10 +243,11 @@ msgstr "Behold vinduet åpent når man lukker siste fane"
 #: data/org.gnome.epiphany.gschema.xml:111
 msgid "If enabled application window is kept open when closing the last tab."
 msgstr ""
+"Hvis aktivert, forblir programvinduet åpent når den siste fanen lukkes."
 
 #: data/org.gnome.epiphany.gschema.xml:115
 msgid "Show the WebKit features preferences page."
-msgstr ""
+msgstr "Vis innstillingssiden for WebKit-funksjoner."
 
 #: data/org.gnome.epiphany.gschema.xml:116
 msgid ""
@@ -241,30 +255,37 @@ msgid ""
 "experimental and development WebKit features. This setting is ignored in "
 "Tech Preview, and true is always used."
 msgstr ""
+"Styrer om innstillingsvinduet viser siden der du kan slå eksperimentelle og "
+"utviklingsfunksjoner i WebKit av og på. Denne innstillingen ignoreres i Tech "
+"Preview, og true brukes alltid."
 
 #: data/org.gnome.epiphany.gschema.xml:120
 msgid "Show internal WebKit features in the features preferences page."
-msgstr ""
+msgstr "Vis interne WebKit-funksjoner på innstillingssiden for funksjoner."
 
 #: data/org.gnome.epiphany.gschema.xml:121
 msgid ""
 "Controls whether the features page in the preferences window shows internal "
 "WebKit features."
 msgstr ""
+"Styrer om funksjonssiden i innstillingsvinduet viser interne WebKit-"
+"funksjoner."
 
 #: data/org.gnome.epiphany.gschema.xml:127
 msgid "Reader mode article font style."
-msgstr ""
+msgstr "Skriftstil for artikler i leservisning."
 
 #: data/org.gnome.epiphany.gschema.xml:128
 msgid ""
 "Chooses the style of the main body text for articles in reader mode. "
 "Possible values are “sans” and “serif”."
 msgstr ""
+"Velger stilen for hovedteksten i artikler i leservisning. Mulige verdier er "
+"«sans» og «serif»."
 
 #: data/org.gnome.epiphany.gschema.xml:132
 msgid "Reader mode color scheme."
-msgstr ""
+msgstr "Fargevalg for leservisning."
 
 #: data/org.gnome.epiphany.gschema.xml:133
 msgid ""
@@ -273,6 +294,10 @@ msgid ""
 "dark background). This setting is ignored on systems that provide a system-"
 "wide dark style preference, such as GNOME 42 and newer."
 msgstr ""
+"Velger fargestilen for artikler som vises i leservisning. Mulige verdier er "
+"«light» (mørk tekst på lys bakgrunn) og «dark» (lys tekst på mørk bakgrunn). "
+"Denne innstillingen ignoreres på systemer som har en systemomfattende mørk "
+"stil, slik som GNOME 42 og nyere."
 
 #: data/org.gnome.epiphany.gschema.xml:139
 msgid "Minimum font size"
@@ -381,11 +406,11 @@ msgstr ""
 
 #: data/org.gnome.epiphany.gschema.xml:193
 msgid "Hide cookie banner"
-msgstr ""
+msgstr "Skjul informasjonskapselbanner"
 
 #: data/org.gnome.epiphany.gschema.xml:194
 msgid "Hide cookie banners."
-msgstr ""
+msgstr "Skjul informasjonskapselbannere."
 
 #: data/org.gnome.epiphany.gschema.xml:198
 msgid "User agent"
@@ -419,7 +444,7 @@ msgstr "Hvorvidt passord skal lagres og forhåndsutfylles på nettsteder."
 
 #: data/org.gnome.epiphany.gschema.xml:213
 msgid "Autofill form data"
-msgstr ""
+msgstr "Fyll ut skjemadata automatisk"
 
 #: data/org.gnome.epiphany.gschema.xml:214
 msgid "Whether to auto fill form data in websites."
@@ -427,35 +452,40 @@ msgstr "Hvorvidt data i skjema skal forhåndsutfylles på nettsteder."
 
 #: data/org.gnome.epiphany.gschema.xml:218
 msgid "Enable site-specific quirks"
-msgstr ""
+msgstr "Aktiver nettstedsspesifikke justeringer"
 
 #: data/org.gnome.epiphany.gschema.xml:219
 msgid ""
 "Enable quirks to make specific websites work better. You might want to "
 "disable this setting if debugging a specific issue."
 msgstr ""
+"Aktiver justeringer som gjør at bestemte nettsteder fungerer bedre. Du kan "
+"ønske å slå av denne innstillingen når du feilsøker et bestemt problem."
 
 #: data/org.gnome.epiphany.gschema.xml:223
 msgid "Enable Intelligent Tracking Prevention (ITP)"
-msgstr ""
+msgstr "Aktiver Intelligent Tracking Prevention (ITP)"
 
 #: data/org.gnome.epiphany.gschema.xml:224
 msgid "Whether to enable Intelligent Tracking Prevention."
-msgstr ""
+msgstr "Om Intelligent Tracking Prevention skal aktiveres."
 
 #: data/org.gnome.epiphany.gschema.xml:228
 msgid "Allow websites to store local website data"
-msgstr ""
+msgstr "Tillat nettsteder å lagre lokale nettstedsdata"
 
 #: data/org.gnome.epiphany.gschema.xml:229
 msgid ""
 "Whether to allow websites to store cookies, local storage data, and "
 "IndexedDB databases. Disabling this will break many websites."
 msgstr ""
+"Om nettsteder skal få lagre informasjonskapsler, lokale lagringsdata og "
+"IndexedDB-databaser. Hvis dette slås av, vil mange nettsteder slutte å "
+"fungere."
 
 #: data/org.gnome.epiphany.gschema.xml:233
 msgid "Default zoom level for new pages"
-msgstr ""
+msgstr "Standard zoomnivå for nye sider"
 
 #: data/org.gnome.epiphany.gschema.xml:237
 msgid "Default reader mode zoom level."
@@ -463,7 +493,7 @@ msgstr "Forvalgt zoom-nivå i lesemodus."
 
 #: data/org.gnome.epiphany.gschema.xml:238
 msgid "Sets the zoom level for reader mode pages."
-msgstr ""
+msgstr "Angir zoomnivået for sider i leservisning."
 
 #: data/org.gnome.epiphany.gschema.xml:242
 msgid "Enable autosearch"
@@ -476,24 +506,30 @@ msgid ""
 "everything will be loaded as a URL unless a search engine is explicitly "
 "selected from the dropdown menu."
 msgstr ""
+"Om nettleseren automatisk skal søke på nettet når noe som ikke ser ut som en "
+"URL skrives i adressefeltet. Hvis denne innstillingen er slått av, lastes "
+"alt inn som en URL, med mindre en søkemotor velges eksplisitt fra "
+"nedtrekksmenyen."
 
 #: data/org.gnome.epiphany.gschema.xml:247
 msgid "Enable mouse gestures"
-msgstr ""
+msgstr "Aktiver musebevegelser"
 
 #: data/org.gnome.epiphany.gschema.xml:248
 msgid ""
 "Whether to enable mouse gestures. Mouse gestures are based on Opera’s "
 "behaviour and are activated using the middle mouse button + gesture."
 msgstr ""
+"Om musebevegelser skal aktiveres. Musebevegelser er basert på Operas "
+"oppførsel og aktiveres med midtknappen + en bevegelse."
 
 #: data/org.gnome.epiphany.gschema.xml:252
 msgid "Enable navigation gestures"
-msgstr ""
+msgstr "Aktiver navigasjonsbevegelser"
 
 #: data/org.gnome.epiphany.gschema.xml:253
 msgid "Whether to enable back and forward navigation gestures."
-msgstr ""
+msgstr "Om bevegelser for å gå tilbake og fremover skal aktiveres."
 
 #: data/org.gnome.epiphany.gschema.xml:257
 msgid "Last upload directory"
@@ -522,6 +558,10 @@ msgid ""
 "performance on embedded devices, but increases memory usage requirements and "
 "could expose severe hardware-specific graphics driver bugs."
 msgstr ""
+"Om maskinvareakselerasjon skal aktiveres. Mulige verdier er «always» og "
+"«never». Maskinvareakselerasjon kan være nødvendig for akseptabel ytelse på "
+"innebygde enheter, men den øker minnebehovet og kan avsløre alvorlige feil i "
+"grafikkdrivere for bestemt maskinvare."
 
 #: data/org.gnome.epiphany.gschema.xml:272
 msgid "Always ask for download directory"
@@ -529,11 +569,11 @@ msgstr "Alltid spør etter nedlastingskatalog"
 
 #: data/org.gnome.epiphany.gschema.xml:273
 msgid "Whether to present a directory chooser dialog for every download."
-msgstr ""
+msgstr "Om en mappevelger skal vises for hver nedlasting."
 
 #: data/org.gnome.epiphany.gschema.xml:277
 msgid "Enable immediately switch to new open tab"
-msgstr ""
+msgstr "Aktiver umiddelbar bytte til ny åpen fane"
 
 #: data/org.gnome.epiphany.gschema.xml:278
 msgid "Whether to automatically switch to a new open tab."
@@ -548,6 +588,8 @@ msgid ""
 "Whether to enable WebExtensions. WebExtensions is a cross-browser system for "
 "extensions."
 msgstr ""
+"Om WebExtensions skal aktiveres. WebExtensions er et system for utvidelser "
+"som fungerer på tvers av nettlesere."
 
 #: data/org.gnome.epiphany.gschema.xml:287
 msgid "Active WebExtensions"
@@ -555,7 +597,7 @@ msgstr "Aktive nettutvidelser"
 
 #: data/org.gnome.epiphany.gschema.xml:288
 msgid "Indicates which WebExtensions are set to active."
-msgstr ""
+msgstr "Angir hvilke WebExtensions som er aktive."
 
 #: data/org.gnome.epiphany.gschema.xml:292
 msgid "Show developer actions"
@@ -566,26 +608,29 @@ msgid ""
 "Whether to show developer context menu actions. This allows use of the Page "
 "Source and Inspect Element actions."
 msgstr ""
+"Om handlinger i utviklerkontekstmenyen skal vises. Dette gir tilgang til "
+"handlingene «Sidekilde» og «Inspiser element»."
 
 #: data/org.gnome.epiphany.gschema.xml:297
 msgid "Always show full URL"
-msgstr ""
+msgstr "Vis alltid full URL"
 
 #: data/org.gnome.epiphany.gschema.xml:298
 msgid "Whether to show the full URL in the address bar even when unfocused."
-msgstr ""
+msgstr "Om full URL skal vises i adressefeltet også når det ikke har fokus."
 
 #: data/org.gnome.epiphany.gschema.xml:302
 msgid "Automatically open URIs"
-msgstr ""
+msgstr "Åpne URI-er automatisk"
 
 #: data/org.gnome.epiphany.gschema.xml:303
 msgid "This is a permission map of security origins to URL schemes."
 msgstr ""
+"Dette er et tillatelseskart som kobler sikkerhetsopphav til URL-skjemaer."
 
 #: data/org.gnome.epiphany.gschema.xml:309
 msgid "Web application additional URLs"
-msgstr ""
+msgstr "Ekstra URL-er for nettapplikasjonen"
 
 #: data/org.gnome.epiphany.gschema.xml:310
 msgid "The list of URLs that should be opened by the web application"
@@ -593,11 +638,11 @@ msgstr "Liste med URLer som skal åpnes av nettleser"
 
 #: data/org.gnome.epiphany.gschema.xml:314
 msgid "Show navigation buttons in WebApp"
-msgstr ""
+msgstr "Vis navigasjonsknapper i nettappen"
 
 #: data/org.gnome.epiphany.gschema.xml:315
 msgid "Whether to show buttons for navigation in WebApp."
-msgstr ""
+msgstr "Om knapper for navigasjon skal vises i nettappen."
 
 #: data/org.gnome.epiphany.gschema.xml:319
 msgid "Run in background"
@@ -608,14 +653,16 @@ msgid ""
 "If enabled, application continues running in the background after closing "
 "the window."
 msgstr ""
+"Hvis aktivert, fortsetter programmet å kjøre i bakgrunnen etter at vinduet "
+"lukkes."
 
 #: data/org.gnome.epiphany.gschema.xml:324
 msgid "WebApp is system-wide"
-msgstr ""
+msgstr "Nettapp for hele systemet"
 
 #: data/org.gnome.epiphany.gschema.xml:325
 msgid "If enabled, application cannot be edited or removed."
-msgstr ""
+msgstr "Hvis aktivert, kan ikke programmet redigeres eller fjernes."
 
 #: data/org.gnome.epiphany.gschema.xml:331
 msgid "The downloads folder"
@@ -662,16 +709,20 @@ msgid ""
 "Whether a new window that is not restored from a previous session should be "
 "initially maximized."
 msgstr ""
+"Om et nytt vindu som ikke gjenopprettes fra en tidligere økt, først skal "
+"maksimeres."
 
 #: data/org.gnome.epiphany.gschema.xml:365
 msgid "Disable forward and back buttons"
-msgstr ""
+msgstr "Deaktiver knapper for fremover og tilbake"
 
 #: data/org.gnome.epiphany.gschema.xml:366
 msgid ""
 "If set to “true”, forward and back buttons are disabled, preventing users "
 "from accessing immediate browser history"
 msgstr ""
+"Hvis satt til «true», deaktiveres knappene for fremover og tilbake, slik at "
+"brukere ikke får umiddelbar tilgang til nettleserhistorikken"
 
 #: data/org.gnome.epiphany.gschema.xml:384
 msgid "Firefox Sync Token Server URL"
@@ -687,7 +738,7 @@ msgstr "URL for synkronisering av Firefox-kontoer"
 
 #: data/org.gnome.epiphany.gschema.xml:390
 msgid "URL to a custom Firefox Sync accounts server."
-msgstr ""
+msgstr "URL til en egendefinert tjener for Firefox-kontosynkronisering."
 
 #: data/org.gnome.epiphany.gschema.xml:394
 msgid "Currently signed in sync user"
@@ -697,7 +748,9 @@ msgstr "Synkroniseringskonto som er logget inn"
 msgid ""
 "The email linked to the Mozilla account used to sync data with Mozilla’s "
 "servers."
-msgstr "E-postadressen som er koblet til Mozilla-kontoen som brukes til å synkronisere data med Mozilla sine servere."
+msgstr ""
+"E-postadressen som er koblet til Mozilla-kontoen som brukes til å "
+"synkronisere data med Mozilla sine servere."
 
 #: data/org.gnome.epiphany.gschema.xml:399
 msgid "Last sync timestamp"
@@ -740,6 +793,8 @@ msgid ""
 "TRUE if Ephy collections should be synced with Firefox collections, FALSE "
 "otherwise."
 msgstr ""
+"TRUE hvis Ephy-samlinger skal synkroniseres med Firefox-samlinger, ellers "
+"FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:424
 msgid "Enable bookmarks sync"
@@ -747,7 +802,7 @@ msgstr "Slå på synkronisering av bokmerker"
 
 #: data/org.gnome.epiphany.gschema.xml:425
 msgid "TRUE if bookmarks collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TRUE hvis samlingen med bokmerker skal synkroniseres, ellers FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:429
 msgid "Bookmarks sync timestamp"
@@ -755,7 +810,7 @@ msgstr "Tidsstempel for synkronisering av bokmerker"
 
 #: data/org.gnome.epiphany.gschema.xml:430
 msgid "The timestamp at which last bookmarks sync was made."
-msgstr ""
+msgstr "Tidsstempelet for siste synkronisering av bokmerker."
 
 #: data/org.gnome.epiphany.gschema.xml:434
 #: data/org.gnome.epiphany.gschema.xml:449
@@ -768,6 +823,8 @@ msgid ""
 "TRUE if bookmarks collection needs to be synced for the first time, FALSE "
 "otherwise."
 msgstr ""
+"TRUE hvis samlingen med bokmerker må synkroniseres for første gang, ellers "
+"FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:439
 msgid "Enable passwords sync"
@@ -775,7 +832,7 @@ msgstr "Slå på synkronisering av passord"
 
 #: data/org.gnome.epiphany.gschema.xml:440
 msgid "TRUE if passwords collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TRUE hvis samlingen med passord skal synkroniseres, ellers FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:444
 msgid "Passwords sync timestamp"
@@ -783,21 +840,23 @@ msgstr "Tidsstempel for synkronisering av passord"
 
 #: data/org.gnome.epiphany.gschema.xml:445
 msgid "The timestamp at which last passwords sync was made."
-msgstr ""
+msgstr "Tidsstempelet for siste synkronisering av passord."
 
 #: data/org.gnome.epiphany.gschema.xml:450
 msgid ""
 "TRUE if passwords collection needs to be synced for the first time, FALSE "
 "otherwise."
 msgstr ""
+"TRUE hvis samlingen med passord må synkroniseres for første gang, ellers "
+"FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:454
 msgid "Enable history sync"
-msgstr ""
+msgstr "Aktiver synkronisering av historikk"
 
 #: data/org.gnome.epiphany.gschema.xml:455
 msgid "TRUE if history collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TRUE hvis samlingen med historikk skal synkroniseres, ellers FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:459
 msgid "History sync timestamp"
@@ -805,13 +864,15 @@ msgstr "Tidsstempel for synkronisering av historikk"
 
 #: data/org.gnome.epiphany.gschema.xml:460
 msgid "The timestamp at which last history sync was made."
-msgstr ""
+msgstr "Tidsstempelet for siste synkronisering av historikk."
 
 #: data/org.gnome.epiphany.gschema.xml:465
 msgid ""
 "TRUE if history collection needs to be synced for the first time, FALSE "
 "otherwise."
 msgstr ""
+"TRUE hvis samlingen med historikk må synkroniseres for første gang, ellers "
+"FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:469
 msgid "Enable open tabs sync"
@@ -819,7 +880,7 @@ msgstr "Slå på synkronisering av åpne faner"
 
 #: data/org.gnome.epiphany.gschema.xml:470
 msgid "TRUE if open tabs collection should be synced, FALSE otherwise."
-msgstr ""
+msgstr "TRUE hvis samlingen med åpne faner skal synkroniseres, ellers FALSE."
 
 #: data/org.gnome.epiphany.gschema.xml:474
 msgid "Open tabs sync timestamp"
@@ -827,11 +888,13 @@ msgstr "Tidsstempel for synkronisering av åpne faner"
 
 #: data/org.gnome.epiphany.gschema.xml:475
 msgid "The timestamp at which last open tabs sync was made."
-msgstr ""
+msgstr "Tidsstempelet for siste synkronisering av åpne faner."
 
 #: data/org.gnome.epiphany.gschema.xml:486
 msgid "Decision to apply when microphone permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til mikrofon for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:487
 msgid ""
@@ -840,11 +903,17 @@ msgid ""
 "needs to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å bruke brukerens mikrofon. Standarden «undecided» betyr at nettleseren "
+"må spørre brukeren om tillatelse, mens «allow» og «deny» gjør at den tar "
+"avgjørelsen automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:491
 msgid ""
 "Decision to apply when geolocation permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til posisjon for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:492
 msgid ""
@@ -853,11 +922,17 @@ msgid ""
 "needs to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å bruke brukerens posisjon. Standarden «undecided» betyr at nettleseren "
+"må spørre brukeren om tillatelse, mens «allow» og «deny» gjør at den tar "
+"avgjørelsen automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:496
 msgid ""
 "Decision to apply when notification permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til varsler for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:497
 msgid ""
@@ -866,11 +941,17 @@ msgid ""
 "ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å vise varsler. Standarden «undecided» betyr at nettleseren må spørre "
+"brukeren om tillatelse, mens «allow» og «deny» gjør at den tar avgjørelsen "
+"automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:501
 msgid ""
 "Decision to apply when save password permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til å lagre passord "
+"for denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:502
 msgid ""
@@ -879,10 +960,16 @@ msgid ""
 "the user for permission, while “allow” and “deny” tell it to automatically "
 "make the decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å lagre passord. Standarden «undecided» betyr at nettleseren må spørre "
+"brukeren om tillatelse, mens «allow» og «deny» gjør at den tar avgjørelsen "
+"automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:506
 msgid "Decision to apply when webcam permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til webkamera for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:507
 msgid ""
@@ -891,10 +978,16 @@ msgid ""
 "to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å bruke brukerens webkamera. Standarden «undecided» betyr at nettleseren "
+"må spørre brukeren om tillatelse, mens «allow» og «deny» gjør at den tar "
+"avgjørelsen automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:511
 msgid "Decision to apply when display permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til skjerm for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:512
 msgid ""
@@ -903,11 +996,17 @@ msgid ""
 "needs to ask the user for permission, while “allow” and “deny” tell it to "
 "automatically make the decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å bruke brukerens skjerm. Standarden «undecided» betyr at nettleseren må "
+"spørre brukeren om tillatelse, mens «allow» og «deny» gjør at den tar "
+"avgjørelsen automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:516
 msgid ""
 "Decision to apply when advertisement permission is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om tillatelse til reklame for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:517
 msgid ""
@@ -916,10 +1015,16 @@ msgid ""
 "setting is used, while “allow” and “deny” tell it to automatically make the "
 "decision upon request."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til å vise reklame. Standarden «undecided» betyr at den globale "
+"nettleserinnstillingen brukes, mens «allow» og «deny» gjør at den tar "
+"avgjørelsen automatisk når det spørres."
 
 #: data/org.gnome.epiphany.gschema.xml:521
 msgid "Decision to apply when an autoplay policy is requested for this host"
 msgstr ""
+"Avgjørelse som skal brukes når det spørres om en autoavspillingsregel for "
+"denne verten"
 
 #: data/org.gnome.epiphany.gschema.xml:522
 msgid ""
@@ -928,6 +1033,10 @@ msgid ""
 "while “allow” and “deny” tell it to allow / deny all requests to autoplay "
 "media respectively."
 msgstr ""
+"Dette alternativet brukes til å lagre om en bestemt vert har fått tillatelse "
+"til autoavspilling. Standarden «undecided» betyr at dempet media tillates å "
+"spille av automatisk, mens «allow» og «deny» tillater henholdsvis avviser "
+"alle forespørsler om å spille av media automatisk."
 
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:9
 msgid ""
@@ -1230,12 +1339,13 @@ msgstr "Send e-post til «%s»"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
@@ -1545,7 +1655,6 @@ msgstr "Vestlig (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Engelsk (_US-ASCII)"
@@ -1568,7 +1677,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
@@ -1676,7 +1784,9 @@ msgstr "Slett nettsideapplikasjon?"
 msgid ""
 "“%s” will be removed. You will have to re-install the website as an app from "
 "the menu to use it again."
-msgstr "%s vil bli fjernet. Du må reinstallere nettstedet som en app fra menyen for å bruke det igjen."
+msgstr ""
+"%s vil bli fjernet. Du må reinstallere nettstedet som en app fra menyen for "
+"å bruke det igjen."
 
 #: embed/ephy-web-view.c:1335 src/ephy-passwords-view.c:157
 #: src/preferences/autofill-view.c:366 src/resources/gtk/history-dialog.blp:144
@@ -1774,7 +1884,8 @@ msgstr "Eksakt feilmelding var: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1887 embed/ephy-web-view.c:1940
 #: embed/ephy-web-view.c:1976 embed/ephy-web-view.c:2012
@@ -1801,7 +1912,8 @@ msgid "The page %s may have caused Web to close unexpectedly."
 msgstr ""
 "Nettstedet på %s kan ha forårsaket at Nettleser ble lukket på uventet vis."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1931
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1869,7 +1981,8 @@ msgstr ""
 "Dette ser ikke ut som den virkelige %s. Det kan hende at noen prøver å "
 "stjele eller forandre informasjonen som går til eller fra dette nettstedet."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2061 embed/ephy-web-view.c:2111
 msgid "Go Back"
@@ -1882,12 +1995,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "T"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2067
 msgid "Accept Risk and Proceed"
 msgstr "Godta risiko og fortsett"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2071
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -1994,16 +2109,18 @@ msgstr "URL til søkemotormal %s kan ikke være gyldig."
 msgid ""
 "Found unclosed URL template parameter curly bracket at pos %d of URL %s."
 msgstr ""
+"Fant en uavsluttet krøllparentes for URL-malparameter ved posisjon %d i URL-"
+"en %s."
 
 #: lib/ephy-opensearch-engine.c:220
 #, c-format
 msgid "Found URL template parameter at %d in URL %s, but without any name."
-msgstr ""
+msgstr "Fant en URL-malparameter ved %d i URL-en %s, men uten navn."
 
 #: lib/ephy-opensearch-engine.c:243
 #, c-format
 msgid "Found unknown URL template parameter %s in URL %s."
-msgstr ""
+msgstr "Fant ukjent URL-malparameter %s i URL-en %s."
 
 #: lib/ephy-opensearch-engine.c:262
 #, c-format
@@ -2011,40 +2128,43 @@ msgid ""
 "Parsing of URL template %s succeeded, but no search terms were found so it's "
 "not useful as a search engine."
 msgstr ""
+"Analysen av URL-malen %s lyktes, men ingen søkeord ble funnet, så den er "
+"ikke nyttig som søkemotor."
 
 #: lib/ephy-opensearch-engine.c:339
 #, c-format
 msgid "Skipping <Param> tag as it has no name or value attribute"
 msgstr ""
+"Hopper over <Param>-taggen fordi den mangler navn- eller verdiattributt"
 
 #. TRANSLATORS: The %s is the name of the search engine.
 #: lib/ephy-opensearch-engine.c:447
 #, c-format
 msgid "Couldn't parse search engine description file for %s: "
-msgstr ""
+msgstr "Kunne ikke analysere beskrivelsesfilen for søkemotoren %s:"
 
 #: lib/ephy-opensearch-engine.c:459
 #, c-format
 msgid ""
 "Couldn't create search engine as it did not provide sufficient information!"
-msgstr ""
+msgstr "Kunne ikke opprette søkemotoren fordi den ikke ga nok informasjon!"
 
 #. TRANSLATORS: The %s is the name of the search engine.
 #: lib/ephy-opensearch-engine.c:517
 #, c-format
 msgid "Couldn't download search engine description file for %s: "
-msgstr ""
+msgstr "Kunne ikke laste ned beskrivelsesfilen for søkemotoren %s:"
 
 #. TRANSLATORS: The %s is the URL for the search suggestions.
 #: lib/ephy-search-engine.c:492
 #, c-format
 msgid "Couldn't load search engine suggestions from %s: "
-msgstr ""
+msgstr "Kunne ikke laste inn søkeforslag fra %s:"
 
 #: lib/ephy-search-engine.c:501
 #, c-format
 msgid "No content provided, length %ld"
-msgstr ""
+msgstr "Ingen innhold oppgitt, lengde %ld"
 
 #: lib/ephy-search-engine.c:520
 #, c-format
@@ -2052,12 +2172,15 @@ msgid ""
 "Got empty JSON response or non-array root node or smaller than 2 elements "
 "array root node"
 msgstr ""
+"Fikk tomt JSON-svar, en rotnode som ikke er en matrise, eller en rotmatrise "
+"med færre enn to elementer"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
-msgstr ""
+msgstr "Kunne ikke analysere JSON-forslag fra %s med JSON %s:"
 
 #. Translators: First %s is the name of the user currently logged in on the
 #. * machine. The second %s is the machine's name. You can use the variables
@@ -2067,61 +2190,56 @@ msgstr ""
 msgid "%s’s GNOME Web on %s"
 msgstr "%s sin GNOME nettleser på %s"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "I dag %H.%M"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "I dag %H.%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "I går %H.%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "I går %H.%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %H.%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H.%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d %b %H.%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d %b %H.%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%b %d %Y"
@@ -2228,7 +2346,9 @@ msgstr "Fant ikke synkroniseringshemmelighet for innlogget bruker."
 msgid ""
 "Failed to store sync secrets (is the secret service or secrets portal "
 "broken?): "
-msgstr "Klarte ikke å lagre synkroniseringshemmelighet (er tjenesten eller portalen for hemmeligheter ødelagt?): "
+msgstr ""
+"Klarte ikke å lagre synkroniseringshemmelighet (er tjenesten eller portalen "
+"for hemmeligheter ødelagt?): "
 
 #. Translators: %s is the email of the user.
 #: lib/sync/ephy-sync-service.c:1694
@@ -2257,7 +2377,8 @@ msgstr "Klarte ikke å laste opp meta/global post."
 #, c-format
 msgid ""
 "Your Mozilla account uses storage version %d. Web only supports version %d."
-msgstr "Din Mozilla-konto bruker lagerversjon %d. Nettleser støtter bare versjon %d."
+msgstr ""
+"Din Mozilla-konto bruker lagerversjon %d. Nettleser støtter bare versjon %d."
 
 #: lib/sync/ephy-sync-service.c:2251
 msgid "Failed to verify storage version."
@@ -2507,7 +2628,6 @@ msgstr "Starter …"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
@@ -2719,42 +2839,50 @@ msgstr "Nekt"
 msgid "Ask"
 msgstr "Spør"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:515
 msgid "Advertisements"
 msgstr "Annonser"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:517
 msgid "Notifications"
 msgstr "Varslinger"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Password Saving"
 msgstr "Lagring av passord"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Location Access"
 msgstr "Tilgang til lokasjon"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Microphone Access"
 msgstr "Tilgang til mikrofon"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Webcam Access"
 msgstr "Tilgang til kamera"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Display Access"
 msgstr "Tilgang til skjerm"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Media Autoplay"
 msgstr "Automatisk avspilling av medier"
@@ -2957,7 +3085,6 @@ msgstr "Åpne lenke i inkognitovindu"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2346
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -2979,7 +3106,8 @@ msgstr "Alltid følg"
 msgid "Search Engine Available"
 msgstr "Søkemotore tilgjengelig"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2643
 #, c-format
 msgid "Add “%s”"
@@ -3356,11 +3484,11 @@ msgstr "Adressen skal ikke inneholde søkebegrepet flere ganger"
 #: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
-"Adressen er ikke en gyldig URL. Adressen skal se ut slik https:///"
-"www.eksempel.no/søk=q=%s"
+"Adressen er ikke en gyldig URL. Adressen skal se ut slik https:///www."
+"eksempel.no/søk=q=%s"
 
 #: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
@@ -4022,12 +4150,12 @@ msgstr "Utvidelser må installeres manuelt via filer"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany er kompatibel med nettsideutvidelser for Mozilla Firefox. For å "
-"finne og legge til nettsideutvidelser kan du gå til <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"finne og legge til nettsideutvidelser kan du gå til <a href=\"https://addons."
+"mozilla.org\">addons.mozilla.org</a>"
 
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
@@ -4079,7 +4207,7 @@ msgstr "Blokker o_ppsprettvinduer"
 
 #: src/resources/gtk/prefs-general-page.blp:61
 msgid "Block C_ookie Banners"
-msgstr ""
+msgstr "Blokker _informasjonskapselbannere"
 
 #: src/resources/gtk/prefs-general-page.blp:71
 msgid "Most _Visited Pages"
@@ -4135,7 +4263,7 @@ msgstr "B_ytt til nye faner umiddelbart"
 
 #: src/resources/gtk/prefs-general-page.blp:201
 msgid "Touch _Navigation Gestures"
-msgstr ""
+msgstr "Berøringsbevegelser for _navigering"
 
 #: src/resources/gtk/prefs-general-page.blp:220
 msgid "_Spell Checking"
@@ -4247,6 +4375,8 @@ msgid ""
 "Trackers that tried to collect personal information across websites will "
 "appear here"
 msgstr ""
+"Sporere som forsøkte å samle personopplysninger på tvers av nettsteder, "
+"vises her"
 
 #: src/resources/gtk/privacy-report.blp:83
 msgid "Details"
@@ -4629,10 +4759,12 @@ msgid ""
 "URLs that start with the same base domain (example.com) will be opened by "
 "this web app"
 msgstr ""
+"URL-er som starter med samme basisdomene (eksempel.no) åpnes av denne "
+"nettappen"
 
 #: src/resources/gtk/webapp-additional-urls-dialog.blp:16
 msgid "Base Domain"
-msgstr ""
+msgstr "Basisdomene"
 
 #: src/resources/gtk/webapp-additional-urls-dialog.blp:24
 msgid "Add URL"
@@ -4710,7 +4842,7 @@ msgstr "manifest.json er ugyldig"
 #: src/webextension/ephy-web-extension-manager.c:297
 #, c-format
 msgid "Failed to determine initiating URI"
-msgstr ""
+msgstr "Kunne ikke fastslå hvilken URI som startet forespørselen"
 
 #: src/window-commands.c:132
 msgid "HTML File"
@@ -4884,3 +5016,128 @@ msgstr ""
 #: src/window-commands.c:3230
 msgid "_Enable"
 msgstr "_Slå på"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr ""
+"Kunne ikke laste ned beskrivelsesfilen for søkemotoren %s: filen er tom"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Ugyldig OpenSearch-URL"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Ugyldig URL for søkeforslag: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Klient-ID for Firefox-synkronisering er ikke konfigurert."
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "Åpne _mappe"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "Synkroniser _utvidelser"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "Spør _hvor filer skal lagres før nedlasting"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Standard _nedlastingsmappe"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Bytt umiddelbart til nye _faner"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Kunne ikke åpne arkivet: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Feil ved utpakking av arkivet: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Kunne ikke kopiere arkivdata: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Kunne ikke fullføre arkivet: %s"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Aktiver synkronisering av lagring for utvidelser"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"TRUE hvis samlingen med lagring for utvidelser skal synkroniseres, ellers "
+"FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Tidsstempel for synkronisering av lagring for utvidelser"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "Tidsstempelet for siste synkronisering av lagring for utvidelser."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"TRUE hvis samlingen med lagring for utvidelser må synkroniseres for første "
+"gang, ellers FALSE."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Aktiver logging av synkroniseringsendringer til disk"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Om detaljerte endringer i synkroniseringsposter skal logges til sync-changes."
+"log i profilmappen, for feilsøking."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Bla gjennom og organiser bokmerkene dine"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Nettbokmerker"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "nett;nettleser;internett;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Brújula-nettbokmerker"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Brújula-nettleser"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Brújula"

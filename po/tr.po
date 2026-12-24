@@ -31,8 +31,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Poedit 3.8\n"
 "X-DamnedLies-Scope: partial\n"
+"X-Generator: Poedit 3.8\n"
 
 #: data/org.gnome.Epiphany.desktop.in.in:2
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:6 embed/ephy-about-handler.c:205
@@ -50,8 +50,10 @@ msgstr "Web Tarayıcı"
 msgid "Browse the web"
 msgstr "Web’e göz at"
 
-# https://gitlab.gnome.org/GNOME/glib/-/issues/443 hatası sebebiyle uygulama adı dahil ingilizce hallerini de koruyalım.
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+# https://gitlab.gnome.org/GNOME/glib/-/issues/443 hatası sebebiyle uygulama
+# adı dahil ingilizce hallerini de koruyalım.
+#. Translators: Search terms to find this application. Do NOT translate or
+#. localize the semicolons! The list MUST also end with a semicolon!
 #: data/org.gnome.Epiphany.desktop.in.in:6
 msgid "web;browser;internet;epiphany;"
 msgstr "web;browser;internet;epiphany;ağ;tarayıcı;"
@@ -246,10 +248,10 @@ msgid ""
 "ignored in Pantheon desktop, and “always” value is used."
 msgstr ""
 "Sekme çubuğunun ne zaman gösterileceğini denetler. Kullanılabilecek değerler "
-"şunlardır: “always” (sekme çubuğu her zaman gösterilir), “more-than-one” "
-"(iki veya daha çok sekme olduğunda gösterilir) ve “never” (sekme çubuğu asla "
-"gösterilmez). Bu ayar Pantheon masaüstünde yok sayılır ve “always” değeri "
-"kullanılır."
+"şunlardır: “always” (sekme çubuğu her zaman gösterilir), “more-than-"
+"one” (iki veya daha çok sekme olduğunda gösterilir) ve “never” (sekme çubuğu "
+"asla gösterilmez). Bu ayar Pantheon masaüstünde yok sayılır ve “always” "
+"değeri kullanılır."
 
 #: data/org.gnome.epiphany.gschema.xml:110
 msgid "Keep window open when closing last tab"
@@ -1045,8 +1047,9 @@ msgid ""
 msgstr ""
 "Bu seçenek, bahsi geçen ana makinenin kendiliğinden oynatmasına izin verilip "
 "verilmediğini kaydetmek için kullanılacak. Öntanımlı “undecided” (kararsız) "
-"ortamın kendiliğinden sessiz oynatımını sağlar, “allow” (izin ver) ve “deny” "
-"(reddet) ise ortamın kendiliğinden oynatımı istendiğinde böyle yanıtlar."
+"ortamın kendiliğinden sessiz oynatımını sağlar, “allow” (izin ver) ve "
+"“deny” (reddet) ise ortamın kendiliğinden oynatımı istendiğinde böyle "
+"yanıtlar."
 
 #: data/org.gnome.Epiphany.metainfo.xml.in.in:9
 msgid ""
@@ -1333,12 +1336,13 @@ msgstr "“%s” adresine e-posta iletisi gönder"
 
 #. TRANSLATORS: This string is part of the previous translatable string.
 #. * It is appended for each extraneous mailto: URI email address. For
-#. * example if you have mailto:foo@example.com,bar@example.com,baz@example.com
+#. * example if you have
+#. mailto:foo@example.com,bar@example.com,baz@example.com
 #. * it will show
 #. * Send an email to “foo@example.com”, “bar@example.com”, “baz@example.com”
-#. * when you hover such link, at the same place as regular URLs when you hover
+#. * when you hover such link, at the same place as regular URLs when you
+#. hover
 #. * a link in a web page.
-#.
 #: embed/ephy-embed-utils.c:84
 #, c-format
 msgid ", “%s”"
@@ -1648,7 +1652,6 @@ msgstr "Batı (_Windows-1252)"
 #. The following encodings are so rarely used that we don't want to
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
-#.
 #: embed/ephy-encodings.c:136
 msgid "English (_US-ASCII)"
 msgstr "İngilizce (_US-ASCII)"
@@ -1671,7 +1674,6 @@ msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
-#.
 #: embed/ephy-encodings.c:219
 #, c-format
 msgid "Unknown (%s)"
@@ -1878,7 +1880,8 @@ msgstr "Ayrıntılı hata: %s"
 #. The button on the network error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the page crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
-#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the unresponsive process error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. Translators: tooltip for the refresh button
 #: embed/ephy-web-view.c:1908 embed/ephy-web-view.c:1961
 #: embed/ephy-web-view.c:1997 embed/ephy-web-view.c:2033
@@ -1905,7 +1908,8 @@ msgid "The page %s may have caused Web to close unexpectedly."
 msgstr ""
 "%s sayfası, Web’in beklenmedik biçimde kapanmasına neden olmuş olabilir."
 
-#. Further error details when a site cannot be loaded due to a page crash error.
+#. Further error details when a site cannot be loaded due to a page crash
+#. error.
 #: embed/ephy-web-view.c:1952
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
@@ -1973,7 +1977,8 @@ msgstr ""
 "siteden gelen bilgileri çalmaya ya da değişikliğe uğratmaya çalışıyor "
 "olabilirler."
 
-#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
+#. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS
+#. HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
 #: embed/ephy-web-view.c:2082 embed/ephy-web-view.c:2132
 msgid "Go Back"
@@ -1986,12 +1991,14 @@ msgctxt "back-access-key"
 msgid "B"
 msgstr "G"
 
-#. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
+#. The hidden button on the invalid TLS certificate error page. Do not add
+#. mnemonics here.
 #: embed/ephy-web-view.c:2088
 msgid "Accept Risk and Proceed"
 msgstr "Tehlikeyi Kabul Et ve Devam Et"
 
-#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
+#. Mnemonic for the Accept Risk and Proceed button on the invalid TLS
+#. certificate error page.
 #: embed/ephy-web-view.c:2092
 msgctxt "proceed-anyway-access-key"
 msgid "P"
@@ -2156,7 +2163,8 @@ msgstr ""
 "Boş JSON yanıtı alındı, ya da dizi olmayan kök düğüm ya da 2 ögeden küçük "
 "dizi kök düğüm"
 
-#. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
+#. TRANSLATORS: The first %s is the URL for the search suggestions and the
+#. second one is raw JSON content.
 #: lib/ephy-search-engine.c:541 lib/ephy-search-engine.c:556
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
@@ -2170,61 +2178,56 @@ msgstr "%s adresinden gelen JSON önerileri JSON ile ayrıştırılamadı %s: "
 msgid "%s’s GNOME Web on %s"
 msgstr "%2$s üzerindeki %1$s GNOME Webʼi"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 12∶34 am"
 #: lib/ephy-time-helpers.c:236
 msgid "Today %I∶%M %p"
 msgstr "Bugün %p %I∶%M"
 
-#. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
+#. Translators: "friendly time" string for the current day, strftime format.
+#. like "Today 15∶34"
 #: lib/ephy-time-helpers.c:239
 msgid "Today %H∶%M"
 msgstr "Bugün %H∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:254
 msgid "Yesterday %I∶%M %p"
 msgstr "Dün %p %I∶%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
-#.
 #: lib/ephy-time-helpers.c:259
 msgid "Yesterday %H∶%M"
 msgstr "Dün %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:277
 msgid "%a %I∶%M %p"
 msgstr "%a %p %I∶%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
-#.
 #: lib/ephy-time-helpers.c:282
 msgid "%a %H∶%M"
 msgstr "%a %H∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
-#.
 #: lib/ephy-time-helpers.c:296
 msgid "%b %d %I∶%M %p"
 msgstr "%b %d %p %I∶%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
-#.
 #: lib/ephy-time-helpers.c:301
 msgid "%b %d %H∶%M"
 msgstr "%d %b %H∶%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
-#.
 #: lib/ephy-time-helpers.c:307
 msgid "%b %d %Y"
 msgstr "%b %d %Y"
@@ -2636,7 +2639,6 @@ msgstr "Başlatılıyor…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
-#.
 #: src/ephy-firefox-sync-dialog.c:140
 #, c-format
 msgid "Last synchronized: %s"
@@ -2847,42 +2849,50 @@ msgstr "Reddet"
 msgid "Ask"
 msgstr "Sor"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:519
 msgid "Advertisements"
 msgstr "Reklamlar"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:521
 msgid "Notifications"
 msgstr "Bildirimler"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:523
 msgid "Password Saving"
 msgstr "Parola Kaydetme"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:525
 msgid "Location Access"
 msgstr "Konum Erişimi"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:527
 msgid "Microphone Access"
 msgstr "Mikrofon Erişimi"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:529
 msgid "Webcam Access"
 msgstr "Web Kamerası Erişimi"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:531
 msgid "Display Access"
 msgstr "Ekran Erişimi"
 
-#. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
+#. TRANSLATORS: This is a permission toggle in the Security & Permissions
+#. dialog.
 #: src/ephy-security-dialog.c:533
 msgid "Media Autoplay"
 msgstr "Ortamı Kendiliğinden Oynat"
@@ -3081,7 +3091,6 @@ msgstr "Bağlantıyı Gizli Tarama Penceresinde Aç"
 #. * explicit user consent. Notably, websites can download malicious files
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
-#.
 #: src/ephy-window.c:2315
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
@@ -3103,7 +3112,8 @@ msgstr "Her Zaman İzin Ver"
 msgid "Search Engine Available"
 msgstr "Kullanılabilir Arama Motoru"
 
-#. TRANSLATORS: %s is the name of the search engine for this row in the popover.
+#. TRANSLATORS: %s is the name of the search engine for this row in the
+#. popover.
 #: src/ephy-window.c:2615
 #, c-format
 msgid "Add “%s”"
@@ -3478,8 +3488,8 @@ msgstr "Adres, birden çok arama terimi içermemelidir"
 #: src/preferences/prefs-search-engine-page.c:123
 #, c-format
 msgid ""
-"Address is not a valid URL. The address should look like https://"
-"www.example.com/search?q=%s"
+"Address is not a valid URL. The address should look like https://www.example."
+"com/search?q=%s"
 msgstr ""
 "Adres, geçerli URL değil. Adres şöyle görünmelidir: https://www.example.com/"
 "search?q=%s"
@@ -4145,8 +4155,8 @@ msgstr "Uzantılar, kendi dosyalarından elle kurulmalıdır"
 #: src/resources/gtk/prefs-extensions-page.blp:26
 msgid ""
 "Epiphany is compatible with web extensions for Mozilla Firefox. To find and "
-"add web extensions, visit <a href=\"https://"
-"addons.mozilla.org\">addons.mozilla.org</a>"
+"add web extensions, visit <a href=\"https://addons.mozilla.org\">addons."
+"mozilla.org</a>"
 msgstr ""
 "Epiphany, Mozilla Firefox web uzantılarıyla uyumludur. Web uzantıları bulmak "
 "ve eklemek için <a href=\"https://addons.mozilla.org\">addons.mozilla.org</"
@@ -4989,8 +4999,8 @@ msgstr "“%s” arama motoru eklendi"
 #. Now all web views will get notified for this newly added engine, and remove
 #. * their corresponding autodiscovery link in the models. We do not do it
 #. * manually here for self->model because that would not remove the link for
-#. * all the other tabs, so that's why we let the EphyWebViews take care of it.
-#.
+#. * all the other tabs, so that's why we let the EphyWebViews take care of
+#. it.
 #: src/window-commands.c:2939
 msgid "Show"
 msgstr "Göster"
@@ -5012,3 +5022,183 @@ msgstr ""
 #: src/window-commands.c:3177
 msgid "_Enable"
 msgstr "_Etkinleştir"
+
+#: src/window-commands.c:2639
+msgid "Undo"
+msgstr "Geri al"
+
+#: embed/ephy-about-handler.c:524
+msgid "Unpin from overview"
+msgstr "Genel bakıştan kaldır"
+
+#: embed/ephy-about-handler.c:524
+msgid "Pin to overview"
+msgstr "Genel bakışa sabitle"
+
+#: embed/ephy-client-certificate-manager.c:334
+msgid "PIN"
+msgstr "PIN"
+
+#: embed/web-process-extension/resources/js/ephy.js:182
+msgid "Use and Save Suggested Password"
+msgstr "Önerilen parolayı kullan ve kaydet"
+
+#: embed/web-process-extension/resources/js/ephy.js:196
+msgid "Generate new password"
+msgstr "Yeni parola oluştur"
+
+#: lib/ephy-opensearch-engine.c:533
+#, c-format
+msgid "Couldn't download search engine description file for %s: file is empty"
+msgstr "%s için arama motoru açıklama dosyası indirilemedi: dosya boş"
+
+#: lib/ephy-opensearch-engine.c:586
+msgid "Invalid OpenSearch URL"
+msgstr "Geçersiz OpenSearch URL'si"
+
+#: lib/ephy-search-engine.c:617
+#, c-format
+msgid "Invalid search suggestions URL: %s"
+msgstr "Geçersiz arama önerileri URL'si: %s"
+
+#: src/ephy-firefox-sync-dialog.c:900
+msgid "Firefox Sync client ID is not configured."
+msgstr "Firefox Sync istemci kimliği yapılandırılmadı."
+
+#: src/ephy-window.c:1122
+msgid "Generate _Password"
+msgstr "_Parola Oluştur"
+
+#: src/ephy-window.c:4278
+msgid "_Open Folder"
+msgstr "_Klasörü Aç"
+
+#: src/ephy-window.c:4354
+msgid "Passwords are saved only on your device and can be removed at any time."
+msgstr ""
+"Parolalar yalnızca cihazınızda saklanır ve istediğiniz zaman kaldırılabilir."
+
+#: src/ephy-window.c:5088
+msgid "Page URL copied"
+msgstr "Sayfa URL'si kopyalandı"
+
+#: src/resources/gtk/firefox-sync-dialog.blp:79
+msgid "Sync _Extensions"
+msgstr "_Uzantıları Senkronize Et"
+
+#: src/resources/gtk/prefs-general-page.blp:115
+msgid "Ask _Where to Save Files Before Downloading"
+msgstr "İndirmeden önce dosyaların _nereye kaydedileceğini sor"
+
+#: src/resources/gtk/prefs-general-page.blp:121
+msgid "Default Download _Folder"
+msgstr "Varsayılan İndirme _Klasörü"
+
+#: src/resources/gtk/prefs-general-page.blp:196
+msgid "Switch Immediately to New _Tabs"
+msgstr "Yeni _Sekmelere Hemen Geç"
+
+#: src/resources/gtk/shortcuts-dialog.blp:283
+msgctxt "shortcuts dialog"
+msgid "Copy Page URL"
+msgstr "Sayfa URL'sini Kopyala"
+
+#: src/webextension/ephy-web-extension-manager.c:563
+#, c-format
+msgid "Could not open archive: %s"
+msgstr "Arşiv açılamadı: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:583
+#, c-format
+msgid "Error extracting archive: %s"
+msgstr "Arşiv çıkarılırken hata: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:598
+#, c-format
+msgid "Could not copy archive data: %s"
+msgstr "Arşiv verileri kopyalanamadı: %s"
+
+#: src/webextension/ephy-web-extension-manager.c:608
+#, c-format
+msgid "Could not finish archive: %s"
+msgstr "Arşiv tamamlanamadı: %s"
+
+#: src/window-commands.c:1999
+#, c-format
+msgid "The app “%s” is ready to be used"
+msgstr "“%s” uygulaması kullanıma hazır"
+
+#: src/window-commands.c:2002
+#, c-format
+msgid "The app “%s” could not be created"
+msgstr "“%s” uygulaması oluşturulamadı"
+
+#: src/window-commands.c:2637
+msgid "Item removed from overview"
+msgstr "Öğe genel bakıştan kaldırıldı"
+
+#: data/org.gnome.epiphany.gschema.xml:469
+msgid "Enable extension storage sync"
+msgstr "Uzantı depolama senkronizasyonunu etkinleştir"
+
+#: data/org.gnome.epiphany.gschema.xml:470
+msgid "TRUE if extension storage collection should be synced, FALSE otherwise."
+msgstr ""
+"Uzantı depolama koleksiyonunun senkronize edilmesi gerekiyorsa DOĞRU, aksi "
+"halde YANLIŞ."
+
+#: data/org.gnome.epiphany.gschema.xml:474
+msgid "Extension storage sync timestamp"
+msgstr "Uzantı depolama senkronizasyon zaman damgası"
+
+#: data/org.gnome.epiphany.gschema.xml:475
+msgid "The timestamp at which last extension storage sync was made."
+msgstr "Uzantı depolamanın en son senkronizasyonunun yapıldığı zaman damgası."
+
+#: data/org.gnome.epiphany.gschema.xml:480
+msgid ""
+"TRUE if extension storage collection needs to be synced for the first time, "
+"FALSE otherwise."
+msgstr ""
+"Uzantı depolama koleksiyonunun ilk kez senkronize edilmesi gerekiyorsa "
+"DOĞRU, aksi halde YANLIŞ."
+
+#: data/org.gnome.epiphany.gschema.xml:494
+msgid "Enable sync change logging to disk"
+msgstr "Senkronizasyon değişiklik günlüğünü diske kaydet"
+
+#: data/org.gnome.epiphany.gschema.xml:495
+msgid ""
+"Whether to log detailed sync record changes to sync-changes.log in the "
+"profile directory for debugging."
+msgstr ""
+"Hata ayıklama için, ayrıntılı senkronizasyon kaydı değişikliklerinin profil "
+"klasöründeki sync-changes.log dosyasına kaydedilip kaydedilmeyeceği."
+
+#: data/bme.desktop.in.h:1
+msgid "Browse and organize your bookmarks"
+msgstr "Yer imlerinizi tarayın ve düzenleyin"
+
+#: data/bme.desktop.in.h:2
+msgid "Web Bookmarks"
+msgstr "Web Yer İmleri"
+
+#: data/org.gnome.Epiphany.desktop.in.in:7
+msgid "web;browser;internet;"
+msgstr "web;tarayıcı;internet;"
+
+#: data/bme.desktop.in.h:2
+msgid "Epiphany Web Bookmarks"
+msgstr "Brújula Web Yer İmleri"
+
+#: data/epiphany.desktop.in.h:2 src/ephy-main.c:234
+msgid "Epiphany Web Browser"
+msgstr "Brújula Web Tarayıcısı"
+
+#: data/org.gnome.Epiphany.desktop.in:13
+msgid "org.gnome.Epiphany"
+msgstr "org.gnome.Epiphany"
+
+#: ../data/epiphany.desktop.in.in.h:2
+msgid "Epiphany"
+msgstr "Brújula"
