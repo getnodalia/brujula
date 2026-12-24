@@ -156,6 +156,9 @@ impl Browser {
         // A page in the card cannot open windows, and can only go to web addresses.
         view.connect_create(|_, _| None);
         view.connect_decide_policy(|_, decision, kind| {
+            if crate::save_download::unshown(decision, kind) {
+                return true;
+            }
             if kind != PolicyDecisionType::NavigationAction {
                 return false;
             }
