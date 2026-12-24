@@ -77,6 +77,27 @@ impl Menu {
         self.entries.push(view::Entry::Rule);
     }
 
+    /// The rows written in `lines` (see `MAIN_MENU`), up to the end of them or of a submenu.
+    pub(super) fn fill(
+        &mut self,
+        window: &ndl::ApplicationWindow,
+        lines: &mut dyn Iterator<Item = &'static str>,
+    ) {
+        while let Some(line) = lines.next() {
+            match line {
+                "-" => self.rule(),
+                "<" => return,
+                _ => {
+                    if let Some(title) = line.strip_prefix("> ") {
+                        self.submenu(title, |menu| menu.fill(window, lines));
+                    } else if let Some((label, action)) = line.split_once('=') {
+                        self.action(window, label, action);
+                    }
+                }
+            }
+        }
+    }
+
     /// A submenu with what `fill` puts in it.
     pub(super) fn submenu(&mut self, label: &str, fill: impl FnOnce(&mut Self)) {
         let outer = std::mem::take(&mut self.entries);
@@ -162,5 +183,32 @@ impl Browser {
             glib::idle_add_local_once(move || pop.unparent());
         });
         pop.popup();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MAIN_MENU;
+
+    #[test]
+    fn every_line_of_the_main_menu_means_something() {
+        let mut depth = 0i32;
+        for line in MAIN_MENU.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            match line {
+                "-" => {}
+                "<" => depth -= 1,
+                _ if line.starts_with("> ") => depth += 1,
+                _ => {
+                    let (label, action) = line.split_once('=').expect(line);
+                    assert!(!label.is_empty());
+                    assert!(
+                        action.starts_with("win.") || action.starts_with("app."),
+                        "{line}"
+                    );
+                }
+            }
+            assert!(depth >= 0, "{line}");
+        }
+        assert_eq!(depth, 0);
     }
 }

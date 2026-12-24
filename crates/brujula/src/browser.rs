@@ -3212,96 +3212,57 @@ fn own_page_icon(url: &str) -> &'static str {
 }
 
 /// The menu of the browser. What is used every day is at hand; the rest is one level down, by
-/// what it acts on.
+/// what it acts on. A row is `label=action`, `-` is a line, and `>` and `<` open and close a
+/// submenu.
+const MAIN_MENU: &str = "
+    Nueva pestaña=win.new-tab
+    Nueva ventana privada=app.new-private-window
+    Reabrir pestaña cerrada=win.reopen-tab
+    -
+    Buscar en la página=win.find
+    > Página
+        Copiar el enlace=win.copy-link
+        Código QR de la página=win.page-qr
+        Capturar la página=win.screenshot
+        Guardar la página…=win.save-page
+        Imprimir…=win.print
+        -
+        Modo lectura=win.reader
+        Ocultar un elemento de la página=win.zap
+        Silenciar o dar sonido=win.toggle-mute
+        Inspeccionar=win.inspector
+    <
+    > Ver
+        Acercar=win.zoom-in
+        Alejar=win.zoom-out
+        Zoom normal=win.zoom-reset
+        -
+        Barra lateral=win.toggle-sidebar
+        Pantalla completa=win.fullscreen
+    <
+    > Pestañas
+        Añadir a esenciales=win.add-essential
+        Volver a la página anclada=win.return-home
+        Limpiar pestañas sin anclar=win.clear-tabs
+    <
+    > Herramientas
+        Bloqueador de anuncios=win.toggle-adblock
+        Extensiones=win.open-extensions
+        Asistente de IA=win.toggle-assistant
+        Cambiar buscador=win.change-engine
+        Instalar como aplicación web…=win.install-webapp
+    <
+    -
+    Preferencias=win.open-settings
+    Atajos de teclado=win.shortcuts
+    Acerca de Brújula=win.about
+";
+
 fn main_menu(window: &ndl::ApplicationWindow) -> menus::Menu {
-    let mut m = menus::Menu::default();
-    let rows = |m: &mut menus::Menu, rows: &[(&str, &'static str)]| {
-        for (label, action) in rows {
-            m.action(window, label, action);
-        }
-    };
-    rows(
-        &mut m,
-        &[
-            ("Nueva pestaña", "win.new-tab"),
-            ("Nueva ventana privada", "app.new-private-window"),
-            ("Reabrir pestaña cerrada", "win.reopen-tab"),
-        ],
-    );
-    m.rule();
-    rows(&mut m, &[("Buscar en la página", "win.find")]);
-    m.submenu("Página", |m| {
-        rows(
-            m,
-            &[
-                ("Copiar el enlace", "win.copy-link"),
-                ("Código QR de la página", "win.page-qr"),
-                ("Capturar la página", "win.screenshot"),
-                ("Guardar la página…", "win.save-page"),
-                ("Imprimir…", "win.print"),
-            ],
-        );
-        m.rule();
-        rows(
-            m,
-            &[
-                ("Modo lectura", "win.reader"),
-                ("Ocultar un elemento de la página", "win.zap"),
-                ("Silenciar o dar sonido", "win.toggle-mute"),
-                ("Inspeccionar", "win.inspector"),
-            ],
-        );
-    });
-    m.submenu("Ver", |m| {
-        rows(
-            m,
-            &[
-                ("Acercar", "win.zoom-in"),
-                ("Alejar", "win.zoom-out"),
-                ("Zoom normal", "win.zoom-reset"),
-            ],
-        );
-        m.rule();
-        rows(
-            m,
-            &[
-                ("Barra lateral", "win.toggle-sidebar"),
-                ("Pantalla completa", "win.fullscreen"),
-            ],
-        );
-    });
-    m.submenu("Pestañas", |m| {
-        rows(
-            m,
-            &[
-                ("Añadir a esenciales", "win.add-essential"),
-                ("Volver a la página anclada", "win.return-home"),
-                ("Limpiar pestañas sin anclar", "win.clear-tabs"),
-            ],
-        );
-    });
-    m.submenu("Herramientas", |m| {
-        rows(
-            m,
-            &[
-                ("Bloqueador de anuncios", "win.toggle-adblock"),
-                ("Extensiones", "win.open-extensions"),
-                ("Asistente de IA", "win.toggle-assistant"),
-                ("Cambiar buscador", "win.change-engine"),
-                ("Instalar como aplicación web…", "win.install-webapp"),
-            ],
-        );
-    });
-    m.rule();
-    rows(
-        &mut m,
-        &[
-            ("Preferencias", "win.open-settings"),
-            ("Atajos de teclado", "win.shortcuts"),
-            ("Acerca de Brújula", "win.about"),
-        ],
-    );
-    m
+    let mut menu = menus::Menu::default();
+    let mut lines = MAIN_MENU.lines().map(str::trim).filter(|l| !l.is_empty());
+    menu.fill(window, &mut lines);
+    menu
 }
 
 /// Hides the page's ads: site-specific rules at once, generic rules for the classes and ids the
