@@ -8,6 +8,7 @@ use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
 
 use super::*;
+use crate::bottom::{self, Bottom, Space};
 use crate::top::{Mark, Switch, Top};
 
 struct Seen {
@@ -43,6 +44,19 @@ fn top_sample() -> Top {
     }
 }
 
+fn bottom_sample() -> Bottom {
+    let space = |id, name: &str, current| Space {
+        id,
+        name: name.to_owned(),
+        icon: "home".to_owned(),
+        current,
+    };
+    Bottom {
+        spaces: vec![space(1, "Casa", true), space(2, "Trabajo", false)],
+        ..Bottom::default()
+    }
+}
+
 fn sample() -> Model {
     let essential = |id, name: &str| Essential {
         id,
@@ -60,6 +74,7 @@ fn sample() -> Model {
     noisy.sound = Sound::Playing;
     Model {
         top: top_sample(),
+        bottom: bottom_sample(),
         essentials: vec![essential(1, "Uno"), essential(2, "Dos")],
         entries: vec![
             Entry::Tab(pinned),
@@ -389,4 +404,82 @@ fn the_empty_bar_is_the_title_bar_of_the_window() {
         .outcomes
         .iter()
         .all(|o| *o != Outcome::MoveWindow));
+}
+
+#[test]
+fn the_bottom_changes_space_and_opens_what_belongs_to_the_window() {
+    let (mut h, seen) = harness(sample());
+    h.run_steps(3);
+    for (label, outcome) in [
+        ("Trabajo", Outcome::Space(2)),
+        ("Nuevo espacio", Outcome::NewSpace),
+        ("Biblioteca (Ctrl+H)", Outcome::Library),
+    ] {
+        let at = center(&h, label);
+        click(&mut h, at, PointerButton::Primary);
+        assert_eq!(last(&seen), Some(outcome), "{label}");
+    }
+    let at = center(&h, "Trabajo");
+    click(&mut h, at, PointerButton::Secondary);
+    assert!(matches!(last(&seen), Some(Outcome::SpaceMenu(2, r)) if r.contains(at)));
+    let at = center(&h, "Descargas");
+    click(&mut h, at, PointerButton::Primary);
+    assert!(matches!(last(&seen), Some(Outcome::Downloads(r)) if r.contains(at)));
+    let at = center(&h, "Notas de este espacio");
+    click(&mut h, at, PointerButton::Primary);
+    assert!(matches!(last(&seen), Some(Outcome::Notes(r)) if r.contains(at)));
+    assert!(h.query_by_label("Asistente de IA (Ctrl+Mayús+A)").is_none());
+}
+
+#[test]
+fn a_private_window_with_the_assistant_says_both() {
+    let mut model = sample();
+    model.bottom.private = true;
+    model.bottom.assistant = true;
+    let (mut h, seen) = harness(model);
+    h.run_steps(3);
+    let at = center(&h, "Asistente de IA (Ctrl+Mayús+A)");
+    click(&mut h, at, PointerButton::Primary);
+    assert_eq!(last(&seen), Some(Outcome::Assistant));
+    assert!(h
+        .query_by_label("Ventana privada: no guarda historial, cookies ni pestañas")
+        .is_some());
+}
+
+#[test]
+fn the_spaces_take_a_row_of_their_own_only_when_they_do_not_fit() {
+    let bottom = bottom_sample();
+    assert!(bottom::height(200.0, &bottom) > bottom::height(400.0, &bottom));
+    // The list ends where the bottom begins.
+    let mut model = sample();
+    model
+        .entries
+        .extend((100..160).map(|i| Entry::Tab(tab(i, &format!("Tab {i}")))));
+    let (mut h, seen) = harness(model);
+    h.run_steps(3);
+    // Rows under the bottom are cut off: a press there is for the bottom.
+    let at = center(&h, "Casa");
+    click(&mut h, at, PointerButton::Primary);
+    assert_eq!(last(&seen), Some(Outcome::Space(1)));
+}
+
+#[test]
+fn every_icon_a_space_can_have_is_drawn() {
+    let ctx = egui::Context::default();
+    let mut drawn = Vec::new();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        for icon in brujula_core::icons::all() {
+            let at = Rect::from_min_size(Pos2::ZERO, vec2(16.0, 16.0));
+            let ok = bottom::space_icon(ui.painter(), at, icon.id, Color32::BLACK);
+            drawn.push((icon.id, ok));
+        }
+    });
+    out.textures_delta.clear();
+    let missing: Vec<_> = drawn
+        .iter()
+        .filter(|(_, ok)| !ok)
+        .map(|(id, _)| id)
+        .collect();
+    assert!(!drawn.is_empty());
+    assert!(missing.is_empty(), "{missing:?}");
 }

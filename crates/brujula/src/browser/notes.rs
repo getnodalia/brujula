@@ -11,16 +11,7 @@ pub(super) fn load() -> Notes {
 }
 
 impl Browser {
-    pub(super) fn wire_notes(self: &Rc<Self>) {
-        let this = Rc::downgrade(self);
-        self.notes_button.connect_clicked(move |button| {
-            if let Some(b) = this.upgrade() {
-                b.show_notes(button);
-            }
-        });
-    }
-
-    fn show_notes(self: &Rc<Self>, button: &gtk::Button) {
+    pub(super) fn show_notes(self: &Rc<Self>, button: egui::Rect) {
         let (space, name) = {
             let spaces = self.spaces.borrow();
             let id = spaces.current();
@@ -30,7 +21,6 @@ impl Browser {
             )
         };
         let pop = gtk::Popover::new();
-        pop.set_parent(button);
         let col = gtk::Box::new(gtk::Orientation::Vertical, 6);
         col.set_margin_top(8);
         col.set_margin_bottom(8);
@@ -65,14 +55,15 @@ impl Browser {
             }
         });
         let this = Rc::downgrade(self);
-        pop.connect_closed(move |p| {
+        pop.connect_closed(move |_| {
             if let Some(b) = this.upgrade() {
                 b.save_notes();
             }
-            p.unparent();
         });
-        pop.popup();
-        text.grab_focus();
+        pop.connect_map(move |_| {
+            text.grab_focus();
+        });
+        side::open_under(self.side_list.widget(), &pop, button);
     }
 
     pub(super) fn save_notes(&self) {
