@@ -231,3 +231,107 @@ fn left_alone_it_stops_asking_for_frames() {
     let delay = h.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay;
     assert_eq!(delay, std::time::Duration::MAX);
 }
+
+fn master() -> Dialog {
+    Dialog::new(
+        "Crea la contraseña maestra",
+        "Mínimo 8 caracteres.",
+        vec![
+            Button::new("Cancelar", Kind::Plain),
+            Button::new("Aceptar", Kind::Suggested),
+        ],
+        1,
+        0,
+    )
+    .with_password("Contraseña maestra")
+    .with_password("Repítela")
+}
+
+#[test]
+fn enter_goes_to_the_next_password_and_answers_in_the_last() {
+    let (mut h, seen, dialog) = harness(master());
+    h.run_steps(3);
+    h.event(Event::Text("primera".to_owned()));
+    h.run_steps(3);
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    assert!(answers(&seen).is_empty());
+    h.event(Event::Text("segunda".to_owned()));
+    h.run_steps(3);
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    assert_eq!(dialog.borrow().text_of(0), "primera");
+    assert_eq!(dialog.borrow().text_of(1), "segunda");
+    assert_eq!(answers(&seen), [Outcome::Answer(1)]);
+}
+
+#[test]
+fn a_refused_password_is_emptied_said_and_typed_again() {
+    let (mut h, seen, dialog) = harness(master());
+    h.run_steps(3);
+    h.event(Event::Text("mala".to_owned()));
+    h.run_steps(3);
+    h.get_by_label("Aceptar").click();
+    h.run_steps(3);
+    dialog.borrow_mut().refuse("Contraseña incorrecta.", true);
+    h.run_steps(3);
+    h.get_by_label("Contraseña incorrecta.");
+    assert_eq!(dialog.borrow().text(), "");
+    h.event(Event::Text("buena".to_owned()));
+    h.run_steps(3);
+    assert_eq!(dialog.borrow().text(), "buena");
+    h.get_by_label("Aceptar").click();
+    h.run_steps(3);
+    assert_eq!(answers(&seen), [Outcome::Answer(1), Outcome::Answer(1)]);
+}
+
+#[test]
+fn a_refusal_can_leave_what_was_typed_and_goes_back_to_the_last_field() {
+    let (mut h, _, dialog) = harness(master());
+    h.run_steps(3);
+    h.event(Event::Text("uno".to_owned()));
+    h.run_steps(3);
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    h.event(Event::Text("dos".to_owned()));
+    h.run_steps(3);
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    dialog
+        .borrow_mut()
+        .refuse("Las contraseñas no coinciden.", false);
+    h.run_steps(3);
+    assert_eq!(dialog.borrow().text(), "uno");
+    h.event(Event::Text("tres".to_owned()));
+    h.run_steps(3);
+    assert_eq!(dialog.borrow().text_of(1), "tres");
+}
+
+#[test]
+fn a_timed_code_is_read_and_changes_and_the_dialog_can_stay() {
+    let dialog = Dialog::new(
+        "Código de verificación",
+        "ejemplo.es · ana",
+        vec![
+            Button::new("Cerrar", Kind::Plain),
+            Button::new("Copiar", Kind::Suggested),
+        ],
+        0,
+        0,
+    )
+    .with_timed("123 456", 0.5, "Cambia en 15 s");
+    let (mut h, seen, dialog) = harness(dialog);
+    h.run_steps(3);
+    h.get_by_label("123 456");
+    h.get_by_label("Copiar").click();
+    h.run_steps(3);
+    dialog.borrow_mut().again();
+    dialog
+        .borrow_mut()
+        .set_timed("654 321", 1.0, "Cambia en 30 s");
+    h.run_steps(3);
+    h.get_by_label("654 321");
+    h.get_by_label("Copiar").click();
+    h.run_steps(3);
+    assert_eq!(answers(&seen), [Outcome::Answer(1), Outcome::Answer(1)]);
+}

@@ -464,6 +464,7 @@ dependencies = [
  "egui",
  "egui_kittest",
  "nodalia-theme",
+ "zeroize",
 ]
 
 [[package]]

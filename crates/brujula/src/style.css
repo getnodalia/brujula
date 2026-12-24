@@ -48,10 +48,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-fullscreen .brujula-page { border-radius: 0; }
 .brujula-fullscreen ndl-overlay-split-view > .ndl-content-pane { margin: 0; border-radius: 0; }
 
-/* The code of the second step, big enough to read from the side. */
-.brujula-totp-code { font-family: monospace; font-size: 2.4em; font-weight: 700; letter-spacing: 0.06em; margin: 8px 0; }
-
-
 /* Titles are the same face as the text (Figtree), closer together. */
 .heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name {
   font-family: var(--ndl-font-family-display);
