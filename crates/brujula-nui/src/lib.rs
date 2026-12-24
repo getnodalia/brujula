@@ -7,3 +7,4 @@
 pub mod look;
 pub mod sidebar;
 pub mod spotlight;
+pub mod top;

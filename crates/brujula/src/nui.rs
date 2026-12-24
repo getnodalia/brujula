@@ -32,6 +32,8 @@ pub struct Surface {
     events: RefCell<Vec<Event>>,
     modifiers: Cell<Modifiers>,
     pointer: Cell<Pos2>,
+    /// The last press of a button, as GDK told it.
+    press: RefCell<Option<gdk::Event>>,
     /// The size of the drawing buffer, in pixels.
     pixels: Cell<(i32, i32)>,
     started: std::time::Instant,
@@ -66,6 +68,7 @@ impl Surface {
             events: RefCell::new(Vec::new()),
             modifiers: Cell::new(Modifiers::NONE),
             pointer: Cell::new(Pos2::ZERO),
+            press: RefCell::new(None),
             pixels: Cell::new((0, 0)),
             started: std::time::Instant::now(),
             im: gtk::IMMulticontext::new(),
@@ -106,6 +109,23 @@ impl Surface {
     /// Drops the input still waiting, which belongs to what was on screen before.
     pub fn forget(&self) {
         self.events.borrow_mut().clear();
+    }
+
+    /// The last press of a button here.
+    pub fn press(&self) -> Option<gdk::Event> {
+        self.press.borrow().clone()
+    }
+
+    /// Where the pointer was last here.
+    pub fn pointer(&self) -> Pos2 {
+        self.pointer.get()
+    }
+
+    /// Releases the pointer: something else has it, and the release will not be heard here.
+    pub fn let_go(self: &Rc<Self>) {
+        let at = self.pointer.get();
+        self.button(1, (f64::from(at.x), f64::from(at.y)), false);
+        self.push(Event::PointerGone);
     }
 
     /// Takes the keyboard.
@@ -328,7 +348,10 @@ impl Surface {
     }
 
     fn wire_pointer(self: &Rc<Self>) {
+        // Only what happens on the area itself: a popover opened from it is its child, and what
+        // is pressed in one would otherwise reach here too and take the keyboard from it.
         let motion = gtk::EventControllerMotion::new();
+        motion.set_propagation_phase(gtk::PropagationPhase::Target);
         let this = Rc::downgrade(self);
         motion.connect_motion(move |_, x, y| {
             if let Some(s) = this.upgrade() {
@@ -348,10 +371,12 @@ impl Surface {
         // A drag gesture sees every press and its release, however far the pointer went.
         let drag = gtk::GestureDrag::new();
         drag.set_button(0);
+        drag.set_propagation_phase(gtk::PropagationPhase::Target);
         let this = Rc::downgrade(self);
         drag.connect_drag_begin(move |g, x, y| {
             if let Some(s) = this.upgrade() {
                 s.modifiers.set(modifiers(g.current_event_state()));
+                s.press.replace(g.current_event());
                 s.focus();
                 s.touch(g, (x, y), egui::TouchPhase::Start);
                 s.button(g.current_button(), (x, y), true);
@@ -369,6 +394,7 @@ impl Surface {
         self.area.add_controller(drag);
 
         let scroll = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::BOTH_AXES);
+        scroll.set_propagation_phase(gtk::PropagationPhase::Target);
         let this = Rc::downgrade(self);
         scroll.connect_scroll(move |c, dx, dy| {
             let Some(s) = this.upgrade() else {
