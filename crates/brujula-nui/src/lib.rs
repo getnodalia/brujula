@@ -6,6 +6,7 @@
 
 pub mod assistant;
 pub mod bottom;
+pub mod dialog;
 pub mod downloads;
 pub mod extensions;
 pub mod field;
