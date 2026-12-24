@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The list of the sidebar: the essentials, the button of a new tab, and the tabs with their
-//! folders. This is only the view: the browser says what there is each frame and carries out
+//! The sidebar: the bar and the address at its top, the essentials, the button of a new tab,
+//! and the tabs with their folders. This is only the view: the browser says what there is each frame and carries out
 //! what the person did.
 
 use std::collections::HashMap;
@@ -14,9 +14,10 @@ use egui::{
 use nodalia_theme::icons::{self, Style};
 
 use crate::look::Look;
+use crate::top::{self, Top};
 
 /// Space at each side of everything.
-const MARGIN: f32 = 8.0;
+pub(crate) const MARGIN: f32 = 8.0;
 /// A tab or a folder, and the gap to the next one.
 const ROW: f32 = 38.0;
 const ROW_GAP: f32 = 2.0;
@@ -98,6 +99,7 @@ pub enum Entry {
 /// What the sidebar shows.
 #[derive(Default)]
 pub struct Model {
+    pub top: Top,
     pub essentials: Vec<Essential>,
     pub entries: Vec<Entry>,
     /// The history takes the place of the list.
@@ -134,6 +136,25 @@ pub enum Outcome {
     },
     /// Escape: the keyboard goes back to the page.
     Leave,
+    Back,
+    Forward,
+    /// Loads the page again, or stops it while it loads.
+    Reload,
+    /// The menu of the browser, to open under this button.
+    Menu(Rect),
+    /// The list of extensions, to open under this button.
+    Extensions(Rect),
+    ToggleSidebar,
+    /// The address was pressed.
+    Address,
+    PageAction,
+    Shield,
+    Star,
+    /// The empty space of the top was dragged.
+    MoveWindow,
+    TitleDoubleClick,
+    TitleMiddleClick,
+    TitleRightClick,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -158,7 +179,7 @@ pub struct Sidebar {
 
 /// The height of what is above the list, with `essentials` of them.
 pub fn top_height(essentials: usize) -> f32 {
-    grid_height(essentials) + ROW
+    top::HEIGHT + grid_height(essentials) + ROW
 }
 
 fn grid_height(essentials: usize) -> f32 {
@@ -198,8 +219,9 @@ impl Sidebar {
             outcome = Some(Outcome::Leave);
         }
 
+        outcome = top::ui(ui, look, area, &model.top).or(outcome);
         let grid = Rect::from_min_size(
-            pos2(area.left() + MARGIN, area.top()),
+            pos2(area.left() + MARGIN, area.top() + top::HEIGHT),
             vec2(
                 (area.width() - 2.0 * MARGIN).max(0.0),
                 grid_height(model.essentials.len()),
@@ -817,7 +839,7 @@ fn small_button(ui: &Ui, look: &Look, at: Rect, response: &Response, name: &str,
     icon(ui, at.shrink(5.0), name, ink);
 }
 
-fn focus_ring(ui: &Ui, look: &Look, rect: Rect, radius: CornerRadius) {
+pub(crate) fn focus_ring(ui: &Ui, look: &Look, rect: Rect, radius: CornerRadius) {
     // Only while the keyboard is in the sidebar, not while it is on the page.
     if !ui.input(|i| i.focused) {
         return;
@@ -830,7 +852,7 @@ fn focus_ring(ui: &Ui, look: &Look, rect: Rect, radius: CornerRadius) {
     );
 }
 
-fn icon(ui: &Ui, at: Rect, name: &str, ink: Color32) {
+pub(crate) fn icon(ui: &Ui, at: Rect, name: &str, ink: Color32) {
     if let Some(icon) = icons::get(name).or_else(|| icons::get("globe")) {
         icons::paint(ui.painter(), at, icon, Style::bold(ink));
     }
@@ -867,7 +889,7 @@ fn one_line(text: &str, font: FontId, ink: Color32, width: f32) -> LayoutJob {
 }
 
 /// One line of text centred on `left.y`, cut with an ellipsis at `width`.
-fn line(ui: &Ui, left: Pos2, width: f32, text: &str, font: FontId, ink: Color32) {
+pub(crate) fn line(ui: &Ui, left: Pos2, width: f32, text: &str, font: FontId, ink: Color32) {
     let galley = ui.painter().layout_job(one_line(text, font, ink, width));
     let at = pos2(left.x, left.y - galley.size().y / 2.0);
     ui.painter().galley(at, galley, ink);

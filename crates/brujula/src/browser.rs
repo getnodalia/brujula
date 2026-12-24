@@ -232,8 +232,9 @@ thread_local! {
     static BROWSER: RefCell<Option<Rc<Browser>>> = const { RefCell::new(None) };
 }
 
-/// The buttons that sit above the page. Built twice: in the sidebar, and in a slim bar that
-/// shows only while the sidebar is hidden. They share actions, so they stay in step.
+/// The buttons that sit above the page. Built for the floating bar that shows while the sidebar
+/// is hidden and for the bar of the horizontal tabs, and once more for the sidebar, which draws
+/// them itself and only reads what they hold. They share actions, so they stay in step.
 struct Chrome {
     back: gtk::Button,
     forward: gtk::Button,
@@ -548,46 +549,19 @@ impl Browser {
         let slim_chrome = build_chrome();
         let top_chrome = build_chrome();
 
-        // Sidebar, top to bottom: window controls, navigation, address, essentials, new tab, tabs, downloads.
-        let side_header = ndl::HeaderBar::new();
-        side_header.set_show_end_title_buttons(false);
-        side_header.set_show_start_title_buttons(false);
-        side_header.pack_end(&side_chrome.toggle);
+        // Sidebar, top to bottom: navigation, address, essentials, new tab, tabs, downloads.
         let notes_button = gtk::Button::builder()
             .icon_name("ndl-file-text-symbolic")
             .css_classes(["flat", "brujula-newfolder"])
             .tooltip_text("Notas de este espacio")
             .build();
-        // The top row is the browser's own: the menu and moving through pages. What the page in
-        // front allows (bookmark, blocker, install) sits inside the address, and what
-        // belongs to the window (notes, library, assistant) at the bottom.
-        side_header.pack_start(&side_chrome.menu);
-        side_header.pack_start(&side_chrome.back);
-        side_header.pack_start(&side_chrome.forward);
-        side_header.pack_start(&side_chrome.reload);
-        side_header.pack_start(&side_chrome.ext);
-        // The window's title says nothing the tab does not, and takes room the sidebar needs.
-        side_header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
-
-        // The address, with what can be done with the page in front inside the same field.
-        let address = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        address.add_css_class("brujula-address");
-        address.add_css_class("brujula-nav");
-        address.set_margin_start(8);
-        address.set_margin_end(8);
-        address.set_margin_bottom(8);
-        address.append(&side_chrome.url_button);
-        address.append(&side_chrome.page_action);
-        address.append(&side_chrome.shield);
-        address.append(&side_chrome.star);
-
+        // The sidebar's list draws the top row and the address too, from what `side_chrome`
+        // holds; its widgets are not put in the window.
         let side_list = side::SideList::new();
 
         let side = gtk::Box::new(gtk::Orientation::Vertical, 0);
         side.add_css_class("ndl-island");
         side.add_css_class("brujula-side");
-        side.append(&side_header);
-        side.append(&address);
         let ess = essentials::EssentialsUi::new();
         side.append(side_list.widget());
         let hist = history_panel::HistoryUi::new();
@@ -991,6 +965,7 @@ impl Browser {
         this.apply_layout();
         this.wire_sidebar_grip();
         this.wire();
+        this.watch_side_top();
         this.wire_downloads();
         this.wire_history_panel();
         this.wire_ai();

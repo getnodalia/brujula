@@ -11,14 +11,6 @@
 }
 .brujula-urlbutton:hover { background: alpha(currentColor, 0.1); }
 
-/* In the sidebar the field also holds the buttons of the page: the pill is the box around them. */
-.brujula-address { border-radius: 12px; background: alpha(currentColor, 0.06); padding-right: 5px; }
-.brujula-address:hover { background: alpha(currentColor, 0.08); }
-.brujula-side .brujula-address button.brujula-urlbutton, .brujula-side .brujula-address button.brujula-urlbutton:hover {
-  min-height: 38px; padding: 0 4px 0 12px; border-radius: 12px; background: transparent;
-}
-.brujula-side .brujula-address button:not(.brujula-urlbutton) { margin: 6px 0; }
-
 /* The rows of the library, and the close button of a chip. */
 .brujula-row { margin: 1px 0; padding: 0; min-height: 38px; border-radius: 11px; }
 .brujula-tab-close {
@@ -72,8 +64,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
    the content only, so 16px of icon plus the padding and the border is 26px). */
 .brujula-topbar headerbar button, .brujula-topbar headerbar menubutton > button { min-width: 32px; padding-left: 4px; padding-right: 4px; }
 .brujula-topbar headerbar button.brujula-urlbutton { padding-left: 12px; padding-right: 12px; }
-.brujula-side .brujula-nav button, .brujula-side .brujula-nav menubutton > button { min-width: 16px; min-height: 20px; padding: 3px; }
-.brujula-side headerbar button, .brujula-side headerbar menubutton > button { min-width: 16px; min-height: 20px; padding: 3px; }
 
 /* The icon grid of the space editor */
 .brujula-icon-choice { min-width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }
@@ -353,14 +343,12 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 
 /* Buttons that stay pressed (the sidebar, the blocker) are on nearly always: they say so with
    their colour, not with a filled pill that asks for attention. */
-.brujula-side headerbar button:checked, .brujula-side .brujula-nav button:checked,
-.brujula-side .brujula-nav menubutton > button:checked,
 .brujula-topbar headerbar button:checked, .brujula-topbar headerbar menubutton > button:checked {
   background: transparent;
   color: var(--ndl-color-accent-text);
 }
 .brujula-side button.flat:hover, .brujula-topbar button.flat:hover { background: alpha(currentColor, 0.08); }
-.brujula-side headerbar button, .brujula-side .brujula-nav button, .brujula-bottom button { border-radius: 9px; }
+.brujula-bottom button { border-radius: 9px; }
 /* Nothing in the bar below is filled until it is used, the downloads included. */
 .brujula-bottom menubutton > button.toggle:not(:checked):not(:hover) { background: transparent; box-shadow: none; }
 
