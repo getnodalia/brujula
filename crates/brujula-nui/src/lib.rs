@@ -6,8 +6,11 @@
 
 pub mod bottom;
 pub mod downloads;
+pub mod extensions;
 pub mod field;
+pub mod find;
 pub mod floating;
+pub mod folder_editor;
 pub mod library;
 pub mod look;
 pub mod menu;

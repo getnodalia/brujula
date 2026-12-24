@@ -8,6 +8,10 @@
 //! show web content: they are not allowed to go anywhere but their own files.
 
 use super::*;
+use crate::nui::Pictures;
+use crate::popup::Popup;
+
+use brujula_nui::extensions as view;
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -135,6 +139,17 @@ fn content_type(path: &str) -> &'static str {
 
 fn web_patterns(patterns: &[brujula_core::ext::pattern::Pattern]) -> Vec<String> {
     patterns.iter().flat_map(|p| p.webkit()).collect()
+}
+
+/// An extension as the list of the toolbar button shows it.
+struct Listed {
+    id: String,
+    name: String,
+    badge: String,
+    icon: Option<gdk::Texture>,
+    /// The page of its popup, if it has one.
+    popup: Option<String>,
+    has_action: bool,
 }
 
 impl Browser {
@@ -746,85 +761,92 @@ impl Browser {
     /// Fills the popover of the extensions button: a list, and a popup when one is opened.
     pub(super) fn fill_ext_popover(self: &Rc<Self>, pop: &gtk::Popover) {
         let stack = gtk::Stack::new();
-        let list = gtk::Box::new(gtk::Orientation::Vertical, 2);
-        list.set_margin_top(6);
-        list.set_margin_bottom(6);
-        list.set_margin_start(6);
-        list.set_margin_end(6);
-        list.set_size_request(260, -1);
-        let mut items: Vec<(String, String)> = self
+        let mut items: Vec<Listed> = self
             .ext
             .borrow()
             .loaded
             .iter()
-            .map(|(id, l)| (l.manifest.name.clone(), id.clone()))
-            .collect();
-        items.sort();
-        for (name, id) in items {
-            let (icon, popup, badge, has_action) = {
-                let s = self.ext.borrow();
-                let Some(l) = s.loaded.get(&id) else { continue };
-                let st = s.action.get(&id).cloned().unwrap_or_default();
-                (
-                    l.manifest.icon_for(32).map(|p| l.dir.join(p)),
-                    st.popup
+            .map(|(id, l)| {
+                let state = self
+                    .ext
+                    .borrow()
+                    .action
+                    .get(id)
+                    .cloned()
+                    .unwrap_or_default();
+                Listed {
+                    id: id.clone(),
+                    name: l.manifest.name.clone(),
+                    icon: l
+                        .manifest
+                        .icon_for(32)
+                        .and_then(|p| gdk::Texture::from_filename(l.dir.join(p)).ok()),
+                    popup: state
+                        .popup
                         .or_else(|| l.manifest.action.as_ref().and_then(|a| a.popup.clone())),
-                    st.badge,
-                    l.manifest.action.is_some(),
-                )
-            };
-            let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-            let image = match icon.filter(|p| p.exists()) {
-                Some(p) => gtk::Image::from_file(p),
-                None => gtk::Image::from_icon_name("ndl-blocks-symbolic"),
-            };
-            image.set_pixel_size(20);
-            row.append(&image);
-            let label = gtk::Label::new(Some(&name));
-            label.set_xalign(0.0);
-            label.set_hexpand(true);
-            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            row.append(&label);
-            if !badge.is_empty() {
-                let b = gtk::Label::new(Some(&badge));
-                b.add_css_class("dim-label");
-                row.append(&b);
-            }
-            let button = gtk::Button::builder()
-                .child(&row)
-                .css_classes(["flat"])
-                .sensitive(has_action || popup.is_some())
-                .build();
-            let this = Rc::downgrade(self);
-            let (stack, pop) = (stack.clone(), pop.clone());
-            button.connect_clicked(move |_| {
-                let Some(b) = this.upgrade() else { return };
-                match &popup {
-                    Some(path) => b.show_ext_popup(&id, path, &stack),
-                    None => {
-                        b.ext_action_clicked(&id);
-                        pop.popdown();
-                    }
+                    badge: state.badge,
+                    has_action: l.manifest.action.is_some(),
                 }
-            });
-            list.append(&button);
-        }
-        let manage = gtk::Button::builder()
-            .label("Administrar extensiones")
-            .css_classes(["flat"])
-            .build();
+            })
+            .collect();
+        items.sort_by(|a, b| (&a.name, &a.id).cmp(&(&b.name, &b.id)));
+        let size = view::size(items.iter().map(|i| i.name.as_str()));
+        let items = Rc::new(items);
+
+        let pictures: Rc<RefCell<Pictures>> = Rc::default();
+        let (drawn, kept) = (items.clone(), pictures.clone());
         let this = Rc::downgrade(self);
-        let p = pop.clone();
-        manage.connect_clicked(move |_| {
-            p.popdown();
-            if let Some(b) = this.upgrade() {
-                b.open_settings(Some("extensions"));
-            }
-        });
-        list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-        list.append(&manage);
-        stack.add_named(&list, Some("list"));
+        let (pages, close) = (stack.downgrade(), pop.downgrade());
+        let popup = Popup::new(
+            self.side_list.look(),
+            move |ui, look| {
+                let mut pictures = kept.borrow_mut();
+                let rows: Vec<view::Row> = drawn
+                    .iter()
+                    .map(|item| view::Row {
+                        id: item.id.clone(),
+                        name: item.name.clone(),
+                        badge: item.badge.clone(),
+                        usable: item.has_action || item.popup.is_some(),
+                        icon: item.icon.clone().map(|t| pictures.get(ui.ctx(), t)),
+                    })
+                    .collect();
+                pictures.sweep();
+                view::ui(ui, look, &rows)
+            },
+            move |outcome, _| {
+                let (Some(b), Some(pop), Some(stack)) =
+                    (this.upgrade(), close.upgrade(), pages.upgrade())
+                else {
+                    return;
+                };
+                match outcome {
+                    view::Outcome::Open(id) => {
+                        let popup = items
+                            .iter()
+                            .find(|i| i.id == id)
+                            .and_then(|i| i.popup.as_deref());
+                        match popup {
+                            Some(path) => b.show_ext_popup(&id, path, &stack),
+                            None => {
+                                b.ext_action_clicked(&id);
+                                pop.popdown();
+                            }
+                        }
+                    }
+                    view::Outcome::Manage => {
+                        pop.popdown();
+                        b.open_settings(Some("extensions"));
+                    }
+                    view::Outcome::Close => pop.popdown(),
+                }
+            },
+        );
+        popup.on_renewed(move |_| pictures.borrow_mut().clear());
+        popup.set_size(size);
+        stack.add_named(&popup.surface.root, Some("list"));
         pop.set_child(Some(&stack));
+        pop.connect_map(move |_| popup.show());
         // The popup goes when the popover does.
         let this = Rc::downgrade(self);
         pop.connect_closed(move |_| {

@@ -2420,6 +2420,7 @@ impl Browser {
         self.hist.set_look(dark, &a.accent);
         self.dl.set_look(dark, &a.accent);
         self.floatbar.set_look(self.side_list.look());
+        self.find.set_look(self.side_list.look());
         self.tabbar.set_look(&self.side_list.drawn_look());
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));

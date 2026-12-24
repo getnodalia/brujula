@@ -177,7 +177,13 @@ impl Browser {
         pop.set_parent(over);
         pop.set_has_arrow(false);
         pop.set_pointing_to(Some(&gdk::Rectangle::new(at.x as i32, at.y as i32, 1, 1)));
-        pop.connect_closed(|pop| {
+        let had_keyboard = over.root().and_then(|root| root.focus());
+        pop.connect_closed(move |pop| {
+            // The keyboard goes back where it was before what was chosen runs: left to itself,
+            // GTK sometimes hands it to the page.
+            if let Some(widget) = had_keyboard.as_ref().filter(|w| w.is_mapped()) {
+                widget.grab_focus();
+            }
             // Later: what was chosen in it is still on its way.
             let pop = pop.clone();
             glib::idle_add_local_once(move || pop.unparent());

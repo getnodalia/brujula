@@ -92,7 +92,7 @@ impl TopBar {
 }
 
 /// Has GTK show `tip` beside what it is about, and move it when the pointer goes elsewhere.
-fn hint(area: &gtk::GLArea, tip: &Rc<RefCell<Option<view::Tip>>>) {
+pub(super) fn hint(area: &gtk::GLArea, tip: &Rc<RefCell<Option<view::Tip>>>) {
     let tip = tip.clone();
     area.set_has_tooltip(true);
     area.connect_query_tooltip(move |_, _, _, _, tooltip| {

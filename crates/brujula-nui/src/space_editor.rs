@@ -4,8 +4,8 @@
 use brujula_core::settings::parse_hex_color;
 use brujula_core::spaces::PALETTE;
 use egui::{
-    pos2, vec2, Align2, Color32, CornerRadius, Frame, Id, Key, Modifiers, Rect, Role, Sense,
-    Stroke, StrokeKind, TextEdit, Ui, Vec2, WidgetInfo,
+    pos2, vec2, Align2, Color32, CornerRadius, Id, Key, Rect, Role, Sense, Stroke, Ui, Vec2,
+    WidgetInfo,
 };
 
 use crate::bottom::space_icon;
@@ -86,7 +86,7 @@ impl SpaceEditor {
 
     /// Draws over the whole of `ui` and says what the person did.
     pub fn ui(&mut self, ui: &mut Ui, look: &Look) -> Option<Outcome> {
-        if ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        if field::escape(ui) {
             return Some(Outcome::Close);
         }
         let area = ui.max_rect().shrink(MARGIN);
@@ -119,34 +119,13 @@ impl SpaceEditor {
     }
 
     fn name(&mut self, ui: &mut Ui, look: &Look, field: Rect) -> Option<Outcome> {
-        let radius = CornerRadius::same(10);
-        ui.painter().rect_filled(field, radius, look.sunken);
-        let inner = field.shrink2(vec2(10.0, 0.0));
-        let id = Id::unique("brujula-space-name");
-        let edit = TextEdit::singleline(&mut self.name)
-            .id(id)
-            .frame(Frame::NONE)
-            .font(look.regular(13.5))
-            .text_color(look.ink)
-            .hint_text(
-                egui::RichText::new("Nombre")
-                    .font(look.regular(13.5))
-                    .color(look.faint),
-            )
-            .char_limit(NAME)
-            .desired_width(inner.width())
-            .align(Align2::LEFT_CENTER)
-            .min_size(inner.size());
-        let response = field::keeping_selection(ui, id, |ui| ui.put(inner, edit));
-        response.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, "Nombre"));
-        if response.has_focus() {
-            ui.painter().rect_stroke(
-                field,
-                radius,
-                Stroke::new(1.5, look.accent),
-                StrokeKind::Inside,
-            );
+        let response = field::Boxed {
+            id: Id::unique("brujula-space-name"),
+            name: "Nombre",
+            hint: "Nombre",
+            limit: NAME,
         }
+        .show(ui, look, field, &mut self.name);
         if self.fresh {
             self.fresh = false;
             response.request_focus();
@@ -240,7 +219,7 @@ impl SpaceEditor {
 }
 
 /// A button across the popover. Says whether it was pressed.
-fn button(
+pub(crate) fn button(
     ui: &mut Ui,
     look: &Look,
     at: Rect,
