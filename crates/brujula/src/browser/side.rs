@@ -3,15 +3,15 @@
 //! what the browser has each time it draws and carries out what the person did in it.
 
 use std::cell::Cell;
+use std::path::Path;
 
 use brujula_nui::bottom;
 use brujula_nui::look::{self, Look};
 use brujula_nui::sidebar as view;
 use brujula_nui::top;
-use egui::TextureHandle;
 use nodalia_gtk::gtk::gdk_pixbuf::Pixbuf;
 
-use crate::nui::{upload, Surface};
+use crate::nui::{Pictures, Surface};
 
 use super::*;
 
@@ -28,33 +28,25 @@ struct State {
     view: RefCell<view::Sidebar>,
     look: RefCell<Look>,
     browser: RefCell<std::rc::Weak<Browser>>,
-    /// The pictures already on the graphics card, by the address of the GTK one. The GTK one is
-    /// kept so its address cannot be taken by another while it is here.
-    pictures: RefCell<HashMap<usize, (gdk::Texture, TextureHandle)>>,
+    pictures: RefCell<Pictures>,
     /// The app icons of the icon theme, by name.
     apps: RefCell<HashMap<&'static str, Option<gdk::Texture>>>,
-    /// The history takes the place of the list.
-    hide_list: Cell<bool>,
     /// A folder to open the editor of, once it has been drawn.
     edit: Cell<Option<u32>>,
     /// The same for a space.
     edit_space: Cell<Option<u32>>,
-    /// What lies over the list, between the top and the bottom: the library.
-    cover: gtk::Stack,
 }
 
 impl SideList {
-    pub fn new(cover: &gtk::Stack) -> Self {
+    pub fn new() -> Self {
         let state = Rc::new(State {
             view: RefCell::new(view::Sidebar::new()),
             look: RefCell::new(Look::new(false, "", false)),
             browser: RefCell::new(std::rc::Weak::new()),
-            pictures: RefCell::new(HashMap::new()),
+            pictures: RefCell::new(Pictures::default()),
             apps: RefCell::new(HashMap::new()),
-            hide_list: Cell::new(false),
             edit: Cell::new(None),
             edit_space: Cell::new(None),
-            cover: cover.clone(),
         });
         let weak = Rc::downgrade(&state);
         let surface = Surface::new(look::fonts(), move |ui| {
@@ -63,7 +55,6 @@ impl SideList {
             }
         });
         state.look.borrow().apply(&surface.context());
-        surface.root.add_overlay(cover);
         Self { surface, state }
     }
 
@@ -110,10 +101,17 @@ impl SideList {
         self.redraw();
     }
 
-    /// Makes way for the history, or comes back.
-    pub fn hide_list(&self, hide: bool) {
-        self.state.hide_list.set(hide);
+    /// The library takes the place of the list, with `query` in its search and the keyboard.
+    pub fn open_library(&self, query: &str) {
+        self.state.view.borrow_mut().open_library(query);
+        self.surface.forget();
+        self.surface.focus();
         self.redraw();
+    }
+
+    /// Whether the keyboard is here.
+    pub fn has_focus(&self) -> bool {
+        self.surface.area.has_focus()
     }
 
     /// Where the button of the downloads is.
@@ -144,7 +142,6 @@ impl State {
             return;
         };
         let look = self.look.borrow().clone();
-        self.fit_cover(ui.max_rect().width(), &model);
         let outcome = self.view.borrow_mut().ui(ui, &look, &model);
         let edit = self.edit.take().map(|id| {
             let at = self.view.borrow().folder_rect(id);
@@ -182,21 +179,6 @@ impl State {
         });
     }
 
-    /// Keeps what covers the list between the top and the bottom.
-    fn fit_cover(&self, width: f32, model: &view::Model) {
-        let top = view::top_height(model.essentials.len()).ceil() as i32;
-        let end = bottom::height(width, &model.bottom).ceil() as i32;
-        let cover = &self.cover;
-        if (cover.margin_top(), cover.margin_bottom()) != (top, end) {
-            let cover = cover.clone();
-            // Not while the window is being drawn.
-            glib::idle_add_local_once(move || {
-                cover.set_margin_top(top);
-                cover.set_margin_bottom(end);
-            });
-        }
-    }
-
     fn model(&self, ctx: &egui::Context, browser: &Browser) -> Option<view::Model> {
         let tabs = browser.model.try_borrow().ok()?;
         let folders = browser.folders.try_borrow().ok()?;
@@ -204,18 +186,8 @@ impl State {
         let essentials = browser.essentials.try_borrow().ok()?;
         let horizontal =
             browser.settings.try_borrow().ok()?.appearance.tabs == TabPosition::Horizontal;
-        let mut used = HashMap::new();
-        let mut shown = |texture: gdk::Texture| -> TextureHandle {
-            let key = texture.as_ptr() as usize;
-            let handle = self
-                .pictures
-                .borrow()
-                .get(&key)
-                .map(|(_, h)| h.clone())
-                .unwrap_or_else(|| upload(ctx, &texture));
-            used.insert(key, (texture, handle.clone()));
-            handle
-        };
+        let mut pictures = self.pictures.borrow_mut();
+        let mut shown = |texture: gdk::Texture| pictures.get(ctx, texture);
 
         let current = tabs.selected();
         let space = tabs.current_space();
@@ -322,15 +294,20 @@ impl State {
                 })
                 .collect()
         };
+        let every_row = crate::a11y::screen_reader();
+        let library = browser
+            .hist
+            .open_in_sidebar()
+            .then(|| browser.hist.model(&mut shown, every_row));
         // What nothing shows any more leaves the graphics card.
-        *self.pictures.borrow_mut() = used;
+        pictures.sweep();
         Some(view::Model {
             top: browser.side_top(),
             bottom: browser.side_bottom()?,
             essentials,
             entries,
-            hide_list: self.hide_list.get(),
-            every_row: crate::a11y::screen_reader(),
+            library,
+            every_row,
         })
     }
 
@@ -354,25 +331,35 @@ impl State {
                     )
                     .file()?;
                 match file.path() {
-                    Some(path) => Pixbuf::from_file_at_size(path, size, size).ok().map(|p| {
-                        gdk::MemoryTexture::new(
-                            p.width(),
-                            p.height(),
-                            if p.has_alpha() {
-                                gdk::MemoryFormat::R8g8b8a8
-                            } else {
-                                gdk::MemoryFormat::R8g8b8
-                            },
-                            &p.read_pixel_bytes(),
-                            p.rowstride() as usize,
-                        )
-                        .upcast()
-                    }),
+                    Some(path) => picture_of(&path, size),
                     None => gdk::Texture::from_file(&file).ok(),
                 }
             })
             .clone()
     }
+}
+
+/// The picture in the file at `path`, no bigger than `size` pixels either way.
+fn picture_of(path: &Path, size: i32) -> Option<gdk::Texture> {
+    Pixbuf::from_file_at_size(path, size, size)
+        .ok()
+        .map(|p| texture_of(&p))
+}
+
+/// The pixels of `p` as GTK shows them.
+pub(super) fn texture_of(p: &Pixbuf) -> gdk::Texture {
+    gdk::MemoryTexture::new(
+        p.width(),
+        p.height(),
+        if p.has_alpha() {
+            gdk::MemoryFormat::R8g8b8a8
+        } else {
+            gdk::MemoryFormat::R8g8b8
+        },
+        &p.read_pixel_bytes(),
+        p.rowstride() as usize,
+    )
+    .upcast()
 }
 
 /// The title a tab goes by: the page's, or a name for what has none.
@@ -511,7 +498,7 @@ impl Browser {
                 .window
                 .lookup_action("toggle-assistant")
                 .is_some_and(|a| a.is_enabled()),
-            library: self.hist.side_button.is_active(),
+            library: self.hist.open_in_sidebar(),
         })
     }
 
@@ -732,10 +719,8 @@ impl Browser {
             Outcome::SpaceMenu(id, at) => self.show_space_menu(id, at),
             Outcome::NewSpace => self.new_space(),
             Outcome::Notes(at) => self.show_notes(at),
-            Outcome::Library => {
-                let open = self.hist.side_button.is_active();
-                self.hist.side_button.set_active(!open);
-            }
+            Outcome::Library => self.set_library(!self.hist.open_in_sidebar()),
+            Outcome::InLibrary(outcome) => self.library_did(outcome),
             Outcome::Assistant => self.side_action("win.toggle-assistant"),
             Outcome::Downloads(_) => self.show_downloads(),
         }

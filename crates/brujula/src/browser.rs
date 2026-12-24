@@ -552,7 +552,7 @@ impl Browser {
         side.add_css_class("brujula-side");
         let ess = essentials::EssentialsUi::new();
         let hist = history_panel::HistoryUi::new();
-        let side_list = side::SideList::new(&hist.stack);
+        let side_list = side::SideList::new();
         side.append(side_list.widget());
         let dl = downloads_panel::DownloadsUi::new();
 
@@ -2554,6 +2554,7 @@ impl Browser {
         }
         self.spotlight.set_look(dark, &a.accent);
         self.side_list.set_look(dark, &a.accent);
+        self.hist.set_look(dark, &a.accent);
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");

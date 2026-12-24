@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bottom;
+pub mod library;
 pub mod look;
 pub mod sidebar;
 pub mod spotlight;
