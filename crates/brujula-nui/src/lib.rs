@@ -6,6 +6,7 @@
 
 pub mod assistant;
 pub mod bottom;
+pub mod card;
 pub mod dialog;
 pub mod downloads;
 pub mod extensions;

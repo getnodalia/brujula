@@ -5,15 +5,21 @@
 //! The card's page is as locked down as a tab's (same network session, same blocker, no
 //! permissions, no new windows) and only ever shows web addresses.
 
+use std::cell::OnceCell;
+
+use brujula_nui::card::Outcome;
+
 use super::*;
+use crate::popup::Popup;
 
 /// What the card is made of. Built once, at the start; the page in it comes and goes.
 pub(super) struct PeekCard {
     pub layer: gtk::Box,
     pub card: gtk::Box,
-    pub title: gtk::Label,
-    pub open: gtk::Button,
-    pub close: gtk::Button,
+    /// What the header says.
+    title: Rc<RefCell<String>>,
+    /// The header, once a link has been looked at.
+    pub(super) header: OnceCell<Rc<Popup>>,
 }
 
 pub(super) fn build_peek() -> PeekCard {
@@ -29,54 +35,18 @@ pub(super) fn build_peek() -> PeekCard {
     card.set_margin_bottom(36);
     card.set_margin_start(56);
     card.set_margin_end(56);
-    let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    header.add_css_class("brujula-peek-header");
-    let title = gtk::Label::new(None);
-    title.set_xalign(0.0);
-    title.set_hexpand(true);
-    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    let open = gtk::Button::builder()
-        .label("Abrir en pestaña")
-        .css_classes(["flat"])
-        .build();
-    let close = gtk::Button::builder()
-        .icon_name("ndl-close-symbolic")
-        .tooltip_text("Cerrar (Esc)")
-        .css_classes(["flat"])
-        .build();
-    header.append(&title);
-    header.append(&open);
-    header.append(&close);
-    card.append(&header);
     layer.append(&card);
     PeekCard {
         layer,
         card,
-        title,
-        open,
-        close,
+        title: Rc::default(),
+        header: OnceCell::new(),
     }
 }
 
 impl Browser {
     pub(super) fn wire_peek(self: &Rc<Self>) {
         let this = Rc::downgrade(self);
-        self.peek.close.connect_clicked({
-            let this = this.clone();
-            move |_| {
-                if let Some(b) = this.upgrade() {
-                    b.close_peek();
-                }
-            }
-        });
-        self.peek.open.connect_clicked({
-            let this = this.clone();
-            move |_| {
-                if let Some(b) = this.upgrade() {
-                    b.keep_peek();
-                }
-            }
-        });
         // Esc closes it, whatever has the focus.
         let key = gtk::EventControllerKey::new();
         key.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -124,7 +94,7 @@ impl Browser {
                 } else {
                     title
                 };
-                b.peek.title.set_text(&shown);
+                b.name_peek(shown);
             }
         });
         let this = Rc::downgrade(self);
@@ -133,13 +103,32 @@ impl Browser {
                 hide_elements(&b.filters, v);
             }
         });
-        self.peek.title.set_text(uri);
+        self.peek.header.get_or_init(|| {
+            let header = self.card_header(
+                self.peek.title.clone(),
+                "Abrir en pestaña",
+                |b, outcome| match outcome {
+                    Outcome::Keep => b.keep_peek(),
+                    Outcome::Close => b.close_peek(),
+                },
+            );
+            self.peek.card.prepend(&header.surface.root);
+            header
+        });
+        self.name_peek(uri.to_owned());
         self.peek.card.append(&view);
         self.peek.layer.set_visible(true);
         crate::browser::say_who_to(&view, uri, true);
         view.load_uri(uri);
         view.grab_focus();
         *self.peek_view.borrow_mut() = Some(view);
+    }
+
+    fn name_peek(&self, title: String) {
+        *self.peek.title.borrow_mut() = title;
+        if let Some(header) = self.peek.header.get() {
+            header.surface.redraw();
+        }
     }
 
     /// A page for a card or a small window: the tabs' network session and blocker, as locked down
