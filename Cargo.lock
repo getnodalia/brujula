@@ -2772,7 +2772,7 @@ dependencies = [
 [[package]]
 name = "nodalia-gtk"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=b015b4a21a26275705ae4d8d24bdbe20ecb3936d#b015b4a21a26275705ae4d8d24bdbe20ecb3936d"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=5861cfc640904bb4c3a7f567786fe7242dc35188#5861cfc640904bb4c3a7f567786fe7242dc35188"
 dependencies = [
  "gtk4",
  "pango",
@@ -2781,7 +2781,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=c5d6fa758d99dd209a10d31271021f1053bb43d5#c5d6fa758d99dd209a10d31271021f1053bb43d5"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=1c522c3b3e2ba539c4cb0862f4303141004a6c69#1c522c3b3e2ba539c4cb0862f4303141004a6c69"
 dependencies = [
  "egui",
 ]
@@ -2789,7 +2789,7 @@ dependencies = [
 [[package]]
 name = "nodalia-update"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=b015b4a21a26275705ae4d8d24bdbe20ecb3936d#b015b4a21a26275705ae4d8d24bdbe20ecb3936d"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=5861cfc640904bb4c3a7f567786fe7242dc35188#5861cfc640904bb4c3a7f567786fe7242dc35188"
 dependencies = [
  "serde_json",
  "sha2 0.10.9",

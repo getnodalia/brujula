@@ -11,7 +11,7 @@ nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "48
 brujula-core = { path = "../brujula-core" }
 egui = "0.37"
 zeroize = "1"
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "c5d6fa758d99dd209a10d31271021f1053bb43d5", features = ["egui"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "1c522c3b3e2ba539c4cb0862f4303141004a6c69", features = ["egui"] }
 
 [dev-dependencies]
 egui_kittest = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
