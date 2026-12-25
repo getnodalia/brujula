@@ -38,6 +38,39 @@ impl Menu {
         self.push(label, String::new(), true, None, run);
     }
 
+    /// A row that may be greyed out, or ticked.
+    pub(super) fn choice(
+        &mut self,
+        label: &str,
+        enabled: bool,
+        checked: Option<bool>,
+        run: Handler,
+    ) {
+        self.push(label, String::new(), enabled, checked, run);
+    }
+
+    /// What `fill` puts in, apart from what is above it; no line if it puts in nothing.
+    pub(super) fn group(&mut self, fill: impl FnOnce(&mut Self)) {
+        let above = self.entries.len();
+        if above > 0 {
+            self.rule();
+        }
+        let start = self.entries.len();
+        fill(self);
+        if self.entries.len() == start {
+            self.entries.truncate(above);
+        }
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    #[cfg(test)]
+    pub(super) fn entries(&self) -> &[view::Entry] {
+        &self.entries
+    }
+
     /// A row for an action of the window or of the application, with its keys, greyed out when
     /// the action is off and ticked while what it turns on is on.
     pub(super) fn action(
@@ -173,7 +206,20 @@ impl Browser {
         over: &impl IsA<gtk::Widget>,
         at: egui::Pos2,
     ) {
+        self.open_menu_from(menu, over, at, gtk::Align::Fill);
+    }
+
+    /// The same, `align` saying which side of the menu goes at the point: `Fill` has it under
+    /// its middle, `Start` at its left edge.
+    pub(super) fn open_menu_from(
+        self: &Rc<Self>,
+        menu: Menu,
+        over: &impl IsA<gtk::Widget>,
+        at: egui::Pos2,
+        align: gtk::Align,
+    ) {
         let pop = self.menu_popover(menu);
+        pop.set_halign(align);
         pop.set_parent(over);
         pop.set_has_arrow(false);
         pop.set_pointing_to(Some(&gdk::Rectangle::new(at.x as i32, at.y as i32, 1, 1)));

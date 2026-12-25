@@ -70,6 +70,7 @@ mod menus;
 mod mini;
 mod notes;
 mod page_action;
+mod page_menu;
 mod pagetools;
 mod passkeys;
 mod passwords;
@@ -1744,6 +1745,7 @@ impl Browser {
         view.connect_context_menu(move |v, menu, hit| {
             if let Some(b) = this.upgrade() {
                 b.link_menu(v, menu, hit);
+                b.draw_page_menu(v, menu);
             }
             false
         });
