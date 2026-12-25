@@ -48,6 +48,7 @@ mod ai;
 mod ai_panel;
 mod archive;
 mod boosts;
+mod cards;
 mod cloudsync;
 mod davtransport;
 mod downloads_panel;
@@ -2427,6 +2428,7 @@ impl Browser {
         dialogs::set_look(self.side_list.look());
         self.floatbar.set_look(self.side_list.look());
         self.find.set_look(self.side_list.look());
+        self.set_card_looks();
         self.tabbar.set_look(&self.side_list.drawn_look());
         self.ai.ui.set_look(self.side_list.drawn_look());
         // The default too: it is Brújula's green, not the blue of Nodalia Design.

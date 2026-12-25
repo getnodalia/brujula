@@ -4,7 +4,6 @@
 .brujula-splitview > separator { min-width: 2px; background: rgba(127, 127, 127, 0.3); }
 .brujula-peek { background: rgba(0, 0, 0, 0.4); }
 .brujula-peek-card { background: var(--ndl-color-surface-panel); border-radius: 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); }
-.brujula-peek-header { padding: 6px 8px 6px 16px; }
 
 /* What a screen reader reads over the Nodalia UI views: exactly where things are drawn. */
 .brujula-spoken { min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; box-shadow: none; }
