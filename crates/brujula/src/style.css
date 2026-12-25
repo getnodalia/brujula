@@ -37,18 +37,13 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-rail { padding: 6px 4px; }
 
 /* The chooser of profiles: «¿Quién navega?» */
-.brujula-who-title { font-size: 2em; font-weight: 500; }
-.brujula-who { padding: 14px 16px; border-radius: 18px; }
-.brujula-who-face { border-radius: 50%; transition: transform 140ms ease; }
-.brujula-who:hover .brujula-who-face { transform: scale(1.06); }
-.brujula-who-name { font-size: 1.2em; font-weight: 500; }
 
 /* A page shown full screen fills the window: no frame, no rounded corners. */
 .brujula-fullscreen .brujula-page { border-radius: 0; }
 .brujula-fullscreen ndl-overlay-split-view > .ndl-content-pane { margin: 0; border-radius: 0; }
 
 /* Titles are the same face as the text (Figtree), closer together. */
-.heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name {
+.heading, .title-3, .title-4 {
   font-family: var(--ndl-font-family-display);
   letter-spacing: -0.02em;
 }
@@ -63,7 +58,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
   padding: 10px 10px 10px 16px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(127, 127, 127, 0.18);
 }
-.brujula-toast-icon { color: var(--ndl-color-accent-default); }
 
 /* Find in page. */
 .brujula-find {
@@ -110,4 +104,4 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 
 /* A tab in the DRM player: what is said over the picture while it starts or when it fails. */
 .brujula-drm { background: black; }
-.brujula-drm-status { color: white; padding: 18px 22px; border-radius: 16px; background: alpha(black, 0.72); }
+.brujula-drm-status { padding: 18px 22px; border-radius: 16px; background: var(--ndl-color-surface-panel); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(127, 127, 127, 0.18); }

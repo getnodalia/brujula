@@ -5,14 +5,20 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use brujula_core::avatars;
-use brujula_core::profiles::Profiles;
+use brujula_core::profiles::{Profile, Profiles};
+use brujula_nui::look::Look;
+use brujula_nui::who;
 use nodalia_gtk as ndl;
 use nodalia_gtk::gtk;
+use nodalia_gtk::gtk::gdk_pixbuf::Pixbuf;
 use nodalia_gtk::gtk::gio;
 use nodalia_gtk::gtk::prelude::*;
 
 use crate::dialogs;
+use crate::frame;
+use crate::nui;
 use crate::paths;
+use crate::popup::Popup;
 
 pub fn load() -> Profiles {
     std::fs::read_to_string(paths::profiles_file())
@@ -72,6 +78,70 @@ where
     });
 }
 
+/// The cards of the profiles, drawn by Nodalia UI, and what picking one does.
+fn cards(
+    window: &ndl::ApplicationWindow,
+    app: &gtk::Application,
+    profiles: Rc<Profiles>,
+    chosen: Rc<RefCell<Option<String>>>,
+) -> Rc<Popup> {
+    let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
+    let look = Look::new(ndl::StyleManager::default().is_dark(), "", still);
+    let tip = Rc::new(RefCell::new(None));
+    let hinted = tip.clone();
+    let shown = profiles.clone();
+    let mut faces = Vec::new();
+    let (window, app) = (window.downgrade(), app.clone());
+    let popup = Popup::new(
+        look,
+        move |ui, look| {
+            if faces.is_empty() {
+                faces = shown.list().iter().map(|p| face(ui.ctx(), p)).collect();
+            }
+            who::ui(ui, look, &faces, &mut hinted.borrow_mut())
+        },
+        move |outcome, surface| {
+            let Some(window) = window.upgrade() else {
+                return;
+            };
+            match outcome {
+                who::Outcome::Pick(place) => {
+                    let Some(id) = profiles.list().get(place).map(|p| p.id.clone()) else {
+                        return;
+                    };
+                    let (chosen, app) = (chosen.clone(), app.clone());
+                    unlock(
+                        &window,
+                        profiles.clone(),
+                        id.clone(),
+                        false,
+                        Rc::new(move || {
+                            *chosen.borrow_mut() = Some(id.clone());
+                            app.quit();
+                        }),
+                    );
+                }
+                who::Outcome::Close => window.close(),
+                who::Outcome::Move => frame::begin_move(window.upcast_ref(), surface),
+            }
+        },
+    );
+    crate::popup::hint(&popup.surface.area, &tip);
+    popup
+}
+
+/// A profile as its card shows it, with its picture sent to the card.
+fn face(ctx: &egui::Context, profile: &Profile) -> who::Face {
+    let picture = Pixbuf::from_file_at_size(avatar_file(&profile.avatar), 192, 192)
+        .ok()
+        .map(|p| nui::upload(ctx, &nui::texture_of(&p)));
+    who::Face {
+        name: profile.name.clone(),
+        locked: profile.has_lock(),
+        picture,
+    }
+}
+
 /// Shows who is browsing and returns the profile picked, or `None` if the window was closed.
 pub fn choose(profiles: Profiles) -> Option<String> {
     let chosen: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
@@ -93,76 +163,14 @@ pub fn choose(profiles: Profiles) -> Option<String> {
             window.set_title(Some("Brújula"));
             window.set_default_size(720, 520);
             window.set_icon_name(Some(paths::APP_ID));
-
-            let title = gtk::Label::new(Some("¿Quién navega?"));
-            title.add_css_class("brujula-who-title");
-            let cards = gtk::FlowBox::builder()
-                .selection_mode(gtk::SelectionMode::None)
-                .homogeneous(true)
-                // A flow box takes the room of a full row even when it has one child.
-                .max_children_per_line(
-                    u32::try_from(profiles.list().len().clamp(1, 4)).unwrap_or(4),
-                )
-                .row_spacing(18)
-                .column_spacing(18)
-                .halign(gtk::Align::Center)
-                .build();
-            for p in profiles.list() {
-                let face = gtk::Picture::for_filename(avatar_file(&p.avatar));
-                face.set_size_request(96, 96);
-                face.set_can_shrink(false);
-                face.add_css_class("brujula-who-face");
-                let name = gtk::Label::new(Some(&p.name));
-                name.set_max_width_chars(14);
-                name.set_ellipsize(gtk::pango::EllipsizeMode::End);
-                name.add_css_class("brujula-who-name");
-                let col = gtk::Box::new(gtk::Orientation::Vertical, 8);
-                col.append(&face);
-                let line = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-                line.set_halign(gtk::Align::Center);
-                if p.has_lock() {
-                    line.append(&gtk::Image::from_icon_name("ndl-lock-symbolic"));
-                }
-                line.append(&name);
-                col.append(&line);
-                let button = gtk::Button::builder()
-                    .child(&col)
-                    .css_classes(["flat", "brujula-who"])
-                    .tooltip_text(&p.name)
-                    .build();
-                let id = p.id.clone();
-                let profiles = profiles.clone();
-                let chosen = chosen.clone();
-                let app = app.clone();
-                let win = window.clone();
-                button.connect_clicked(move |_| {
-                    let chosen = chosen.clone();
-                    let app = app.clone();
-                    unlock(
-                        &win,
-                        profiles.clone(),
-                        id.clone(),
-                        false,
-                        Rc::new({
-                            let id = id.clone();
-                            move || {
-                                *chosen.borrow_mut() = Some(id.clone());
-                                app.quit();
-                            }
-                        }),
-                    );
-                });
-                cards.append(&button);
-            }
-            let page = gtk::Box::new(gtk::Orientation::Vertical, 28);
-            page.set_valign(gtk::Align::Center);
-            page.set_halign(gtk::Align::Center);
-            page.set_margin_top(32);
-            page.set_margin_bottom(32);
-            page.append(&title);
-            page.append(&cards);
-            window.set_content(Some(&page));
+            let cards = cards(&window, app, profiles.clone(), chosen.clone());
+            window.set_content(Some(&cards.surface.root));
             window.present();
+            cards.surface.focus();
+            // Kept as long as the window is.
+            window.connect_destroy(move |_| {
+                let _ = &cards;
+            });
         });
     }
     app.run_with_args::<&str>(&[]);

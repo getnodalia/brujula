@@ -2,15 +2,19 @@
 //! What is inside a dialog: the notice or the question, what is written for it and its buttons.
 //! The window puts it on its own dialog layer, which dims what is behind.
 
+use std::sync::Arc;
+
 use egui::{
     pos2, vec2, Align, Align2, Color32, CornerRadius, Id, Key, Label, Layout, Modifiers, Rect,
-    RichText, Role, ScrollArea, Sense, Stroke, StrokeKind, Ui, UiBuilder, WidgetInfo,
+    RichText, Role, ScrollArea, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui,
+    UiBuilder, WidgetInfo,
 };
 
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::field::{self, Edit};
 use crate::look::Look;
+use crate::sidebar::picture;
 use crate::space_editor::button;
 
 /// How wide a dialog is.
@@ -29,6 +33,7 @@ const BUTTON: f32 = 36.0;
 const ROW: f32 = 32.0;
 /// The side of the code a phone reads.
 const CODE: f32 = 216.0;
+const PICTURE: f32 = 72.0;
 const CODE_LINE: f32 = 56.0;
 /// How long the cursor blinks after the last thing the person did, as GTK does. After that it
 /// stays, and nothing has to be drawn again.
@@ -75,6 +80,11 @@ struct Input {
 
 enum Extra {
     None,
+    /// A picture over the heading, the app's icon in «Acerca de». `shown` is it on the card.
+    Picture {
+        image: Arc<egui::ColorImage>,
+        shown: Option<TextureHandle>,
+    },
     /// A square code of `size` squares a side, row by row, and a line under it.
     Code {
         size: usize,
@@ -175,6 +185,15 @@ impl Dialog {
             hint.clone_into(&mut input.name);
             hint.clone_into(&mut input.hint);
         }
+        self
+    }
+
+    /// Puts `image` over the heading.
+    pub fn with_picture(mut self, image: egui::ColorImage) -> Self {
+        self.extra = Extra::Picture {
+            image: Arc::new(image),
+            shown: None,
+        };
         self
     }
 
@@ -291,6 +310,10 @@ impl Dialog {
         // Nothing of this pass goes to a screen.
         drawn.textures_delta.clear();
         self.focus = focus;
+        // Sent to the measuring context only: the card gets it anew.
+        if let Extra::Picture { shown, .. } = &mut self.extra {
+            *shown = None;
+        }
         self.height = height;
         height
     }
@@ -370,6 +393,16 @@ impl Dialog {
         let width = ui.available_width();
         let inner = width - 2.0 * SIDE;
         ui.add_space(TOP);
+        if let Extra::Picture { image, shown } = &mut self.extra {
+            let texture = shown.get_or_insert_with(|| {
+                ui.ctx()
+                    .load_texture("dialog-picture", image.clone(), TextureOptions::LINEAR)
+            });
+            let (row, _) = ui.allocate_exact_size(vec2(width, PICTURE), Sense::hover());
+            let at = Rect::from_center_size(row.center(), vec2(PICTURE, PICTURE));
+            picture(ui, at, texture, 1.0);
+            ui.add_space(GAP);
+        }
         if !self.heading.is_empty() {
             let text = RichText::new(&self.heading)
                 .font(look.strong(17.0))
@@ -414,7 +447,7 @@ impl Dialog {
             line(ui, inner, text);
         }
         match &self.extra {
-            Extra::None => {}
+            Extra::None | Extra::Picture { .. } => {}
             Extra::Code { size, dark, note } => {
                 ui.add_space(UNDER_TEXT);
                 let (row, _) = ui.allocate_exact_size(vec2(width, CODE), Sense::hover());

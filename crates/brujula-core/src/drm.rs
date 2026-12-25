@@ -130,6 +130,16 @@ pub fn needs_drm(url: &str, extra: &[String]) -> Option<String> {
         .cloned()
 }
 
+/// Takes the site of `url` out of the ones the person added (`extra`): the host it was known by,
+/// and whether it was one of theirs. `None` when `url` is not protected.
+pub fn forget(extra: &mut Vec<String>, url: &str) -> Option<(String, bool)> {
+    let host = needs_drm(url, extra)?;
+    let before = extra.len();
+    extra.retain(|h| *h != host);
+    let added = extra.len() != before;
+    Some((host, added))
+}
+
 /// The engine behind a browser decides how its window is opened.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Family {
@@ -636,5 +646,21 @@ mod tests {
         assert!(player_notice("netflix.com").contains("125 MB"));
         assert!(player_summary(false).contains("125 MB"));
         assert!(player_summary(true).contains("instalado"));
+    }
+
+    #[test]
+    fn leaving_the_player_forgets_only_a_site_of_the_persons_own() {
+        let mut sites = vec!["example.org".to_owned(), "cine.example".to_owned()];
+        assert_eq!(
+            forget(&mut sites, "https://www.netflix.com/title/1"),
+            Some(("netflix.com".to_owned(), false))
+        );
+        assert_eq!(sites.len(), 2);
+        assert_eq!(
+            forget(&mut sites, "https://ver.cine.example/peli"),
+            Some(("cine.example".to_owned(), true))
+        );
+        assert_eq!(sites, ["example.org"]);
+        assert_eq!(forget(&mut sites, "https://otra.example/"), None);
     }
 }

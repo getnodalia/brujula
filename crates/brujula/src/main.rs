@@ -6,6 +6,7 @@ mod favicons;
 mod files;
 mod filters;
 mod fonts;
+mod frame;
 mod icons;
 mod keyring;
 mod memory;
