@@ -121,6 +121,13 @@ pub fn fonts() -> FontDefinitions {
         list.insert(0, name.to_owned());
         fonts.families.insert(family, list);
     }
+    nodalia_arco::install!(egui, fonts, UI);
+    let strong = fonts.families.entry(FontFamily::Name(STRONG.into())).or_default();
+    strong.insert(0, "Nodalia-UI-Strong".into());
+    fonts.font_data.insert(
+        "Nodalia-UI-Strong".into(),
+        Arc::new(FontData::from_static(nodalia_arco::UI[2])),
+    );
     fonts
 }
 
