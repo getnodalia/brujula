@@ -18,8 +18,8 @@ egui_glow = "0.37"
 egui_system_font_provider = "0.37"
 libloading = "0.9"
 brujula-passkeys = { path = "../brujula-passkeys" }
-nodalia-gtk = { git = "https://github.com/getnodalia/nodalia-design", rev = "5861cfc640904bb4c3a7f567786fe7242dc35188" }
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "5861cfc640904bb4c3a7f567786fe7242dc35188" }
+nodalia-gtk = { git = "https://github.com/getnodalia/nodalia-design", rev = "51c4fd73519ec38257b37581c485c9cfcedf7484" }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "51c4fd73519ec38257b37581c485c9cfcedf7484" }
 # The app's own icon in its three drawings, and the choice between them.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3" }
 webkit6 = "0.6"
