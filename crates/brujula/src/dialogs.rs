@@ -112,10 +112,159 @@ pub fn present(
 /// The same, where `handle` says of each button chosen whether the dialog goes or stays.
 pub fn present_with(
     parent: &impl IsA<gtk::Widget>,
-    mut view: Dialog,
+    view: Dialog,
     handle: impl Fn(usize, &Dialog) -> Reply + 'static,
 ) -> Open {
     let parent = parent.as_ref();
+    let Card {
+        dialog,
+        popup,
+        view,
+        caps,
+    } = card(view, handle, |dialog| dialog.force_close());
+    // Where the keyboard was, to give it back.
+    let before = parent
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|w| gtk::prelude::GtkWindowExt::focus(&w));
+    let held = RefCell::new(Some((popup.clone(), caps)));
+    dialog.connect_closed(move |_| {
+        let Some((popup, caps)) = held.take() else {
+            return;
+        };
+        drop(caps);
+        if let Some(back) = before.as_ref().filter(|w| w.is_mapped()) {
+            back.grab_focus();
+        }
+        drop(popup);
+        glib::idle_add_local_once(crate::memory::give_back);
+    });
+
+    dialog.present(Some(parent));
+    popup.show();
+    Open { dialog, view }
+}
+
+/// A dialog that belongs to one page and not to the window: it dims only the page's part of it,
+/// waits there while another tab is in front and can be left unanswered.
+pub struct Over {
+    close: Rc<dyn Fn()>,
+}
+
+impl Over {
+    /// Takes it away without an answer.
+    pub fn close(&self) {
+        (self.close)();
+    }
+}
+
+/// Undoes the putting of a dialog over a page.
+type Undo = Box<dyn FnOnce()>;
+
+/// `view` over `page`, which is inside a `gtk::Overlay`: that is where it is put each time the
+/// page is on screen. Outside one it is never shown.
+pub fn present_over(
+    page: &impl IsA<gtk::Widget>,
+    view: Dialog,
+    handle: impl Fn(usize, &Dialog) -> Reply + 'static,
+) -> Over {
+    let page = page.as_ref();
+    let host = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    host.add_css_class("ndl-dialog-host");
+    host.set_hexpand(true);
+    host.set_vexpand(true);
+
+    // What takes it away, once there is something to take.
+    let gone: Rc<RefCell<Option<Undo>>> = Rc::default();
+    let close: Rc<dyn Fn()> = {
+        let gone = gone.clone();
+        Rc::new(move || {
+            let gone = gone.borrow_mut().take();
+            if let Some(gone) = gone {
+                gone();
+            }
+        })
+    };
+    let dismiss = close.clone();
+    let Card {
+        dialog,
+        popup,
+        view: _,
+        caps,
+    } = card(view, handle, move |_| dismiss());
+    dialog.set_vexpand(true);
+    host.append(&dialog);
+
+    let attach = {
+        let (host, popup) = (host.clone(), popup.clone());
+        move |page: &gtk::Widget| {
+            let overlay = page
+                .ancestor(gtk::Overlay::static_type())
+                .and_downcast::<gtk::Overlay>();
+            if let (Some(overlay), None) = (overlay, host.parent()) {
+                overlay.add_overlay(&host);
+                // Once it is on screen: a widget just put there cannot take the keyboard yet,
+                // and the page coming to the front asks for it too.
+                let popup = popup.clone();
+                glib::idle_add_local_once(move || popup.show());
+            }
+        }
+    };
+    let detach = {
+        let host = host.clone();
+        move || {
+            if let Some(overlay) = host.parent().and_downcast::<gtk::Overlay>() {
+                overlay.remove_overlay(&host);
+            }
+        }
+    };
+    if page.is_mapped() {
+        attach(page);
+    }
+    let shown = page.connect_map(attach);
+    let away = detach.clone();
+    let hidden = page.connect_unmap(move |_| away());
+    let weak = page.downgrade();
+    gone.replace(Some(Box::new(move || {
+        detach();
+        drop(caps);
+        if let Some(page) = weak.upgrade() {
+            page.disconnect(shown);
+            page.disconnect(hidden);
+            if page.is_mapped() {
+                page.grab_focus();
+            }
+        }
+        glib::idle_add_local_once(crate::memory::give_back);
+    })));
+    Over { close }
+}
+
+/// A dialog drawn and answering, not yet put anywhere.
+struct Card {
+    dialog: ndl::Dialog,
+    popup: Rc<Popup>,
+    view: Rc<RefCell<Dialog>>,
+    /// Redraws the field when caps lock changes, for as long as this is kept.
+    caps: Option<CapsWatch>,
+}
+
+struct CapsWatch(gdk::Device, Option<glib::SignalHandlerId>);
+
+impl Drop for CapsWatch {
+    fn drop(&mut self) {
+        if let Some(id) = self.1.take() {
+            self.0.disconnect(id);
+        }
+    }
+}
+
+/// `dismiss` takes the card away from wherever it was put.
+fn card(
+    mut view: Dialog,
+    handle: impl Fn(usize, &Dialog) -> Reply + 'static,
+    dismiss: impl Fn(&ndl::Dialog) + 'static,
+) -> Card {
     let look = look();
     let width = view.width().ceil() as i32;
     let height = view.measure(&look).ceil() as i32;
@@ -141,7 +290,7 @@ pub fn present_with(
             match reply {
                 Reply::Close(then) => {
                     if let Some(dialog) = dialog.upgrade() {
-                        dialog.force_close();
+                        dismiss(&dialog);
                     }
                     then();
                 }
@@ -195,31 +344,14 @@ pub fn present_with(
                 area.queue_render();
             }
         });
-        (keyboard, id)
+        CapsWatch(keyboard, Some(id))
     });
-    // Where the keyboard was, to give it back.
-    let before = parent
-        .root()
-        .and_downcast::<gtk::Window>()
-        .and_then(|w| gtk::prelude::GtkWindowExt::focus(&w));
-    let held = RefCell::new(Some((popup.clone(), caps)));
-    dialog.connect_closed(move |_| {
-        let Some((popup, caps)) = held.take() else {
-            return;
-        };
-        if let Some((keyboard, id)) = caps {
-            keyboard.disconnect(id);
-        }
-        if let Some(back) = before.as_ref().filter(|w| w.is_mapped()) {
-            back.grab_focus();
-        }
-        drop(popup);
-        glib::idle_add_local_once(crate::memory::give_back);
-    });
-
-    dialog.present(Some(parent));
-    popup.show();
-    Open { dialog, view }
+    Card {
+        dialog,
+        popup,
+        view,
+        caps,
+    }
 }
 
 /// A message with one button.

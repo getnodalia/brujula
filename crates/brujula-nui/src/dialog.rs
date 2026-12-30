@@ -12,6 +12,7 @@ use egui::{
 
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::assistant::settings::switch;
 use crate::field::{self, Edit};
 use crate::look::Look;
 use crate::sidebar::picture;
@@ -34,6 +35,7 @@ const ROW: f32 = 32.0;
 /// The side of the code a phone reads.
 const CODE: f32 = 216.0;
 const PICTURE: f32 = 72.0;
+const SWITCH: f32 = 22.0;
 const CODE_LINE: f32 = 56.0;
 /// How long the cursor blinks after the last thing the person did, as GTK does. After that it
 /// stays, and nothing has to be drawn again.
@@ -123,6 +125,8 @@ pub struct Dialog {
     /// Why the last answer was not taken.
     error: String,
     extra: Extra,
+    /// Something the person can turn on with the answer, and whether it is.
+    check: Option<(String, bool)>,
     /// Caps lock is on, which a hidden field says.
     caps: bool,
     fresh: bool,
@@ -152,6 +156,7 @@ impl Dialog {
             inputs: Vec::new(),
             error: String::new(),
             extra: Extra::None,
+            check: None,
             caps: false,
             fresh: true,
             focus: Some(0),
@@ -179,13 +184,29 @@ impl Dialog {
 
     /// Adds a password field that shows `hint` while empty. Enter in it goes to the next one,
     /// and in the last one does what the default button does.
-    pub fn with_password(mut self, hint: &str) -> Self {
-        self = self.with_input("", true, ROOM);
+    pub fn with_password(self, hint: &str) -> Self {
+        self.with_field("", hint, true)
+    }
+
+    /// Adds a field read aloud as `hint`, which it shows while empty, with `initial` in it.
+    pub fn with_field(mut self, initial: &str, hint: &str, secret: bool) -> Self {
+        self = self.with_input(initial, secret, ROOM);
         if let Some(input) = self.inputs.last_mut() {
             hint.clone_into(&mut input.name);
             hint.clone_into(&mut input.hint);
         }
         self
+    }
+
+    /// Adds a switch named `label` under the fields.
+    pub fn with_check(mut self, label: &str, on: bool) -> Self {
+        self.check = Some((label.to_owned(), on));
+        self
+    }
+
+    /// Whether the switch is on; false without one.
+    pub fn checked(&self) -> bool {
+        self.check.as_ref().is_some_and(|c| c.1)
     }
 
     /// Puts `image` over the heading.
@@ -437,6 +458,26 @@ impl Dialog {
                     .font(look.regular(12.5))
                     .color(look.quiet);
                 line(ui, inner, text);
+            }
+        }
+        if let Some((label, on)) = &mut self.check {
+            ui.add_space(UNDER_TEXT);
+            let (row, _) = ui.allocate_exact_size(vec2(width, SWITCH), Sense::hover());
+            let row = row.shrink2(vec2(SIDE, 0.0));
+            ui.painter().text(
+                row.left_center(),
+                Align2::LEFT_CENTER,
+                label.as_str(),
+                look.regular(13.5),
+                look.ink,
+            );
+            let at = Rect::from_min_size(
+                pos2(row.right() - 40.0, row.center().y - SWITCH / 2.0),
+                vec2(40.0, SWITCH),
+            );
+            let id = Id::unique("brujula-dialog-check");
+            if switch(ui, look, at, id, label, *on).clicked() {
+                *on = !*on;
             }
         }
         if !self.error.is_empty() {

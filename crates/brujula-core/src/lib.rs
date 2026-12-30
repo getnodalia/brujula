@@ -33,6 +33,7 @@ pub mod news;
 pub mod newtab;
 pub mod notes;
 pub mod omnibox;
+pub mod pagedialog;
 pub mod palette;
 pub mod prefs;
 pub mod profiles;

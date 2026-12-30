@@ -522,7 +522,7 @@ fn pill(ui: &mut Ui, look: &Look, name: &str, fill: Color32, ink: Color32, width
 }
 
 /// A switch at `at`, read aloud as `name`.
-fn switch(ui: &mut Ui, look: &Look, at: Rect, id: Id, name: &str, on: bool) -> Response {
+pub(crate) fn switch(ui: &mut Ui, look: &Look, at: Rect, id: Id, name: &str, on: bool) -> Response {
     let response = ui.interact(at, id, Sense::click());
     response.widget_info(|| WidgetInfo::selected(Role::CheckBox, true, on, name));
     let time = if look.still { 0.0 } else { 0.12 };

@@ -185,7 +185,10 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>,
     let bar = title_bar(&win, &view, &settings.appearance.accent, &app.name);
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     content.append(&bar.surface.root);
-    content.append(&view);
+    // Where the dialogs of the page go, over it and not over the title bar.
+    let page = gtk::Overlay::new();
+    page.set_child(Some(&view));
+    content.append(&page);
     win.set_content(Some(&content));
 
     // Notifications: asked about once, kept in the profile of this app.
