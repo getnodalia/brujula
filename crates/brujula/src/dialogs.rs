@@ -26,7 +26,7 @@ pub fn set_look(look: Look) {
     LOOK.set(Some(look));
 }
 
-fn look() -> Look {
+pub(crate) fn look() -> Look {
     LOOK.with_borrow(Clone::clone).unwrap_or_else(|| {
         let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
         Look::new(ndl::StyleManager::default().is_dark(), "", still)
