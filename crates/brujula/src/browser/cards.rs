@@ -1,30 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The pieces of the Peek card, the small window and the tab that floats that Nodalia UI draws
 //! (`brujula_nui::card`): an area of GTK for each, whose graphics memory is given back a while
-//! after it goes off screen.
+//! after it goes off screen. And the look of these and of the other short notices.
 
 use brujula_nui::card as view;
 
 use crate::popup::Popup;
 
 use super::*;
-
-/// The area of `popup` as one more widget of the layout.
-fn placed(popup: &Rc<Popup>) {
-    let shown = Rc::downgrade(popup);
-    popup.surface.area.connect_map(move |_| {
-        if let Some(popup) = shown.upgrade() {
-            popup.shown();
-        }
-    });
-    let gone = Rc::downgrade(popup);
-    popup.surface.area.connect_unmap(move |_| {
-        if let Some(popup) = gone.upgrade() {
-            popup.closed(|| {});
-        }
-    });
-    popup.surface.root.set_vexpand(false);
-}
 
 impl Browser {
     /// The header over a page on its own: its `title`, the button `keep` and the one that closes.
@@ -48,7 +31,7 @@ impl Browser {
         );
         popup.set_size(egui::vec2(0.0, view::HEIGHT));
         tabbar::hint(&popup.surface.area, &tip);
-        placed(&popup);
+        popup.placed();
         popup
     }
 
@@ -75,7 +58,7 @@ impl Browser {
         popup.set_size(view::NOTE);
         popup.surface.root.set_hexpand(false);
         popup.surface.root.set_halign(gtk::Align::Center);
-        placed(&popup);
+        popup.placed();
         popup
     }
 
@@ -91,5 +74,9 @@ impl Browser {
         for floating in self.floats.borrow().values() {
             floating.note.set_look(look.clone());
         }
+        for tab in self.drm_tabs.borrow().values() {
+            tab.pane.set_look(look.clone());
+        }
+        self.toast.set_look(look);
     }
 }

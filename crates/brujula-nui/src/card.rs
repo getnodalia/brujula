@@ -91,14 +91,14 @@ pub fn note(ui: &mut Ui, look: &Look, text: &str, back: &str) -> bool {
     pressed
 }
 
-fn text_width(ui: &Ui, look: &Look, text: &str) -> f32 {
+pub(crate) fn text_width(ui: &Ui, look: &Look, text: &str) -> f32 {
     let galley = ui
         .painter()
         .layout_no_wrap(text.to_owned(), look.medium(13.5), look.ink);
     galley.size().x.ceil()
 }
 
-fn words(ui: &Ui, look: &Look, at: Rect, text: &str) {
+pub(crate) fn words(ui: &Ui, look: &Look, at: Rect, text: &str) {
     ui.painter().text(
         at.center(),
         egui::Align2::CENTER_CENTER,
@@ -109,7 +109,7 @@ fn words(ui: &Ui, look: &Look, at: Rect, text: &str) {
 }
 
 /// The ground of a button: what lights up under the pointer and takes the keyboard.
-fn button(ui: &mut Ui, look: &Look, at: Rect, name: &str) -> Response {
+pub(crate) fn button(ui: &mut Ui, look: &Look, at: Rect, name: &str) -> Response {
     let response = ui.interact(at, Id::unique(("brujula-card", name)), Sense::click());
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, name));
     let radius = CornerRadius::same((at.height() / 2.0) as u8);

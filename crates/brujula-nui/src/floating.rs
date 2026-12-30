@@ -98,25 +98,7 @@ pub(crate) fn round(
 pub fn ui(ui: &mut Ui, look: &Look, model: &Model) -> Option<Outcome> {
     let area = ui.max_rect();
     let y = area.center().y;
-    // Under the buttons, so they are pressed first. It is not reached with the Tab key.
-    let title = ui.interact(
-        area,
-        Id::unique("brujula-floating-title"),
-        Sense::CLICK | Sense::DRAG,
-    );
-    let mut outcome = None;
-    if title.drag_started_by(PointerButton::Primary) {
-        outcome = Some(Outcome::MoveWindow);
-    }
-    if title.double_clicked() {
-        outcome = Some(Outcome::TitleDoubleClick);
-    }
-    if title.middle_clicked() {
-        outcome = Some(Outcome::TitleMiddleClick);
-    }
-    if title.secondary_clicked() {
-        outcome = Some(Outcome::TitleRightClick);
-    }
+    let mut outcome = drag(ui, area);
 
     let at = |x: f32, side: f32| Rect::from_center_size(pos2(x, y), vec2(side, side));
     let side = at(area.left() + 37.0, BUTTON);
@@ -146,21 +128,60 @@ pub fn ui(ui: &mut Ui, look: &Look, model: &Model) -> Option<Outcome> {
         left = spot.right();
     }
 
+    end(ui, look, area, left, &model.title, model.maximized).or(outcome)
+}
+
+/// What the empty parts of a title bar do with the pointer. Call it before adding the buttons of
+/// the bar, so that they are pressed first. It is not reached with the Tab key.
+pub(crate) fn drag(ui: &mut Ui, area: Rect) -> Option<Outcome> {
+    let title = ui.interact(
+        area,
+        Id::unique("brujula-floating-title"),
+        Sense::CLICK | Sense::DRAG,
+    );
+    let mut outcome = None;
+    if title.drag_started_by(PointerButton::Primary) {
+        outcome = Some(Outcome::MoveWindow);
+    }
+    if title.double_clicked() {
+        outcome = Some(Outcome::TitleDoubleClick);
+    }
+    if title.middle_clicked() {
+        outcome = Some(Outcome::TitleMiddleClick);
+    }
+    if title.secondary_clicked() {
+        outcome = Some(Outcome::TitleRightClick);
+    }
+    outcome
+}
+
+/// The end of a title bar: the window's buttons and, in the middle, `title`, which gives way to
+/// whichever side takes more. `left` is where what is at the start of the bar ends.
+pub(crate) fn end(
+    ui: &mut Ui,
+    look: &Look,
+    area: Rect,
+    left: f32,
+    title: &str,
+    maximized: bool,
+) -> Option<Outcome> {
+    let y = area.center().y;
     let step = |i: f32| area.right() - EDGE - ROUND / 2.0 - i * (ROUND + BETWEEN);
-    let middle = if model.maximized {
+    let at = |x: f32| Rect::from_center_size(pos2(x, y), vec2(ROUND, ROUND));
+    let middle = if maximized {
         ("Restaurar", "window-restore")
     } else {
         ("Maximizar", "window-maximize")
     };
+    let mut outcome = None;
     for (i, what, then) in [
         (2.0, ("Minimizar", "window-minimize"), Outcome::Minimize),
         (1.0, middle, Outcome::Maximize),
         (0.0, ("Cerrar", "window-close"), Outcome::Close),
     ] {
-        outcome = round(ui, look, at(step(i), ROUND), what, then).or(outcome);
+        outcome = round(ui, look, at(step(i)), what, then).or(outcome);
     }
 
-    // In the middle of the bar, giving way to whichever side takes more.
     let taken = (left - area.left()).max(area.right() - step(2.0) + ROUND / 2.0) + 12.0;
     let room = (area.width() - 2.0 * taken).max(0.0);
     if room > 0.0 {
@@ -168,12 +189,12 @@ pub fn ui(ui: &mut Ui, look: &Look, model: &Model) -> Option<Outcome> {
         let ink = look.ink;
         let width = ui
             .painter()
-            .layout_no_wrap(model.title.clone(), font.clone(), ink)
+            .layout_no_wrap(title.to_owned(), font.clone(), ink)
             .size()
             .x
             .min(room);
         let from = pos2(area.center().x - width / 2.0, y);
-        line(ui, from, width + 1.0, &model.title, font, ink);
+        line(ui, from, width + 1.0, title, font, ink);
     }
     outcome
 }

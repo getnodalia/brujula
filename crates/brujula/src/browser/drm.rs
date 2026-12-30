@@ -281,6 +281,7 @@ impl Browser {
             self.private,
             view.is_muted(),
             f64::from(zoom) / 100.0,
+            self.side_list.look(),
             self.drm_start(),
             Box::new(move |told| {
                 if let Some(b) = this.upgrade() {
@@ -357,13 +358,10 @@ impl Browser {
         let Some(url) = self.drm_pane(id).map(|p| p.url()) else {
             return;
         };
-        if let Some(host) = drm::needs_drm(&url, &self.settings.borrow().drm_sites) {
-            let added = {
-                let sites = &mut self.settings.borrow_mut().drm_sites;
-                let before = sites.len();
-                sites.retain(|h| *h != host);
-                sites.len() != before
-            };
+        // In a statement of its own: an `if let` would keep the settings borrowed while they
+        // are saved.
+        let left = drm::forget(&mut self.settings.borrow_mut().drm_sites, &url);
+        if let Some((host, added)) = left {
             if added {
                 self.save_settings();
             }

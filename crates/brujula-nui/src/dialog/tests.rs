@@ -188,6 +188,21 @@ fn the_shortcuts_are_listed_with_their_keys() {
 }
 
 #[test]
+fn a_picture_goes_over_the_heading_and_makes_it_taller() {
+    let icon = egui::ColorImage::filled([8, 8], egui::Color32::RED);
+    let plain = question().measure(&look());
+    let tall = question().with_picture(icon.clone()).measure(&look());
+    assert!(tall - plain > 72.0, "{plain} {tall}");
+    // Measured with one context and drawn with another.
+    let (mut h, seen, _) = harness(question().with_picture(icon));
+    h.run_steps(3);
+    assert!(!seen
+        .borrow()
+        .iter()
+        .any(|o| matches!(o, Outcome::Height(_))));
+}
+
+#[test]
 fn the_line_under_the_code_can_change() {
     let (mut h, _, dialog) = harness(question().with_code(1, vec![true], "Esperando"));
     h.run_steps(3);

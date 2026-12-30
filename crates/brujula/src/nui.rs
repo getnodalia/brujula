@@ -15,7 +15,7 @@ use brujula_nui::field::Edit;
 use egui::accesskit::{Action, ActionRequest, TreeId, TreeUpdate};
 use egui::{pos2, vec2, Event, Modifiers, Pos2};
 use egui_glow::glow;
-use nodalia_gtk::gtk::{self, gdk, glib, prelude::*};
+use nodalia_gtk::gtk::{self, gdk, gdk_pixbuf::Pixbuf, glib, prelude::*};
 
 use crate::a11y::{self, Mirror};
 
@@ -730,8 +730,33 @@ impl Pictures {
     }
 }
 
+/// The pixels of `p` as GTK shows them.
+pub fn texture_of(p: &Pixbuf) -> gdk::Texture {
+    gdk::MemoryTexture::new(
+        p.width(),
+        p.height(),
+        if p.has_alpha() {
+            gdk::MemoryFormat::R8g8b8a8
+        } else {
+            gdk::MemoryFormat::R8g8b8
+        },
+        &p.read_pixel_bytes(),
+        p.rowstride() as usize,
+    )
+    .upcast()
+}
+
 /// A GTK picture as a texture of `ctx`.
 pub fn upload(ctx: &egui::Context, texture: &gdk::Texture) -> egui::TextureHandle {
+    ctx.load_texture(
+        "favicon",
+        color_image(texture),
+        egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)),
+    )
+}
+
+/// The pixels of a GTK picture as Nodalia UI takes them.
+pub fn color_image(texture: &gdk::Texture) -> egui::ColorImage {
     let mut downloader = gdk::TextureDownloader::new(texture);
     downloader.set_format(gdk::MemoryFormat::R8g8b8a8Premultiplied);
     let (bytes, stride) = downloader.download_bytes();
@@ -744,9 +769,5 @@ pub fn upload(ctx: &egui::Context, texture: &gdk::Texture) -> egui::TextureHandl
         pixels.extend_from_slice(row.get(..width * 4).unwrap_or_default());
     }
     pixels.resize(width * height * 4, 0);
-    ctx.load_texture(
-        "favicon",
-        egui::ColorImage::from_rgba_premultiplied([width, height], &pixels),
-        egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear)),
-    )
+    egui::ColorImage::from_rgba_premultiplied([width, height], &pixels)
 }

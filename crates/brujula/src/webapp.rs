@@ -10,6 +10,9 @@ use std::rc::Rc;
 
 use brujula_core::settings::Settings;
 use brujula_core::webapps::{self, WebApp, Webapps};
+use brujula_nui::floating;
+use brujula_nui::look::Look;
+use brujula_nui::titlebar;
 use gtk::gdk;
 use gtk::gio;
 use gtk::glib;
@@ -23,9 +26,12 @@ use webkit6::{
 
 use crate::dialogs;
 use crate::filters::Filters;
+use crate::frame;
 use crate::icons;
 use crate::notify::Notifier;
+use crate::nui::Surface;
 use crate::paths;
+use crate::popup::Popup;
 
 pub fn registry() -> Webapps {
     std::fs::read_to_string(paths::webapps_file())
@@ -121,12 +127,13 @@ pub fn run(id: &str) -> glib::ExitCode {
         ndl::init();
         crate::fonts::install();
         icons::install();
+        crate::browser::install_css();
         app.set_accels_for_action("win.back", &["<Alt>Left"]);
         app.set_accels_for_action("win.forward", &["<Alt>Right"]);
         app.set_accels_for_action("win.reload", &["<Ctrl>r", "F5"]);
     });
     // What the window needs to outlive the call that builds it.
-    type Kept = (Rc<Filters>, Rc<Notifier>);
+    type Kept = (Rc<Filters>, Rc<Notifier>, Rc<Popup>);
     let holder: Rc<RefCell<Option<Kept>>> = Rc::new(RefCell::new(None));
     gapp.connect_activate(move |gapp| {
         if let Some(w) = gapp.active_window() {
@@ -138,7 +145,7 @@ pub fn run(id: &str) -> glib::ExitCode {
     gapp.run_with_args(&["brujula"])
 }
 
-fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>) {
+fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>, Rc<Popup>) {
     let settings = std::fs::read_to_string(paths::settings_file())
         .map(|t| Settings::from_json(&t))
         .unwrap_or_default();
@@ -175,21 +182,11 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
     let win = ndl::ApplicationWindow::new(gapp);
     win.set_title(Some(&app.name));
     win.set_default_size(1100, 760);
-    let back = nav_button("ndl-arrow-left-symbolic", "Atrás (Alt+←)", "win.back");
-    let forward = nav_button(
-        "ndl-arrow-right-symbolic",
-        "Adelante (Alt+→)",
-        "win.forward",
-    );
-    let reload = nav_button("ndl-refresh-symbolic", "Recargar (Ctrl+R)", "win.reload");
-    let header = ndl::HeaderBar::new();
-    header.pack_start(&back);
-    header.pack_start(&forward);
-    header.pack_start(&reload);
-    let toolbar = ndl::ToolbarView::new();
-    toolbar.add_top_bar(&header);
-    toolbar.set_content(Some(&view));
-    win.set_content(Some(&toolbar));
+    let bar = title_bar(&win, &view, &settings.appearance.accent, &app.name);
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    content.append(&bar.surface.root);
+    content.append(&view);
+    win.set_content(Some(&content));
 
     // Notifications: asked about once, kept in the profile of this app.
     let notifier = Notifier::new(
@@ -209,16 +206,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
             Box::new(|v: &WebView| v.go_back()) as Box<dyn Fn(&WebView)>,
         ),
         ("forward", Box::new(|v: &WebView| v.go_forward())),
-        (
-            "reload",
-            Box::new(|v: &WebView| {
-                if v.is_loading() {
-                    v.stop_loading()
-                } else {
-                    v.reload()
-                }
-            }),
-        ),
+        ("reload", Box::new(reload)),
     ] {
         let a = gio::SimpleAction::new(name, None);
         let v = view.clone();
@@ -226,14 +214,6 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
         win.add_action(&a);
     }
 
-    let sync_nav = {
-        let (back, forward) = (back.clone(), forward.clone());
-        move |v: &WebView| {
-            back.set_sensitive(v.can_go_back());
-            forward.set_sensitive(v.can_go_forward());
-        }
-    };
-    sync_nav(&view);
     {
         let (win, name) = (win.clone(), app.name.clone());
         view.connect_title_notify(move |v| {
@@ -244,7 +224,6 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
     {
         let filters = filters.clone();
         view.connect_load_changed(move |v, ev| {
-            sync_nav(v);
             if ev == LoadEvent::Finished {
                 crate::browser::hide_elements(&filters, v);
             }
@@ -359,7 +338,7 @@ fn present(gapp: &gtk::Application, app: &WebApp) -> (Rc<Filters>, Rc<Notifier>)
         }
         view.load_uri(&url);
     });
-    (filters, notifier)
+    (filters, notifier, bar)
 }
 
 /// Theme and accent of the browser's preferences; «Sistema» follows the desktop.
@@ -387,11 +366,124 @@ fn apply_look(settings: &Settings) {
     style.set_accent(Some((&a.accent, text_on(&a.accent))));
 }
 
-fn nav_button(icon: &str, tip: &str, action: &str) -> gtk::Button {
-    gtk::Button::builder()
-        .icon_name(icon)
-        .tooltip_text(tip)
-        .action_name(action)
-        .css_classes(["flat"])
-        .build()
+/// The bar over the page, drawn by Nodalia UI: moving through pages, the title and the window's
+/// buttons.
+fn title_bar(win: &ndl::ApplicationWindow, view: &WebView, accent: &str, name: &str) -> Rc<Popup> {
+    let model = Rc::new(RefCell::new(titlebar::Model {
+        title: name.to_owned(),
+        maximized: win.is_maximized(),
+        ..titlebar::Model::default()
+    }));
+    let style = ndl::StyleManager::default();
+    let accent = accent.to_owned();
+    let look = move |style: &ndl::StyleManager| {
+        let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
+        Look::new(style.is_dark(), &accent, still)
+    };
+    // The dialogs of the app look like its bar.
+    dialogs::set_look(look(&style));
+    let tip = Rc::new(RefCell::new(None));
+    let (shown, hinted) = (model.clone(), tip.clone());
+    let (window, page) = (win.downgrade(), view.downgrade());
+    let bar = Popup::new(
+        look(&style),
+        move |ui, look| titlebar::ui(ui, look, &shown.borrow(), &mut hinted.borrow_mut()),
+        move |outcome, surface| {
+            if let (Some(window), Some(page)) = (window.upgrade(), page.upgrade()) {
+                bar_did(window.upcast_ref(), &page, outcome, surface);
+            }
+        },
+    );
+    crate::popup::hint(&bar.surface.area, &tip);
+    // A press on the bar leaves the keyboard in the page.
+    bar.surface.area.set_focusable(false);
+    bar.surface
+        .root
+        .set_size_request(-1, titlebar::HEIGHT as i32);
+    bar.surface.root.set_vexpand(false);
+
+    // What the bar says follows the page and the window.
+    let change = {
+        let surface = Rc::downgrade(&bar.surface);
+        move |set: &dyn Fn(&mut titlebar::Model)| {
+            set(&mut model.borrow_mut());
+            if let Some(surface) = surface.upgrade() {
+                surface.redraw();
+            }
+        }
+    };
+    {
+        let change = change.clone();
+        win.connect_title_notify(move |w| {
+            let title = w.title().unwrap_or_default().to_string();
+            change(&|m| m.title.clone_from(&title));
+        });
+    }
+    {
+        let change = change.clone();
+        win.connect_maximized_notify(move |w| change(&|m| m.maximized = w.is_maximized()));
+    }
+    let nav = {
+        let change = change.clone();
+        move |v: &WebView| {
+            change(&|m| {
+                m.back = v.can_go_back();
+                m.forward = v.can_go_forward();
+                m.loading = v.is_loading();
+            });
+        }
+    };
+    {
+        let nav = nav.clone();
+        view.connect_load_changed(move |v, _| nav(v));
+    }
+    {
+        let nav = nav.clone();
+        view.connect_is_loading_notify(move |v| nav(v));
+    }
+    // A page that changes its own history (an app of one page) loads nothing.
+    view.connect_uri_notify(move |v| nav(v));
+    {
+        let bar = Rc::downgrade(&bar);
+        style.connect_dark_notify(move |style| {
+            if let Some(bar) = bar.upgrade() {
+                dialogs::set_look(look(style));
+                bar.set_look(look(style));
+            }
+        });
+    }
+    bar
+}
+
+fn bar_did(window: &gtk::Window, view: &WebView, outcome: titlebar::Outcome, from: &Rc<Surface>) {
+    use floating::Outcome as Window;
+    let title = |setting| {
+        // A window manager without a menu of its own shows none here.
+        frame::title_click(window, setting, from);
+    };
+    match outcome {
+        titlebar::Outcome::Back => view.go_back(),
+        titlebar::Outcome::Forward => view.go_forward(),
+        titlebar::Outcome::Reload => reload(view),
+        titlebar::Outcome::Window(does) => match does {
+            Window::Minimize => window.minimize(),
+            Window::Maximize if window.is_maximized() => window.unmaximize(),
+            Window::Maximize => window.maximize(),
+            Window::Close => window.close(),
+            Window::MoveWindow => frame::begin_move(window, from),
+            Window::TitleDoubleClick => title("gtk-titlebar-double-click"),
+            Window::TitleMiddleClick => title("gtk-titlebar-middle-click"),
+            Window::TitleRightClick => title("gtk-titlebar-right-click"),
+            // The bar has no sidebar and offers nothing of the page.
+            Window::ToggleSidebar | Window::PageAction => {}
+        },
+    }
+}
+
+fn reload(view: &WebView) {
+    if view.is_loading() {
+        view.stop_loading();
+    } else {
+        view.reload();
+    }
 }
