@@ -12,6 +12,7 @@ mod keyring;
 mod memory;
 mod notify;
 mod nui;
+mod page_dialogs;
 mod paths;
 mod popup;
 mod profiles;

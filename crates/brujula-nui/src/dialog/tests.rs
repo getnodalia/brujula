@@ -188,6 +188,20 @@ fn the_shortcuts_are_listed_with_their_keys() {
 }
 
 #[test]
+fn a_switch_is_off_until_pressed() {
+    let asked = question()
+        .with_field("ana", "Usuario", false)
+        .with_check("Recordar contraseña", false);
+    let (mut h, _, dialog) = harness(asked);
+    h.run_steps(3);
+    assert!(!dialog.borrow().checked());
+    assert_eq!(dialog.borrow().text(), "ana");
+    h.get_by_label("Recordar contraseña").click();
+    h.run_steps(3);
+    assert!(dialog.borrow().checked());
+}
+
+#[test]
 fn a_picture_goes_over_the_heading_and_makes_it_taller() {
     let icon = egui::ColorImage::filled([8, 8], egui::Color32::RED);
     let plain = question().measure(&look());
