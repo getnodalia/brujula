@@ -13,6 +13,7 @@ mod memory;
 mod notify;
 mod nui;
 mod page_dialogs;
+mod page_pickers;
 mod paths;
 mod popup;
 mod profiles;

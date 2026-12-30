@@ -78,7 +78,7 @@ fn settings_matches(query: &str) -> Vec<Suggestion> {
 }
 
 /// Lowercase text without the accents of Spanish, so "pestanas" finds "pestañas".
-fn fold(text: &str) -> String {
+pub fn fold(text: &str) -> String {
     text.chars()
         .map(|c| match c {
             'á' => 'a',
