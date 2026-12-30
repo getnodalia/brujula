@@ -121,6 +121,7 @@ pub fn fonts() -> FontDefinitions {
         list.insert(0, name.to_owned());
         fonts.families.insert(family, list);
     }
+    nodalia_arco::install!(egui, fonts, UI);
     fonts
 }
 
