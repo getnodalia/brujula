@@ -728,7 +728,7 @@ impl Browser {
             .default_width(900)
             .default_height(700)
             .title(title)
-            .child(&view)
+            .child(&crate::dialogs::room_over(&view))
             .build();
         let w = window.clone();
         view.connect_title_notify(move |v| {
@@ -877,7 +877,7 @@ impl Browser {
         if let Some(prev) = stack.child_by_name("popup") {
             stack.remove(&prev);
         }
-        stack.add_named(&view, Some("popup"));
+        stack.add_named(&crate::dialogs::room_over(&view), Some("popup"));
         stack.set_visible_child_name("popup");
     }
 

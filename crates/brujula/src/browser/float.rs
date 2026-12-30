@@ -50,7 +50,7 @@ impl Browser {
         let name = format!("tab-{}", id.0);
         self.stack.remove(&page);
         self.stack.add_named(&holder, Some(&name));
-        window.set_child(Some(&page));
+        window.set_child(Some(&crate::dialogs::room_over(&page)));
         let this = Rc::downgrade(self);
         window.connect_close_request(move |_| {
             if let Some(b) = this.upgrade() {
@@ -83,6 +83,10 @@ impl Browser {
         let Some(f) = self.floats.borrow_mut().remove(&id) else {
             return;
         };
+        // The page leaves the place for its dialogs before the window leaves it.
+        if let Some(room) = f.window.child().and_downcast::<gtk::Overlay>() {
+            room.set_child(None::<&gtk::Widget>);
+        }
         f.window.set_child(None::<&gtk::Widget>);
         self.stack.remove(&f.page);
         if let Some(v) = self.tab_page(id) {
