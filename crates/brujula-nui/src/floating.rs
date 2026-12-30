@@ -5,7 +5,7 @@
 use egui::{
     pos2, vec2, Color32, CornerRadius, Id, PointerButton, Rect, Role, Sense, Ui, WidgetInfo,
 };
-use nodalia_theme::icons::{self, Style};
+use nodalia_theme::icons;
 
 use crate::look::Look;
 use crate::sidebar::{focus_ring, line};
@@ -85,7 +85,7 @@ pub(crate) fn round(
         .circle_filled(at.center(), at.width() / 2.0, fill);
     if let Some(icon) = icons::get(glyph) {
         let square = Rect::from_center_size(at.center(), vec2(24.0, 24.0));
-        icons::paint(ui.painter(), square, icon, Style::bold(ink));
+        icons::suite::paint_tool(ui.painter(), square, icon, ink, look.accent);
     }
     if response.has_focus() {
         focus_ring(ui, look, at, CornerRadius::same(14));

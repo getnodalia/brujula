@@ -11,11 +11,11 @@ use egui::{
     Order, Pos2, Rect, Response, Role, ScrollArea, Sense, Shadow, Stroke, StrokeKind,
     TextureHandle, Ui, UiBuilder, WidgetInfo,
 };
-use nodalia_theme::icons::{self, Style};
+use nodalia_theme::icons;
 
 use crate::bottom::{self, Bottom, Places};
 use crate::library::{self, Library};
-use crate::look::Look;
+use crate::look::{accent, Look};
 use crate::top::{self, Top};
 
 /// Space at each side of everything.
@@ -919,7 +919,7 @@ pub(crate) fn focus_ring(ui: &Ui, look: &Look, rect: Rect, radius: CornerRadius)
 
 pub(crate) fn icon(ui: &Ui, at: Rect, name: &str, ink: Color32) {
     if let Some(icon) = icons::get(name).or_else(|| icons::get("globe")) {
-        icons::paint(ui.painter(), at, icon, Style::bold(ink));
+        icons::suite::paint_tool(ui.painter(), at, icon, ink, accent(ui.ctx()));
     }
 }
 
