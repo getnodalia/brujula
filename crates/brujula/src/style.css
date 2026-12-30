@@ -52,7 +52,7 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-totp-code { font-family: monospace; font-size: 2.4em; font-weight: 700; letter-spacing: 0.06em; margin: 8px 0; }
 
 
-/* Titles are the same face as the text (Figtree), closer together. */
+/* Titles are the same face as the text (Nodalia Arco), closer together. */
 .heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name {
   font-family: var(--ndl-font-family-display);
   letter-spacing: -0.02em;

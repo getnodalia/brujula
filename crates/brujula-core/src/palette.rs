@@ -88,8 +88,8 @@ pub fn window_css(dark: bool) -> String {
         root.push_str(&format!("--ndl-color-{name}: {value}; "));
     }
     root.push_str(
-        "--ndl-font-family-ui: Figtree, Inter, \"Adwaita Sans\", sans-serif; \
-         --ndl-font-family-display: Figtree, Inter, \"Adwaita Sans\", sans-serif; ",
+        "--ndl-font-family-ui: \"Nodalia Arco\", Inter, \"Adwaita Sans\", sans-serif; \
+         --ndl-font-family-display: \"Nodalia Arco\", Inter, \"Adwaita Sans\", sans-serif; ",
     );
     format!(
         ":root {{ {root}}}\n\
@@ -177,7 +177,7 @@ mod tests {
         assert!(page.contains("[data-theme=light]") && page.contains("[data-theme=dark]"));
         for dark in [false, true] {
             let css = window_css(dark);
-            assert!(css.contains("--ndl-color-surface-window") && css.contains("Figtree"));
+            assert!(css.contains("--ndl-color-surface-window") && css.contains("Nodalia Arco"));
         }
     }
 }

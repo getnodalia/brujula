@@ -9,7 +9,8 @@ license.workspace = true
 [dependencies]
 brujula-core = { path = "../brujula-core" }
 egui = "0.37"
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "c5d6fa758d99dd209a10d31271021f1053bb43d5", features = ["egui"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "e405e3ef87c452e58feb13b2a6eb5c54aed5a99c", features = ["egui"] }
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "e405e3ef87c452e58feb13b2a6eb5c54aed5a99c" }
 
 [dev-dependencies]
 egui_kittest = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }

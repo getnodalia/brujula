@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The look of Brújula on Nodalia UI: the Nodalia Design Language with Brújula's own neutrals,
-//! the person's accent and Figtree, so it reads as one surface with the rest of the window.
+//! the person's accent and Nodalia Arco, so it reads as one surface with the rest of the window.
 
 use std::sync::Arc;
 
 use brujula_core::palette::{neutrals, Neutrals};
 use brujula_core::settings::parse_hex_color;
-use egui::epaint::text::{FontData, FontDefinitions, FontTweak, VariationCoords};
+use egui::epaint::text::{FontData, FontDefinitions};
 use egui::{Color32, Context, FontFamily, FontId};
 use nodalia_theme::for_egui::{self, Appearance};
 use nodalia_theme::{Accent, Density, Mode};
@@ -15,9 +15,6 @@ use nodalia_theme::{Accent, Density, Mode};
 pub const MEDIUM: &str = "medium";
 /// The semibold face, for headings and initials.
 pub const STRONG: &str = "strong";
-
-/// Figtree, the typeface of Brújula (SIL Open Font License 1.1).
-const FIGTREE: &[u8] = include_bytes!("../../brujula/resources/fonts/figtree/Figtree[wght].ttf");
 
 /// The colours the views draw with.
 #[derive(Debug, Clone, PartialEq)]
@@ -98,7 +95,7 @@ impl Look {
     }
 }
 
-/// Figtree in the three weights the views use, with egui's own fonts behind it for symbols.
+/// Nodalia Arco in the three weights the views use, with egui's own fonts behind it for symbols.
 /// The host adds the system's fonts for the scripts and emoji neither has.
 pub fn fonts() -> FontDefinitions {
     let mut fonts = FontDefinitions::default();
@@ -107,15 +104,13 @@ pub fn fonts() -> FontDefinitions {
         .get(&FontFamily::Proportional)
         .cloned()
         .unwrap_or_default();
-    for (name, weight, family) in [
-        ("figtree", 400.0, FontFamily::Proportional),
-        (MEDIUM, 500.0, FontFamily::Name(MEDIUM.into())),
-        (STRONG, 650.0, FontFamily::Name(STRONG.into())),
+    let [regular, medium, semibold, _] = nodalia_arco::UI;
+    for (name, face, family) in [
+        ("arco", regular, FontFamily::Proportional),
+        (MEDIUM, medium, FontFamily::Name(MEDIUM.into())),
+        (STRONG, semibold, FontFamily::Name(STRONG.into())),
     ] {
-        let data = FontData::from_static(FIGTREE).tweak(FontTweak {
-            coords: VariationCoords::new([("wght", weight)]),
-            ..Default::default()
-        });
+        let data = FontData::from_static(face);
         fonts.font_data.insert(name.to_owned(), Arc::new(data));
         let mut list = fallback.clone();
         list.insert(0, name.to_owned());
@@ -127,6 +122,20 @@ pub fn fonts() -> FontDefinitions {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_views_are_drawn_in_nodalia_arco() {
+        let fonts = fonts();
+        for (family, face) in [
+            (FontFamily::Proportional, nodalia_arco::UI[0]),
+            (FontFamily::Name(MEDIUM.into()), nodalia_arco::UI[1]),
+            (FontFamily::Name(STRONG.into()), nodalia_arco::UI[2]),
+        ] {
+            let first = &fonts.families[&family][0];
+            let bytes: &[u8] = fonts.font_data[first].font.as_ref().as_ref();
+            assert!(bytes == face, "{family}");
+        }
+    }
 
     #[test]
     fn the_accent_of_the_person_is_used_and_nonsense_falls_back_to_green() {

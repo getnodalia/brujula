@@ -422,6 +422,7 @@ dependencies = [
  "libc",
  "libloading 0.9.1",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-gtk",
  "nodalia-update",
  "serde",
@@ -463,6 +464,7 @@ dependencies = [
  "brujula-core",
  "egui",
  "egui_kittest",
+ "nodalia-arco",
  "nodalia-theme",
 ]
 
@@ -2760,6 +2762,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-arco"
+version = "1.300.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e405e3ef87c452e58feb13b2a6eb5c54aed5a99c#e405e3ef87c452e58feb13b2a6eb5c54aed5a99c"
+
+[[package]]
 name = "nodalia-gtk"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=b015b4a21a26275705ae4d8d24bdbe20ecb3936d#b015b4a21a26275705ae4d8d24bdbe20ecb3936d"
@@ -2771,7 +2778,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=c5d6fa758d99dd209a10d31271021f1053bb43d5#c5d6fa758d99dd209a10d31271021f1053bb43d5"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e405e3ef87c452e58feb13b2a6eb5c54aed5a99c#e405e3ef87c452e58feb13b2a6eb5c54aed5a99c"
 dependencies = [
  "egui",
 ]

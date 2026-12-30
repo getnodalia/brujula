@@ -1,10 +1,16 @@
-//! The typeface of the browser's own pages: Figtree, for the text and the titles, as in the
+//! The typeface of the browser's own pages: Nodalia Arco, for the text and the titles, as in the
 //! window. The browser serves the file at `brujula-font://`; where it cannot be loaded the
 //! system's own typeface stands in.
 
+/// The names the faces are served under, from the regular weight to the bold one.
+pub const FACE_NAMES: [&str; 4] = ["arco", "arco-medium", "arco-semibold", "arco-bold"];
+
 /// The CSS that declares the typeface. It goes first in a page's style sheet.
-pub const FACES: &str = "@font-face{font-family:Figtree;font-weight:300 900;src:url(brujula-font://figtree) format('truetype')}\
-body{font-family:Figtree,Inter,\"Adwaita Sans\",system-ui,sans-serif}";
+pub const FACES: &str = "@font-face{font-family:\"Nodalia Arco\";font-weight:400;src:url(brujula-font://arco) format('truetype')}\
+@font-face{font-family:\"Nodalia Arco\";font-weight:500;src:url(brujula-font://arco-medium) format('truetype')}\
+@font-face{font-family:\"Nodalia Arco\";font-weight:600;src:url(brujula-font://arco-semibold) format('truetype')}\
+@font-face{font-family:\"Nodalia Arco\";font-weight:700;src:url(brujula-font://arco-bold) format('truetype')}\
+body{font-family:\"Nodalia Arco\",Inter,\"Adwaita Sans\",system-ui,sans-serif}";
 
 /// The names sites give to a colour emoji font. Fontconfig hands the system's own emoji font for
 /// most of them.
@@ -41,7 +47,12 @@ mod tests {
 
     #[test]
     fn the_pages_name_the_face_and_have_a_fallback() {
-        assert!(FACES.contains("brujula-font://figtree"));
+        for name in FACE_NAMES {
+            assert!(
+                FACES.contains(&format!("(brujula-font://{name})")),
+                "{name}"
+            );
+        }
         assert!(FACES.contains("system-ui"));
     }
 
