@@ -116,6 +116,8 @@ pub fn fonts() -> FontDefinitions {
         list.insert(0, name.to_owned());
         fonts.families.insert(family, list);
     }
+    // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
+    nodalia_arco::scripts!(egui, fonts);
     fonts
 }
 
