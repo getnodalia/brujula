@@ -12,7 +12,7 @@ use egui::{
 };
 use nodalia_theme::icons::{self, Icon, Style};
 
-use crate::look::Look;
+use crate::look::{accent, Look};
 use crate::sidebar::{focus_ring, icon, Outcome, MARGIN};
 
 const GAP: f32 = 4.0;
@@ -324,7 +324,7 @@ pub(crate) fn space_icon(painter: &Painter, at: Rect, id: &str, ink: Color32) ->
     let style = Style::bold(ink);
     if !own.drawn_here {
         if let Some(theirs) = icons::get(own.id) {
-            if icons::paint(painter, at, theirs, style) {
+            if icons::suite::paint_tool(painter, at, theirs, ink, accent(painter.ctx())) {
                 return true;
             }
         }
