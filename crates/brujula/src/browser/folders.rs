@@ -5,6 +5,9 @@
 use brujula_core::folders::{Folder, Rule};
 
 use super::*;
+use crate::popup::Popup;
+
+use brujula_nui::folder_editor::{self as view, FolderEditor};
 
 /// What hovering a folder says.
 pub(super) fn tip(folder: &Folder) -> String {
@@ -17,14 +20,6 @@ pub(super) fn tip(folder: &Folder) -> String {
 
 fn b_folders(b: &Browser) -> std::cell::Ref<'_, Folders> {
     b.folders.borrow()
-}
-
-fn kind_index(kind: &str) -> u32 {
-    match kind {
-        "site" => 1,
-        "text" => 2,
-        _ => 0,
-    }
 }
 
 impl Browser {
@@ -185,7 +180,45 @@ impl Browser {
     /// rule that turns it into a smart folder. It points at `at`, a place of the sidebar list.
     pub(super) fn show_folder_editor(self: &Rc<Self>, id: Option<u32>, at: Option<egui::Rect>) {
         let current = id.and_then(|i| self.folders.borrow().get(i).cloned());
+        let (kind, rule) = current.as_ref().map_or(("manual", ""), |f| f.rule.parts());
+        let editor = Rc::new(RefCell::new(FolderEditor::new(
+            current.as_ref().map_or("", |f| f.name.as_str()),
+            kind,
+            rule,
+            id.is_none(),
+        )));
+        let size = editor.borrow().size();
         let pop = gtk::Popover::new();
+        let this = Rc::downgrade(self);
+        let close = pop.downgrade();
+        let drawn = editor.clone();
+        let popup = Popup::new(
+            self.side_list.look(),
+            move |ui, look| drawn.borrow_mut().ui(ui, look),
+            move |outcome, surface| {
+                let Some(pop) = close.upgrade() else { return };
+                match outcome {
+                    view::Outcome::Edit(edit) => surface.edit(edit),
+                    view::Outcome::Resized => {
+                        let size = editor.borrow().size();
+                        surface
+                            .root
+                            .set_size_request(size.x.ceil() as i32, size.y.ceil() as i32);
+                        pop.present();
+                    }
+                    view::Outcome::Close => pop.popdown(),
+                    view::Outcome::Save { name, kind, rule } => {
+                        pop.popdown();
+                        if let Some(b) = this.upgrade() {
+                            b.save_folder(id, &name, Rule::from_form(kind, &rule));
+                        }
+                    }
+                }
+            },
+        );
+        popup.set_size(size);
+        pop.set_child(Some(&popup.surface.root));
+        pop.connect_map(move |_| popup.show());
         pop.set_parent(self.side_list.area());
         if let Some(r) = at {
             pop.set_pointing_to(Some(&gdk::Rectangle::new(
@@ -195,83 +228,29 @@ impl Browser {
                 (r.height() as i32).max(1),
             )));
         }
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 10);
-        col.set_margin_top(12);
-        col.set_margin_bottom(12);
-        col.set_margin_start(12);
-        col.set_margin_end(12);
-        col.set_size_request(260, -1);
-        let name = gtk::Entry::builder()
-            .text(current.as_ref().map_or("", |f| f.name.as_str()))
-            .placeholder_text("Nombre de la carpeta")
-            .max_length(24)
-            .build();
-        let (kind_now, text_now) = current.as_ref().map_or(("manual", ""), |f| f.rule.parts());
-        let kind = gtk::DropDown::from_strings(&[
-            "Manual: tú pones las pestañas",
-            "Inteligente: por sitio",
-            "Inteligente: por texto",
-        ]);
-        kind.set_selected(kind_index(kind_now));
-        let rule = gtk::Entry::builder().text(text_now).max_length(60).build();
-        let sync_rule = {
-            let rule = rule.clone();
-            move |dropdown: &gtk::DropDown| {
-                let selected = dropdown.selected();
-                rule.set_visible(selected != 0);
-                rule.set_placeholder_text(Some(if selected == 1 {
-                    "github.com"
-                } else {
-                    "receta, factura…"
-                }));
-            }
-        };
-        sync_rule(&kind);
-        kind.connect_selected_notify(sync_rule);
-        let hint = gtk::Label::builder()
-            .label("Una carpeta inteligente recoge sola las pestañas que coinciden.")
-            .wrap(true)
-            .xalign(0.0)
-            .css_classes(["dim-label"])
-            .build();
-        let save = gtk::Button::builder()
-            .label(if id.is_some() { "Guardar" } else { "Crear" })
-            .css_classes(["suggested-action"])
-            .build();
-        col.append(&name);
-        col.append(&kind);
-        col.append(&rule);
-        col.append(&hint);
-        col.append(&save);
-        pop.set_child(Some(&col));
-
-        let this = Rc::downgrade(self);
-        let pop2 = pop.clone();
-        let (name2, kind2, rule2) = (name.clone(), kind.clone(), rule.clone());
-        save.connect_clicked(move |_| {
-            pop2.popdown();
-            let Some(b) = this.upgrade() else { return };
-            let kind = match kind2.selected() {
-                1 => "site",
-                2 => "text",
-                _ => "manual",
-            };
-            let rule = Rule::from_form(kind, &rule2.text());
-            match id {
-                Some(id) => b.folders.borrow_mut().edit(id, &name2.text(), rule),
-                None => {
-                    let space = b.model.borrow().current_space();
-                    b.folders.borrow_mut().add(space, &name2.text(), rule);
-                }
-            }
-            // After the popover has gone: its anchor may be replaced.
-            glib::idle_add_local_once(move || b.folders_changed());
+        pop.connect_closed(|pop| {
+            // Later: what was done in it is still on its way.
+            let pop = pop.clone();
+            glib::idle_add_local_once(move || pop.unparent());
         });
-        let save2 = save.clone();
-        name.connect_activate(move |_| save2.emit_clicked());
-        let pop3 = pop.clone();
-        pop.connect_closed(move |_| pop3.unparent());
         pop.popup();
-        name.grab_focus();
+    }
+
+    /// Keeps what the editor of a folder says: a new one, or the one with this `id`.
+    fn save_folder(self: &Rc<Self>, id: Option<u32>, name: &str, rule: Rule) {
+        match id {
+            Some(id) => self.folders.borrow_mut().edit(id, name, rule),
+            None => {
+                let space = self.model.borrow().current_space();
+                self.folders.borrow_mut().add(space, name, rule);
+            }
+        }
+        // After the popover has gone: its anchor may be replaced.
+        let this = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            if let Some(b) = this.upgrade() {
+                b.folders_changed();
+            }
+        });
     }
 }

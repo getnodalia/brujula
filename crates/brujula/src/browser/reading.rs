@@ -5,6 +5,7 @@
 use super::*;
 
 use brujula_core::{cleanurl, commands, reader};
+use brujula_nui::dialog::{Button, Dialog, Kind};
 use brujula_passkeys::QrMatrix;
 
 /// Shortcuts that are not commands of the Spotlight.
@@ -90,25 +91,14 @@ impl Browser {
             );
             return;
         };
-        let dialog = ndl::AlertDialog::new(
-            Some("Abrir en el teléfono"),
-            Some(&format!(
-                "Apunta con la cámara para abrir {}.",
-                host_of(&url)
-            )),
+        let body = format!("Apunta con la cámara para abrir {}.", host_of(&url));
+        let close = vec![Button::new("Cerrar", Kind::Plain)];
+        let view = Dialog::new("Abrir en el teléfono", &body, close, 0, 0);
+        dialogs::present(
+            &self.window,
+            dialogs::with_code(view, &matrix, ""),
+            |_, _| {},
         );
-        let code = gtk::DrawingArea::builder()
-            .content_width(passkeys::QR_PX)
-            .content_height(passkeys::QR_PX)
-            .halign(gtk::Align::Center)
-            .margin_top(8)
-            .build();
-        code.set_draw_func(move |_, cr, w, h| passkeys::paint(&matrix, cr, w, h));
-        dialog.set_extra_child(Some(&code));
-        dialog.add_response("close", "Cerrar");
-        dialog.set_default_response(Some("close"));
-        dialog.set_close_response("close");
-        dialog.present(Some(&self.window));
     }
 
     /// Keeps the page, with its pictures, in one file that opens without a connection.
@@ -173,37 +163,17 @@ impl Browser {
     }
 
     pub(super) fn show_shortcuts(self: &Rc<Self>) {
-        let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let own = commands::all()
             .iter()
             .filter(|c| !c.shortcut.is_empty())
             .map(|c| (c.title, c.shortcut));
-        for (what, keys) in MORE.into_iter().chain(own) {
-            let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-            row.add_css_class("brujula-shortcut");
-            row.append(
-                &gtk::Label::builder()
-                    .label(what)
-                    .xalign(0.0)
-                    .hexpand(true)
-                    .ellipsize(gtk::pango::EllipsizeMode::End)
-                    .build(),
-            );
-            row.append(
-                &gtk::Label::builder()
-                    .label(keys)
-                    .css_classes(["brujula-keys"])
-                    .build(),
-            );
-            list.append(&row);
-        }
-        // The dialog scrolls by itself: a list with its own bar would show two.
-        list.set_width_request(400);
-        let dialog = ndl::AlertDialog::new(Some("Atajos de teclado"), None);
-        dialog.set_extra_child(Some(&list));
-        dialog.add_response("close", "Cerrar");
-        dialog.set_default_response(Some("close"));
-        dialog.set_close_response("close");
-        dialog.present(Some(&self.window));
+        let rows = MORE
+            .into_iter()
+            .chain(own)
+            .map(|(what, keys)| (what.to_owned(), keys.to_owned()))
+            .collect();
+        let close = vec![Button::new("Cerrar", Kind::Plain)];
+        let view = Dialog::new("Atajos de teclado", "", close, 0, 0).with_list(rows);
+        dialogs::present(&self.window, view, |_, _| {});
     }
 }

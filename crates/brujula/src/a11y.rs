@@ -229,7 +229,10 @@ fn items(tree: &TreeUpdate) -> Vec<Item> {
 
 fn item(id: NodeId, node: &Node) -> Option<Item> {
     let role = node.role();
-    let field = matches!(role, Role::TextInput | Role::MultilineTextInput);
+    let field = matches!(
+        role,
+        Role::TextInput | Role::MultilineTextInput | Role::PasswordInput
+    );
     let name = match (node.label(), node.value()) {
         (Some(label), Some(value)) if field => format!("{label}: {value}"),
         (label, value) => label.or(value)?.to_owned(),
@@ -314,6 +317,22 @@ mod tests {
         assert!(read[1].pressable && read[1].option);
         assert_eq!(read[1].selected, Some(true));
         assert_eq!(read[1].at, (1, 2, 10, 20));
+    }
+
+    #[test]
+    fn a_password_field_is_read_as_a_field() {
+        let mut root = node(Role::Window, "");
+        root.set_children(vec![NodeId(1)]);
+        let mut field = node(Role::PasswordInput, "Contraseña");
+        field.set_value("••••");
+        let read = items(&TreeUpdate {
+            nodes: vec![(NodeId(0), root), (NodeId(1), field)],
+            tree: Some(TreeInfo::new(NodeId(0))),
+            tree_id: TreeId::ROOT,
+            focus: NodeId(1),
+        });
+        assert_eq!(read[0].name, "Contraseña: ••••");
+        assert!(read[0].field && !read[0].pressable);
     }
 
     #[test]

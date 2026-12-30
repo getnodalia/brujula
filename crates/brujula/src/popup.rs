@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! A Nodalia UI view in a GTK popover, or in the bar that drops from the top: an area of its
-//! own, the size of the view, whose graphics memory is given back a while after it closes.
+//! A Nodalia UI view in a GTK popover, in the bar that drops from the top or in a place of the
+//! window: an area of its own, the size of the view, whose graphics memory is given back a while
+//! after it goes off screen.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use brujula_nui::look::{self, Look};
-use nodalia_gtk::gtk::{glib, prelude::*};
+use brujula_nui::tabbar::Tip;
+use nodalia_gtk::gtk::{self, gdk, glib, prelude::*};
 
 use crate::nui::Surface;
 
@@ -65,6 +67,24 @@ impl Popup {
         });
     }
 
+    /// For an area that is one more widget of the layout and not in a popover: it follows the
+    /// area being mapped and unmapped, and takes only the room it is given.
+    pub fn placed(self: &Rc<Self>) {
+        let shown = Rc::downgrade(self);
+        self.surface.area.connect_map(move |_| {
+            if let Some(popup) = shown.upgrade() {
+                popup.shown();
+            }
+        });
+        let gone = Rc::downgrade(self);
+        self.surface.area.connect_unmap(move |_| {
+            if let Some(popup) = gone.upgrade() {
+                popup.closed(|| {});
+            }
+        });
+        self.surface.root.set_vexpand(false);
+    }
+
     pub fn set_size(&self, size: egui::Vec2) {
         self.surface
             .root
@@ -109,4 +129,24 @@ impl Popup {
             pending.remove();
         }
     }
+}
+
+/// Has GTK show `tip` beside what it is about, and move it when the pointer goes elsewhere.
+pub fn hint(area: &gtk::GLArea, tip: &Rc<RefCell<Option<Tip>>>) {
+    let tip = tip.clone();
+    area.set_has_tooltip(true);
+    area.connect_query_tooltip(move |_, _, _, _, tooltip| {
+        let tip = tip.borrow();
+        let Some(tip) = tip.as_ref() else {
+            return false;
+        };
+        tooltip.set_text(Some(&tip.text));
+        tooltip.set_tip_area(&gdk::Rectangle::new(
+            tip.at.left() as i32,
+            tip.at.top() as i32,
+            tip.at.width() as i32,
+            tip.at.height() as i32,
+        ));
+        true
+    });
 }

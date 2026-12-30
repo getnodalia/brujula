@@ -41,6 +41,11 @@ fn hex(value: &str, or: Color32) -> Color32 {
         .unwrap_or(or)
 }
 
+/// The person's accent, for what only has a painter: the text cursor wears it (see [`Look::apply`]).
+pub(crate) fn accent(ctx: &Context) -> Color32 {
+    ctx.global_style().visuals.text_cursor.stroke.color
+}
+
 impl Look {
     /// `accent` is the colour the person chose, `#rrggbb`.
     pub fn new(dark: bool, accent: &str, still: bool) -> Self {
@@ -118,6 +123,7 @@ pub fn fonts() -> FontDefinitions {
     }
     // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
     nodalia_arco::scripts!(egui, fonts);
+    nodalia_arco::install_emoji(&mut fonts);
     fonts
 }
 

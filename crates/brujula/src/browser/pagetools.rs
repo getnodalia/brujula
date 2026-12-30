@@ -26,7 +26,7 @@ impl Browser {
             "find",
             Box::new(|b| {
                 if let Some(v) = b.current_view() {
-                    b.find.open(&v);
+                    b.find_in(&v);
                 }
             }),
         );

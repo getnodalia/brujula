@@ -11,6 +11,7 @@ use brujula_nui::sidebar as view;
 use brujula_nui::top;
 use nodalia_gtk::gtk::gdk_pixbuf::Pixbuf;
 
+use crate::frame;
 use crate::nui::{Pictures, Surface};
 
 use super::*;
@@ -410,21 +411,7 @@ fn picture_of(path: &Path, size: i32) -> Option<gdk::Texture> {
         .map(|p| texture_of(&p))
 }
 
-/// The pixels of `p` as GTK shows them.
-pub(super) fn texture_of(p: &Pixbuf) -> gdk::Texture {
-    gdk::MemoryTexture::new(
-        p.width(),
-        p.height(),
-        if p.has_alpha() {
-            gdk::MemoryFormat::R8g8b8a8
-        } else {
-            gdk::MemoryFormat::R8g8b8
-        },
-        &p.read_pixel_bytes(),
-        p.rowstride() as usize,
-    )
-    .upcast()
-}
+pub(super) use crate::nui::texture_of;
 
 /// The title a tab goes by: the page's, or a name for what has none.
 pub(super) fn tab_title(tab: &brujula_core::tabs::Tab) -> String {
@@ -622,55 +609,24 @@ impl Browser {
 
     /// What the title bar does on a double, middle or right click, as the desktop is set up.
     pub(super) fn title_click(self: &Rc<Self>, setting: &str, from: &Rc<Surface>) {
-        let does = gtk::Settings::default()
-            .and_then(|s| s.property::<Option<String>>(setting))
-            .unwrap_or_default();
-        let toplevel = self.window.surface().and_downcast::<gdk::Toplevel>();
-        match does.as_str() {
-            "toggle-maximize" | "toggle-maximize-horizontally" | "toggle-maximize-vertically" => {
-                if self.window.is_maximized() {
-                    self.window.unmaximize();
-                } else {
-                    self.window.maximize();
-                }
-            }
-            "minimize" => self.window.minimize(),
-            "lower" => {
-                if let Some(t) = toplevel {
-                    t.lower();
-                }
-            }
-            "menu" => {
-                if let (Some(t), Some(event)) = (toplevel, from.press()) {
-                    if !t.show_window_menu(event) {
-                        // The window manager has none: the same few things, as GTK offers.
-                        let mut menu = menus::Menu::default();
-                        for (label, action) in [
-                            ("Minimizar", "window.minimize"),
-                            ("Maximizar o restaurar", "window.toggle-maximized"),
-                            ("Cerrar", "window.close"),
-                        ] {
-                            menu.action(&self.window, label, action);
-                        }
-                        self.open_menu_at(menu, &from.root, from.pointer());
-                    }
-                }
-            }
-            _ => {}
+        let window = self.window.upcast_ref::<gtk::Window>();
+        if !frame::title_click(window, setting, from) {
+            return;
         }
+        // The window manager has no menu: the same few things, as GTK offers.
+        let mut menu = menus::Menu::default();
+        for (label, action) in [
+            ("Minimizar", "window.minimize"),
+            ("Maximizar o restaurar", "window.toggle-maximized"),
+            ("Cerrar", "window.close"),
+        ] {
+            menu.action(&self.window, label, action);
+        }
+        self.open_menu_at(menu, &from.root, from.pointer());
     }
 
-    /// Hands the drag of the title bar to the window manager.
     pub(super) fn move_window(&self, from: &Rc<Surface>) {
-        let toplevel = self.window.surface().and_downcast::<gdk::Toplevel>();
-        let (Some(toplevel), Some(press)) = (toplevel, from.press()) else {
-            return;
-        };
-        if let (Some(device), Some((x, y))) = (press.device(), press.position()) {
-            toplevel.begin_move(&device, 1, x, y, press.time());
-            // The window manager has the pointer now; the release will not come here.
-            from.let_go();
-        }
+        frame::begin_move(self.window.upcast_ref(), from);
     }
 
     /// Carries out what the person did in `from`: the sidebar, or a part of the layout with the

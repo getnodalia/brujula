@@ -3,11 +3,14 @@
 //! does not have. In the main window the tab shows a note and a button to bring it back.
 
 use super::*;
+use crate::popup::Popup;
 
 /// The window of a floating tab and the note left in its place.
 pub(super) struct Floating {
     pub(super) window: gtk::Window,
-    note: gtk::Box,
+    /// Holds the note.
+    page: gtk::Box,
+    pub(super) note: Rc<Popup>,
 }
 
 impl Browser {
@@ -40,24 +43,13 @@ impl Browser {
             builder = builder.application(&app);
         }
         let window = builder.build();
-        let note = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        note.set_halign(gtk::Align::Center);
-        note.set_valign(gtk::Align::Center);
-        note.append(&gtk::Label::new(Some(
-            "Esta pestaña está en una ventana flotante.",
-        )));
-        let back = gtk::Button::with_label("Devolverla a esta ventana");
-        back.set_halign(gtk::Align::Center);
-        note.append(&back);
-        let this = Rc::downgrade(self);
-        back.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.unfloat(id, true);
-            }
-        });
+        let note = self.float_note(id);
+        let holder = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        holder.set_valign(gtk::Align::Center);
+        holder.append(&note.surface.root);
         let name = format!("tab-{}", id.0);
         self.stack.remove(&page);
-        self.stack.add_named(&note, Some(&name));
+        self.stack.add_named(&holder, Some(&name));
         window.set_child(Some(&page));
         let this = Rc::downgrade(self);
         window.connect_close_request(move |_| {
@@ -76,6 +68,7 @@ impl Browser {
             id,
             Floating {
                 window: window.clone(),
+                page: holder,
                 note,
             },
         );
@@ -91,7 +84,7 @@ impl Browser {
             return;
         };
         f.window.set_child(None::<&gtk::Widget>);
-        self.stack.remove(&f.note);
+        self.stack.remove(&f.page);
         if let Some(v) = self.tab_page(id) {
             self.stack.add_named(&v, Some(&format!("tab-{}", id.0)));
         }

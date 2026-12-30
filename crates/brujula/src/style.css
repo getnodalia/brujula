@@ -4,7 +4,6 @@
 .brujula-splitview > separator { min-width: 2px; background: rgba(127, 127, 127, 0.3); }
 .brujula-peek { background: rgba(0, 0, 0, 0.4); }
 .brujula-peek-card { background: var(--ndl-color-surface-panel); border-radius: 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); }
-.brujula-peek-header { padding: 6px 8px 6px 16px; }
 
 /* What a screen reader reads over the Nodalia UI views: exactly where things are drawn. */
 .brujula-spoken { min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; box-shadow: none; }
@@ -38,164 +37,19 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-rail { padding: 6px 4px; }
 
 /* The chooser of profiles: «¿Quién navega?» */
-.brujula-who-title { font-size: 2em; font-weight: 500; }
-.brujula-who { padding: 14px 16px; border-radius: 18px; }
-.brujula-who-face { border-radius: 50%; transition: transform 140ms ease; }
-.brujula-who:hover .brujula-who-face { transform: scale(1.06); }
-.brujula-who-name { font-size: 1.2em; font-weight: 500; }
 
 /* A page shown full screen fills the window: no frame, no rounded corners. */
 .brujula-fullscreen .brujula-page { border-radius: 0; }
 .brujula-fullscreen ndl-overlay-split-view > .ndl-content-pane { margin: 0; border-radius: 0; }
 
-/* The code of the second step, big enough to read from the side. */
-.brujula-totp-code { font-family: monospace; font-size: 2.4em; font-weight: 700; letter-spacing: 0.06em; margin: 8px 0; }
-
-
 /* Titles are the same face as the text (Nodalia Arco), closer together. */
-.heading, .title-3, .title-4, .brujula-who-title, .brujula-who-name {
+.heading, .title-3, .title-4 {
   font-family: var(--ndl-font-family-display);
   letter-spacing: -0.02em;
 }
 
-/* The AI assistant's panel: an island with a header, a conversation that reads like a page, and a
-   rounded box to type in. */
+/* The AI assistant's panel: an island that Nodalia UI draws into. */
 .brujula-ai { margin-left: var(--ndl-space-sm); }
-.brujula-ai-head { padding: 12px 8px 8px 14px; }
-.brujula-ai-badge {
-  min-width: 34px; min-height: 34px; margin-right: 10px;
-  border-radius: 12px;
-  background: var(--ndl-color-accent-subtle);
-  color: var(--ndl-color-accent-text);
-}
-.brujula-ai-title {
-  font-family: var(--ndl-font-family-display);
-  font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
-}
-.brujula-ai-who { font-size: 11.5px; color: var(--ndl-color-text-tertiary); }
-.brujula-ai-head button.circular { min-width: 28px; min-height: 28px; padding: 0; }
-
-.brujula-ai-sees {
-  margin: 0 12px 4px 12px; padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--ndl-color-surface-sunken);
-  color: var(--ndl-color-text-secondary);
-}
-.brujula-ai-sees-text { font-size: 11.5px; line-height: 1.35; }
-
-.brujula-ai-empty { margin-top: 30px; }
-.brujula-ai-halo {
-  min-width: 56px; min-height: 56px;
-  border-radius: 999px;
-  background: var(--ndl-color-accent-subtle);
-  color: var(--ndl-color-accent-text);
-}
-.brujula-ai-hello {
-  font-family: var(--ndl-font-family-display);
-  font-size: 19px; font-weight: 700; letter-spacing: -0.03em;
-  margin-top: 6px;
-}
-.brujula-ai-hint { font-size: 12.5px; color: var(--ndl-color-text-tertiary); }
-.brujula-ai-try {
-  padding: 9px 14px;
-  border-radius: 14px;
-  background: transparent;
-  border: 1px solid var(--ndl-color-border-subtle);
-  color: var(--ndl-color-text-secondary);
-  font-weight: 500; font-size: 13px;
-  box-shadow: none;
-}
-.brujula-ai-try:hover {
-  background: var(--ndl-color-control-bg-hover);
-  border-color: var(--ndl-color-border-default);
-  color: var(--ndl-color-text-primary);
-}
-
-.brujula-ai-bubble { padding: 9px 14px; line-height: 1.45; }
-.brujula-ai-user {
-  background: var(--ndl-color-accent-default); color: var(--ndl-color-text-on-accent);
-  border-radius: 18px 18px 6px 18px;
-}
-/* The answers have no box: they read like text on the page. */
-.brujula-ai-bot { padding: 2px 4px; border-radius: 0; background: transparent; }
-.brujula-ai-error {
-  background: var(--ndl-color-status-danger-bg); color: var(--ndl-color-status-danger-fg);
-  border-radius: 14px;
-}
-
-.brujula-ai-noterow {
-  padding: 4px 10px; border-radius: 999px;
-  background: var(--ndl-color-surface-sunken);
-  color: var(--ndl-color-text-tertiary);
-}
-.brujula-ai-note { font-size: 11.5px; color: var(--ndl-color-text-secondary); }
-.brujula-ai-note-icon { color: var(--ndl-color-accent-text); margin-top: 1px; }
-
-.brujula-ai-ask {
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--ndl-color-surface-raised);
-  border: 1px solid var(--ndl-color-border-default);
-  box-shadow: inset 3px 0 0 var(--ndl-color-status-warning-fg);
-}
-.brujula-ai-ask-icon { color: var(--ndl-color-status-warning-fg); margin-top: 1px; }
-.brujula-ai-ask-title { font-family: var(--ndl-font-family-display); font-weight: 600; font-size: 13px; }
-.brujula-ai-ask-detail {
-  padding: 7px 10px; border-radius: 10px;
-  background: var(--ndl-color-surface-sunken);
-  color: var(--ndl-color-text-secondary);
-  font-size: 12px;
-}
-.brujula-ai-always { font-size: 12px; color: var(--ndl-color-text-secondary); min-height: 28px; }
-.brujula-ai-ask-done { padding: 6px 12px; box-shadow: none; background: transparent; border-color: var(--ndl-color-border-subtle); border-radius: 14px; }
-.brujula-ai-ask-done .brujula-ai-ask-title { font-family: var(--ndl-font-family-ui); font-weight: 500; font-size: 12px; color: var(--ndl-color-text-secondary); }
-.brujula-ai-yes image { color: var(--ndl-color-status-success-fg); }
-.brujula-ai-no image { color: var(--ndl-color-status-danger-fg); }
-
-.brujula-ai-compose {
-  padding: 5px 5px 5px 14px;
-  border-radius: 999px;
-  background: var(--ndl-color-surface-sunken);
-  border: 1px solid var(--ndl-color-border-subtle);
-}
-.brujula-ai-compose:focus-within { border-color: var(--ndl-color-border-focus); }
-.brujula-ai-entry, .brujula-ai-entry:focus {
-  background: transparent; border: none; box-shadow: none; outline: none;
-  padding-left: 0; min-height: 32px;
-}
-.brujula-ai-send { min-width: 32px; min-height: 32px; padding: 0; }
-
-/* The assistant's settings, inside its panel. */
-.brujula-ai-section {
-  font-family: var(--ndl-font-family-display);
-  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
-  color: var(--ndl-color-text-tertiary);
-}
-.brujula-ai-row { padding: 8px 0; }
-.brujula-ai-row-title { font-size: 13px; font-weight: 500; }
-.brujula-ai-row-hint { font-size: 11.5px; color: var(--ndl-color-text-tertiary); }
-.brujula-ai-chip {
-  padding: 2px 4px 2px 12px; border-radius: 999px;
-  background: var(--ndl-color-surface-sunken);
-  font-size: 12.5px;
-}
-.brujula-ai-chip button.circular { min-width: 24px; min-height: 24px; padding: 0; }
-.brujula-ai-task {
-  padding: 10px 12px; border-radius: 14px;
-  background: var(--ndl-color-surface-sunken);
-}
-.brujula-ai-task-result { font-size: 12px; color: var(--ndl-color-text-secondary); }
-
-/* Selected text in the panel: a soft tint that leaves the letters readable (the default fills
-   the lines solid in the accent colour and hides them). */
-.brujula-ai label selection, .brujula-ai entry selection, .brujula-ai text selection {
-  background-color: alpha(var(--ndl-color-accent-default), 0.32);
-  color: var(--ndl-color-text-primary);
-}
-.brujula-ai-user selection {
-  background-color: alpha(#ffffff, 0.38);
-  color: var(--ndl-color-text-on-accent);
-}
 
 /* A notice over the foot of the page (DRM, and the like). */
 .brujula-toast {
@@ -204,7 +58,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
   padding: 10px 10px 10px 16px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(127, 127, 127, 0.18);
 }
-.brujula-toast-icon { color: var(--ndl-color-accent-default); }
 
 /* Find in page. */
 .brujula-find {
@@ -213,7 +66,6 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
   padding: 6px 6px 6px 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(127, 127, 127, 0.18);
 }
-.brujula-find-count { font-size: var(--ndl-font-size-small); min-width: 80px; }
 
 /* ---- Motion ----------------------------------------------------------------------------------
    Short and soft: things ease between states and arrive with a small rise and fade instead of
@@ -248,12 +100,8 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-side.brujula-sweep { animation: brujula-sweep 650ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brujula-enter { animation: brujula-page-in 150ms ease-out; }
 
-/* The list of shortcuts. */
-.brujula-shortcut { padding: 7px 14px 7px 4px; border-bottom: 1px solid alpha(currentColor, 0.06); }
-.brujula-keys { padding: 3px 9px; border-radius: 7px; background: alpha(currentColor, 0.07); font-weight: 500; font-size: 0.88em; }
-
 /* Four buttons (with the assistant on) and the spaces share the narrowest sidebar. */
 
 /* A tab in the DRM player: what is said over the picture while it starts or when it fails. */
 .brujula-drm { background: black; }
-.brujula-drm-status { color: white; padding: 18px 22px; border-radius: 16px; background: alpha(black, 0.72); }
+.brujula-drm-status { padding: 18px 22px; border-radius: 16px; background: var(--ndl-color-surface-panel); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(127, 127, 127, 0.18); }

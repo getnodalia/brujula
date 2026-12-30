@@ -7,12 +7,16 @@
 //! permissions, no new windows, only web addresses). With Brújula already open the link goes to
 //! Peek, as before.
 
+use brujula_nui::card::Outcome;
+
 use super::*;
+use crate::popup::Popup;
 
 /// The small window and its page.
 pub(super) struct MiniWindow {
     window: gtk::ApplicationWindow,
     view: WebView,
+    pub(super) header: Rc<Popup>,
 }
 
 fn is_web(uri: &str) -> bool {
@@ -44,28 +48,22 @@ impl Browser {
             return;
         };
         let view = self.card_view();
-        let title = gtk::Label::builder()
-            .xalign(0.0)
-            .hexpand(true)
-            .ellipsize(gtk::pango::EllipsizeMode::End)
-            .label(uri)
-            .build();
-        let open = gtk::Button::builder()
-            .label("Abrir en Brújula")
-            .css_classes(["flat"])
-            .build();
-        let close = gtk::Button::builder()
-            .icon_name("ndl-close-symbolic")
-            .tooltip_text("Cerrar (Esc)")
-            .css_classes(["flat"])
-            .build();
-        let header = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        header.add_css_class("brujula-peek-header");
-        header.append(&title);
-        header.append(&open);
-        header.append(&close);
+        let title = Rc::new(RefCell::new(uri.to_owned()));
+        let header = self.card_header(
+            title.clone(),
+            "Abrir en Brújula",
+            |b, outcome| match outcome {
+                Outcome::Keep => b.keep_mini(),
+                Outcome::Close => {
+                    let window = b.mini.borrow().as_ref().map(|m| m.window.clone());
+                    if let Some(window) = window {
+                        window.close();
+                    }
+                }
+            },
+        );
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.append(&header);
+        content.append(&header.surface.root);
         content.append(&view);
         let window = gtk::ApplicationWindow::builder()
             .application(&app)
@@ -78,7 +76,7 @@ impl Browser {
 
         let weak = Rc::downgrade(self);
         view.connect_title_notify({
-            let title = title.clone();
+            let header = Rc::downgrade(&header);
             move |v| {
                 let text = v.title().map(|t| t.to_string()).unwrap_or_default();
                 let shown = if text.is_empty() {
@@ -86,7 +84,10 @@ impl Browser {
                 } else {
                     text
                 };
-                title.set_text(&shown);
+                *title.borrow_mut() = shown;
+                if let Some(header) = header.upgrade() {
+                    header.surface.redraw();
+                }
             }
         });
         view.connect_load_changed({
@@ -94,18 +95,6 @@ impl Browser {
             move |v, ev| {
                 if let (Some(b), LoadEvent::Finished) = (weak.upgrade(), ev) {
                     hide_elements(&b.filters, v);
-                }
-            }
-        });
-        close.connect_clicked({
-            let window = window.clone();
-            move |_| window.close()
-        });
-        open.connect_clicked({
-            let weak = weak.clone();
-            move |_| {
-                if let Some(b) = weak.upgrade() {
-                    b.keep_mini();
                 }
             }
         });
@@ -145,7 +134,11 @@ impl Browser {
         view.load_uri(uri);
         window.present();
         view.grab_focus();
-        *self.mini.borrow_mut() = Some(MiniWindow { window, view });
+        *self.mini.borrow_mut() = Some(MiniWindow {
+            window,
+            view,
+            header,
+        });
     }
 
     /// «Abrir en Brújula»: the page goes to a tab of the full window.

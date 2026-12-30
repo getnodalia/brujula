@@ -4,10 +4,13 @@
 //! only told, and the system's own updater does the work.
 
 use brujula_core::news::NEWS_URI;
+use brujula_nui::dialog::{Button, Dialog, Kind};
+use gtk::gdk_pixbuf::Pixbuf;
 use nodalia_update::{App, Check, InstallKind, Release};
 
 use super::*;
 use crate::dialogs::Choice;
+use crate::nui;
 
 /// What the last check found, and whether a check or a download is going.
 #[derive(Default)]
@@ -71,20 +74,52 @@ impl Browser {
         view.load_html(&html, Some(NEWS_URI));
     }
 
-    /// The About dialog, as the other Nodalia apps have it.
-    pub(super) fn show_about(&self) {
-        ndl::AboutDialog::builder()
-            .application_icon(paths::APP_ID)
-            .application_name("Brújula")
-            .developer_name("Nodalia")
-            .version(VERSION)
-            .comments("El navegador de Nodalix: rápido, seguro y a tu manera.")
-            .website("https://getnodalia.com/brujula/")
-            .license_type(gtk::License::Gpl30)
-            .release_notes(brujula_core::news::notes_html())
-            .release_notes_version(VERSION)
-            .build()
-            .present(Some(&self.window));
+    /// The About dialog: what Brújula is, its version and licence, the way to its site and to
+    /// what changed.
+    pub(super) fn show_about(self: &Rc<Self>) {
+        let body = format!(
+            "Versión {VERSION}, de Nodalia\n\nEl navegador de Nodalix: rápido, seguro y a tu \
+             manera.\n\nSoftware libre con licencia GPL 3.0 o posterior."
+        );
+        let buttons = vec![
+            Button::new("Sitio web", Kind::Plain),
+            Button::new("Novedades", Kind::Plain),
+            Button::new("Cerrar", Kind::Suggested),
+        ];
+        let mut view = Dialog::new("Brújula", &body, buttons, 2, 2);
+        if let Some(icon) = self.app_picture() {
+            view = view.with_picture(icon);
+        }
+        let this = Rc::downgrade(self);
+        dialogs::present(&self.window, view, move |chosen, _| {
+            let Some(b) = this.upgrade() else { return };
+            let page = match chosen {
+                0 => "https://getnodalia.com/brujula/",
+                1 => NEWS_URI,
+                _ => return,
+            };
+            b.open_tab(page, None, true);
+        });
+    }
+
+    /// The app's icon as the desktop has it, when it is installed.
+    fn app_picture(&self) -> Option<egui::ColorImage> {
+        let theme = gtk::IconTheme::for_display(&gtk::prelude::WidgetExt::display(&self.window));
+        // Without it, the theme would hand over its «missing picture».
+        if !theme.has_icon(paths::APP_ID) {
+            return None;
+        }
+        let icon = theme.lookup_icon(
+            paths::APP_ID,
+            &[],
+            144,
+            1,
+            gtk::TextDirection::None,
+            gtk::IconLookupFlags::empty(),
+        );
+        let file = icon.file()?.path()?;
+        let pixels = Pixbuf::from_file_at_size(file, 144, 144).ok()?;
+        Some(nui::color_image(&nui::texture_of(&pixels)))
     }
 
     /// What the preferences page says about updates.

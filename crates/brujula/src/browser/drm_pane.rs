@@ -6,7 +6,7 @@
 //! One player serves every tab of this Brújula. It starts with the first of them and leaves with
 //! the last. Reading its pictures and writing to it happen in threads of their own.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -15,8 +15,12 @@ use std::rc::{Rc, Weak};
 use std::sync::mpsc;
 
 use brujula_core::drm_embed::{self as talk, Ask, Event, Held, Key, Message};
+use brujula_nui::look::Look;
+use brujula_nui::notice as view;
 use futures_channel::mpsc as fmpsc;
 use nodalia_gtk::gtk::{self, gdk, gio, glib, prelude::*, subclass::prelude::*};
+
+use crate::popup::Popup;
 
 /// What comes out of the thread that reads the player.
 enum FromPlayer {
@@ -298,10 +302,11 @@ pub(super) type Start = Rc<dyn Fn(&Path) -> Result<Command, String>>;
 pub(super) struct Pane {
     pub root: gtk::Overlay,
     surface: Surface,
+    /// The card with what is being done or what went wrong, which Nodalia UI draws.
     status: gtk::Box,
-    spinner: gtk::Spinner,
-    status_text: gtk::Label,
-    status_buttons: gtk::Box,
+    state: Rc<RefCell<view::State>>,
+    look: RefCell<Look>,
+    says: OnceCell<Rc<Popup>>,
     id: Cell<u32>,
     player: RefCell<Option<Rc<Player>>>,
     start: Start,
@@ -323,6 +328,9 @@ pub(super) struct Pane {
     resize: RefCell<Option<glib::SourceId>>,
 }
 
+/// What the card's padding and the air around it take from the width of the page.
+const PADDING: i32 = 76;
+
 /// How long a new size has to hold before the page is laid out again.
 const RESIZE_WAIT: std::time::Duration = std::time::Duration::from_millis(60);
 
@@ -332,6 +340,7 @@ impl Pane {
         private: bool,
         muted: bool,
         zoom: f64,
+        look: Look,
         start: Start,
         tell: Box<dyn Fn(Told)>,
     ) -> Rc<Self> {
@@ -340,27 +349,10 @@ impl Pane {
         surface.set_vexpand(true);
         surface.set_focusable(true);
         surface.set_overflow(gtk::Overflow::Hidden);
-        let spinner = gtk::Spinner::new();
-        spinner.set_size_request(24, 24);
-        let status_text = gtk::Label::builder()
-            .wrap(true)
-            .justify(gtk::Justification::Center)
-            .max_width_chars(48)
-            .build();
-        let status_buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        status_buttons.set_halign(gtk::Align::Center);
-        let retry = gtk::Button::with_label("Reintentar");
-        retry.add_css_class("suggested-action");
-        let normal = gtk::Button::with_label("Ver la página normal");
-        status_buttons.append(&retry);
-        status_buttons.append(&normal);
-        let status = gtk::Box::new(gtk::Orientation::Vertical, 14);
+        let status = gtk::Box::new(gtk::Orientation::Vertical, 0);
         status.add_css_class("brujula-drm-status");
         status.set_halign(gtk::Align::Center);
         status.set_valign(gtk::Align::Center);
-        status.append(&spinner);
-        status.append(&status_text);
-        status.append(&status_buttons);
         let root = gtk::Overlay::new();
         root.add_css_class("brujula-drm");
         root.set_child(Some(&surface));
@@ -369,9 +361,9 @@ impl Pane {
             root,
             surface,
             status,
-            spinner,
-            status_text,
-            status_buttons,
+            state: Rc::default(),
+            look: RefCell::new(look),
+            says: OnceCell::new(),
             id: Cell::new(0),
             player: RefCell::new(None),
             start,
@@ -391,46 +383,76 @@ impl Pane {
             size: Cell::new((0, 0)),
             resize: RefCell::new(None),
         });
+        pane.draw_status();
         pane.say_starting();
         pane.wire();
-        let this = Rc::downgrade(&pane);
-        retry.connect_clicked(move |_| {
-            if let Some(p) = this.upgrade() {
-                p.retry();
-            }
-        });
-        let this = Rc::downgrade(&pane);
-        normal.connect_clicked(move |_| {
-            if let Some(p) = this.upgrade() {
-                (p.tell)(Told::Leave);
-            }
-        });
         pane
+    }
+
+    /// Makes what draws the card over the page.
+    fn draw_status(self: &Rc<Self>) {
+        let state = self.state.clone();
+        let this = Rc::downgrade(self);
+        let popup = Popup::new(
+            self.look.borrow().clone(),
+            move |ui, look| state.borrow().ui(ui, look),
+            move |choice, _| {
+                let Some(p) = this.upgrade() else { return };
+                match choice {
+                    view::Choice::Retry => p.retry(),
+                    view::Choice::Leave => (p.tell)(Told::Leave),
+                }
+            },
+        );
+        popup.placed();
+        popup.surface.root.set_hexpand(false);
+        self.status.append(&popup.surface.root);
+        let _ = self.says.set(popup);
+    }
+
+    /// Takes the window's light or dark and the person's accent.
+    pub(super) fn set_look(&self, look: Look) {
+        if let Some(popup) = self.says.get() {
+            popup.set_look(look.clone());
+        }
+        *self.look.borrow_mut() = look;
+    }
+
+    /// Puts `text` in the card, sized for the room there is.
+    fn say(&self, text: String, busy: bool) {
+        let state = view::State { text, busy };
+        let width = self.surface.width();
+        let room = if width > PADDING {
+            width - PADDING
+        } else {
+            i32::MAX
+        };
+        let size = state.size(&view::Ruler::new(), &self.look.borrow(), room as f32);
+        *self.state.borrow_mut() = state;
+        if let Some(popup) = self.says.get() {
+            popup.set_size(size);
+            popup.surface.redraw();
+        }
+        self.status.set_visible(true);
     }
 
     fn say_starting(&self) {
         self.failed.set(false);
-        self.status.set_visible(true);
-        self.spinner.set_visible(true);
-        self.spinner.start();
-        self.status_text.set_label("Preparando el reproductor…");
-        self.status_buttons.set_visible(false);
+        self.say("Preparando el reproductor…".to_owned(), true);
     }
 
     fn say_failed(&self, why: &str) {
         self.failed.set(true);
-        self.status.set_visible(true);
-        self.spinner.stop();
-        self.spinner.set_visible(false);
-        self.status_text
-            .set_label(&format!("No se pudo mostrar la página: {why}"));
-        self.status_buttons.set_visible(true);
+        self.say(format!("No se pudo mostrar la página: {why}"), false);
     }
 
     fn hide_status(&self) {
         self.failed.set(false);
-        self.spinner.stop();
+        let had_keyboard = self.says.get().is_some_and(|p| p.surface.area.has_focus());
         self.status.set_visible(false);
+        if had_keyboard {
+            self.surface.grab_focus();
+        }
     }
 
     pub(super) fn ask(&self, ask: &Ask) {

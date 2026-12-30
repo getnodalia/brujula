@@ -9,7 +9,7 @@ use egui::{
     Rect, Role, ScrollArea, Sense, Shadow, Stroke, StrokeKind, TextEdit, TextureHandle, Ui,
     UiBuilder, WidgetInfo,
 };
-use nodalia_theme::icons::{self, Style};
+use nodalia_theme::icons;
 
 use crate::look::Look;
 
@@ -232,7 +232,7 @@ impl Spotlight {
         let mut left = rect.left() + 14.0;
         if let Some(icon) = icons::get("search") {
             let at = Rect::from_center_size(pos2(left + 8.0, rect.center().y), vec2(16.0, 16.0));
-            icons::paint(ui.painter(), at, icon, Style::bold(look.quiet));
+            icons::suite::paint_tool(ui.painter(), at, icon, look.quiet, look.accent);
             left += 26.0;
         }
         let inner = Rect::from_min_max(
@@ -374,7 +374,7 @@ fn draw_row(ui: &mut Ui, look: &Look, rect: Rect, row: &Row, current: bool) {
         Some(texture) => picture(ui, at, texture),
         None => {
             if let Some(icon) = icons::get(&row.icon).or_else(|| icons::get("globe")) {
-                icons::paint(ui.painter(), at, icon, Style::bold(look.quiet));
+                icons::suite::paint_tool(ui.painter(), at, icon, look.quiet, look.accent);
             }
         }
     }

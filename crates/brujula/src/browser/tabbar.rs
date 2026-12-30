@@ -91,29 +91,11 @@ impl TopBar {
     }
 }
 
-/// Has GTK show `tip` beside what it is about, and move it when the pointer goes elsewhere.
-fn hint(area: &gtk::GLArea, tip: &Rc<RefCell<Option<view::Tip>>>) {
-    let tip = tip.clone();
-    area.set_has_tooltip(true);
-    area.connect_query_tooltip(move |_, _, _, _, tooltip| {
-        let tip = tip.borrow();
-        let Some(tip) = tip.as_ref() else {
-            return false;
-        };
-        tooltip.set_text(Some(&tip.text));
-        tooltip.set_tip_area(&gdk::Rectangle::new(
-            tip.at.left() as i32,
-            tip.at.top() as i32,
-            tip.at.width() as i32,
-            tip.at.height() as i32,
-        ));
-        true
-    });
-}
+pub(super) use crate::popup::hint;
 
 /// An area of the layout: as big as it is asked to be, with its graphics kept only while it is
 /// on screen.
-fn place(popup: &Rc<Popup>, into: &gtk::Box) {
+pub(super) fn place(popup: &Rc<Popup>, into: &gtk::Box) {
     popup.surface.area.set_hexpand(false);
     popup.surface.area.set_vexpand(false);
     into.append(&popup.surface.root);

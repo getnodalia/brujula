@@ -4,16 +4,25 @@
 
 #![forbid(unsafe_code)]
 
+pub mod assistant;
 pub mod bottom;
+pub mod card;
+pub mod dialog;
 pub mod downloads;
+pub mod extensions;
 pub mod field;
+pub mod find;
 pub mod floating;
+pub mod folder_editor;
 pub mod library;
 pub mod look;
 pub mod menu;
 pub mod notes;
+pub mod notice;
 pub mod sidebar;
 pub mod space_editor;
 pub mod spotlight;
 pub mod tabbar;
+pub mod titlebar;
 pub mod top;
+pub mod who;

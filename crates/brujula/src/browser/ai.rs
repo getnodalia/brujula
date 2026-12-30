@@ -9,15 +9,17 @@
 
 use std::time::Duration;
 
-use super::ai_pane::TaskAct;
-use super::ai_panel::{AiUi, Answer};
+use super::ai_panel::{AiUi, Answer, TaskAct};
 use super::*;
+use crate::nui::Surface;
+
+use brujula_nui::assistant::{settings::Outcome as Set, Outcome};
 
 use brujula_core::ai::organize::{self, Op};
 use brujula_core::ai::policy::{self, Call, Decision, Grant, Target};
 use brujula_core::ai::tasks::{self, Task, TaskLogin, Tasks};
 use brujula_core::ai::wire::{self, Message, Part, Role, ToolCall};
-use brujula_core::ai::{page, prompt, AiSettings, Provider};
+use brujula_core::ai::{page, prompt, AiSettings};
 use glib::translate::IntoGlib;
 use serde_json::json;
 
@@ -138,38 +140,6 @@ impl Browser {
         });
         self.window.add_action(&toggle);
 
-        let ui = &self.ai.ui;
-        let this = self.clone();
-        ui.entry.connect_activate(move |_| this.ai_submit());
-        let this = self.clone();
-        ui.send.connect_clicked(move |_| {
-            if this.ai.busy.get() {
-                this.ai_cancel();
-            } else {
-                this.ai_submit();
-            }
-        });
-        let this = self.clone();
-        ui.new_chat.connect_clicked(move |_| this.ai_reset());
-        let this = self.clone();
-        ui.close.connect_clicked(move |_| this.ai_hide_panel());
-        let this = self.clone();
-        ui.prefs.connect_clicked(move |_| {
-            let open = !this.ai.ui.settings_open();
-            this.ai_sync_pane();
-            this.ai.ui.show_settings(open);
-        });
-        self.wire_ai_pane();
-        let weak = Rc::downgrade(self);
-        ui.set_on_link(move |uri| {
-            // A link in an answer is the user's to follow, but only on the web.
-            if let Some(this) = weak.upgrade() {
-                if policy::openable(uri).is_ok() || uri.starts_with("https://") {
-                    let after = this.model.borrow().selected();
-                    this.open_tab(uri, after, true);
-                }
-            }
-        });
         self.ai_refresh_ui();
         if self.ai_enabled() {
             self.ai_refresh_key(false);
@@ -235,7 +205,14 @@ impl Browser {
             return;
         }
         self.ai.ui.panel.set_visible(true);
-        self.ai.ui.entry.grab_focus();
+        let this = Rc::downgrade(self);
+        self.ai
+            .ui
+            .open(self.side_list.drawn_look(), move |outcome, surface| {
+                if let Some(b) = this.upgrade() {
+                    b.ai_did(outcome, surface);
+                }
+            });
     }
 
     fn ai_hide_panel(self: &Rc<Self>) {
@@ -287,12 +264,6 @@ impl Browser {
         *self.ai.session.borrow_mut() = policy::Session::default();
         self.ai.snapshots.borrow_mut().clear();
         self.ai.ui.clear();
-    }
-
-    fn ai_submit(self: &Rc<Self>) {
-        let text = self.ai.ui.entry.text().to_string();
-        self.ai.ui.entry.set_text("");
-        self.ai_ask(&text);
     }
 
     /// The user asks something: from the panel, or from the search box when the assistant runs it.
@@ -1500,116 +1471,40 @@ impl Browser {
     }
 
     fn ai_sync_pane(&self) {
-        self.ai.ui.pane.sync(&self.ai_view());
-        self.ai.ui.pane.sync_tasks(self.ai.tasks.borrow().all());
+        self.ai.ui.sync(&self.ai_view());
+        self.ai.ui.sync_tasks(self.ai.tasks.borrow().all());
     }
 
-    /// Connects the settings inside the panel to the same changes the preferences page makes.
-    fn wire_ai_pane(self: &Rc<Self>) {
-        let pane = &self.ai.ui.pane;
-        let this = self.clone();
-        pane.back
-            .connect_clicked(move |_| this.ai.ui.show_settings(false));
-
-        let this = self.clone();
-        pane.provider.connect_selected_notify(move |d| {
-            if this.ai.ui.pane.syncing() {
-                return;
+    /// Carries out what the person did in the panel.
+    fn ai_did(self: &Rc<Self>, outcome: Outcome, surface: &Rc<Surface>) {
+        match outcome {
+            Outcome::Submit(text) => self.ai_ask(&text),
+            Outcome::Stop => self.ai_cancel(),
+            Outcome::NewChat => self.ai_reset(),
+            Outcome::Close => self.ai_hide_panel(),
+            Outcome::Prefs => {
+                self.ai_sync_pane();
+                self.ai.ui.show_settings(true);
             }
-            if let Some(p) = Provider::ALL.get(d.selected() as usize) {
-                if *p != this.ai.settings.borrow().provider {
-                    this.change_ai("provider", p.id());
+            Outcome::Link(uri) => {
+                // A link in an answer is the user's to follow, but only on the web.
+                if policy::openable(&uri).is_ok() || uri.starts_with("https://") {
+                    let after = self.model.borrow().selected();
+                    self.open_tab(&uri, after, true);
                 }
             }
-        });
-
-        // An entry keeps what is typed when Enter is pressed or when it loses the focus.
-        let text_entry = |entry: &gtk::Entry, key: &'static str| {
-            let commit = {
-                let this = self.clone();
-                let entry = entry.clone();
-                Rc::new(move || {
-                    if this.ai.ui.pane.syncing() {
-                        return;
-                    }
-                    let text = entry.text().trim().to_owned();
-                    let same = {
-                        let s = this.ai.settings.borrow();
-                        match key {
-                            "model" => s.model == text,
-                            _ => s.base_url == text,
-                        }
-                    };
-                    if !same {
-                        this.change_ai(key, &text);
-                    }
-                })
-            };
-            let c = commit.clone();
-            entry.connect_activate(move |_| c());
-            let focus = gtk::EventControllerFocus::new();
-            focus.connect_leave(move |_| commit());
-            entry.add_controller(focus);
-        };
-        text_entry(&pane.model, "model");
-        text_entry(&pane.address, "base_url");
-
-        let this = self.clone();
-        pane.key_set
-            .connect_clicked(move |_| this.change_ai("key.set", ""));
-        let this = self.clone();
-        pane.key_clear
-            .connect_clicked(move |_| this.change_ai("key.clear", ""));
-        let this = self.clone();
-        pane.test
-            .connect_clicked(move |_| this.change_ai("test", ""));
-
-        let switch = |sw: &gtk::Switch, key: &'static str, on: &'static str, off: &'static str| {
-            let this = self.clone();
-            sw.connect_active_notify(move |sw| {
-                if !this.ai.ui.pane.syncing() {
-                    this.change_ai(key, if sw.is_active() { on } else { off });
-                }
-            });
-        };
-        switch(&pane.read, "read", "1", "0");
-        switch(&pane.confirm, "confirm_reads", "1", "0");
-        switch(&pane.open_auto, "open", "auto", "ask");
-        switch(&pane.interact, "interact", "1", "0");
-        switch(&pane.organize, "organize", "1", "0");
-        switch(&pane.tasks, "tasks", "1", "0");
-        switch(&pane.task_login, "task_login", "1", "0");
-        switch(&pane.search, "search", "1", "0");
-
-        let add = {
-            let this = self.clone();
-            Rc::new(move || {
-                let entry = &this.ai.ui.pane.blocked_entry;
-                let text = entry.text().trim().to_owned();
-                if text.is_empty() {
-                    return;
-                }
-                entry.set_text("");
-                this.change_ai("blocked.add", &text);
-            })
-        };
-        let a = add.clone();
-        pane.blocked_entry.connect_activate(move |_| a());
-        pane.blocked_add.connect_clicked(move |_| add());
-        let this = self.clone();
-        pane.set_on_remove(move |host| this.change_ai("blocked.remove", host));
-        let this = self.clone();
-        pane.set_on_task(move |id, act| this.ai_task_act(id, act));
-
-        let this = self.clone();
-        pane.off
-            .connect_clicked(move |_| this.change_ai("enabled", "0"));
-        let this = self.clone();
-        pane.all.connect_clicked(move |_| {
-            // The page needs the room the panel takes.
-            this.ai_hide_panel();
-            this.open_settings(Some("ai"));
-        });
+            Outcome::Answer(answer) => self.ai.ui.answer(answer),
+            Outcome::Edit(edit) | Outcome::Settings(Set::Edit(edit)) => surface.edit(edit),
+            // The settings inside the panel make the same changes the preferences page makes.
+            Outcome::Settings(Set::Back) => self.ai.ui.show_settings(false),
+            Outcome::Settings(Set::Change(key, value)) => self.change_ai(key, &value),
+            Outcome::Settings(Set::Task(id, act)) => self.ai_task_act(id, act),
+            Outcome::Settings(Set::All) => {
+                // The page needs the room the panel takes.
+                self.ai_hide_panel();
+                self.open_settings(Some("ai"));
+            }
+        }
     }
 
     fn ai_ask_key(self: &Rc<Self>) {
@@ -1692,7 +1587,7 @@ impl Browser {
 
     /// Changes the line under «Probar la conexión» on the preferences page without drawing it again.
     fn ai_say_in_page(&self, text: &str) {
-        self.ai.ui.pane.set_status(text);
+        self.ai.ui.set_status(text);
         let view = self
             .views
             .borrow()

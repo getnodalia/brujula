@@ -13,6 +13,7 @@ use std::collections::HashSet;
 
 use brujula_core::totp::{self, Totp};
 use brujula_core::vault::{origin_of, Offer, Vault, VaultError};
+use brujula_nui::dialog::{Button, Dialog, Kind};
 use serde_json::{json, Value};
 use webkit6::{javascriptcore, UserContentInjectedFrames, UserScript, UserScriptInjectionTime};
 use zeroize::Zeroizing;
@@ -628,126 +629,41 @@ impl Browser {
         check: Check,
         done: Done,
     ) {
-        let win = ndl::Dialog::builder()
-            .title(title)
-            .content_width(420)
-            .build();
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        col.set_margin_top(20);
-        col.set_margin_bottom(20);
-        col.set_margin_start(20);
-        col.set_margin_end(20);
-        col.append(
-            &gtk::Label::builder()
-                .label(title)
-                .css_classes(["title-3"])
-                .xalign(0.0)
-                .build(),
-        );
-        col.append(
-            &gtk::Label::builder()
-                .label(detail)
-                .wrap(true)
-                .xalign(0.0)
-                .build(),
-        );
-        let first = gtk::PasswordEntry::builder()
-            .show_peek_icon(true)
-            .placeholder_text(label)
-            .activates_default(false)
-            .build();
-        col.append(&first);
-        let second = gtk::PasswordEntry::builder()
-            .show_peek_icon(true)
-            .placeholder_text("Repítela")
-            .build();
-        if confirm {
-            col.append(&second);
-        }
-        let error = gtk::Label::builder()
-            .xalign(0.0)
-            .wrap(true)
-            .css_classes(["error"])
-            .build();
-        col.append(&error);
-        let cancel = gtk::Button::with_label("Cancelar");
-        let ok = gtk::Button::builder()
-            .label("Aceptar")
-            .css_classes(["suggested-action"])
-            .build();
-        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        buttons.set_homogeneous(true);
-        buttons.append(&cancel);
-        buttons.append(&ok);
-        col.append(&buttons);
-        win.set_child(Some(&col));
-
-        let done: Rc<RefCell<Option<Done>>> = Rc::new(RefCell::new(Some(done)));
-        let finish = {
-            let done = done.clone();
-            let win = win.clone();
-            Rc::new(move |ok: bool| {
-                let d = done.borrow_mut().take();
-                win.force_close();
-                if let Some(d) = d {
-                    d(ok);
-                }
-            })
+        let buttons = vec![
+            Button::new("Cancelar", Kind::Plain),
+            Button::new("Aceptar", Kind::Suggested),
+        ];
+        let view = Dialog::new(title, detail, buttons, 1, 0).with_password(label);
+        let view = if confirm {
+            view.with_password("Repítela")
+        } else {
+            view
         };
-        {
-            let done = done.clone();
-            win.connect_closed(move |_| {
-                if let Some(d) = done.borrow_mut().take() {
-                    d(false);
-                }
-            });
-        }
-        let submit = {
-            let this = self.clone();
-            let (first, second, error, finish) =
-                (first.clone(), second.clone(), error.clone(), finish.clone());
-            Rc::new(move || {
-                let a = Zeroizing::new(first.text().to_string());
-                if confirm && *a != *second.text() {
-                    error.set_label("Las contraseñas no coinciden.");
-                    return;
-                }
-                match check(&this, &a) {
-                    Ok(()) => finish(true),
-                    Err(why) => {
-                        error.set_label(&why);
-                        first.set_text("");
-                        second.set_text("");
-                        first.grab_focus();
+        let this = self.clone();
+        let done = Cell::new(Some(done));
+        dialogs::present_with(&self.window, view, move |place, view| {
+            let finish = |ok: bool| {
+                let done = done.take();
+                dialogs::Reply::Close(Box::new(move || {
+                    if let Some(done) = done {
+                        done(ok);
                     }
-                }
-            })
-        };
-        {
-            let finish = finish.clone();
-            cancel.connect_clicked(move |_| finish(false));
-        }
-        {
-            let submit = submit.clone();
-            ok.connect_clicked(move |_| submit());
-        }
-        {
-            let submit = submit.clone();
-            let second = second.clone();
-            first.connect_activate(move |_| {
-                if confirm {
-                    second.grab_focus();
-                } else {
-                    submit();
-                }
-            });
-        }
-        {
-            let submit = submit.clone();
-            second.connect_activate(move |_| submit());
-        }
-        win.present(Some(&self.window));
-        first.grab_focus();
+                }))
+            };
+            if place == 0 {
+                return finish(false);
+            }
+            if confirm && view.text() != view.text_of(1) {
+                return dialogs::Reply::Refuse {
+                    why: "Las contraseñas no coinciden.".to_owned(),
+                    clear: false,
+                };
+            }
+            match check(&this, view.text()) {
+                Ok(()) => finish(true),
+                Err(why) => dialogs::Reply::Refuse { why, clear: true },
+            }
+        });
     }
 
     /// One of the `pw.*` changes of the preferences page.
@@ -931,101 +847,46 @@ impl Browser {
         });
         let Some((totp, who)) = found else { return };
         self.pw_touch();
-        let win = ndl::Dialog::builder()
-            .title("Código 2FA")
-            .content_width(380)
-            .build();
-        let col = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        for set in [
-            gtk::Box::set_margin_top,
-            gtk::Box::set_margin_bottom,
-            gtk::Box::set_margin_start,
-            gtk::Box::set_margin_end,
-        ] {
-            set(&col, 20);
-        }
-        col.append(
-            &gtk::Label::builder()
-                .label("Código de verificación")
-                .css_classes(["title-3"])
-                .xalign(0.0)
-                .build(),
-        );
-        col.append(
-            &gtk::Label::builder()
-                .label(&who)
-                .wrap(true)
-                .xalign(0.0)
-                .css_classes(["dim-label"])
-                .build(),
-        );
-        let code = gtk::Label::builder()
-            .css_classes(["brujula-totp-code"])
-            .build();
-        col.append(&code);
-        let bar = gtk::ProgressBar::new();
-        col.append(&bar);
-        let left = gtk::Label::builder().css_classes(["dim-label"]).build();
-        col.append(&left);
-        let close = gtk::Button::with_label("Cerrar");
-        let copy = gtk::Button::builder()
-            .label("Copiar")
-            .css_classes(["suggested-action"])
-            .build();
-        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        buttons.set_homogeneous(true);
-        buttons.append(&close);
-        buttons.append(&copy);
-        col.append(&buttons);
-        win.set_child(Some(&col));
-
-        let totp = Rc::new(totp);
-        let current = Rc::new(RefCell::new(Zeroizing::new(String::new())));
-        let tick = {
-            let (totp, code, bar, left, current) = (
-                totp.clone(),
-                code.clone(),
-                bar.clone(),
-                left.clone(),
-                current.clone(),
-            );
-            move || {
-                let now = now_ms() / 1000;
-                let value = totp.code(now);
-                code.set_label(&totp::grouped(&value));
-                let secs = totp.seconds_left(now);
-                bar.set_fraction(secs as f64 / totp.period() as f64);
-                left.set_label(&format!("Cambia en {secs} s"));
-                *current.borrow_mut() = Zeroizing::new(value);
-            }
+        // The code of now, the part of its time that is left and that said in words.
+        let now = move || {
+            let now = now_ms() / 1000;
+            let secs = totp.seconds_left(now);
+            (
+                Zeroizing::new(totp.code(now)),
+                secs as f32 / totp.period() as f32,
+                format!("Cambia en {secs} s"),
+            )
         };
-        tick();
-        let open = Rc::new(Cell::new(true));
-        {
-            let open = open.clone();
-            glib::timeout_add_seconds_local(1, move || {
-                if !open.get() {
-                    return glib::ControlFlow::Break;
-                }
-                tick();
-                glib::ControlFlow::Continue
-            });
-        }
-        {
-            let open = open.clone();
-            win.connect_closed(move |_| open.set(false));
-        }
-        {
-            let win = win.clone();
-            close.connect_clicked(move |_| win.force_close());
-        }
-        {
-            let this = self.clone();
-            copy.connect_clicked(move |_| {
-                this.copy_secret(Zeroizing::new(current.borrow().to_string()));
-            });
-        }
-        win.present(Some(&self.window));
+        let (code, left, note) = now();
+        let buttons = vec![
+            Button::new("Cerrar", Kind::Plain),
+            Button::new("Copiar", Kind::Suggested),
+        ];
+        let view = Dialog::new("Código de verificación", &who, buttons, 0, 0).with_timed(
+            &totp::grouped(&code),
+            left,
+            &note,
+        );
+        let current = Rc::new(RefCell::new(code));
+        let this = self.clone();
+        let copied = current.clone();
+        let open = dialogs::present_with(&self.window, view, move |place, _| {
+            if place == 1 {
+                this.copy_secret(Zeroizing::new(copied.borrow().to_string()));
+                dialogs::Reply::Stay
+            } else {
+                dialogs::Reply::Close(Box::new(|| {}))
+            }
+        });
+        glib::timeout_add_seconds_local(1, move || {
+            if !open.is_open() {
+                return glib::ControlFlow::Break;
+            }
+            let (code, left, note) = now();
+            open.set_timed(&totp::grouped(&code), left, &note);
+            *current.borrow_mut() = code;
+            glib::ControlFlow::Continue
+        });
     }
 
     /// What the preferences page shows of the vault: never a password.

@@ -6,9 +6,8 @@
 use std::rc::Rc;
 
 use egui::{
-    pos2, vec2, Align2, Color32, CornerRadius, FontId, Frame, Id, Key, Modifiers, Pos2, Rect, Role,
-    ScrollArea, Sense, Shadow, Stroke, StrokeKind, TextEdit, TextureHandle, Ui, UiBuilder,
-    WidgetInfo,
+    pos2, vec2, Align2, Color32, CornerRadius, FontId, Frame, Id, Pos2, Rect, Role, ScrollArea,
+    Sense, Shadow, Stroke, StrokeKind, TextEdit, TextureHandle, Ui, UiBuilder, WidgetInfo,
 };
 
 use crate::field::{self, Edit};
@@ -173,8 +172,8 @@ impl Library {
     }
 
     /// Escape empties the search first, then gives the keyboard back.
-    fn escape(&mut self, ui: &Ui) -> Option<Outcome> {
-        if !ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+    fn escape(&mut self, ui: &mut Ui) -> Option<Outcome> {
+        if !field::escape(ui) {
             return None;
         }
         if self.query.is_empty() {

@@ -1,7 +1,13 @@
 //! Find in page (Ctrl+F): a small bar at the top right of the page, over it, with the number of
 //! matches and the arrows. It is a view of WebKit's `FindController`.
 
+use std::cell::OnceCell;
+
+use brujula_nui::find as view;
+
 use super::*;
+use crate::nui::Surface;
+use crate::popup::Popup;
 
 use webkit6::FindController;
 use webkit6::FindOptions;
@@ -11,8 +17,12 @@ const MAX_MATCHES: u32 = 1000;
 
 pub(super) struct FindBar {
     pub root: gtk::Revealer,
-    entry: gtk::SearchEntry,
-    count: gtk::Label,
+    /// What the revealer slides down. GTK paints its background and shadow.
+    panel: gtk::Box,
+    /// What the view remembers: the text and how the search went.
+    state: Rc<RefCell<view::Find>>,
+    /// What draws the bar, once it has been asked for.
+    popup: OnceCell<Rc<Popup>>,
     /// The page the bar is searching in, and what listens to it.
     view: RefCell<Option<WebView>>,
     listening: RefCell<Vec<(FindController, glib::SignalHandlerId)>>,
@@ -20,25 +30,8 @@ pub(super) struct FindBar {
 
 impl FindBar {
     pub(super) fn new() -> Rc<Self> {
-        let entry = gtk::SearchEntry::builder()
-            .placeholder_text("Buscar en la página")
-            .width_chars(24)
-            .build();
-        let count = gtk::Label::builder()
-            .css_classes(["dim-label", "brujula-find-count"])
-            .width_chars(11)
-            .xalign(1.0)
-            .build();
-        let prev = flat("ndl-chevron-up-symbolic", "Anterior (Mayús+Intro)");
-        let next = flat("ndl-chevron-down-symbolic", "Siguiente (Intro)");
-        let close = flat("ndl-close-symbolic", "Cerrar (Esc)");
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        row.add_css_class("brujula-find");
-        row.append(&entry);
-        row.append(&count);
-        row.append(&prev);
-        row.append(&next);
-        row.append(&close);
+        let panel = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        panel.add_css_class("brujula-find");
         let root = gtk::Revealer::builder()
             .transition_type(gtk::RevealerTransitionType::SlideDown)
             .transition_duration(180)
@@ -47,69 +40,30 @@ impl FindBar {
             .valign(gtk::Align::Start)
             .margin_top(10)
             .margin_end(14)
-            .child(&row)
+            .child(&panel)
             .build();
         root.set_can_target(false);
-        let bar = Rc::new(Self {
+        Rc::new(Self {
             root,
-            entry,
-            count,
+            panel,
+            state: Rc::default(),
+            popup: OnceCell::new(),
             view: RefCell::new(None),
             listening: RefCell::new(Vec::new()),
-        });
+        })
+    }
 
-        let this = Rc::downgrade(&bar);
-        bar.entry.connect_search_changed(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.search();
-            }
-        });
-        let this = Rc::downgrade(&bar);
-        bar.entry.connect_activate(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.step(true);
-            }
-        });
-        let this = Rc::downgrade(&bar);
-        bar.entry.connect_stop_search(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.close();
-            }
-        });
-        // Shift+Enter goes back, like everywhere else.
-        let keys = gtk::EventControllerKey::new();
-        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-        let this = Rc::downgrade(&bar);
-        keys.connect_key_pressed(move |_, key, _, state| {
-            let enter = matches!(key, gdk::Key::Return | gdk::Key::KP_Enter);
-            if enter && state.contains(gdk::ModifierType::SHIFT_MASK) {
-                if let Some(b) = this.upgrade() {
-                    b.step(false);
-                }
-                return glib::Propagation::Stop;
-            }
-            glib::Propagation::Proceed
-        });
-        bar.entry.add_controller(keys);
-        let this = Rc::downgrade(&bar);
-        prev.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.step(false);
-            }
-        });
-        let this = Rc::downgrade(&bar);
-        next.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.step(true);
-            }
-        });
-        let this = Rc::downgrade(&bar);
-        close.connect_clicked(move |_| {
-            if let Some(b) = this.upgrade() {
-                b.close();
-            }
-        });
-        bar
+    /// Takes the window's light or dark and the person's accent.
+    pub(super) fn set_look(&self, look: brujula_nui::look::Look) {
+        if let Some(popup) = self.popup.get() {
+            popup.set_look(look);
+        }
+    }
+
+    fn redraw(&self) {
+        if let Some(popup) = self.popup.get() {
+            popup.surface.redraw();
+        }
     }
 
     /// Starts searching in `view` and puts the cursor in the box.
@@ -118,11 +72,13 @@ impl FindBar {
             self.finish();
             self.attach(view);
         }
+        self.state.borrow_mut().open();
         self.root.set_can_target(true);
         self.root.set_reveal_child(true);
-        self.entry.grab_focus();
-        self.entry.select_region(0, -1);
-        if !self.entry.text().is_empty() {
+        if let Some(popup) = self.popup.get() {
+            popup.show();
+        }
+        if !self.state.borrow().text().is_empty() {
             self.search();
         }
     }
@@ -153,28 +109,21 @@ impl FindBar {
             return;
         };
         let weak = Rc::downgrade(self);
-        let found = fc.connect_found_text(move |_, n| {
-            if let Some(b) = weak.upgrade() {
-                b.show_count(n);
-            }
-        });
-        let weak = Rc::downgrade(self);
         let failed = fc.connect_failed_to_find_text(move |_| {
             if let Some(b) = weak.upgrade() {
                 b.show_count(0);
             }
         });
         let weak = Rc::downgrade(self);
+        // `found-text` is not listened to: going to the next match, it counts just that one.
         let counted = fc.connect_counted_matches(move |_, n| {
             if let Some(b) = weak.upgrade() {
                 b.show_count(n);
             }
         });
-        self.listening.borrow_mut().extend([
-            (fc.clone(), found),
-            (fc.clone(), failed),
-            (fc, counted),
-        ]);
+        self.listening
+            .borrow_mut()
+            .extend([(fc.clone(), failed), (fc, counted)]);
     }
 
     /// Clears the highlights and lets go of the page's find controller.
@@ -190,7 +139,8 @@ impl FindBar {
         {
             fc.search_finish();
         }
-        self.count.set_label("");
+        self.state.borrow_mut().found(None);
+        self.redraw();
     }
 
     fn options() -> u32 {
@@ -206,11 +156,11 @@ impl FindBar {
         else {
             return;
         };
-        let text = self.entry.text();
+        let text = self.state.borrow().text().to_owned();
         if text.is_empty() {
             fc.search_finish();
-            self.count.set_label("");
-            self.entry.remove_css_class("error");
+            self.state.borrow_mut().found(None);
+            self.redraw();
             return;
         }
         fc.search(&text, Self::options(), MAX_MATCHES);
@@ -226,7 +176,8 @@ impl FindBar {
         else {
             return;
         };
-        if self.entry.text().is_empty() {
+        let text = self.state.borrow().text().to_owned();
+        if text.is_empty() {
             return;
         }
         if forward {
@@ -234,39 +185,89 @@ impl FindBar {
         } else {
             fc.search_previous();
         }
+        // The page may have changed since it was counted.
+        fc.count_matches(&text, Self::options(), MAX_MATCHES);
     }
 
     fn show_count(&self, n: u32) {
-        if self.entry.text().is_empty() {
-            self.count.set_label("");
-            return;
+        {
+            let mut state = self.state.borrow_mut();
+            let looking = !state.text().is_empty();
+            state.found(looking.then_some((n, MAX_MATCHES)));
         }
-        match n {
-            0 => {
-                self.count.set_label("Sin resultados");
-                self.entry.add_css_class("error");
-            }
-            1 => {
-                self.count.set_label("1 resultado");
-                self.entry.remove_css_class("error");
-            }
-            n if n >= MAX_MATCHES => {
-                self.count.set_label(&format!("más de {MAX_MATCHES}"));
-                self.entry.remove_css_class("error");
-            }
-            n => {
-                self.count.set_label(&format!("{n} resultados"));
-                self.entry.remove_css_class("error");
-            }
-        }
+        self.redraw();
     }
 }
 
-fn flat(icon: &str, tip: &str) -> gtk::Button {
-    gtk::Button::builder()
-        .icon_name(icon)
-        .tooltip_text(tip)
-        .css_classes(["flat", "circular"])
-        .valign(gtk::Align::Center)
-        .build()
+impl Browser {
+    /// Searches in `view`. What draws the bar is made the first time it is asked for.
+    pub(super) fn find_in(self: &Rc<Self>, view: &WebView) {
+        if self.find.popup.get().is_none() {
+            self.wire_find();
+        }
+        self.find.open(view);
+    }
+
+    fn wire_find(self: &Rc<Self>) {
+        let state = self.find.state.clone();
+        let this = Rc::downgrade(self);
+        let tip: Rc<RefCell<Option<brujula_nui::tabbar::Tip>>> = Rc::default();
+        let said = tip.clone();
+        let popup = Popup::new(
+            self.side_list.look(),
+            move |ui, look| {
+                let mut state = state.borrow_mut();
+                let outcome = state.ui(ui, look);
+                *said.borrow_mut() = state.tip().cloned();
+                outcome
+            },
+            move |outcome, surface| {
+                if let Some(b) = this.upgrade() {
+                    b.find_did(outcome, surface);
+                }
+            },
+        );
+        popup.set_size(view::size());
+        tabbar::hint(&popup.surface.area, &tip);
+        self.find.panel.append(&popup.surface.root);
+        // The keyboard comes with the bar, and the graphics are only kept while it is in use.
+        let shown = Rc::downgrade(&popup);
+        popup.surface.area.connect_map(move |_| {
+            if let Some(popup) = shown.upgrade() {
+                popup.show();
+            }
+        });
+        let hidden = Rc::downgrade(&popup);
+        popup.surface.area.connect_unmap(move |_| {
+            if let Some(popup) = hidden.upgrade() {
+                popup.closed(|| {});
+            }
+        });
+        let _ = self.find.popup.set(popup);
+    }
+
+    fn find_did(self: &Rc<Self>, outcome: view::Outcome, surface: &Rc<Surface>) {
+        use view::Outcome;
+        match outcome {
+            Outcome::Search(_) => self.find.search(),
+            Outcome::Next => self.find.step(true),
+            Outcome::Previous => self.find.step(false),
+            Outcome::Close => self.find.close(),
+            Outcome::Menu(at) => {
+                let mut menu = menus::Menu::default();
+                for (edit, name) in brujula_nui::field::EDITS {
+                    let surface = Rc::downgrade(surface);
+                    menu.item(
+                        name,
+                        Box::new(move |_| {
+                            if let Some(surface) = surface.upgrade() {
+                                surface.edit(edit);
+                            }
+                        }),
+                    );
+                }
+                self.open_menu_at(menu, &surface.root, at);
+            }
+        }
+    }
 }

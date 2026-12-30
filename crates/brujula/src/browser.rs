@@ -45,10 +45,10 @@ use crate::paths;
 use crate::spotlight::{Item, Spotlight};
 
 mod ai;
-mod ai_pane;
 mod ai_panel;
 mod archive;
 mod boosts;
+mod cards;
 mod cloudsync;
 mod davtransport;
 mod downloads_panel;
@@ -71,6 +71,7 @@ mod menus;
 mod mini;
 mod notes;
 mod page_action;
+mod page_menu;
 mod pagetools;
 mod passkeys;
 mod passwords;
@@ -1745,6 +1746,7 @@ impl Browser {
         view.connect_context_menu(move |v, menu, hit| {
             if let Some(b) = this.upgrade() {
                 b.link_menu(v, menu, hit);
+                b.draw_page_menu(v, menu);
             }
             false
         });
@@ -2423,8 +2425,12 @@ impl Browser {
             .set_look(dark, appearance::dark_frame(&a), &a.accent);
         self.hist.set_look(dark, &a.accent);
         self.dl.set_look(dark, &a.accent);
+        dialogs::set_look(self.side_list.look());
         self.floatbar.set_look(self.side_list.look());
+        self.find.set_look(self.side_list.look());
+        self.set_card_looks();
         self.tabbar.set_look(&self.side_list.drawn_look());
+        self.ai.ui.set_look(self.side_list.drawn_look());
         // The default too: it is Brújula's green, not the blue of Nodalia Design.
         style.set_accent(Some((&a.accent, text_on(&a.accent))));
         self.window.add_css_class("brujula-window");
@@ -3133,6 +3139,7 @@ pub(crate) fn media_wording(media: &UserMediaPermissionRequest) -> Option<&'stat
 /// The settings every view gets; a view that asks the user about permissions (a web app) adds
 /// its own handler instead of the one that refuses all.
 pub(crate) fn harden_settings(view: &WebView) {
+    crate::page_dialogs::connect(view);
     if let Some(s) = WebViewExt::settings(view) {
         s.set_enable_developer_extras(true);
         s.set_enable_back_forward_navigation_gestures(true);
