@@ -35,10 +35,14 @@ pub fn connect(view: &WebView) {
     });
 }
 
-/// Whether there is a window to draw on. Not inside a popover, such as an extension's, which a
-/// dialog of the window would close: WebKit keeps those.
+/// Whether there is somewhere to draw. A dialog of the window would close a popover, such as an
+/// extension's: in one, the place has to be inside it.
 fn can_show(view: &WebView) -> bool {
-    view.root().is_some() && view.ancestor(gtk::Popover::static_type()).is_none()
+    let Some(popover) = view.ancestor(gtk::Popover::static_type()) else {
+        return view.root().is_some();
+    };
+    view.ancestor(gtk::Overlay::static_type())
+        .is_some_and(|room| room.is_ancestor(&popover))
 }
 
 /// A dialog that is up.
