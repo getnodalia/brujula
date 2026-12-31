@@ -52,7 +52,7 @@ impl Ruler {
         Self(ctx)
     }
 
-    fn pass(&self, mut measure: impl FnMut(&Ui)) {
+    pub(crate) fn pass(&self, mut measure: impl FnMut(&Ui)) {
         let mut drawn = self.0.run_ui(egui::RawInput::default(), |ui| measure(ui));
         // Nothing of this pass goes to a screen.
         drawn.textures_delta.clear();

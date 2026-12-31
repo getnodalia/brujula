@@ -7,6 +7,7 @@ mod files;
 mod filters;
 mod fonts;
 mod frame;
+mod hint;
 mod icons;
 mod keyring;
 mod memory;

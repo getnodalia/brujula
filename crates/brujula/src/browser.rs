@@ -67,6 +67,7 @@ mod folders;
 mod history;
 mod history_panel;
 mod import;
+mod loading;
 mod menus;
 mod mini;
 mod notes;
@@ -384,7 +385,7 @@ pub struct Browser {
     /// The essentials, the tabs and their folders, drawn by Nodalia UI.
     side_list: side::SideList,
     stack: gtk::Stack,
-    progress: gtk::ProgressBar,
+    loading: loading::Loading,
     chrome: Chrome,
     spotlight: Rc<Spotlight>,
     /// The blank tab a new-tab Spotlight opened, until the user has chosen something in it.
@@ -516,10 +517,7 @@ impl Browser {
         left_hot.set_valign(gtk::Align::Fill);
         left_hot.set_visible(!settings.sidebar_visible);
 
-        let progress = gtk::ProgressBar::new();
-        progress.add_css_class("osd");
-        progress.add_css_class("brujula-progress");
-        progress.set_visible(false);
+        let loading = loading::Loading::new();
 
         let stack = gtk::Stack::new();
         stack.set_hexpand(true);
@@ -536,8 +534,7 @@ impl Browser {
         // Rounded corners (from the CSS radius) clip the web view too.
         page.set_overflow(gtk::Overflow::Hidden);
         page.set_child(Some(&stack));
-        progress.set_valign(gtk::Align::Start);
-        page.add_overlay(&progress);
+        page.add_overlay(loading.widget());
         let peek = peek::build_peek();
         page.add_overlay(&peek.layer);
         let toast = toast::Toast::new();
@@ -578,7 +575,10 @@ impl Browser {
         side_grip.set_halign(gtk::Align::Start);
         side_grip.set_valign(gtk::Align::Fill);
         side_grip.set_cursor_from_name(Some("col-resize"));
-        side_grip.set_tooltip_text(Some("Arrastra para cambiar el ancho de la barra lateral"));
+        crate::hint::about(
+            &side_grip,
+            "Arrastra para cambiar el ancho de la barra lateral",
+        );
         // What the sidebar holds (a row of buttons that grows with an extension, a long title)
         // must never widen it: the width is the one chosen, set in Preferences or by dragging the
         // edge. A scroller that does not scroll reports no minimum width of its own, so the split
@@ -744,7 +744,7 @@ impl Browser {
             hide_side: RefCell::new(None),
             side_list,
             stack,
-            progress,
+            loading,
             chrome: side_chrome,
             spotlight,
             fresh_tab: Cell::new(None),
@@ -2850,13 +2850,8 @@ impl Browser {
     }
 
     fn sync_progress(&self) {
-        match self.current_view() {
-            Some(v) if v.is_loading() => {
-                self.progress.set_visible(true);
-                self.progress.set_fraction(v.estimated_load_progress());
-            }
-            _ => self.progress.set_visible(false),
-        }
+        let view = self.current_view().filter(|v| v.is_loading());
+        self.loading.set(view.map(|v| v.estimated_load_progress()));
     }
 
     fn show_tab_menu(self: &Rc<Self>, id: TabId, over: &impl IsA<gtk::Widget>, at: egui::Pos2) {
