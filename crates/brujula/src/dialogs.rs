@@ -26,11 +26,24 @@ pub fn set_look(look: Look) {
     LOOK.set(Some(look));
 }
 
-fn look() -> Look {
+pub(crate) fn look() -> Look {
     LOOK.with_borrow(Clone::clone).unwrap_or_else(|| {
         let still = gtk::Settings::default().is_some_and(|s| !s.is_gtk_enable_animations());
         Look::new(ndl::StyleManager::default().is_dark(), "", still)
     })
+}
+
+/// `content` with a place over it for the dialogs of its page. Every place a page can be has
+/// one: a dialog with nowhere to go opens as a window of its own, too small to be read.
+pub fn room_over(content: &impl IsA<gtk::Widget>) -> gtk::Overlay {
+    let room = gtk::Overlay::new();
+    room.set_child(Some(content));
+    room
+}
+
+/// Whether a dialog is up in the place made for them.
+pub fn asking(room: &gtk::Overlay) -> bool {
+    room.first_child() != room.last_child()
 }
 
 /// A dialog that is on screen.
@@ -203,6 +216,9 @@ pub fn present_over(
                 .and_downcast::<gtk::Overlay>();
             if let (Some(overlay), None) = (overlay, host.parent()) {
                 overlay.add_overlay(&host);
+                // A popover is as big as what is in it, which may be smaller than the dialog.
+                let small = overlay.ancestor(gtk::Popover::static_type()).is_some();
+                overlay.set_measure_overlay(&host, small);
                 // Once it is on screen: a widget just put there cannot take the keyboard yet,
                 // and the page coming to the front asks for it too.
                 let popup = popup.clone();
