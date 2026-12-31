@@ -65,12 +65,13 @@ impl Browser {
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.append(&header.surface.root);
         content.append(&view);
+        let room = crate::dialogs::room_over(&content);
         let window = gtk::ApplicationWindow::builder()
             .application(&app)
             .title("Brújula")
             .default_width(560)
             .default_height(760)
-            .child(&content)
+            .child(&room)
             .build();
         window.add_css_class("brujula-mini");
 
@@ -98,15 +99,17 @@ impl Browser {
                 }
             }
         });
-        // Esc or Ctrl+W close it, whatever has the focus.
+        // Esc or Ctrl+W close it, whatever has the focus; with a question up, Esc answers it.
         let key = gtk::EventControllerKey::new();
         key.set_propagation_phase(gtk::PropagationPhase::Capture);
         key.connect_key_pressed({
             let window = window.clone();
+            let room = room.downgrade();
             move |_, keyval, _, state| {
                 let ctrl_w =
                     keyval == gdk::Key::w && state.contains(gdk::ModifierType::CONTROL_MASK);
-                if keyval == gdk::Key::Escape || ctrl_w {
+                let asked = room.upgrade().is_some_and(|r| crate::dialogs::asking(&r));
+                if (keyval == gdk::Key::Escape && !asked) || ctrl_w {
                     window.close();
                     glib::Propagation::Stop
                 } else {

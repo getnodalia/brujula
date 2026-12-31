@@ -3140,6 +3140,7 @@ pub(crate) fn media_wording(media: &UserMediaPermissionRequest) -> Option<&'stat
 /// its own handler instead of the one that refuses all.
 pub(crate) fn harden_settings(view: &WebView) {
     crate::page_dialogs::connect(view);
+    crate::page_pickers::connect(view);
     if let Some(s) = WebViewExt::settings(view) {
         s.set_enable_developer_extras(true);
         s.set_enable_back_forward_navigation_gestures(true);

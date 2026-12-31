@@ -7,6 +7,7 @@
 pub mod assistant;
 pub mod bottom;
 pub mod card;
+pub mod colors;
 pub mod dialog;
 pub mod downloads;
 pub mod extensions;
@@ -19,6 +20,7 @@ pub mod look;
 pub mod menu;
 pub mod notes;
 pub mod notice;
+pub mod picklist;
 pub mod sidebar;
 pub mod space_editor;
 pub mod spotlight;
