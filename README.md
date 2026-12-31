@@ -69,7 +69,7 @@ chmod +x Brujula-*-x86_64.AppImage
 cd packaging/arch && makepkg -si
 ```
 
-**Desde el código**, con las dependencias (`gtk4`, `webkitgtk-6.0`, `libsoup3`) y Rust 1.85 o más:
+**Desde el código**, con las dependencias (`gtk4`, `webkitgtk-6.0`, `libsoup3`) y Rust 1.95 o más:
 
 ```sh
 cargo install --path crates/brujula --root ~/.local --locked

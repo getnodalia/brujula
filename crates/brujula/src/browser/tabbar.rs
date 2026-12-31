@@ -61,9 +61,6 @@ impl TopBar {
             return;
         }
         *self.tips[which].borrow_mut() = tip.cloned();
-        if let Some(popups) = self.popups.get() {
-            popups[which].surface.area.trigger_tooltip_query();
-        }
     }
 
     /// Makes room for `essentials` tiles in the column.
