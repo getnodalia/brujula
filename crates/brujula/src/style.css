@@ -42,7 +42,7 @@ ndl-overlay-split-view.collapsed > .ndl-content-pane { margin: 0; border-radius:
 .brujula-fullscreen .brujula-page { border-radius: 0; }
 .brujula-fullscreen ndl-overlay-split-view > .ndl-content-pane { margin: 0; border-radius: 0; }
 
-/* Titles are the same face as the text (Figtree), closer together. */
+/* Titles are the same face as the text (Nodalia Arco), closer together. */
 .heading, .title-3, .title-4 {
   font-family: var(--ndl-font-family-display);
   letter-spacing: -0.02em;

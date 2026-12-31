@@ -130,7 +130,7 @@ mod tests {
         for other in [
             "https://brujula.example/",
             "brujula-ext://abc/page.html",
-            "brujula-font://figtree",
+            "brujula-font://arco",
             "brujula",
             "ñandú://x",
             "",

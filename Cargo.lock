@@ -409,7 +409,7 @@ dependencies = [
 
 [[package]]
 name = "brujula"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "base64 0.23.1",
  "brujula-core",
@@ -422,6 +422,7 @@ dependencies = [
  "libc",
  "libloading 0.9.1",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-gtk",
  "nodalia-update",
  "serde",
@@ -434,7 +435,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-core"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "adblock",
  "aes 0.9.4",
@@ -458,7 +459,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-nui"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "brujula-core",
  "egui",
@@ -470,7 +471,7 @@ dependencies = [
 
 [[package]]
 name = "brujula-passkeys"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "futures-channel",
  "futures-util",
@@ -1378,7 +1379,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1780,7 +1781,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2763,8 +2764,8 @@ dependencies = [
 
 [[package]]
 name = "nodalia-arco"
-version = "1.250.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=48b31a2c56e357e1d02616ac48fe7f03220eba20#48b31a2c56e357e1d02616ac48fe7f03220eba20"
+version = "1.320.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
 dependencies = [
  "epaint",
 ]
@@ -2781,7 +2782,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1c522c3b3e2ba539c4cb0862f4303141004a6c69#1c522c3b3e2ba539c4cb0862f4303141004a6c69"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
 dependencies = [
  "egui",
 ]
@@ -3737,7 +3738,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4994,7 +4995,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
