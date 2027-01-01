@@ -13,17 +13,17 @@ path = "src/main.rs"
 [dependencies]
 brujula-core = { path = "../brujula-core" }
 brujula-nui = { path = "../brujula-nui" }
-egui = "0.37"
-egui_glow = "0.37"
-egui_system_font_provider = "0.37"
+egui = "0.38"
+egui_glow = "0.38"
+egui_system_font_provider = "0.38"
 libloading = "0.9"
 brujula-passkeys = { path = "../brujula-passkeys" }
-nodalia-gtk = { git = "https://github.com/getnodalia/nodalia-design", rev = "51c4fd73519ec38257b37581c485c9cfcedf7484" }
-nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "51c4fd73519ec38257b37581c485c9cfcedf7484" }
+nodalia-gtk = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
+nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
 # The app's own icon in its three drawings, and the choice between them.
-nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3" }
+nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2" }
 # The typeface of the window and of the pages of the browser.
-nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b", features = ["color-emoji"] }
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "8a73124fb071dad5104d72cfd7806f88438901b2", features = ["color-emoji"] }
 webkit6 = "0.6"
 soup3 = "0.9"
 serde = { version = "1", features = ["derive"] }
